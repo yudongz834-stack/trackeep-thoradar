@@ -1,0 +1,868 @@
+smooth-verify	Set up job	﻿2026-11-28T18:32:01.1554762Z Current runner version: '2.338.2'
+smooth-verify	Set up job	2026-11-28T18:32:01.1593980Z ##[group]Runner Image Provisioner
+smooth-verify	Set up job	2026-11-28T18:32:01.1594619Z Hosted Compute Agent
+smooth-verify	Set up job	2026-11-28T18:32:01.1595090Z Version: 20261111.635
+smooth-verify	Set up job	2026-11-28T18:32:01.1595548Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+smooth-verify	Set up job	2026-11-28T18:32:01.1596140Z Build Date: 2026-11-11T01:49:01Z
+smooth-verify	Set up job	2026-11-28T18:32:01.1596645Z Worker ID: {00352fff-a082-4dea-aa23-c40ee769b5c8}
+smooth-verify	Set up job	2026-11-28T18:32:01.1597151Z Region: southcentralus
+smooth-verify	Set up job	2026-11-28T18:32:01.1597584Z Cloud: Azure
+smooth-verify	Set up job	2026-11-28T18:32:01.1597975Z ##[endgroup]
+smooth-verify	Set up job	2026-11-28T18:32:01.1598938Z ##[group]Operating System
+smooth-verify	Set up job	2026-11-28T18:32:01.1599476Z Microsoft Windows Server 2025
+smooth-verify	Set up job	2026-11-28T18:32:01.1599919Z 10.0.26100
+smooth-verify	Set up job	2026-11-28T18:32:01.1600727Z Datacenter
+smooth-verify	Set up job	2026-11-28T18:32:01.1601121Z ##[endgroup]
+smooth-verify	Set up job	2026-11-28T18:32:01.1601598Z ##[group]Runner Image
+smooth-verify	Set up job	2026-11-28T18:32:01.1602047Z Image: windows-2025-vs2026
+smooth-verify	Set up job	2026-11-28T18:32:01.1602488Z Version: 20261123.321.1
+smooth-verify	Set up job	2026-11-28T18:32:01.1603389Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+smooth-verify	Set up job	2026-11-28T18:32:01.1604902Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+smooth-verify	Set up job	2026-11-28T18:32:01.1605649Z ##[endgroup]
+smooth-verify	Set up job	2026-11-28T18:32:01.1606457Z ##[group]GITHUB_TOKEN Permissions
+smooth-verify	Set up job	2026-11-28T18:32:01.1607984Z Contents: read
+smooth-verify	Set up job	2026-11-28T18:32:01.1608433Z Metadata: read
+smooth-verify	Set up job	2026-11-28T18:32:01.1608883Z ##[endgroup]
+smooth-verify	Set up job	2026-11-28T18:32:01.1610473Z Secret source: Actions
+smooth-verify	Set up job	2026-11-28T18:32:01.1611177Z Cache mode: write
+smooth-verify	Set up job	2026-11-28T18:32:01.1611699Z Prepare workflow directory
+smooth-verify	Set up job	2026-11-28T18:32:01.1901171Z Prepare all required actions
+smooth-verify	Set up job	2026-11-28T18:32:01.1940084Z Getting action download info
+smooth-verify	Set up job	2026-11-28T18:32:01.4165151Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+smooth-verify	Set up job	2026-11-28T18:32:01.5281329Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+smooth-verify	Set up job	2026-11-28T18:32:01.7933587Z Complete job name: smooth-verify
+smooth-verify	Checkout release revision with history	﻿2026-11-28T18:32:01.9184768Z ##[group]Run actions/checkout@v4
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9185654Z with:
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9185990Z   ref: 1bd1b7b082c16d0eed4b6bd5159cc45859019401
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9186426Z   fetch-depth: 0
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9186747Z   persist-credentials: false
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9187147Z   repository: yudongz834-stack/trackeep-thoradar
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9190831Z   token: ***
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9191146Z   ssh-strict: true
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9191542Z   ssh-user: git
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9191899Z   clean: true
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9192214Z   sparse-checkout-cone-mode: true
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9192589Z   fetch-tags: false
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9193018Z   show-progress: true
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9193338Z   lfs: false
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9193620Z   submodules: false
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9193927Z   set-safe-directory: true
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9194279Z   allow-unsafe-pr-checkout: false
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:01.9194927Z ##[endgroup]
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.0342373Z Syncing repository: yudongz834-stack/trackeep-thoradar
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.0343872Z ##[group]Getting Git version info
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.0344400Z Working directory is 'D:\a\trackeep-thoradar\trackeep-thoradar'
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.0958316Z [command]"C:\Program Files\Git\bin\git.exe" version
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.4039195Z git version 2.56.1.windows.1
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.4082820Z ##[endgroup]
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.4099220Z Temporarily overriding HOME='D:\a\_temp\51b2eb67-3373-45a0-b448-d97f3586f2d7' before making global git config changes
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.4100383Z Adding repository directory to the temporary git global config as a safe directory
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.4108454Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\trackeep-thoradar\trackeep-thoradar
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.4711054Z Deleting the contents of 'D:\a\trackeep-thoradar\trackeep-thoradar'
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.4716036Z ##[group]Initializing the repository
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.4723709Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\trackeep-thoradar\trackeep-thoradar
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.5366762Z Initialized empty Git repository in D:/a/trackeep-thoradar/trackeep-thoradar/.git/
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.5405799Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/yudongz834-stack/trackeep-thoradar
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.5989479Z ##[endgroup]
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.5990157Z ##[group]Disabling automatic garbage collection
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.5996882Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.6287805Z ##[endgroup]
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.6288405Z ##[group]Setting up auth
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.6297510Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:02.6599243Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:04.0311917Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:04.0611245Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:04.5056408Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:04.5354620Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:04.9997541Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:05.0294614Z ##[endgroup]
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:05.0295137Z ##[group]Fetching the repository
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:05.0304874Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:10.7018625Z From https://github.com/yudongz834-stack/trackeep-thoradar
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:10.7019558Z  * [new branch]      main       -> origin/main
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:10.7068987Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 1bd1b7b082c16d0eed4b6bd5159cc45859019401^{object}
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:10.7396953Z 1bd1b7b082c16d0eed4b6bd5159cc45859019401
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:10.7467181Z ##[endgroup]
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:10.7468307Z ##[group]Determining the checkout info
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:10.7468772Z ##[endgroup]
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:10.7479137Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:10.8020751Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:10.8327030Z ##[group]Checking out the ref
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:10.8333901Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 1bd1b7b082c16d0eed4b6bd5159cc45859019401
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.8782870Z Updating files:  49% (1039/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.8839257Z Updating files:  50% (1055/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.8883270Z Updating files:  51% (1077/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.8934087Z Updating files:  52% (1098/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.8992304Z Updating files:  53% (1119/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9049248Z Updating files:  54% (1140/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9093006Z Updating files:  55% (1161/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9126836Z Updating files:  56% (1182/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9167736Z Updating files:  57% (1203/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9202828Z Updating files:  58% (1224/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9234958Z Updating files:  59% (1245/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9268548Z Updating files:  60% (1266/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9297477Z Updating files:  61% (1288/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9328591Z Updating files:  62% (1309/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9370779Z Updating files:  63% (1330/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9413363Z Updating files:  64% (1351/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9452916Z Updating files:  65% (1372/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9560638Z Updating files:  66% (1393/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9607196Z Updating files:  67% (1414/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9659285Z Updating files:  68% (1435/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9698693Z Updating files:  69% (1456/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9741376Z Updating files:  70% (1477/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9781920Z Updating files:  71% (1499/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9859405Z Updating files:  72% (1520/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9898460Z Updating files:  73% (1541/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9930765Z Updating files:  74% (1562/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:11.9968808Z Updating files:  75% (1583/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0007264Z Updating files:  76% (1604/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0046117Z Updating files:  77% (1625/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0112968Z Updating files:  78% (1646/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0149429Z Updating files:  79% (1667/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0217977Z Updating files:  80% (1688/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0257910Z Updating files:  81% (1710/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0293761Z Updating files:  82% (1731/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0332806Z Updating files:  83% (1752/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0390418Z Updating files:  84% (1773/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0423156Z Updating files:  85% (1794/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0459873Z Updating files:  86% (1815/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0507842Z Updating files:  87% (1836/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0543319Z Updating files:  88% (1857/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0576578Z Updating files:  89% (1878/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0611039Z Updating files:  90% (1899/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0657282Z Updating files:  91% (1921/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0690652Z Updating files:  92% (1942/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0732146Z Updating files:  93% (1963/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0774132Z Updating files:  94% (1984/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0818034Z Updating files:  95% (2005/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0902096Z Updating files:  96% (2026/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.0965935Z Updating files:  97% (2047/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1015715Z Updating files:  98% (2068/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1073250Z Updating files:  99% (2089/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1073678Z Updating files: 100% (2110/2110)
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1074010Z Updating files: 100% (2110/2110), done.
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1167624Z Note: switching to '1bd1b7b082c16d0eed4b6bd5159cc45859019401'.
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1167974Z 
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1168169Z You are in 'detached HEAD' state. You can look around, make experimental
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1168805Z changes and commit them, and you can discard any commits you make in this
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1169175Z state without impacting any branches by switching back to a branch.
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1169380Z 
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1169523Z If you want to create a new branch to retain commits you create, you may
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1169871Z do so (now or later) by using -c with the switch command. Example:
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1170574Z 
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1170759Z   git switch -c <new-branch-name>
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1170979Z 
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1171101Z Or undo this operation with:
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1171241Z 
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1171319Z   git switch -
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1171439Z 
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1171613Z Turn off this advice by setting config variable advice.detachedHead to false
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1171847Z 
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1172033Z HEAD is now at 1bd1b7b T1128: improve first-screen readability and terminology
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1372202Z ##[endgroup]
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.1778685Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.2046695Z 1bd1b7b082c16d0eed4b6bd5159cc45859019401
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.2082194Z ##[group]Removing auth
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.2089956Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.2381325Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.6848498Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.7125987Z http.https://github.com/.extraheader
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.7162242Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:12.7511901Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:13.2236801Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:13.2546078Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+smooth-verify	Checkout release revision with history	2026-11-28T18:32:13.6800782Z ##[endgroup]
+smooth-verify	Run actions/setup-node@v4	﻿2026-11-28T18:32:13.7195675Z ##[group]Run actions/setup-node@v4
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:13.7196098Z with:
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:13.7196299Z   node-version: 24
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:13.7196552Z   always-auth: false
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:13.7196779Z   check-latest: false
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:13.7198943Z   token: ***
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:13.7199096Z ##[endgroup]
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:13.8695970Z Found in cache @ C:\hostedtoolcache\windows\node\24.22.3\x64
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:13.8702136Z (node:2544) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:13.8703060Z (Use `node --trace-deprecation ...` to show where the warning was created)
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:13.8705502Z ##[group]Environment details
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:19.4295147Z node: v24.22.3
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:19.4295416Z npm: 11.19.1
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:19.4295596Z yarn: 1.22.22
+smooth-verify	Run actions/setup-node@v4	2026-11-28T18:32:19.4296232Z ##[endgroup]
+smooth-verify	Check deployment workflow and simulate publishing	﻿2026-11-28T18:32:19.4536860Z ##[group]Run node tests/smooth/verify-deploy.mjs "$env:RUNNER_TEMP/smooth-deploy.json"
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:19.4537638Z ^[[36;1mnode tests/smooth/verify-deploy.mjs "$env:RUNNER_TEMP/smooth-deploy.json"^[[0m
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:19.5107670Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:19.5107986Z ##[endgroup]
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:19.8507847Z PASS Windows Node 24 gate runs the real checks in order before the same revision deploys
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:19.8508535Z PASS manual retire is a boolean defaulting to false and CLI aliases reuse the OSS secrets
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:19.8509026Z PASS the Aliyun CLI download pins v3.5.4 and checks SHA-256 before extraction
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:20.2489917Z PASS Bash syntax for tool installation and production publish
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:24.8905716Z PASS normal uploads workers then index, refreshes only four main URLs and verifies both domains
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:27.7261941Z PASS retire uploads workers then index, refreshes only four main URLs and verifies both domains
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:30.5607058Z PASS CRLF checkout still verifies against the Git blobs
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:32.2388295Z PASS unreadable Git blob fails before public object verification
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:35.6441429Z PASS CDN refresh-retry uses at most one retry and requires a task ID
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:38.7297324Z PASS CDN id-retry uses at most one retry and requires a task ID
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:40.3563158Z PASS CDN refresh-error uses at most one retry and requires a task ID
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:42.0483778Z PASS CDN missing-task-id uses at most one retry and requires a task ID
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:45.1025342Z PASS stale www worker is polled before the retirement worker verifies
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:49.9962649Z PASS main-domain CDN can take six minutes with two 5s sleeps followed by nine 40s sleeps
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:54.3955103Z PASS post-publish verification rejects www-root-200
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:32:58.8640005Z PASS post-publish verification rejects www-index-200
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:03.2448393Z PASS post-publish verification rejects www-redirect-302
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:07.6146394Z PASS post-publish verification rejects www-redirect-wrong-location
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:12.2398436Z PASS post-publish verification rejects www-redirect-lost-query
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:16.7853287Z PASS post-publish verification rejects www-redirect-wrong-host
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:20.5223931Z PASS post-publish verification rejects homepage-octet-stream-root with the correct blob MD5
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:24.4162679Z PASS post-publish verification rejects homepage-octet-stream-index with the correct blob MD5
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:29.1391932Z PASS post-publish verification rejects wrong-md5
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:33.8754532Z PASS post-publish verification rejects wrong-mime
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:39.1034804Z PASS post-publish verification rejects worker-cacheable
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:43.8400767Z PASS post-publish verification rejects worker-404
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:48.2170969Z PASS post-publish verification rejects head-error
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:52.9628408Z PASS post-publish verification rejects www-active-worker
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:33:57.7595422Z PASS post-publish verification rejects www-worker-html
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:34:02.5431754Z PASS post-publish verification rejects www-worker-redirect
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:34:03.9088704Z PASS HTTPS origin preflight rejects 304 and blocks CDN refresh
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:34:04.9642855Z PASS failed worker upload blocks index upload and CDN refresh
+smooth-verify	Check deployment workflow and simulate publishing	2026-11-28T18:34:04.9732217Z SUMMARY {"passed":32,"failed":0}
+smooth-verify	Verify source invariants	﻿2026-11-28T18:34:05.0701781Z ##[group]Run node tests/smooth/verify-source.mjs "$env:RUNNER_TEMP/smooth-source.json" --ci
+smooth-verify	Verify source invariants	2026-11-28T18:34:05.0702387Z ^[[36;1mnode tests/smooth/verify-source.mjs "$env:RUNNER_TEMP/smooth-source.json" --ci^[[0m
+smooth-verify	Verify source invariants	2026-11-28T18:34:05.0758151Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+smooth-verify	Verify source invariants	2026-11-28T18:34:05.0758437Z ##[endgroup]
+smooth-verify	Verify source invariants	2026-11-28T18:34:06.0860290Z PASS official-data {"name":"official-data","pass":true,"briefingDate":"2026-11-28","paperCount":43,"candidateSha256":"1b624d90aeaa7aee5684457c2781db377f2e4be0e3e8ed9fff96f3bee4c47653"}
+smooth-verify	Verify source invariants	2026-11-28T18:34:06.0863326Z PASS official-paper-initialization {"name":"official-paper-initialization","pass":true,"baselineSha256":"f253bf84f3e0101f9b8f699f60167cfeaedd1a14716b5000ca4d83ec0a93ad17","candidateSha256":"f253bf84f3e0101f9b8f699f60167cfeaedd1a14716b5000ca4d83ec0a93ad17"}
+smooth-verify	Verify source invariants	2026-11-28T18:34:06.0866044Z PASS official-window-and-merge {"name":"official-window-and-merge","pass":true,"baselineSha256":"6aba436d17874eac447eb7e35be557de612ca9a7985f97ad262ad9e75e08c795","candidateSha256":"6aba436d17874eac447eb7e35be557de612ca9a7985f97ad262ad9e75e08c795"}
+smooth-verify	Verify source invariants	2026-11-28T18:34:06.0869075Z PASS write-scope {"name":"write-scope","pass":true,"tracked":[],"untracked":[],"outOfScope":[]}
+smooth-verify	Verify source invariants	2026-11-28T18:34:06.0871343Z PASS node-syntax-and-git-diff-check {"name":"node-syntax-and-git-diff-check","pass":true,"syntax":["sw.js","sw-retire.js","tests/smooth/verify-s1.mjs","tests/smooth/verify-s2.mjs","tests/smooth/run-regressions.mjs","tests/smooth/verify-source.mjs","tests/smooth/official-data.mjs","tests/smooth/prepare-ci-ux-baseline.mjs","tests/ux/ux_probe.mjs"]}
+smooth-verify	Verify source invariants	2026-11-28T18:34:06.0888460Z SHA256 {"index.html":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401","sw.js":"dfd100c733ac89b9149358262970c8ab6f68ceff23de83180b253c3c2d779f76","sw-retire.js":"8f243e72a4d2c85a51194968a0869c6652943e14f0da99af44c14e8a04c1f3c9","tests/smooth/verify-s1.mjs":"619488c94f723f2335ef9a69c070338e6bcb0b35ec3f103ef6d17150722713fa","tests/smooth/verify-s2.mjs":"ce9b6990bcb3ce7a60549898dd65d2dce9c9f1f82eb73c238d879c93de63f8fc","tests/smooth/run-regressions.mjs":"5127c097ab939d906dba9d6271478e6db0e505affff60417b222c2d79160d536","tests/smooth/verify-source.mjs":"55ba9ada1ca5a6a6150bd0c8f18e4fd7a639e1fbdf5f440a5a7e6a62a38f36e2","tests/smooth/official-data.mjs":"1bc1216590ed066fb0fccc799bfd2d784343fb138d1bac2cf0b2932d37ef646b","tests/smooth/prepare-ci-ux-baseline.mjs":"b9bc856bfdeb28675b7ff4c13ab704bdb95caaff84014226bc740be80ff7e958","tests/ux/ux_probe.mjs":"416cf2a9aba4cd6597ef1c2e6128b622f2f735f167c5312c526ec315268ef4c6"}
+smooth-verify	Verify source invariants	2026-11-28T18:34:06.0892463Z SUMMARY {"passed":5,"failed":0}
+smooth-verify	Verify S1	﻿2026-11-28T18:34:06.2667751Z ##[group]Run node tests/smooth/verify-s1.mjs "$env:RUNNER_TEMP/smooth-s1.json"
+smooth-verify	Verify S1	2026-11-28T18:34:06.2668246Z ^[[36;1mnode tests/smooth/verify-s1.mjs "$env:RUNNER_TEMP/smooth-s1.json"^[[0m
+smooth-verify	Verify S1	2026-11-28T18:34:06.2723687Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+smooth-verify	Verify S1	2026-11-28T18:34:06.2723985Z ##[endgroup]
+smooth-verify	Verify S1	2026-11-28T18:34:06.6013311Z RUN {"source":"Worktree index.html and sw.js served over loopback to Google Chrome via CDP","startedAt":"2026-11-28T18:34:06.556Z","baselineCommit":"1bd1b7b082c16d0eed4b6bd5159cc45859019401","environment":{"os":"Windows Server 2025 Datacenter","release":"10.0.26100","arch":"x64","node":"v24.22.3"},"runs":1,"mutation":"none","checks":[],"requests":[],"browserErrors":[],"sha256":{"index.html":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401","sw.js":"dfd100c733ac89b9149358262970c8ab6f68ceff23de83180b253c3c2d779f76","tests/smooth/verify-s1.mjs":"619488c94f723f2335ef9a69c070338e6bcb0b35ec3f103ef6d17150722713fa"},"fixtures":{"v1":{"date":"2026-11-28","sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401","bytes":564926},"v2":{"date":"2026-11-29","sha256":"11f5759113907436e50013e85767fe078138451e857d01e57adc7e28b48b00dc","bytes":564926},"truncated":{"date":"2026-11-30","sha256":"f5c1f994c7146f50d3a615d244c94fa01d04a61e4cfcfa7a7db38753a2a6523f","bytes":564917}},"servedWorkerSha256":"e882e9e2eef0bf36781b8b03ecec23eb81221fa8b33272cdc9de3e368f76394f"}
+smooth-verify	Verify S1	2026-11-28T18:34:10.1660453Z 
+smooth-verify	Verify S1	2026-11-28T18:34:10.1661662Z DevTools listening on ws://127.0.0.1:64432/devtools/browser/64af975d-43f8-496a-b44f-6a37d8cc3994
+smooth-verify	Verify S1	2026-11-28T18:34:11.6697799Z BROWSER {"protocolVersion":"1.3","product":"Chrome/158.0.8127.89","revision":"@1de57fa19722fa6d6841d4f596c394d015580656","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","jsVersion":"15.8.62.31"}
+smooth-verify	Verify S1	2026-11-28T18:34:14.1351910Z PASS native-default-zero-registrations-and-caches {"response":{"type":"Document","loaderId":"9ACE3DFB0092527D3B37D4A4DB837F2D","url":"http://127.0.0.1:64425/index.html","status":200,"fromServiceWorker":false,"fromDiskCache":false,"serviceWorkerResponseSource":null},"page":{"url":"http://127.0.0.1:64425/index.html","date":"2026-11-28","points":36,"banner":"","bannerInViewport":false,"documentId":"cf0934e2-94d1-49b1-b82d-35e5b3f3dfe4","view":"overview","viewport":[1424,805],"timeOriginMs":1795890851783,"domContentLoadedMs":2284.600000000035,"firstContentfulPaintMs":2328},"storage":{"registrations":0,"activated":false,"controller":false,"names":[],"paths":[],"cachedDate":null,"complete":null},"nativeWorkerRequests":0}
+smooth-verify	Verify S1	2026-11-28T18:34:14.2461542Z PASS opt-in-first-open-native-and-install-reloads {"response":{"type":"Document","loaderId":"D8F8798C965610E27D0A69F894F36FBD","url":"http://127.0.0.1:64425/index.html?sw=1","status":200,"fromServiceWorker":false,"fromDiskCache":false,"serviceWorkerResponseSource":null},"page":{"url":"http://127.0.0.1:64425/index.html?sw=1","date":"2026-11-28","points":36,"banner":"数据 2026-11-28 · 联网打开","bannerInViewport":true,"documentId":"548fd8ac-8dad-42b4-b125-41fe169d773f","view":"overview","viewport":[1424,805],"timeOriginMs":1795890854138.2,"domContentLoadedMs":55.90000000002328,"firstContentfulPaintMs":72},"storage":{"registrations":1,"activated":true,"controller":false,"names":["thoradar-shell-v1"],"paths":["/index.html"],"cachedDate":"2026-11-28","complete":true},"installRequest":{"origin":"site","method":"GET","url":"/index.html","startedAtMs":1795890854216,"cacheControl":"no-cache","pragma":"no-cache","variant":"v1","delayMs":0,"finishedAtMs":1795890854216,"status":200}}
+smooth-verify	Verify S1	2026-11-28T18:34:14.3383117Z PASS second-open-uses-cache-storage-before-slow-origin {"response":{"type":"Document","loaderId":"4E9828DE5ED0986D3FC49AE482F7496C","url":"http://127.0.0.1:64425/index.html?sw=1","status":200,"fromServiceWorker":true,"fromDiskCache":true,"serviceWorkerResponseSource":"cache-storage"},"page":{"url":"http://127.0.0.1:64425/index.html?sw=1","date":"2026-11-28","points":36,"banner":"数据 2026-11-28 · 本地副本 · 核对更新中","bannerInViewport":true,"documentId":"5070fdcd-d653-44d3-99de-b63c51fe020e","view":"overview","viewport":[1424,805],"timeOriginMs":1795890854248.8,"domContentLoadedMs":36.300000000046566,"firstContentfulPaintMs":68},"pendingAtSnapshot":true,"paintAtMs":1795890854316.8,"refresh":{"origin":"site","method":"GET","url":"/index.html?sw=1","startedAtMs":1795890854250,"cacheControl":"no-cache","pragma":"no-cache","variant":"v2","delayMs":1500,"finishedAtMs":null}}
+smooth-verify	Verify S1	2026-11-28T18:34:15.7754609Z PASS background-update-keeps-document-and-reading-state {"page":{"url":"http://127.0.0.1:64425/index.html?sw=1","date":"2026-11-28","points":36,"banner":"数据 2026-11-28 · 有新版，下次打开生效","bannerInViewport":true,"documentId":"5070fdcd-d653-44d3-99de-b63c51fe020e","view":"reading","viewport":[1424,805],"timeOriginMs":1795890854248.8,"domContentLoadedMs":36.300000000046566,"firstContentfulPaintMs":68},"storage":{"registrations":1,"activated":true,"controller":true,"names":["thoradar-shell-v1"],"paths":["/index.html"],"cachedDate":"2026-11-29","complete":true},"refresh":{"origin":"site","method":"GET","url":"/index.html?sw=1","startedAtMs":1795890854250,"cacheControl":"no-cache","pragma":"no-cache","variant":"v2","delayMs":1500,"finishedAtMs":1795890855753,"status":200}}
+smooth-verify	Verify S1	2026-11-28T18:34:15.9079653Z PASS third-open-root-uses-v2-and-reports-date-on-mobile {"response":{"type":"Document","loaderId":"3691A0F4210783A2810A2A5DB6D4A23E","url":"http://127.0.0.1:64425/","status":200,"fromServiceWorker":true,"fromDiskCache":true,"serviceWorkerResponseSource":"cache-storage"},"page":{"url":"http://127.0.0.1:64425/","date":"2026-11-29","points":36,"banner":"数据 2026-11-29 · 本地副本 · 已核对，与服务器一致","bannerInViewport":true,"documentId":"de2c3982-8459-4143-9170-b54fed3a1935","view":"overview","viewport":[390,844],"timeOriginMs":1795890855805.4,"domContentLoadedMs":66.10000000003492,"firstContentfulPaintMs":88},"mobile":{"url":"http://127.0.0.1:64425/","date":"2026-11-29","points":36,"banner":"数据 2026-11-29 · 本地副本 · 已核对，与服务器一致","bannerInViewport":true,"documentId":"de2c3982-8459-4143-9170-b54fed3a1935","view":"overview","viewport":[390,844],"timeOriginMs":1795890855805.4,"domContentLoadedMs":66.10000000003492,"firstContentfulPaintMs":88},"rootRequest":{"origin":"site","method":"GET","url":"/","startedAtMs":1795890855807,"cacheControl":"no-cache","pragma":"no-cache","variant":"v2","delayMs":0,"finishedAtMs":1795890855807,"status":200}}
+smooth-verify	Verify S1	2026-11-28T18:34:15.9133969Z PASS ai-post-and-cross-origin-fetch-remain-native {"mock":{"post":{"result":"local mock"},"cross":"cross-origin local mock"},"postResponse":{"type":"Fetch","loaderId":"3691A0F4210783A2810A2A5DB6D4A23E","url":"http://127.0.0.1:64425/api/ai-probe","status":200,"fromServiceWorker":false,"fromDiskCache":false,"serviceWorkerResponseSource":null},"crossResponse":{"type":"Fetch","loaderId":"3691A0F4210783A2810A2A5DB6D4A23E","url":"http://127.0.0.1:64426/entrez/probe","status":200,"fromServiceWorker":false,"fromDiskCache":false,"serviceWorkerResponseSource":null},"postRequest":{"origin":"site","method":"POST","url":"/api/ai-probe","startedAtMs":1795890855908,"cacheControl":null,"pragma":null,"bodyBytes":2,"fakeAuthorizationMatched":true,"status":200,"finishedAtMs":1795890855908},"crossRequest":{"origin":"cross","method":"GET","url":"/entrez/probe","status":200,"startedAtMs":1795890855909}}
+smooth-verify	Verify S1	2026-11-28T18:34:16.0396952Z PASS truncated-html-cannot-overwrite-healthy-shell {"response":{"type":"Document","loaderId":"90C752177282311D56DEA29066FEB1A6","url":"http://127.0.0.1:64425/index.html","status":200,"fromServiceWorker":true,"fromDiskCache":true,"serviceWorkerResponseSource":"cache-storage"},"page":{"url":"http://127.0.0.1:64425/index.html","date":"2026-11-29","points":36,"banner":"数据 2026-11-29 · 本地副本 · 暂未核实更新","bannerInViewport":true,"documentId":"54f5f2d5-fdc9-450b-a011-ce986ed0252f","view":"overview","viewport":[390,844],"timeOriginMs":1795890855916.2,"domContentLoadedMs":97.10000000003492,"firstContentfulPaintMs":40},"storage":{"registrations":1,"activated":true,"controller":true,"names":["thoradar-shell-v1"],"paths":["/index.html"],"cachedDate":"2026-11-29","complete":true},"badRequest":{"origin":"site","method":"GET","url":"/index.html","startedAtMs":1795890855917,"cacheControl":"no-cache","pragma":"no-cache","variant":"truncated","delayMs":0,"finishedAtMs":1795890855917,"status":200}}
+smooth-verify	Verify S1	2026-11-28T18:34:16.2220235Z PASS query-opt-out-clears-only-shell-caches-and-returns-to-network {"exit":{"response":{"type":"Document","loaderId":"F6F366235696C6CB9F659721C14A7F38","url":"http://127.0.0.1:64425/?sw=0","status":200,"fromServiceWorker":false,"fromDiskCache":false,"serviceWorkerResponseSource":null},"page":{"url":"http://127.0.0.1:64425/?sw=0","date":"2026-11-29","points":36,"banner":"数据 2026-11-29 · 本地副本已停用","bannerInViewport":true,"documentId":"4a87f4cf-a50f-4a60-898f-f6cdec524d90","view":"overview","viewport":[390,844],"timeOriginMs":1795890856043.4,"domContentLoadedMs":48.899999999965075,"firstContentfulPaintMs":60}},"cleared":{"registrations":0,"activated":false,"controller":true,"names":["sol-s1-unrelated"],"paths":[],"cachedDate":null,"complete":null},"afterExit":{"response":{"type":"Document","loaderId":"96119DCEB1721DFBA4743CFF29ED4923","url":"http://127.0.0.1:64425/","status":200,"fromServiceWorker":false,"fromDiskCache":false,"serviceWorkerResponseSource":null},"page":{"url":"http://127.0.0.1:64425/","date":"2026-11-29","points":36,"banner":"","bannerInViewport":false,"documentId":"5febb71a-c6e7-40ee-9db0-13bc69e9ae27","view":"overview","viewport":[390,844],"timeOriginMs":1795890856131.7,"domContentLoadedMs":52.79999999998836,"firstContentfulPaintMs":64}},"finalStorage":{"registrations":0,"activated":false,"controller":false,"names":["sol-s1-unrelated"],"paths":[],"cachedDate":null,"complete":null}}
+smooth-verify	Verify S1	2026-11-28T18:34:16.2226986Z PASS no-uncaught-page-errors []
+smooth-verify	Verify S1	2026-11-28T18:34:16.5438169Z CLEANUP {"browserPid":2880,"exit":{"code":0,"signal":null},"forced":false,"profileRemoved":true}
+smooth-verify	Verify S1	2026-11-28T18:34:16.5448903Z SUMMARY {"passed":9,"failed":0,"endedAt":"2026-11-28T18:34:16.542Z"}
+smooth-verify	Verify S2	﻿2026-11-28T18:34:21.3493696Z ##[group]Run node tests/smooth/verify-s2.mjs "$env:RUNNER_TEMP/smooth-s2.json"
+smooth-verify	Verify S2	2026-11-28T18:34:21.3494212Z ^[[36;1mnode tests/smooth/verify-s2.mjs "$env:RUNNER_TEMP/smooth-s2.json"^[[0m
+smooth-verify	Verify S2	2026-11-28T18:34:21.3548692Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+smooth-verify	Verify S2	2026-11-28T18:34:21.3548989Z ##[endgroup]
+smooth-verify	Verify S2	2026-11-28T18:34:21.7011466Z RUN {"startedAt":"2026-11-28T18:34:21.653Z","runs":1,"seed":null,"mutation":"none","baseline":"1bd1b7b082c16d0eed4b6bd5159cc45859019401","environment":{"os":"Windows Server 2025 Datacenter","release":"10.0.26100","arch":"x64","node":"v24.22.3"},"checks":[],"requests":[],"documents":[],"errors":[],"sha256":{"index.html":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401","sw.js":"dfd100c733ac89b9149358262970c8ab6f68ceff23de83180b253c3c2d779f76","sw-retire.js":"8f243e72a4d2c85a51194968a0869c6652943e14f0da99af44c14e8a04c1f3c9","tests/smooth/verify-s2.mjs":"ce9b6990bcb3ce7a60549898dd65d2dce9c9f1f82eb73c238d879c93de63f8fc"},"fixtures":[{"date":"2026-11-28","hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401","bytes":564926},{"date":"2026-11-29","hash":"11f5759113907436e50013e85767fe078138451e857d01e57adc7e28b48b00dc","bytes":564926},{"date":"2026-11-30","hash":"bdc421bf1c6554f834f3697d351d3b5dddf3618d35ef7f756b14521f783c1ddb","bytes":764931}],"retireResponseSha256":"8f243e72a4d2c85a51194968a0869c6652943e14f0da99af44c14e8a04c1f3c9"}
+smooth-verify	Verify S2	2026-11-28T18:34:21.9770584Z 
+smooth-verify	Verify S2	2026-11-28T18:34:21.9771652Z DevTools listening on ws://127.0.0.1:58777/devtools/browser/8f387890-2d3d-4cd1-adeb-65108011d9f3
+smooth-verify	Verify S2	2026-11-28T18:34:22.0969310Z BROWSER {"protocolVersion":"1.3","product":"Chrome/158.0.8127.89","revision":"@1de57fa19722fa6d6841d4f596c394d015580656","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","jsVersion":"15.8.62.31"}
+smooth-verify	Verify S2	2026-11-28T18:34:27.5219703Z PASS healthy-cache-rejects-offline {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/index.html","loaderId":"8EAB0D24B88F165D214B9A8C94CA8A22","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890867427.7,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890867427.7,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890867430,"pragma":"no-cache","cacheControl":"no-cache","version":"offline","destroyedSocket":true},{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890867432,"pragma":"no-cache","cacheControl":"no-cache","version":"offline","destroyedSocket":true}],"offline":true,"emulationNavigationError":null}
+smooth-verify	Verify S2	2026-11-28T18:34:27.5985091Z PASS healthy-cache-rejects-404 {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/index.html","loaderId":"9FBA94C59CEED89119DCCE550A4E6125","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890867524.1,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890867524.1,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890867528,"pragma":"no-cache","cacheControl":"no-cache","version":"404","status":404,"mime":"text/html; charset=utf-8","finishedMs":1795890867531}],"offline":null,"emulationNavigationError":null}
+smooth-verify	Verify S2	2026-11-28T18:34:27.6790087Z PASS healthy-cache-rejects-500 {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/index.html","loaderId":"A05834221B88B752F13C6F2B813A11D8","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890867600.7,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890867600.7,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890867603,"pragma":"no-cache","cacheControl":"no-cache","version":"500","status":500,"mime":"text/html; charset=utf-8","finishedMs":1795890867606}],"offline":null,"emulationNavigationError":null}
+smooth-verify	Verify S2	2026-11-28T18:34:27.8859134Z PASS healthy-cache-rejects-auth-html {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/index.html","loaderId":"BF95902B48962DC73FF1B1BCC63121A2","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890867681.1,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890867681.1,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890867684,"pragma":"no-cache","cacheControl":"no-cache","version":"auth-html","status":200,"mime":"text/html; charset=utf-8","finishedMs":1795890867684}],"offline":null,"emulationNavigationError":null}
+smooth-verify	Verify S2	2026-11-28T18:34:28.0212028Z PASS healthy-cache-rejects-auth-redirect {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/index.html","loaderId":"78772D7CDAAD6B543DC4543D23295B3A","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890867885.8,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890867885.8,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890867888,"pragma":"no-cache","cacheControl":"no-cache","version":"auth-redirect","status":302,"mime":"text/html; charset=utf-8","finishedMs":1795890867888}],"offline":null,"emulationNavigationError":null}
+smooth-verify	Verify S2	2026-11-28T18:34:28.1367707Z PASS healthy-cache-rejects-truncated {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/index.html","loaderId":"9D84F8319372AF2D3EC7ECE000C291C0","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868022.9,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868022.9,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890868025,"pragma":"no-cache","cacheControl":"no-cache","version":"truncated","status":200,"mime":"text/html; charset=utf-8","finishedMs":1795890868030}],"offline":null,"emulationNavigationError":null}
+smooth-verify	Verify S2	2026-11-28T18:34:28.2739155Z PASS healthy-cache-rejects-missing-start {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/index.html","loaderId":"295C7DAF8ACB1A007D4E23430D9AE247","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868138.2,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868138.2,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890868143,"pragma":"no-cache","cacheControl":"no-cache","version":"missing-start","status":200,"mime":"text/html; charset=utf-8","finishedMs":1795890868151}],"offline":null,"emulationNavigationError":null}
+smooth-verify	Verify S2	2026-11-28T18:34:28.4053688Z PASS healthy-cache-rejects-missing-end {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/index.html","loaderId":"F5A45C24FC34CE6DD0F24B94717FF700","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868279.1,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868279.1,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890868282,"pragma":"no-cache","cacheControl":"no-cache","version":"missing-end","status":200,"mime":"text/html; charset=utf-8","finishedMs":1795890868287}],"offline":null,"emulationNavigationError":null}
+smooth-verify	Verify S2	2026-11-28T18:34:28.4878267Z PASS healthy-cache-rejects-wrong-mime {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/index.html","loaderId":"12AC1C8EE5E81D6A99AE1DB59DF3FDDA","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868407.3,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868407.3,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890868409,"pragma":"no-cache","cacheControl":"no-cache","version":"wrong-mime","status":200,"mime":"text/plain; name=text/html","finishedMs":1795890868413}],"offline":null,"emulationNavigationError":null}
+smooth-verify	Verify S2	2026-11-28T18:34:28.5717076Z PASS healthy-cache-rejects-203 {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/index.html","loaderId":"8BFAFDF3A1ED907687EDA37470A0B015","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868489.3,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868489.3,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890868491,"pragma":"no-cache","cacheControl":"no-cache","version":"203","status":203,"mime":"text/html; charset=utf-8","finishedMs":1795890868493}],"offline":null,"emulationNavigationError":null}
+smooth-verify	Verify S2	2026-11-28T18:34:36.6057332Z PASS healthy-cache-rejects-timeout {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/index.html","loaderId":"8DCEF91B966B939424DFA7F16DC67E4A","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 核对更新中","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868575.7,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890868575.7,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/index.html","method":"GET","startMs":1795890868579,"pragma":"no-cache","cacheControl":"no-cache","version":"timeout","disconnectedMs":1795890876582}],"offline":null,"emulationNavigationError":null}
+smooth-verify	Verify S2	2026-11-28T18:34:36.7043085Z PASS socket-disconnect-fallback-actually-reaches-server {"nav":{"doc":{"session":"response-matrix","url":"http://127.0.0.1:58774/","loaderId":"E5681F544EDCC3A681963C810C981903","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890876608.4,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890876608.4,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"response-matrix","url":"/","method":"GET","startMs":1795890876610,"pragma":"no-cache","cacheControl":"no-cache","version":"offline","destroyedSocket":true},{"scenario":"response-matrix","url":"/","method":"GET","startMs":1795890876611,"pragma":"no-cache","cacheControl":"no-cache","version":"offline","destroyedSocket":true}]}
+smooth-verify	Verify S2	2026-11-28T18:34:37.4807618Z PASS install-updates-existing-healthy-copy {"before":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 已核对，与服务器一致","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"reading","timeOrigin":1795890877238.8,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"after":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 已核对，与服务器一致","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"reading","timeOrigin":1795890877238.8,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":"installed","controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"11f5759113907436e50013e85767fe078138451e857d01e57adc7e28b48b00dc"},"upstream":[{"scenario":"install-update","url":"/sw.js","method":"GET","startMs":1795890877425,"pragma":null,"cacheControl":"max-age=0","version":"update","status":200,"mime":"text/javascript","finishedMs":1795890877425},{"scenario":"install-update","url":"/index.html","method":"GET","startMs":1795890877434,"pragma":"no-cache","cacheControl":"no-cache","version":"v2","status":200,"mime":"text/html; charset=utf-8","finishedMs":1795890877437}]}
+smooth-verify	Verify S2	2026-11-28T18:34:38.1596136Z PASS low-quota-native-write-fails-but-preserves-healthy-copy {"probe":{"overrideBytes":630462,"probeBytes":800000,"browserQuota":{"usage":571260,"quota":630462,"overrideActive":true,"usageBreakdown":[{"storageType":"file_systems","usage":0},{"storageType":"indexeddb","usage":0},{"storageType":"cache_storage","usage":565267},{"storageType":"service_workers","usage":5993}]},"estimate":{"quota":10737989500,"usage":571260,"usageDetails":{"caches":565267,"serviceWorkerRegistrations":5993}},"write":"QuotaExceededError"},"nav":{"doc":{"session":"low-quota","url":"http://127.0.0.1:58774/","loaderId":"56E81FCB023ACCD47F33D978805ECE04","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890878084.7,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 暂未核实更新","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890878084.7,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"low-quota","url":"/","method":"GET","startMs":1795890878086,"pragma":"no-cache","cacheControl":"no-cache","version":"v3","status":200,"mime":"text/html; charset=utf-8","finishedMs":1795890878089}]}
+smooth-verify	Verify S2	2026-11-28T18:34:38.7465833Z PASS zero-quota-cold-start-keeps-native-site-usable {"probe":{"overrideBytes":1,"probeBytes":1,"browserQuota":{"usage":5993,"quota":1,"overrideActive":true,"usageBreakdown":[{"storageType":"file_systems","usage":0},{"storageType":"indexeddb","usage":0},{"storageType":"cache_storage","usage":0},{"storageType":"service_workers","usage":5993}]},"estimate":{"quota":10737424233,"usage":5993,"usageDetails":{"serviceWorkerRegistrations":5993}},"write":"QuotaExceededError"},"first":{"doc":{"session":"zero-quota","url":"http://127.0.0.1:58774/index.html?sw=1","loaderId":"9A19AA82DEED627048E3DED0DE6D7359","status":200,"fromServiceWorker":false,"fromDiskCache":false,"source":null},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890878329.7,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"next":{"doc":{"session":"zero-quota","url":"http://127.0.0.1:58774/","loaderId":"F291A5C6F67DBFF975FE618C80FC2CA2","status":200,"fromServiceWorker":true,"fromDiskCache":false,"source":"network"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890878665,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890878665,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":[],"hash":null}}
+smooth-verify	Verify S2	2026-11-28T18:34:39.2202452Z PASS service-worker-api-unavailable-keeps-native-site-usable {"first":{"doc":{"session":"sw-unavailable","url":"http://127.0.0.1:58774/index.html?sw=1","loaderId":"DEDC65AE215621AB335169D5746D731E","status":200,"fromServiceWorker":false,"fromDiskCache":false,"source":null},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890878892.8,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"snapshot":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890878892.8,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":0,"active":null,"waiting":null,"controller":null,"names":[],"paths":[],"hash":null}}
+smooth-verify	Verify S2	2026-11-28T18:34:45.7942241Z PASS archive-warning-persists-with-service-worker-unavailable {"before":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890878892.8,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"initial":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"实际只显示 2026-11-28 当日副本／历史档案不可用","visible":true},"view":"overview","timeOrigin":1795890878892.8,"viewport":[1440,900],"days":7,"papers":43,"selected":"pmid_43098161"},"persistent":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"实际只显示 2026-11-28 当日副本／历史档案不可用","visible":true},"view":"reading","timeOrigin":1795890878892.8,"viewport":[1440,900],"days":7,"papers":43,"selected":"pmid_43098161"},"translated":{"date":"2026-11-28","points":36,"status":{"text":"Data 2026-11-28 · Opened over the network · Local copy unavailable","visible":true},"warning":{"text":"Showing only the 2026-11-28 daily copy / Historical archive unavailable","visible":true},"view":"reading","timeOrigin":1795890878892.8,"viewport":[1440,900],"days":7,"papers":43,"selected":"pmid_43098161"},"single":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"reading","timeOrigin":1795890878892.8,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"retry":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"实际只显示 2026-11-28 当日副本／历史档案不可用","visible":true},"view":"reading","timeOrigin":1795890878892.8,"viewport":[1440,900],"days":7,"papers":43,"selected":"pmid_43098161"},"recovered":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"reading","timeOrigin":1795890878892.8,"viewport":[1440,900],"days":8,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":0,"active":null,"waiting":null,"controller":null,"names":[],"paths":[],"hash":null},"upstream":[{"scenario":"sw-unavailable","url":"/data/radar_latest.json","method":"GET","startMs":1795890879225,"pragma":null,"cacheControl":null,"version":"unavailable","status":503,"mime":"application/json","finishedMs":1795890879226},{"scenario":"sw-unavailable","url":"/data/radar_latest.json","method":"GET","startMs":1795890885741,"pragma":null,"cacheControl":null,"version":"unavailable","status":503,"mime":"application/json","finishedMs":1795890885741},{"scenario":"sw-unavailable","url":"/data/radar_latest.json","method":"GET","startMs":1795890885769,"pragma":null,"cacheControl":null,"version":"available","status":200,"mime":"application/json","finishedMs":1795890885770}]}
+smooth-verify	Verify S2	2026-11-28T18:34:46.2645779Z PASS cache-storage-access-denied-keeps-native-site-usable {"first":{"doc":{"session":"cache-unavailable","url":"http://127.0.0.1:58774/index.html?sw=1","loaderId":"76E673FF8769C7705638ADD582DD3531","status":200,"fromServiceWorker":false,"fromDiskCache":false,"source":null},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890885925.6,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"snapshot":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890885925.6,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":0,"active":null,"waiting":null,"controller":null,"storageError":"SecurityError"}}
+smooth-verify	Verify S2	2026-11-28T18:34:46.8072237Z PASS worker-cache-open-failure-falls-through-to-network {"first":{"doc":{"session":"worker-cache-unavailable","url":"http://127.0.0.1:58774/index.html?sw=1","loaderId":"66FC235355ED62BBBB9A4DD073B528FD","status":200,"fromServiceWorker":false,"fromDiskCache":false,"source":null},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890886391.6,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"next":{"doc":{"session":"worker-cache-unavailable","url":"http://127.0.0.1:58774/","loaderId":"F4D903190B1B55C8EF6E2379229BB144","status":200,"fromServiceWorker":true,"fromDiskCache":false,"source":"network"},"page":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890886729,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"visible":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 联网打开 · 本地副本不可用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890886729,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":[],"paths":[],"hash":null}}
+smooth-verify	Verify S2	2026-11-28T18:34:53.8020485Z PASS archive-warning-persists-with-controlled-shell-on-mobile {"before":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 已核对，与服务器一致","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890887327.4,"viewport":[390,844],"days":1,"papers":43,"selected":"pmid_43098161"},"initial":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 已核对，与服务器一致","visible":true},"warning":{"text":"实际只显示 2026-11-28 当日副本／历史档案不可用","visible":true},"view":"overview","timeOrigin":1795890887327.4,"viewport":[390,844],"days":7,"papers":43,"selected":"pmid_43098161"},"persistent":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 已核对，与服务器一致","visible":true},"warning":{"text":"实际只显示 2026-11-28 当日副本／历史档案不可用","visible":true},"view":"reading","timeOrigin":1795890887327.4,"viewport":[390,844],"days":7,"papers":43,"selected":"pmid_43098161"},"translated":{"date":"2026-11-28","points":36,"status":{"text":"Data 2026-11-28 · Local copy · Matches the server","visible":true},"warning":{"text":"Showing only the 2026-11-28 daily copy / Historical archive unavailable","visible":true},"view":"reading","timeOrigin":1795890887327.4,"viewport":[390,844],"days":7,"papers":43,"selected":"pmid_43098161"},"single":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 已核对，与服务器一致","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"reading","timeOrigin":1795890887327.4,"viewport":[390,844],"days":1,"papers":43,"selected":"pmid_43098161"},"retry":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 已核对，与服务器一致","visible":true},"warning":{"text":"实际只显示 2026-11-28 当日副本／历史档案不可用","visible":true},"view":"reading","timeOrigin":1795890887327.4,"viewport":[390,844],"days":7,"papers":43,"selected":"pmid_43098161"},"recovered":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 已核对，与服务器一致","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"reading","timeOrigin":1795890887327.4,"viewport":[390,844],"days":8,"papers":43,"selected":"pmid_43098161"},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"upstream":[{"scenario":"archive-with-shell-mobile","url":"/data/radar_latest.json","method":"GET","startMs":1795890887402,"pragma":null,"cacheControl":null,"version":"unavailable","status":503,"mime":"application/json","finishedMs":1795890887402},{"scenario":"archive-with-shell-mobile","url":"/data/radar_latest.json","method":"GET","startMs":1795890893769,"pragma":null,"cacheControl":null,"version":"unavailable","status":503,"mime":"application/json","finishedMs":1795890893769},{"scenario":"archive-with-shell-mobile","url":"/data/radar_latest.json","method":"GET","startMs":1795890893782,"pragma":null,"cacheControl":null,"version":"available","status":200,"mime":"application/json","finishedMs":1795890893782}]}
+smooth-verify	Verify S2	2026-11-28T18:34:55.4605280Z PASS retirement-cleans-prefix-unregisters-and-notifies-open-reader {"before":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本 · 已核对，与服务器一致","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"reading","timeOrigin":1795890894258.9,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"after":{"date":"2026-11-28","points":36,"status":{"text":"数据 2026-11-28 · 本地副本已停用","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"reading","timeOrigin":1795890894258.9,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"initial":{"registrations":1,"active":"activated","waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["thoradar-shell-v1","thoradar-shell-earlier-test-version","s2-unrelated-cache"],"paths":["/index.html"],"hash":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"saved":{"registrations":0,"active":null,"waiting":null,"controller":"http://127.0.0.1:58774/sw.js","names":["s2-unrelated-cache"],"paths":[],"hash":null}}
+smooth-verify	Verify S2	2026-11-28T18:34:55.5344526Z PASS post-retirement-next-open-gets-current-edition-from-origin {"next":{"doc":{"session":"retirement","url":"http://127.0.0.1:58774/","loaderId":"BFEDFC4824CD1D56B20A41F243669FF9","status":200,"fromServiceWorker":false,"fromDiskCache":false,"source":null},"page":{"date":"2026-11-29","points":36,"status":{"text":"","visible":false},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890895462.8,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"saved":{"registrations":0,"active":null,"waiting":null,"controller":null,"names":["s2-unrelated-cache"],"paths":[],"hash":null},"upstream":[{"scenario":"retirement","url":"/","method":"GET","startMs":1795890895463,"pragma":null,"cacheControl":null,"version":"v2","status":200,"mime":"text/html; charset=utf-8","finishedMs":1795890895464}]}
+smooth-verify	Verify S2	2026-11-28T18:34:55.7432209Z PASS reinstall-fetches-fresh-canonical-and-does-not-restore-stale-http-copy {"prime":"2026-11-28","stale":"2026-11-28","staleHit":true,"reinstall":{"doc":{"session":"retirement","url":"http://127.0.0.1:58774/index.html?sw=1","loaderId":"E2799D637C26F100DD337A75A593A07C","status":200,"fromServiceWorker":false,"fromDiskCache":false,"source":null},"page":{"date":"2026-11-29","points":36,"status":{"text":"数据 2026-11-29 · 联网打开","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890895548.5,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"saved":{"registrations":1,"active":"activated","waiting":null,"controller":null,"names":["s2-unrelated-cache","thoradar-shell-v1"],"paths":["/index.html"],"hash":"11f5759113907436e50013e85767fe078138451e857d01e57adc7e28b48b00dc"},"again":{"doc":{"session":"retirement","url":"http://127.0.0.1:58774/","loaderId":"F25DF96AEDA36C85C9BDDC0555B94FAB","status":200,"fromServiceWorker":true,"fromDiskCache":true,"source":"cache-storage"},"page":{"date":"2026-11-29","points":36,"status":{"text":"数据 2026-11-29 · 本地副本 · 已核对，与服务器一致","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890895668,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"}},"verified":{"date":"2026-11-29","points":36,"status":{"text":"数据 2026-11-29 · 本地副本 · 已核对，与服务器一致","visible":true},"warning":{"text":"历史档案拉取失败，已保留当前数据","visible":false},"view":"overview","timeOrigin":1795890895668,"viewport":[1440,900],"days":1,"papers":43,"selected":"pmid_43098161"},"upstream":[{"scenario":"retirement","url":"/index.html?sw=1","method":"GET","startMs":1795890895548,"pragma":null,"cacheControl":null,"version":"v2","status":200,"mime":"text/html; charset=utf-8","finishedMs":1795890895550},{"scenario":"retirement","url":"/sw.js","method":"GET","startMs":1795890895602,"pragma":null,"cacheControl":"max-age=0","version":"regular","status":200,"mime":"text/javascript","finishedMs":1795890895603},{"scenario":"retirement","url":"/index.html","method":"GET","startMs":1795890895616,"pragma":"no-cache","cacheControl":"no-cache","version":"v2","status":200,"mime":"text/html; charset=utf-8","finishedMs":1795890895617},{"scenario":"retirement","url":"/","method":"GET","startMs":1795890895669,"pragma":"no-cache","cacheControl":"no-cache","version":"v2","status":200,"mime":"text/html; charset=utf-8","finishedMs":1795890895671}]}
+smooth-verify	Verify S2	2026-11-28T18:34:55.7547966Z PASS no-uncaught-page-or-worker-errors {"errors":[]}
+smooth-verify	Verify S2	2026-11-28T18:34:55.9685715Z CLEANUP {"pid":10080,"exit":{"code":0,"signal":null},"forced":false,"profileRemoved":true}
+smooth-verify	Verify S2	2026-11-28T18:34:55.9700746Z SUMMARY {"passed":24,"failed":0}
+smooth-verify	Verify S3	﻿2026-11-28T18:35:00.8882141Z ##[group]Run node tests/smooth/verify-s3.mjs "$env:RUNNER_TEMP/smooth-s3.json"
+smooth-verify	Verify S3	2026-11-28T18:35:00.8882655Z ^[[36;1mnode tests/smooth/verify-s3.mjs "$env:RUNNER_TEMP/smooth-s3.json"^[[0m
+smooth-verify	Verify S3	2026-11-28T18:35:00.8943048Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+smooth-verify	Verify S3	2026-11-28T18:35:00.8943521Z ##[endgroup]
+smooth-verify	Verify S3	2026-11-28T18:35:01.2439886Z RUN {"command":["node","tests/smooth/verify-s3.mjs","D:\\a\\_temp/smooth-s3.json"],"startedAt":"2026-11-28T18:35:01.199Z","runs":1,"seed":null,"baseline":"1bd1b7b082c16d0eed4b6bd5159cc45859019401","environment":{"os":"Windows Server 2025 Datacenter","release":"10.0.26100","arch":"x64","node":"v24.22.3"},"sha256":{"index.html":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401","sw.js":"dfd100c733ac89b9149358262970c8ab6f68ceff23de83180b253c3c2d779f76","tests/smooth/verify-s3.mjs":"87ac7f0adced387697363db470cce493d6456a0301ae868e3ec39e80e6141631"},"fixtures":{"healthy":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"neon-empty-markers-stub":{"bytes":156,"sha256":"11e2ff0add51cd0cf4f21b39010925b11df3fe7c0d388906c0c56468a3a16b74"},"missing-site-data-between-markers":{"bytes":191,"sha256":"ee2fa9e8e7544a3264ba1b4f048645e89eab74427fd90b71cfe6d00355bed41c"},"invalid-json":{"bytes":175,"sha256":"a2b05c202460c7ff9c7827de2df6964a6dee3b9df28ef0da04cc04e1a0461890"},"wrong-briefing-date-type":{"bytes":170,"sha256":"1c093d2d421f563859063e2f75533d3343a1f8cdcac14f61b49d598334e7518e"},"wrong-papers-type":{"bytes":174,"sha256":"37819c5d931a352dfb018c179bf861bc383c027baf0ff08f3a8dcb2adf8ad3b1"},"empty-briefing-date":{"bytes":378086,"sha256":"9b94f2df61b84b0b3b7eeef19b79e5f6d7f3c22da01b4aef11bdbb3d69638de7"},"invalid-calendar-date":{"bytes":175,"sha256":"c64e053814dfff61c639cf10cac768f2bc6e0311f1e93a2236d24841e0feb73e"},"comment-wrapped-site-data-stub":{"bytes":184,"sha256":"438c6d30e0336bc1b430df5c5870890928f92258c78606cfdd989076ef75bb1e"},"valid-zero-papers":{"bytes":378096,"sha256":"2e31780aa5109fecbc02e83786dd738808106f471b88c1e435b130275681f5e5"}},"checks":[],"requests":[],"documents":[]}
+smooth-verify	Verify S3	2026-11-28T18:35:01.5625906Z BROWSER {"protocolVersion":"1.3","product":"Chrome/158.0.8127.89","revision":"@1de57fa19722fa6d6841d4f596c394d015580656","userAgent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","jsVersion":"15.8.62.31"}
+smooth-verify	Verify S3	2026-11-28T18:35:03.0725223Z PASS neon-empty-markers-stub {"before":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"first":{"case":"neon-empty-markers-stub","loaderId":"6CB2E655071D50F0784F99164601C83F","url":"http://127.0.0.1:61841/index.html","status":200,"fromServiceWorker":true,"source":"cache-storage"},"firstPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"},"status":"unavailable","after":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"expected":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"requests":[{"name":"neon-empty-markers-stub","url":"/index.html","method":"GET","status":200,"mime":"text/html; charset=utf-8","pragma":"no-cache","at":"2026-11-28T18:35:02.578Z","bytes":156,"sha256":"11e2ff0add51cd0cf4f21b39010925b11df3fe7c0d388906c0c56468a3a16b74","finished":true}],"next":{"case":"neon-empty-markers-stub","loaderId":"EDD9492013837EB4666C449BEE46FB7C","url":"http://127.0.0.1:61841/?sw=1","status":200,"fromServiceWorker":true,"source":"cache-storage"},"nextPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"}}
+smooth-verify	Verify S3	2026-11-28T18:35:03.7367993Z PASS missing-site-data-between-markers {"before":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"first":{"case":"missing-site-data-between-markers","loaderId":"4D02C9A9725DF134DB543BCC9E83F1E9","url":"http://127.0.0.1:61841/index.html","status":200,"fromServiceWorker":true,"source":"cache-storage"},"firstPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"},"status":"unavailable","after":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"expected":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"requests":[{"name":"missing-site-data-between-markers","url":"/index.html","method":"GET","status":200,"mime":"text/html; charset=utf-8","pragma":"no-cache","at":"2026-11-28T18:35:03.258Z","bytes":191,"sha256":"ee2fa9e8e7544a3264ba1b4f048645e89eab74427fd90b71cfe6d00355bed41c","finished":true}],"next":{"case":"missing-site-data-between-markers","loaderId":"D4647D02DF0BEAEE41A04671A04843EB","url":"http://127.0.0.1:61841/?sw=1","status":200,"fromServiceWorker":true,"source":"cache-storage"},"nextPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"}}
+smooth-verify	Verify S3	2026-11-28T18:35:04.4110771Z PASS invalid-json {"before":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"first":{"case":"invalid-json","loaderId":"8E54F5B0CE2AE5DE51F26280AD88501F","url":"http://127.0.0.1:61841/index.html","status":200,"fromServiceWorker":true,"source":"cache-storage"},"firstPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"},"status":"unavailable","after":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"expected":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"requests":[{"name":"invalid-json","url":"/index.html","method":"GET","status":200,"mime":"text/html; charset=utf-8","pragma":"no-cache","at":"2026-11-28T18:35:03.924Z","bytes":175,"sha256":"a2b05c202460c7ff9c7827de2df6964a6dee3b9df28ef0da04cc04e1a0461890","finished":true}],"next":{"case":"invalid-json","loaderId":"2BF58C6A3827C63E853FE5C242D0DD42","url":"http://127.0.0.1:61841/?sw=1","status":200,"fromServiceWorker":true,"source":"cache-storage"},"nextPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"}}
+smooth-verify	Verify S3	2026-11-28T18:35:05.0783724Z PASS wrong-briefing-date-type {"before":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"first":{"case":"wrong-briefing-date-type","loaderId":"307020564DD7B95347188A0513F0CBF7","url":"http://127.0.0.1:61841/index.html","status":200,"fromServiceWorker":true,"source":"cache-storage"},"firstPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"},"status":"unavailable","after":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"expected":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"requests":[{"name":"wrong-briefing-date-type","url":"/index.html","method":"GET","status":200,"mime":"text/html; charset=utf-8","pragma":"no-cache","at":"2026-11-28T18:35:04.594Z","bytes":170,"sha256":"1c093d2d421f563859063e2f75533d3343a1f8cdcac14f61b49d598334e7518e","finished":true}],"next":{"case":"wrong-briefing-date-type","loaderId":"89EF23CEEAAE5A4EE144FC8D0F10FCFF","url":"http://127.0.0.1:61841/?sw=1","status":200,"fromServiceWorker":true,"source":"cache-storage"},"nextPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"}}
+smooth-verify	Verify S3	2026-11-28T18:35:05.7471816Z PASS wrong-papers-type {"before":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"first":{"case":"wrong-papers-type","loaderId":"2F0A6517A3231E65B041DFE295CC4494","url":"http://127.0.0.1:61841/index.html","status":200,"fromServiceWorker":true,"source":"cache-storage"},"firstPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"},"status":"unavailable","after":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"expected":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"requests":[{"name":"wrong-papers-type","url":"/index.html","method":"GET","status":200,"mime":"text/html; charset=utf-8","pragma":"no-cache","at":"2026-11-28T18:35:05.271Z","bytes":174,"sha256":"37819c5d931a352dfb018c179bf861bc383c027baf0ff08f3a8dcb2adf8ad3b1","finished":true}],"next":{"case":"wrong-papers-type","loaderId":"52A028045DEEE408E5FD88441B96B98E","url":"http://127.0.0.1:61841/?sw=1","status":200,"fromServiceWorker":true,"source":"cache-storage"},"nextPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"}}
+smooth-verify	Verify S3	2026-11-28T18:35:06.4067288Z PASS empty-briefing-date {"before":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"first":{"case":"empty-briefing-date","loaderId":"FEA8EB51BD06EA3C5EF14928CF7F6C02","url":"http://127.0.0.1:61841/index.html","status":200,"fromServiceWorker":true,"source":"cache-storage"},"firstPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"},"status":"unavailable","after":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"expected":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"requests":[{"name":"empty-briefing-date","url":"/index.html","method":"GET","status":200,"mime":"text/html; charset=utf-8","pragma":"no-cache","at":"2026-11-28T18:35:05.931Z","bytes":378086,"sha256":"9b94f2df61b84b0b3b7eeef19b79e5f6d7f3c22da01b4aef11bdbb3d69638de7","finished":true}],"next":{"case":"empty-briefing-date","loaderId":"5A9DA786A4BEFF15EC2689EEBCB56971","url":"http://127.0.0.1:61841/?sw=1","status":200,"fromServiceWorker":true,"source":"cache-storage"},"nextPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"}}
+smooth-verify	Verify S3	2026-11-28T18:35:07.1438835Z PASS invalid-calendar-date {"before":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"first":{"case":"invalid-calendar-date","loaderId":"453C4B4F59AE8AB0D42D18E426BDBD68","url":"http://127.0.0.1:61841/index.html","status":200,"fromServiceWorker":true,"source":"cache-storage"},"firstPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"},"status":"unavailable","after":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"expected":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"requests":[{"name":"invalid-calendar-date","url":"/index.html","method":"GET","status":200,"mime":"text/html; charset=utf-8","pragma":"no-cache","at":"2026-11-28T18:35:06.586Z","bytes":175,"sha256":"c64e053814dfff61c639cf10cac768f2bc6e0311f1e93a2236d24841e0feb73e","finished":true}],"next":{"case":"invalid-calendar-date","loaderId":"FF48E75028921B97AF747DD288FEF1DF","url":"http://127.0.0.1:61841/?sw=1","status":200,"fromServiceWorker":true,"source":"cache-storage"},"nextPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"}}
+smooth-verify	Verify S3	2026-11-28T18:35:07.8194111Z PASS comment-wrapped-site-data-stub {"before":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"first":{"case":"comment-wrapped-site-data-stub","loaderId":"5E1F64B48118ABFA608D44D4AF324E3B","url":"http://127.0.0.1:61841/index.html","status":200,"fromServiceWorker":true,"source":"cache-storage"},"firstPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"},"status":"unavailable","after":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"expected":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"requests":[{"name":"comment-wrapped-site-data-stub","url":"/index.html","method":"GET","status":200,"mime":"text/html; charset=utf-8","pragma":"no-cache","at":"2026-11-28T18:35:07.332Z","bytes":184,"sha256":"438c6d30e0336bc1b430df5c5870890928f92258c78606cfdd989076ef75bb1e","finished":true}],"next":{"case":"comment-wrapped-site-data-stub","loaderId":"B0189437846D730A97506E05A648EB2A","url":"http://127.0.0.1:61841/?sw=1","status":200,"fromServiceWorker":true,"source":"cache-storage"},"nextPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 本地副本 · 暂未核实更新"}}
+smooth-verify	Verify S3	2026-11-28T18:35:08.4893844Z PASS valid-zero-papers {"before":{"bytes":564926,"sha256":"cf251d710282166127981b353bf7f044ce9a9dd0badcec8aa293c5734bb79401"},"first":{"case":"valid-zero-papers","loaderId":"03EB486414F045AB2A28FD96840370D5","url":"http://127.0.0.1:61841/index.html","status":200,"fromServiceWorker":true,"source":"cache-storage"},"firstPage":{"date":"2026-11-28","papers":43,"banner":"数据 2026-11-28 · 有新版，下次打开生效"},"status":"updated","after":{"bytes":378096,"sha256":"2e31780aa5109fecbc02e83786dd738808106f471b88c1e435b130275681f5e5"},"expected":{"bytes":378096,"sha256":"2e31780aa5109fecbc02e83786dd738808106f471b88c1e435b130275681f5e5"},"requests":[{"name":"valid-zero-papers","url":"/index.html","method":"GET","status":200,"mime":"text/html; charset=utf-8","pragma":"no-cache","at":"2026-11-28T18:35:08.021Z","bytes":378096,"sha256":"2e31780aa5109fecbc02e83786dd738808106f471b88c1e435b130275681f5e5","finished":true}],"next":{"case":"valid-zero-papers","loaderId":"9F8B35D1C349F04DA660D2BC7D566701","url":"http://127.0.0.1:61841/?sw=1","status":200,"fromServiceWorker":true,"source":"cache-storage"},"nextPage":{"date":"2026-11-28","papers":0,"banner":"数据 2026-11-28 · 本地副本 · 已核对，与服务器一致"}}
+smooth-verify	Verify S3	2026-11-28T18:35:11.4437946Z      cleanup | browser pid=9048 exitCode=0 signalCode=null | 带 profile 标记的进程：收尾前=无 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+smooth-verify	Verify S3	2026-11-28T18:35:11.4830410Z SUMMARY {"passed":9,"failed":0}
+smooth-verify	Prepare UX baseline from the first parent	﻿2026-11-28T18:35:11.6000471Z ##[group]Run node tests/smooth/prepare-ci-ux-baseline.mjs "$env:GITHUB_SHA" "$env:RUNNER_TEMP/smooth-ux-baseline.html"
+smooth-verify	Prepare UX baseline from the first parent	2026-11-28T18:35:11.6001510Z ^[[36;1mnode tests/smooth/prepare-ci-ux-baseline.mjs "$env:GITHUB_SHA" "$env:RUNNER_TEMP/smooth-ux-baseline.html"^[[0m
+smooth-verify	Prepare UX baseline from the first parent	2026-11-28T18:35:11.6055510Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+smooth-verify	Prepare UX baseline from the first parent	2026-11-28T18:35:11.6055803Z ##[endgroup]
+smooth-verify	Prepare UX baseline from the first parent	2026-11-28T18:35:12.0287319Z {"revision":"1bd1b7b082c16d0eed4b6bd5159cc45859019401","parent":"2826461b93d0ae7d099746e12544bfbaaf960f93","output":"D:\\a\\_temp/smooth-ux-baseline.html","briefingDate":"2026-11-28","paperCount":43,"parentDataSha256":"1b624d90aeaa7aee5684457c2781db377f2e4be0e3e8ed9fff96f3bee4c47653","releaseDataSha256":"1b624d90aeaa7aee5684457c2781db377f2e4be0e3e8ed9fff96f3bee4c47653","baselineSha256":"eda8ca33821851e22da05fcecc2894b27195b7fa12c61cea3783a610d3363451"}
+smooth-verify	Verify UX	﻿2026-11-28T18:35:12.1341535Z ##[group]Run $env:XREV_SCRATCH = Join-Path $env:RUNNER_TEMP 'smooth-ux'
+smooth-verify	Verify UX	2026-11-28T18:35:12.1342037Z ^[[36;1m$env:XREV_SCRATCH = Join-Path $env:RUNNER_TEMP 'smooth-ux'^[[0m
+smooth-verify	Verify UX	2026-11-28T18:35:12.1342538Z ^[[36;1mnode tests/ux/ux_probe.mjs --target index.html --base-html "$env:RUNNER_TEMP/smooth-ux-baseline.html" --label smooth-ci^[[0m
+smooth-verify	Verify UX	2026-11-28T18:35:12.1396878Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+smooth-verify	Verify UX	2026-11-28T18:35:12.1397165Z ##[endgroup]
+smooth-verify	Verify UX	2026-11-28T18:35:12.8764285Z ux probe | Chrome/158.0.8127.89 | page=/index.html（受测件 D:\a\trackeep-thoradar\trackeep-thoradar\index.html）| judge=true | label=smooth-ci
+smooth-verify	Verify UX	2026-11-28T18:35:14.5743240Z 页面概况：{"ready":"true","papers":43,"anchor":"2026-11-28","lang":"zh","site":"2026-11-28","degraded":25,"hasToggle":true}
+smooth-verify	Verify UX	2026-11-28T18:35:16.4324231Z   [A0 概览首屏（缺省）] {"view":"overview","filters":"隐","toggle":"筛选 · 时间窗 / 档位 / 专题 ▾","queue":"全见 6（≥90%可见 6）＋半截 1／共 43","topbar":58,"deck":620,"footer":"bottom=714 余 0px","scope":"388.5×388.5 台高388.5","盘盖住":"无","blipOut":0}
+smooth-verify	Verify UX	2026-11-28T18:35:16.7092024Z   [A1 概览点折叠钮①] {"view":"overview","filters":"block 268×260","toggle":"收起筛选 ▴","queue":"全见 2（≥90%可见 2）＋半截 1／共 43","topbar":58,"deck":620,"footer":"bottom=714 余 0px","scope":"388.5×388.5 台高388.5","盘盖住":"无","blipOut":0}
+smooth-verify	Verify UX	2026-11-28T18:35:16.9724774Z   [A2 概览点折叠钮②] {"view":"overview","filters":"隐","toggle":"筛选 · 时间窗 / 档位 / 专题 ▾","queue":"全见 6（≥90%可见 6）＋半截 1／共 43","topbar":58,"deck":620,"footer":"bottom=714 余 0px","scope":"388.5×388.5 台高388.5","盘盖住":"无","blipOut":0}
+smooth-verify	Verify UX	2026-11-28T18:35:17.2408742Z   [A3 概览点折叠钮③] {"view":"overview","filters":"block 268×260","toggle":"收起筛选 ▴","queue":"全见 2（≥90%可见 2）＋半截 1／共 43","topbar":58,"deck":620,"footer":"bottom=714 余 0px","scope":"388.5×388.5 台高388.5","盘盖住":"无","blipOut":0}
+smooth-verify	Verify UX	2026-11-28T18:35:17.6037653Z   [B1 切到阅读] {"view":"reading","filters":"隐","toggle":"筛选 · 时间窗 / 档位 / 专题 ▾","queue":"全见 2（≥90%可见 2）＋半截 2／共 13","topbar":58,"deck":620,"footer":"bottom=714 余 0px","scope":null,"盘盖住":null,"blipOut":0}
+smooth-verify	Verify UX	2026-11-28T18:35:17.8660467Z   [B2 阅读点折叠钮（展开）] {"view":"reading","filters":"grid 1002×97","toggle":"收起筛选 ▴","queue":"全见 2（≥90%可见 2）＋半截 2／共 13","topbar":58,"deck":620,"footer":"bottom=714 余 0px","scope":null,"盘盖住":null,"blipOut":0}
+smooth-verify	Verify UX	2026-11-28T18:35:18.1233673Z   [B3 阅读再点（收起）] {"view":"reading","filters":"隐","toggle":"筛选 · 时间窗 / 档位 / 专题 ▾","queue":"全见 2（≥90%可见 2）＋半截 2／共 13","topbar":58,"deck":620,"footer":"bottom=714 余 0px","scope":null,"盘盖住":null,"blipOut":0}
+smooth-verify	Verify UX	2026-11-28T18:35:18.3850385Z   [B4 阅读再点（展开）] {"view":"reading","filters":"grid 1002×97","toggle":"收起筛选 ▴","queue":"全见 2（≥90%可见 2）＋半截 2／共 13","topbar":58,"deck":620,"footer":"bottom=714 余 0px","scope":null,"盘盖住":null,"blipOut":0}
+smooth-verify	Verify UX	2026-11-28T18:35:18.6767333Z   [C1 阅读(展开)→切概览] {"view":"overview","filters":"block 268×260","toggle":"收起筛选 ▴","queue":"全见 2（≥90%可见 2）＋半截 1／共 43","topbar":58,"deck":620,"footer":"bottom=714 余 0px","scope":"388.5×388.5 台高388.5","盘盖住":"无","blipOut":0}
+smooth-verify	Verify UX	2026-11-28T18:35:18.9461580Z   [C2 概览→切回阅读] {"view":"reading","filters":"grid 1002×97","toggle":"收起筛选 ▴","queue":"全见 2（≥90%可见 2）＋半截 2／共 13","topbar":58,"deck":620,"footer":"bottom=714 余 0px","scope":null,"盘盖住":null,"blipOut":0}
+smooth-verify	Verify UX	2026-11-28T18:35:19.5828179Z   [D1 刷新后] {"view":"overview","filters":"隐","toggle":"筛选 · 时间窗 / 档位 / 专题 ▾","queue":"全见 6（≥90%可见 6）＋半截 1／共 43","topbar":58,"deck":620,"footer":"bottom=714 余 0px","scope":"388.5×388.5 台高388.5","盘盖住":"无","blipOut":0}
+smooth-verify	Verify UX	2026-11-28T18:35:19.5831066Z   标签—状态矩阵：A0[overview] 筛选区隐 钮「筛选 · 时间窗 / 档位 / 专题 ▾」 ｜ A1[overview] 筛选区显 钮「收起筛选 ▴」 ｜ A2[overview] 筛选区隐 钮「筛选 · 时间窗 / 档位 / 专题 ▾」 ｜ A3[overview] 筛选区显 钮「收起筛选 ▴」 ｜ B1[reading] 筛选区隐 钮「筛选 · 时间窗 / 档位 / 专题 ▾」 ｜ B2[reading] 筛选区显 钮「收起筛选 ▴」 ｜ B3[reading] 筛选区隐 钮「筛选 · 时间窗 / 档位 / 专题 ▾」 ｜ B4[reading] 筛选区显 钮「收起筛选 ▴」 ｜ C1[overview] 筛选区显 钮「收起筛选 ▴」 ｜ C2[reading] 筛选区显 钮「收起筛选 ▴」 ｜ D1[overview] 筛选区隐 钮「筛选 · 时间窗 / 档位 / 专题 ▾」
+smooth-verify	Verify UX	2026-11-28T18:35:19.5853737Z PASS F2a F2a 阅读视图默认筛选区收起成一行
+smooth-verify	Verify UX	2026-11-28T18:35:19.5854460Z      · 阅读进场：筛选区 display=none（高 0px）｜钮「筛选 · 时间窗 / 档位 / 专题 ▾」182.1×36px｜首屏全见阅读卡 2 张（另 2 张半截）
+smooth-verify	Verify UX	2026-11-28T18:35:19.5855021Z PASS F2b F2b 阅读视图点击展开、再点收起
+smooth-verify	Verify UX	2026-11-28T18:35:19.5860470Z      · 展开：1002×97px，列=230.5px 230.5px 230.5px 230.5px；首屏全见阅读卡 收起 2 张 → 展开 2 张
+smooth-verify	Verify UX	2026-11-28T18:35:19.5862479Z PASS F2c F2c 概览默认收起、点击展开后再收起，队列空间随动作增减
+smooth-verify	Verify UX	2026-11-28T18:35:19.5863559Z      · 1440×714 队列全见条目：展开 2（另 1 条半截）→ 收起 6（另 1 条半截）｜列表可视高 193px → 453px
+smooth-verify	Verify UX	2026-11-28T18:35:19.5864307Z PASS F2d F2d 双视图各自保留展开选择，切页不错位
+smooth-verify	Verify UX	2026-11-28T18:35:19.5864732Z PASS F2e F2e 刷新后回到双视图默认收起（不把临时展开态持久化）
+smooth-verify	Verify UX	2026-11-28T18:35:19.5865263Z      · 刷新后：概览、筛选区 display=none、钮「筛选 · 时间窗 / 档位 / 专题 ▾」、队列全见 6 条（首屏 6 条）
+smooth-verify	Verify UX	2026-11-28T18:35:19.5866048Z PASS F2f F2f 折叠钮标签与筛选区实际状态一致（钮写「收起筛选」当且仅当筛选区正开着）
+smooth-verify	Verify UX	2026-11-28T18:35:19.5866524Z PASS F2g F2g 折叠钮带无障碍状态标注
+smooth-verify	Verify UX	2026-11-28T18:35:19.5874246Z PASS F2h F2h 折叠流页面零运行期异常
+smooth-verify	Verify UX	2026-11-28T18:35:23.6439781Z   [验收档 1440×714] 顶栏 58｜主区 620｜页脚 bottom=714（视口下余 0px，完整）｜盘 388.5×388.5（台高 388.5）｜盘盖住：无｜出盘点 0/36｜队列全见 开2(+1半)/收6(+1半)｜阅读首屏卡 2(+2半) 筛选区高 0｜摘要顶 429 按钮顶 1816.8
+smooth-verify	Verify UX	2026-11-28T18:35:25.7592993Z   [主控截图档 1440×900] 顶栏 58｜主区 806｜页脚 bottom=900（视口下余 0px，完整）｜盘 420×420（台高 566.5）｜盘盖住：无｜出盘点 0/36｜队列全见 开4(+1半)/收8(+1半)｜阅读首屏卡 3(+1半) 筛选区高 0｜摘要顶 456.2 按钮顶 1926.4
+smooth-verify	Verify UX	2026-11-28T18:35:27.5054265Z   [常见笔记本 1366×768] 顶栏 58｜主区 674｜页脚 bottom=768（视口下余 0px，完整）｜盘 442.5×442.5（台高 442.5）｜盘盖住：无｜出盘点 0/36｜队列全见 开3(+1半)/收6(+1半)｜阅读首屏卡 2(+2半) 筛选区高 0｜摘要顶 429 按钮顶 1816.8
+smooth-verify	Verify UX	2026-11-28T18:35:29.2414083Z   [720p 1280×720] 顶栏 58｜主区 626｜页脚 bottom=720（视口下余 0px，完整）｜盘 398.3×398.3（台高 398.3）｜盘盖住：无｜出盘点 0/36｜队列全见 开2(+1半)/收6(+1半)｜阅读首屏卡 2(+2半) 筛选区高 0｜摘要顶 429 按钮顶 1816.8
+smooth-verify	Verify UX	2026-11-28T18:35:30.9882736Z   [1080p@125% 1536×864] 顶栏 58｜主区 770｜页脚 bottom=864（视口下余 0px，完整）｜盘 520×520（台高 538.5）｜盘盖住：无｜出盘点 0/36｜队列全见 开4(+1半)/收8(+1半)｜阅读首屏卡 3(+1半) 筛选区高 0｜摘要顶 429 按钮顶 1816.8
+smooth-verify	Verify UX	2026-11-28T18:35:32.7556265Z   [1080p 1920×1080] 顶栏 58｜主区 986｜页脚 bottom=1080（视口下余 0px，完整）｜盘 620×620（台高 754.5）｜盘盖住：无｜出盘点 0/36｜队列全见 开7(+1半)/收10(+1半)｜阅读首屏卡 4(+2半) 筛选区高 0｜摘要顶 415.6 按钮顶 1700.2
+smooth-verify	Verify UX	2026-11-28T18:35:34.5086011Z   [更矮 1440×660] 顶栏 58｜主区 566｜页脚 bottom=660（视口下余 0px，完整）｜盘 334.5×334.5（台高 334.5）｜盘盖住：无｜出盘点 0/36｜队列全见 开1(+1半)/收5(+1半)｜阅读首屏卡 2(+2半) 筛选区高 0｜摘要顶 429 按钮顶 1816.8
+smooth-verify	Verify UX	2026-11-28T18:35:36.2415569Z   [更矮 1440×600] 顶栏 58｜主区 506｜页脚 bottom=600（视口下余 0px，完整）｜盘 274.5×274.5（台高 274.5）｜盘盖住：无｜出盘点 0/36｜队列全见 开1(+1半)/收4(+1半)｜阅读首屏卡 2(+2半) 筛选区高 0｜摘要顶 429 按钮顶 1816.8
+smooth-verify	Verify UX	2026-11-28T18:35:37.0641869Z   [选扇区 1440×714] 扇区=1｜刊源行「刊源：全部 · 阵地：胸外科与胸部肿瘤 清除」｜清除钮 disabled=false 盒 34×20@y562｜取样点被盘盖住 0%（盖住它的元素：）｜盘盖住：无
+smooth-verify	Verify UX	2026-11-28T18:35:38.2799077Z   [选扇区 1440×900] 扇区=1｜刊源行「刊源：全部 · 阵地：胸外科与胸部肿瘤 清除」｜清除钮 disabled=false 盒 34×20@y744｜取样点被盘盖住 0%（盖住它的元素：）｜盘盖住：无
+smooth-verify	Verify UX	2026-11-28T18:35:38.6536950Z PASS F3a F3a 视口高约 714px：页脚（快捷键与备案链接）完整可见
+smooth-verify	Verify UX	2026-11-28T18:35:38.6539303Z      · 1440×714：顶栏 58px＋主区 620px＋页脚 36px＝bottom 714，视口下余 0px｜页脚「/ 检索 ← → 切换 ESC 清除 粤ICP备2026184706号-1…」｜body overflow=auto
+smooth-verify	Verify UX	2026-11-28T18:35:38.6540251Z PASS F3b F3b 视口高约 714px：雷达盘不截断下方控件（#jcat-folds 等）
+smooth-verify	Verify UX	2026-11-28T18:35:38.6541839Z      · 1440×714 盘 388.5×388.5｜舞台高 388.5px（盘 380px 居中，舞台比盘矮就上下溢出）｜头 91.5px 脚 113px（阵地折叠钮 1 个）｜各控件被盖比例：toolbar 0%、clear 0%、selection 0%、jcatLegend 0%、jlSummary 0%、design 0%、scheme 0%、progress 0%｜阵地折叠钮 0%｜出盘点 0 个
+smooth-verify	Verify UX	2026-11-28T18:35:38.6542744Z PASS F3b2 F3b2 视口高约 714px：选了扇区后「清除」钮点得到（没被雷达盘盖住）
+smooth-verify	Verify UX	2026-11-28T18:35:38.6543795Z      · 1440×714：刊源行「刊源：全部 · 阵地：胸外科与胸部肿瘤 清除」清除钮盒 34×20@y562 被盖 0%｜真鼠标清除=true｜1440×900：刊源行「刊源：全部 · 阵地：胸外科与胸部肿瘤 清除」清除钮盒 34×20@y744 被盖 0%｜真鼠标清除=true
+smooth-verify	Verify UX	2026-11-28T18:35:38.6545278Z PASS F3c F3c 720px 及以上各档视口：页脚可见、盘不盖控件
+smooth-verify	Verify UX	2026-11-28T18:35:38.6548544Z      · 1440×714：顶栏 58·主区 620px·页脚余 0px·盘 388.5×388.5·台高 388.5px·盖 无·队列 开2/收6｜1440×900：顶栏 58·主区 806px·页脚余 0px·盘 420×420·台高 566.5px·盖 无·队列 开4/收8｜1366×768：顶栏 58·主区 674px·页脚余 0px·盘 442.5×442.5·台高 442.5px·盖 无·队列 开3/收6｜1280×720：顶栏 58·主区 626px·页脚余 0px·盘 398.3×398.3·台高 398.3px·盖 无·队列 开2/收6｜1536×864：顶栏 58·主区 770px·页脚余 0px·盘 520×520·台高 538.5px·盖 无·队列 开4/收8｜1920×1080：顶栏 58·主区 986px·页脚余 0px·盘 620×620·台高 754.5px·盖 无·队列 开7/收10
+smooth-verify	Verify UX	2026-11-28T18:35:38.6562562Z PASS F3d F3d 页脚下方不留空带（主区高度按实际顶栏高扣减）
+smooth-verify	Verify UX	2026-11-28T18:35:38.6564638Z      · 页脚下空带：1440×714＝0px、1440×900＝0px、1366×768＝0px、1280×720＝0px、1536×864＝0px、1920×1080＝0px、1440×660＝0px、1440×600＝0px
+smooth-verify	Verify UX	2026-11-28T18:35:38.6566860Z PASS F3e F3e 多档视口流页面零运行期异常
+smooth-verify	Verify UX	2026-11-28T18:35:40.8075060Z   [阅读·紧凑] 字号 {"cardTitle":"14px","cardTitleEn":"11px","cardFinding":"12px","cardFindingLabel":"8px","cardMeta":"9px","cardExtra":"11px","cardDomain":"10px","queueSmall":null,"detailExcerpt":"12px","detailTitle":"16px","detailJournalName":"11px","detailJournalMeta":"9px","badge":"9px","metaCellB":"10px","metaCellSmall":"8.5px","paused":"11px","deepStrong":"11px","deepBtn":"10px","actionBtn":"10px","excerptLabelB":"11px","excerptLabelSpan":"8px","honesty":null,"footer":"9px","toggle":"12px","tierChip":"10px","quickBtn":"9.5px","filterLabel":"10px","jlSummary":"11px","foldChip":"8px","designLegend":"9.5px","scopeLabel":"9px","toolbar":"9px","topbarName":"24px","viewBtn":"12.5px","scoreBox":"28px"}｜详情块序 detail-top > detail-journal > score-track > detail-title > badges > interpretation > detail-actions > meta-fold > detail-nav｜摘要首屏=true 按钮首屏=false
+smooth-verify	Verify UX	2026-11-28T18:35:41.2665723Z   [阅读·沉浸] 字号 {"cardTitle":"21px","cardTitleEn":"12px","cardFinding":"14px","cardFindingLabel":"8px","cardMeta":"9px","cardExtra":"11px","cardDomain":"10px","queueSmall":null,"detailExcerpt":"12px","detailTitle":"16px","detailJournalName":"11px","detailJournalMeta":"9px","badge":"9px","metaCellB":"10px","metaCellSmall":"8.5px","paused":"11px","deepStrong":"11px","deepBtn":"10px","actionBtn":"10px","excerptLabelB":"11px","excerptLabelSpan":"8px","honesty":null,"footer":"9px","toggle":"12px","tierChip":"10px","quickBtn":"9.5px","filterLabel":"10px","jlSummary":"11px","foldChip":"8px","designLegend":"9.5px","scopeLabel":"9px","toolbar":"9px","topbarName":"24px","viewBtn":"12.5px","scoreBox":"28px"}｜详情块序 detail-top > detail-journal > score-track > detail-title > badges > interpretation > detail-actions > meta-fold > detail-nav｜摘要首屏=true 按钮首屏=false
+smooth-verify	Verify UX	2026-11-28T18:35:42.0516225Z   [概览] 字号 {"cardTitle":"12px","cardTitleEn":null,"cardFinding":null,"cardFindingLabel":null,"cardMeta":null,"cardExtra":null,"cardDomain":null,"queueSmall":"9px","detailExcerpt":"12px","detailTitle":"16px","detailJournalName":"11px","detailJournalMeta":"9px","badge":"9px","metaCellB":"10px","metaCellSmall":"8.5px","paused":"11px","deepStrong":"11px","deepBtn":"10px","actionBtn":"10px","excerptLabelB":"11px","excerptLabelSpan":"8px","honesty":null,"footer":"9px","toggle":"12px","tierChip":"10px","quickBtn":"9.5px","filterLabel":"10px","jlSummary":"11px","foldChip":"8px","designLegend":"9.5px","scopeLabel":"9px","toolbar":"9px","topbarName":"24px","viewBtn":"12.5px","scoreBox":"28px"}｜详情块序 detail-top > detail-journal > score-track > detail-title > badges > interpretation > detail-actions > meta-fold > detail-nav｜摘要首屏=true 按钮首屏=false
+smooth-verify	Verify UX	2026-11-28T18:35:42.0521526Z PASS F4a F4a 摘要正文字号未缩（详情卡摘要 12px）
+smooth-verify	Verify UX	2026-11-28T18:35:42.0522831Z      · 详情卡摘要 .excerpt＝12px／行高 20.64px（父提交 12px／20.64px）｜摘要小标 11px｜作者结论/生成解读块 null｜操作钮 10px｜详情标题 16px（父提交 19px）
+smooth-verify	Verify UX	2026-11-28T18:35:42.0524534Z PASS F4b F4b 阅读卡「一句话结论」字号未缩
+smooth-verify	Verify UX	2026-11-28T18:35:42.0525789Z      · 一句话结论：紧凑 12px／沉浸 14px；附加块 11px；英文副标 紧凑 11px／沉浸 12px
+smooth-verify	Verify UX	2026-11-28T18:35:42.0529383Z PASS F4c F4c 阅读卡标题：紧凑档降号，沉浸档大标题不被压
+smooth-verify	Verify UX	2026-11-28T18:35:42.0529909Z      · 阅读卡标题：紧凑 14px（父提交 16px）、沉浸 21px（父提交 21px）｜沉浸档结论正文 14px
+smooth-verify	Verify UX	2026-11-28T18:35:42.0532498Z PASS F4d F4d 详情卡摘要提前到首屏（1440×714），块序＝摘要→按钮→元数据折叠
+smooth-verify	Verify UX	2026-11-28T18:35:42.0538530Z      · 1440×714 详情块序：detail-top > detail-journal > score-track > detail-title > badges > interpretation > detail-actions > meta-fold > detail-nav｜摘要顶 429px、首屏内可见 237px｜原文/题录按钮顶 1816.8px（首屏外：排在整段摘要之后）｜刊源行「Lancet Respir Med · 2026-Nov-26 · A 档 · IF 34.7 · JCR Q1 · 1区」
+smooth-verify	Verify UX	2026-11-28T18:35:42.0540366Z PASS F4e F4e 字号流页面零运行期异常
+smooth-verify	Verify UX	2026-11-28T18:35:45.0024853Z   [详情] 元数据折叠 open=false 格 11（可见 0）→点开 open=true 可见 11｜刊源图例 open=false 胶囊 27→点开 open=true 图例高 89｜漏斗 display=none｜说明书 display=none｜混排开关 title 有
+smooth-verify	Verify UX	2026-11-28T18:35:45.0026789Z   [详情·解读暂停篇 43098161 clicked=true] 暂停块「解读暂停」 title="当前仅展示题录与原始摘要，不展示生成解读。"｜深评块「深评 · 默认关闭 深评 · 用我的 AI Key 解读本篇」 title 有(45字)｜深评钮 true 可点=true｜刊源图例展开时盘盖住：无
+smooth-verify	Verify UX	2026-11-28T18:35:45.0031342Z PASS F5a F5a 元数据折叠：缺省收起、点开见 11 格、内容没丢
+smooth-verify	Verify UX	2026-11-28T18:35:45.0032478Z      · 缺省 open=false（342×32px，标题「更多元数据（PMID／出版状态／预警／雷达日期／卷期／阵地／口径）」）→ 点开可见 11/11 格
+smooth-verify	Verify UX	2026-11-28T18:35:45.0034402Z PASS F5b F5b 刊源图例折叠：缺省收起、点开见胶囊
+smooth-verify	Verify UX	2026-11-28T18:35:45.0035806Z      · 缺省 open=false（696×15px，标题「按刊源筛选（点击展开）」）胶囊 27 个｜点开 图例高 89px、台高 290.5px｜图例展开时（1440×714）盘盖住：无
+smooth-verify	Verify UX	2026-11-28T18:35:45.0038313Z PASS F5c F5c 管线漏斗撤下、说明书墙收起（开关留 title）
+smooth-verify	Verify UX	2026-11-28T18:35:45.0040340Z      · #funnel display=none（文字仍在 DOM：「649初抓355刊源匹配43简报入库1规则精选」）｜.ai-help[data-i18n=poolup.hint] display=none｜混排开关 title「只混排已缓存的池外题录；不自动拉取，不写官方数据」
+smooth-verify	Verify UX	2026-11-28T18:35:45.0047379Z PASS F5d F5d 双提示框改轻行后要点还在
+smooth-verify	Verify UX	2026-11-28T18:35:45.0048060Z      · 解读暂停块可见文字「解读暂停」·title「当前仅展示题录与原始摘要，不展示生成解读。」｜深评块可见文字「深评 · 默认关闭 深评 · 用我的 AI Key 解读本篇」·title 有
+smooth-verify	Verify UX	2026-11-28T18:35:45.0048804Z PASS F5e F5e 折叠流页面零运行期异常
+smooth-verify	Verify UX	2026-11-28T18:35:47.6592591Z   [英文态 lang=en 文档标题「Thoradar · Thoracic Literature Radar」] 折叠钮「Filters · window / tiers / topics ▾」｜刊源图例折叠标题「Filter by journal (click to expand)」｜元数据折叠标题「More metadata (PMID / publication status / watchlist / radar date / volume & issue / sector / scheme)」｜对照·旧有 合集钮「◈ Collections」
+smooth-verify	Verify UX	2026-11-28T18:35:47.6593680Z   [英文态·界面骨架残留中国字 3 条] aria-label:切换深色模式 ｜ 文:· IF 34.7 · JCR Q1 · 1区 ｜ 文:中
+smooth-verify	Verify UX	2026-11-28T18:35:47.6597262Z PASS F6a F6a 英文态下本单新增的界面文案跟着切语言
+smooth-verify	Verify UX	2026-11-28T18:35:47.6598574Z      · 切英文后（文档标题已是「Thoradar · Thoracic Literature Radar」）：折叠钮「Filters · window / tiers / topics ▾」｜刊源图例折叠标题「Filter by journal (click to expand)」｜元数据折叠标题「More metadata (PMID / publication status / watchlist / radar date / volume & issue / sector / scheme)」
+smooth-verify	Verify UX	2026-11-28T18:35:47.6599936Z PASS F6b F6b 语言流页面零运行期异常
+smooth-verify	Verify UX	2026-11-28T18:35:54.1978181Z   [390 概览缺省] {"视口宽":390,"文档宽":390,"右溢出":0,"filters":{"display":"none","w":0,"h":0,"cols":"none"},"面板宽":370,"toggle":"筛选 · 时间窗 / 档位 / 专题 ▾","cards":7}
+smooth-verify	Verify UX	2026-11-28T18:35:54.1979471Z   [390 概览点钮后] {"视口宽":390,"文档宽":390,"右溢出":0,"filters":{"display":"block","w":368,"h":267.5,"cols":"none"},"面板宽":370,"toggle":"收起筛选 ▴","cards":7}
+smooth-verify	Verify UX	2026-11-28T18:35:54.1980356Z   [390 阅读缺省] {"视口宽":390,"文档宽":390,"右溢出":0,"filters":{"display":"none","w":0,"h":0,"cols":"minmax(230px, 0.9fr) minmax(280px, 1.3fr) minmax(230px, 1fr)"},"面板宽":370,"toggle":"筛选 · 时间窗 / 档位 / 专题 ▾","cards":13}
+smooth-verify	Verify UX	2026-11-28T18:35:54.1981747Z   [390 阅读展开筛选] {"视口宽":390,"文档宽":390,"右溢出":0,"filters":{"display":"block","w":368,"h":268.5,"cols":"minmax(230px, 0.9fr) minmax(280px, 1.3fr) minmax(230px, 1fr)"},"面板宽":370,"toggle":"收起筛选 ▴","cards":13}｜筛选区各列位置（x+宽）：quick-group:23+344、pool-mix-control:23+344、tier-block:23+344、window-control:23+344
+smooth-verify	Verify UX	2026-11-28T18:35:54.1982882Z   [深色 html.dark=true] 390 阅读深色 文档宽 390｜390 概览深色 文档宽 390 页脚「粤ICP备2026184706号-1」｜1440×714 概览深色 页脚余 0px 盘盖住 无 文档宽 1440｜阅读深色 首屏卡 2
+smooth-verify	Verify UX	2026-11-28T18:35:54.1985471Z PASS F7a F7a 390 窄屏：阅读缺省收起、无横向溢出且顶栏不压主区
+smooth-verify	Verify UX	2026-11-28T18:35:54.1986153Z      · 390×844 阅读：筛选区 display=none，钮「筛选 · 时间窗 / 档位 / 专题 ▾」，视口宽 390／文档宽 390，首屏全见卡 13 张｜顶栏高 169.5、搜索框底 157.5、队列顶 179.5
+smooth-verify	Verify UX	2026-11-28T18:35:54.1986804Z PASS F7b F7b 390 窄屏：阅读点开筛选后不横向溢出、三块都落在面板内
+smooth-verify	Verify UX	2026-11-28T18:35:54.1988043Z      · 展开后：筛选区 display=block 宽 368px 高 268.5px 列=minmax(230px, 0.9fr) minmax(280px, 1.3fr) minmax(230px, 1fr)｜面板宽 370px｜视口宽 390／文档宽 390（设备宽 390）｜各列 quick-group:23+344、pool-mix-control:23+344、tier-block:23+344、window-control:23+344
+smooth-verify	Verify UX	2026-11-28T18:35:54.1989853Z PASS F7c F7c 390 窄屏：概览不横向溢出且顶栏不压主区
+smooth-verify	Verify UX	2026-11-28T18:35:54.1990273Z PASS F7d F7d 深色模式可切换、文档不横溢、页脚可见（1440×714）
+smooth-verify	Verify UX	2026-11-28T18:35:54.1990969Z      · 深色 html.dark=true；1440×714 概览深色 文档宽 1440、页脚 bottom 714（视口下余 0px）、盘盖住 无、队列全见 2 条；390 阅读深色 文档宽 390
+smooth-verify	Verify UX	2026-11-28T18:35:54.1991552Z PASS F7e F7e 窄屏/深色流页面零运行期异常
+smooth-verify	Verify UX	2026-11-28T18:35:58.0306285Z   [雷达点径] 桌面 {"n":36,"min":6,"max":8,"centerOwn":36,"lowMismatch":0,"lowFadeBad":0,"zeroLabels":0,"reviewN":4,"reviewShapeBad":0}｜390 {"n":36,"min":4.5,"max":6,"centerOwn":36,"lowMismatch":0,"lowFadeBad":0,"zeroLabels":0,"reviewN":4,"reviewShapeBad":0}｜透明区点击=true｜键盘 Enter=true
+smooth-verify	Verify UX	2026-11-28T18:35:58.0309855Z PASS F10a F10a 桌面点径 5–9px，0 篇不占标签，低分淡化且研究设计形状保留
+smooth-verify	Verify UX	2026-11-28T18:35:58.0310338Z PASS F10b F10b 手机点径为桌面 75%，且每个点中心都命中自己
+smooth-verify	Verify UX	2026-11-28T18:35:58.0310936Z PASS F10c F10c 小点仍有可用热区，且键盘 Enter 可选中
+smooth-verify	Verify UX	2026-11-28T18:35:58.0311219Z PASS F10d F10d 雷达点径流页面零运行期异常
+smooth-verify	Verify UX	2026-11-28T18:36:02.9270074Z   [整体比例] 桌面 {"view":"overview","queue":280,"scope":420,"scopeBottom":661.75,"footTop":735,"tabH":36,"overflow":0,"n":36,"centerOwn":36,"grid":"280px 742px 350px"}｜窄桌面 {"view":"overview","queue":240,"scope":407,"scopeBottom":574.875,"footTop":582,"tabH":36,"overflow":0,"n":36,"centerOwn":36,"grid":"240px 423px 315px"}｜手机 {"view":"overview","queue":370,"scope":370,"scopeBottom":643.765625,"footTop":643.765625,"tabH":36,"overflow":0,"n":36,"centerOwn":36,"grid":"370px"}
+smooth-verify	Verify UX	2026-11-28T18:36:02.9273379Z PASS F11a F11a 桌面左栏 280px、雷达上限 420px、主 TAB 高 36px
+smooth-verify	Verify UX	2026-11-28T18:36:02.9273934Z PASS F11b F11b 901–1180px 左栏 240px，雷达超过旧 380px 上限且不压下部
+smooth-verify	Verify UX	2026-11-28T18:36:02.9274738Z PASS F11c F11c 手机单栏与盘宽不被桌面规则改变，TAB 高 36px 且不横溢
+smooth-verify	Verify UX	2026-11-28T18:36:02.9275117Z PASS F11d F11d 三种视口比例流页面零运行期异常
+smooth-verify	Verify UX	2026-11-28T18:36:06.0727484Z   [阅读可达性] 首屏条目 12/43，按钮「显示其余 31 篇」→ 展开 43/43｜第 13 篇 pmid_43098313 点击后 selected=pmid_43098313
+smooth-verify	Verify UX	2026-11-28T18:36:06.0728273Z PASS F9a F9a 阅读默认仍为前 12 篇，且有明确入口显示其余
+smooth-verify	Verify UX	2026-11-28T18:36:06.0728924Z PASS F9b F9b 真鼠标点「显示其余」后所有在筛文献可达
+smooth-verify	Verify UX	2026-11-28T18:36:06.0729444Z PASS F9c F9c 阅读展开流页面零运行期异常
+smooth-verify	Verify UX	2026-11-28T18:36:17.2400138Z   [官方面逐键差分·19 键×3 视图] 归一认可措辞后不一致：（无）｜仅认可的措辞差异：overview.detail（基线 4584 字／被审 4584 字，首差 @4466）；overview.dlegend（基线 287 字／被审 289 字，首差 @264）；overview.scan（基线 44 字／被审 43 字，首差 @13）；reading.detail（基线 4584 字／被审 4584 字，首差 @4466）；reading.dlegend（基线 287 字／被审 289 字，首差 @264）；reading.scan（基线 44 字／被审 43 字，首差 @13）；personal.detail（基线 4584 字／被审 4584 字，首差 @4466）；personal.dlegend（基线 287 字／被审 289 字，首差 @264）；personal.scan（基线 44 字／被审 43 字，首差 @13）
+smooth-verify	Verify UX	2026-11-28T18:36:17.2402115Z   [详情卡各块内容（不管先后/折叠包裹/刊源行 IF 尾巴）] 归一认可措辞后逐字一致｜仅认可的措辞差异：blocksOv
+smooth-verify	Verify UX	2026-11-28T18:36:17.2403438Z   [状态面 8 幕（概览/阅读/个性化/点快筛/快筛复原/点扇区/点档位/拉时间窗）] 逐字一致｜动作自检（该幕较上一幕有变＝动作生效；基线／被审）：点快筛 true／true，点扇区 true／true，点档位 true／true，拉时间窗 true／true｜快筛「RCT」／「RCT」 扇区=1／1 清除钮可点 true／true 档位钮 5／5 个
+smooth-verify	Verify UX	2026-11-28T18:36:17.2404937Z   [状态样例·被审件·时间窗幕后 160 字] …cheme"],"tierBtns":["S · 1","A · 21*","B · 40*","C · 95*","D · 99*"],"queueIds":[],"journalSel":"刊源：全部 · 阵地：胸外科与胸部肿瘤 · 合集：probe collection","quickActive":"all"}
+smooth-verify	Verify UX	2026-11-28T18:36:17.2406177Z PASS F8a F8a 官方面逐键差分：认可措辞精确归一后，数据承载面（队列/盘点/扇区/标签/图例/折叠/计数/合集/阵地/主题/AI 设置）与父提交逐字一致
+smooth-verify	Verify UX	2026-11-28T18:36:17.2409104Z      · 19 键×3 视图＝57 格，归一后不一致 0 格：无；仅认可措辞差异 9 格：overview.detail（基线 4584 字／被审 4584 字，首差 @4466）；overview.dlegend（基线 287 字／被审 289 字，首差 @264）；overview.scan（基线 44 字／被审 43 字，首差 @13）；reading.detail（基线 4584 字／被审 4584 字，首差 @4466）；reading.dlegend（基线 287 字／被审 289 字，首差 @264）；reading.scan（基线 44 字／被审 43 字，首差 @13）；personal.detail（基线 4584 字／被审 4584 字，首差 @4466）；personal.dlegend（基线 287 字／被审 289 字，首差 @264）；personal.scan（基线 44 字／被审 43 字，首差 @13）
+smooth-verify	Verify UX	2026-11-28T18:36:17.2411366Z PASS F8b F8b 状态面差分：选中项/筛选结果/档位钮/时间窗/队列序 在 8 幕里与父提交逐字一致，且各动作在两边都真改了状态
+smooth-verify	Verify UX	2026-11-28T18:36:17.2412497Z      · 8 幕状态串逐字一致（幕长 Ov 455／Rd 455／Pn 455／Quick 410／QuickAll 455／Sec 424／Tier 419／Win 426 字）；动作自检 点快筛 true／true、点扇区 true／true、点档位 true／true、拉时间窗 true／true（基线／被审）
+smooth-verify	Verify UX	2026-11-28T18:36:17.2413542Z PASS F8c F8c 详情卡各块内容：认可措辞精确归一后，各块与父提交逐字一致
+smooth-verify	Verify UX	2026-11-28T18:36:17.2413993Z      · 仅认可的措辞差异：blocksOv
+smooth-verify	Verify UX	2026-11-28T18:36:17.2414520Z PASS F8d F8d 差分流页面零运行期异常（两棵树）
+smooth-verify	Verify UX	2026-11-28T18:36:17.2414811Z 
+smooth-verify	Verify UX	2026-11-28T18:36:17.2419739Z ==== UX PROBE [smooth-ci] SUMMARY 46 PASS / 0 FAIL：F2a ✓  F2b ✓  F2c ✓  F2d ✓  F2e ✓  F2f ✓  F2g ✓  F2h ✓  F3a ✓  F3b ✓  F3b2 ✓  F3c ✓  F3d ✓  F3e ✓  F4a ✓  F4b ✓  F4c ✓  F4d ✓  F4e ✓  F5a ✓  F5b ✓  F5c ✓  F5d ✓  F5e ✓  F6a ✓  F6b ✓  F7a ✓  F7b ✓  F7c ✓  F7d ✓  F7e ✓  F10a ✓  F10b ✓  F10c ✓  F10d ✓  F11a ✓  F11b ✓  F11c ✓  F11d ✓  F9a ✓  F9b ✓  F9c ✓  F8a ✓  F8b ✓  F8c ✓  F8d ✓ ====
+smooth-verify	Verify UX	2026-11-28T18:36:20.1273974Z      cleanup | browser pid=5212 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=5212,1524,6188,7592,4308,5780,1736,8980 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+smooth-verify	Verify UX	2026-11-28T18:36:20.1442073Z      cleanup | 临时目录 D:\a\_temp\smooth-ux\ux-harness-smooth-ci 已清
+smooth-verify	Post Run actions/setup-node@v4	﻿2026-11-28T18:36:43.3637912Z Post job cleanup.
+smooth-verify	Post Run actions/setup-node@v4	2026-11-28T18:36:43.4814271Z (node:8736) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+smooth-verify	Post Run actions/setup-node@v4	2026-11-28T18:36:43.4815335Z (Use `node --trace-deprecation ...` to show where the warning was created)
+smooth-verify	Post Checkout release revision with history	﻿2026-11-28T18:36:43.5085362Z Post job cleanup.
+smooth-verify	Post Checkout release revision with history	2026-11-28T18:36:43.6409562Z [command]"C:\Program Files\Git\bin\git.exe" version
+smooth-verify	Post Checkout release revision with history	2026-11-28T18:36:43.6699283Z git version 2.56.1.windows.1
+smooth-verify	Post Checkout release revision with history	2026-11-28T18:36:43.6760270Z Temporarily overriding HOME='D:\a\_temp\2f3af14d-7025-42c3-8ae9-da155e27f237' before making global git config changes
+smooth-verify	Post Checkout release revision with history	2026-11-28T18:36:43.6761057Z Adding repository directory to the temporary git global config as a safe directory
+smooth-verify	Post Checkout release revision with history	2026-11-28T18:36:43.6769339Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\trackeep-thoradar\trackeep-thoradar
+smooth-verify	Post Checkout release revision with history	2026-11-28T18:36:43.7087762Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+smooth-verify	Post Checkout release revision with history	2026-11-28T18:36:43.7391244Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+smooth-verify	Post Checkout release revision with history	2026-11-28T18:36:44.2262646Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+smooth-verify	Post Checkout release revision with history	2026-11-28T18:36:44.2556975Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+smooth-verify	Post Checkout release revision with history	2026-11-28T18:36:44.6989209Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+smooth-verify	Post Checkout release revision with history	2026-11-28T18:36:44.7287104Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+smooth-verify	Complete job	﻿2026-11-28T18:36:45.1900167Z Cleaning up orphan processes
+smooth-verify	Complete job	2026-11-28T18:36:45.2141950Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+deploy-oss	Set up job	﻿2026-11-28T18:36:48.3041755Z Current runner version: '2.338.2'
+deploy-oss	Set up job	2026-11-28T18:36:48.3084114Z ##[group]Runner Image Provisioner
+deploy-oss	Set up job	2026-11-28T18:36:48.3084869Z Hosted Compute Agent
+deploy-oss	Set up job	2026-11-28T18:36:48.3085415Z Version: 20261111.635
+deploy-oss	Set up job	2026-11-28T18:36:48.3085981Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+deploy-oss	Set up job	2026-11-28T18:36:48.3086587Z Build Date: 2026-11-11T01:49:01Z
+deploy-oss	Set up job	2026-11-28T18:36:48.3087214Z Worker ID: {cf49ae61-c0cf-474e-8ec1-7e80250deb74}
+deploy-oss	Set up job	2026-11-28T18:36:48.3087855Z Region: eastus2
+deploy-oss	Set up job	2026-11-28T18:36:48.3088364Z Cloud: Azure
+deploy-oss	Set up job	2026-11-28T18:36:48.3088861Z ##[endgroup]
+deploy-oss	Set up job	2026-11-28T18:36:48.3089932Z ##[group]Operating System
+deploy-oss	Set up job	2026-11-28T18:36:48.3090563Z Ubuntu
+deploy-oss	Set up job	2026-11-28T18:36:48.3091014Z 26.04.1
+deploy-oss	Set up job	2026-11-28T18:36:48.3091488Z LTS
+deploy-oss	Set up job	2026-11-28T18:36:48.3091963Z ##[endgroup]
+deploy-oss	Set up job	2026-11-28T18:36:48.3092658Z ##[group]Runner Image
+deploy-oss	Set up job	2026-11-28T18:36:48.3093271Z Image: ubuntu-26.04
+deploy-oss	Set up job	2026-11-28T18:36:48.3093760Z Version: 20261122.9.1
+deploy-oss	Set up job	2026-11-28T18:36:48.3094704Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+deploy-oss	Set up job	2026-11-28T18:36:48.3096109Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+deploy-oss	Set up job	2026-11-28T18:36:48.3096886Z ##[endgroup]
+deploy-oss	Set up job	2026-11-28T18:36:48.3098105Z ##[group]GITHUB_TOKEN Permissions
+deploy-oss	Set up job	2026-11-28T18:36:48.3099905Z Contents: read
+deploy-oss	Set up job	2026-11-28T18:36:48.3100406Z Metadata: read
+deploy-oss	Set up job	2026-11-28T18:36:48.3100961Z ##[endgroup]
+deploy-oss	Set up job	2026-11-28T18:36:48.3103282Z Secret source: Actions
+deploy-oss	Set up job	2026-11-28T18:36:48.3104189Z Cache mode: write
+deploy-oss	Set up job	2026-11-28T18:36:48.3105001Z Prepare workflow directory
+deploy-oss	Set up job	2026-11-28T18:36:48.3376565Z Prepare all required actions
+deploy-oss	Set up job	2026-11-28T18:36:48.3415950Z Getting action download info
+deploy-oss	Set up job	2026-11-28T18:36:48.4997534Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+deploy-oss	Set up job	2026-11-28T18:36:48.6771806Z Complete job name: deploy-oss
+deploy-oss	Checkout repository	﻿2026-11-28T18:36:48.7556773Z ##[group]Run actions/checkout@v4
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7557781Z with:
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7558350Z   ref: 1bd1b7b082c16d0eed4b6bd5159cc45859019401
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7559104Z   persist-credentials: false
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7559891Z   repository: yudongz834-stack/trackeep-thoradar
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7563960Z   token: ***
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7564352Z   ssh-strict: true
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7564729Z   ssh-user: git
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7565088Z   clean: true
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7565477Z   sparse-checkout-cone-mode: true
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7565916Z   fetch-depth: 1
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7566287Z   fetch-tags: false
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7566665Z   show-progress: true
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7567033Z   lfs: false
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7567478Z   submodules: false
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7567871Z   set-safe-directory: true
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7568303Z   allow-unsafe-pr-checkout: false
+deploy-oss	Checkout repository	2026-11-28T18:36:48.7569065Z ##[endgroup]
+deploy-oss	Checkout repository	2026-11-28T18:36:48.9906216Z Syncing repository: yudongz834-stack/trackeep-thoradar
+deploy-oss	Checkout repository	2026-11-28T18:36:48.9908448Z ##[group]Getting Git version info
+deploy-oss	Checkout repository	2026-11-28T18:36:48.9909620Z Working directory is '/home/runner/work/trackeep-thoradar/trackeep-thoradar'
+deploy-oss	Checkout repository	2026-11-28T18:36:48.9911328Z [command]/usr/bin/git version
+deploy-oss	Checkout repository	2026-11-28T18:36:48.9912113Z git version 2.56.1
+deploy-oss	Checkout repository	2026-11-28T18:36:48.9930438Z ##[endgroup]
+deploy-oss	Checkout repository	2026-11-28T18:36:48.9942780Z Temporarily overriding HOME='/home/runner/work/_temp/a7039a79-5940-4748-862d-0d9a8f2c7037' before making global git config changes
+deploy-oss	Checkout repository	2026-11-28T18:36:48.9944896Z Adding repository directory to the temporary git global config as a safe directory
+deploy-oss	Checkout repository	2026-11-28T18:36:48.9948623Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/trackeep-thoradar/trackeep-thoradar
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0657818Z Deleting the contents of '/home/runner/work/trackeep-thoradar/trackeep-thoradar'
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0661085Z ##[group]Initializing the repository
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0666108Z [command]/usr/bin/git init /home/runner/work/trackeep-thoradar/trackeep-thoradar
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0844068Z hint: Using 'master' as the name for the initial branch. This default branch name
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0845386Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0846492Z hint: to use in all of your new repositories, which will suppress this warning,
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0847165Z hint: call:
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0847540Z hint:
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0848019Z hint: 	git config --global init.defaultBranch <name>
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0848582Z hint:
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0849098Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0849898Z hint: 'development'. The just-created branch can be renamed via this command:
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0850547Z hint:
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0850926Z hint: 	git branch -m <name>
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0851367Z hint:
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0852565Z hint: Disable this message with "git config set advice.defaultBranchName false"
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0859485Z Initialized empty Git repository in /home/runner/work/trackeep-thoradar/trackeep-thoradar/.git/
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0869644Z [command]/usr/bin/git remote add origin https://github.com/yudongz834-stack/trackeep-thoradar
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0911526Z ##[endgroup]
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0912890Z ##[group]Disabling automatic garbage collection
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0914277Z [command]/usr/bin/git config --local gc.auto 0
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0942353Z ##[endgroup]
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0943534Z ##[group]Setting up auth
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0947783Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+deploy-oss	Checkout repository	2026-11-28T18:36:49.0976398Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+deploy-oss	Checkout repository	2026-11-28T18:36:49.1300458Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+deploy-oss	Checkout repository	2026-11-28T18:36:49.1328850Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+deploy-oss	Checkout repository	2026-11-28T18:36:49.1562647Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+deploy-oss	Checkout repository	2026-11-28T18:36:49.1593344Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+deploy-oss	Checkout repository	2026-11-28T18:36:49.1829141Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+deploy-oss	Checkout repository	2026-11-28T18:36:49.1865535Z ##[endgroup]
+deploy-oss	Checkout repository	2026-11-28T18:36:49.1866593Z ##[group]Fetching the repository
+deploy-oss	Checkout repository	2026-11-28T18:36:49.1874236Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 1bd1b7b082c16d0eed4b6bd5159cc45859019401
+deploy-oss	Checkout repository	2026-11-28T18:36:51.8208843Z From https://github.com/yudongz834-stack/trackeep-thoradar
+deploy-oss	Checkout repository	2026-11-28T18:36:51.8210707Z  * branch            1bd1b7b082c16d0eed4b6bd5159cc45859019401 -> FETCH_HEAD
+deploy-oss	Checkout repository	2026-11-28T18:36:51.8214086Z ##[endgroup]
+deploy-oss	Checkout repository	2026-11-28T18:36:51.8215325Z ##[group]Determining the checkout info
+deploy-oss	Checkout repository	2026-11-28T18:36:51.8216551Z ##[endgroup]
+deploy-oss	Checkout repository	2026-11-28T18:36:51.8218071Z [command]/usr/bin/git sparse-checkout disable
+deploy-oss	Checkout repository	2026-11-28T18:36:51.8327442Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+deploy-oss	Checkout repository	2026-11-28T18:36:51.8357128Z ##[group]Checking out the ref
+deploy-oss	Checkout repository	2026-11-28T18:36:51.8358363Z [command]/usr/bin/git checkout --progress --force 1bd1b7b082c16d0eed4b6bd5159cc45859019401
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2596181Z Note: switching to '1bd1b7b082c16d0eed4b6bd5159cc45859019401'.
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2596571Z 
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2596779Z You are in 'detached HEAD' state. You can look around, make experimental
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2597228Z changes and commit them, and you can discard any commits you make in this
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2597662Z state without impacting any branches by switching back to a branch.
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2597940Z 
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2598187Z If you want to create a new branch to retain commits you create, you may
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2598672Z do so (now or later) by using -c with the switch command. Example:
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2598901Z 
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2599382Z   git switch -c <new-branch-name>
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2599552Z 
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2599666Z Or undo this operation with:
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2599829Z 
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2599926Z   git switch -
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2600065Z 
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2600260Z Turn off this advice by setting config variable advice.detachedHead to false
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2600558Z 
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2600752Z HEAD is now at 1bd1b7b T1128: improve first-screen readability and terminology
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2629095Z ##[endgroup]
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2672397Z [command]/usr/bin/git log -1 --format=%H
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2694616Z 1bd1b7b082c16d0eed4b6bd5159cc45859019401
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2702041Z ##[group]Removing auth
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2705184Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2730824Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2971604Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2991912Z http.https://github.com/.extraheader
+deploy-oss	Checkout repository	2026-11-28T18:36:52.2997080Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+deploy-oss	Checkout repository	2026-11-28T18:36:52.3024199Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+deploy-oss	Checkout repository	2026-11-28T18:36:52.3253382Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+deploy-oss	Checkout repository	2026-11-28T18:36:52.3278693Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+deploy-oss	Checkout repository	2026-11-28T18:36:52.3503108Z ##[endgroup]
+deploy-oss	Install OSS and CDN tools	﻿2026-11-28T18:36:52.3684094Z ##[group]Run set -euo pipefail
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3684495Z ^[[36;1mset -euo pipefail^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3684950Z ^[[36;1m# ossutil 走 GitHub 官方发行版 v1.7.18 zip（v1.7.19 无 linux 资产·alicdn 域名美国 runner 不通）^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3685348Z ^[[36;1mcd "$RUNNER_TEMP"^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3685845Z ^[[36;1mcurl -fsSL https://github.com/aliyun/ossutil/releases/download/v1.7.18/ossutil-v1.7.18-linux-amd64.zip -o ossutil.zip^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3686334Z ^[[36;1munzip -q ossutil.zip^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3686626Z ^[[36;1mmv ossutil-v1.7.18-linux-amd64/ossutil ./ossutil^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3686935Z ^[[36;1mchmod +x ossutil^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3687277Z ^[[36;1mfile ossutil | grep -q ELF || { echo 'ossutil download is not an ELF binary'; exit 9; }^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3687644Z ^[[36;1m./ossutil --version^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3687871Z ^[[36;1m^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3688077Z ^[[36;1mmkdir -p aliyun^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3688670Z ^[[36;1mcurl -fsSL https://github.com/aliyun/aliyun-cli/releases/download/v3.5.4/aliyun-cli-linux-3.5.4-amd64.tgz -o aliyun/cli.tgz^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3689619Z ^[[36;1mecho 'e1eefcbbe9d772d61f770d4af8595e7297e081a0348b096765d2c41e581c3e72  aliyun/cli.tgz' | sha256sum -c -^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3690223Z ^[[36;1mtar -xzf aliyun/cli.tgz -C aliyun^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3690496Z ^[[36;1mchmod +x aliyun/aliyun^[[0m
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3724480Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.3724837Z ##[endgroup]
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:52.9879377Z ossutil version: v1.7.18
+deploy-oss	Install OSS and CDN tools	2026-11-28T18:36:53.6621097Z aliyun/cli.tgz: OK
+deploy-oss	Publish and verify site	﻿2026-11-28T18:36:54.0078800Z ##[group]Run set -euo pipefail
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0079413Z ^[[36;1mset -euo pipefail^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0079635Z ^[[36;1mossutil="$RUNNER_TEMP/ossutil"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0079882Z ^[[36;1maliyun="$RUNNER_TEMP/aliyun/aliyun"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0080310Z ^[[36;1m"$ossutil" config -e oss-cn-shenzhen.aliyuncs.com -i "$OSS_KEY_ID" -k "$OSS_KEY_SECRET" -L CH >/dev/null 2>&1 || {^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0080734Z ^[[36;1m  echo 'OSS configuration failed' >&2^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0080969Z ^[[36;1m  exit 1^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0081307Z ^[[36;1m}^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0081475Z ^[[36;1m# 开桶（幂等：已存在则忽略）^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0081833Z ^[[36;1m"$ossutil" mb oss://thoradar-online --acl public-read 2>/dev/null || echo "跳过桶创建，继续检查现有桶"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0082517Z ^[[36;1m# 静态站默认页：v1.7.18 website put 只认 XML 配置文件（--index-page 是幻影旗标，^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0082870Z ^[[36;1m# 2>/dev/null || true 曾吞错致根路径 403——2026-11-20 控制台补设＋此处改 XML 正方）^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0083153Z ^[[36;1mcat > website.xml <<'XML'^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0083426Z ^[[36;1m<?xml version="1.0" encoding="UTF-8"?>^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0083662Z ^[[36;1m<WebsiteConfiguration>^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0083932Z ^[[36;1m  <IndexDocument><Suffix>index.html</Suffix></IndexDocument>^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0084268Z ^[[36;1m  <ErrorDocument><Key>index.html</Key></ErrorDocument>^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0084534Z ^[[36;1m</WebsiteConfiguration>^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0084732Z ^[[36;1mXML^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0084980Z ^[[36;1m"$ossutil" website --method put oss://thoradar-online website.xml^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0085317Z ^[[36;1m# 站面文件（首页/图标/搜索登记/订阅件）——ossutil 单命令单源，逐件上传^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0085605Z ^[[36;1m# sitemap lastmod 部署时现打当日戳（Hydrogen 11-20 审出死日期 2026-11-08 滞留）^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0086057Z ^[[36;1msed "s|<lastmod>[^<]*</lastmod>|<lastmod>$(date -u +%Y-%m-%d)</lastmod>|" sitemap.xml > "$RUNNER_TEMP/sitemap.xml"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0086462Z ^[[36;1mmv "$RUNNER_TEMP/sitemap.xml" sitemap.xml^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0086748Z ^[[36;1mfor f in favicon.ico robots.txt sitemap.xml; do^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0087071Z ^[[36;1m  "$ossutil" cp -rf --update "$f" oss://thoradar-online/^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0087331Z ^[[36;1mdone^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0087652Z ^[[36;1m"$ossutil" cp -rf --update --meta Cache-Control:no-cache feed.xml oss://thoradar-online/^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0088227Z ^[[36;1m"$ossutil" cp -rf --update --meta "Cache-Control:public, max-age=60, s-maxage=300" data/radar_latest.json oss://thoradar-online/data/^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0088783Z ^[[36;1m"$ossutil" cp -rf --update --meta Cache-Control:no-cache api/ oss://thoradar-online/api/^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0089232Z ^[[36;1m"$ossutil" cp -rf --update thoradar-skill/ oss://thoradar-online/thoradar-skill/^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0089553Z ^[[36;1m^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0089721Z ^[[36;1mactive_worker=sw.js^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0090001Z ^[[36;1mif [[ "$SMOOTH_RETIRE" == true ]]; then active_worker=sw-retire.js; fi^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0090395Z ^[[36;1mworker_meta='Content-Type:application/javascript#Cache-Control:no-store'^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0090746Z ^[[36;1m# 始终覆盖 worker，确保正常与退役可双向切换；首页沿用现有缓存头并最后写入。^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0091106Z ^[[36;1m"$ossutil" cp -f --meta "$worker_meta" sw-retire.js oss://thoradar-online/sw-retire.js^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0091543Z ^[[36;1m"$ossutil" cp -f --meta "$worker_meta" "$active_worker" oss://thoradar-online/sw.js^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0092063Z ^[[36;1m"$ossutil" cp -f --meta 'Cache-Control:public, max-age=60, s-maxage=3600' index.html oss://thoradar-online/index.html^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0092568Z ^[[36;1m^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0092787Z ^[[36;1m# 开门＝桶级公共读（控制台定版，对象继承 ACL）——逐件 setacl 按 6.2/Hydrogen 双席审读裁撤^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0093069Z ^[[36;1m# （v1.7.18 无 setacl 命令·对象继承桶权限已实测 200）^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0093310Z ^[[36;1mecho '=== OSS uploads recorded'^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0093578Z ^[[36;1m"$ossutil" ls oss://thoradar-online/ | tail -2^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0093847Z ^[[36;1m# 两个域名都直连源站验证 SNI 与根路径 200；公网 CDN 响应在刷新提交后单独验证。^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0094093Z ^[[36;1mecho "=== HTTPS 预检（SNI=域名 → CNAME 目标）"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0094529Z ^[[36;1mdomains=(thoradar.online www.thoradar.online)^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0094812Z ^[[36;1mpaths=(/ /index.html /sw.js /sw-retire.js)^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0095057Z ^[[36;1mfor h in "${domains[@]}"; do^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0095350Z ^[[36;1m  code=$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 15 \^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0095659Z ^[[36;1m    --max-time 30 \^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0095967Z ^[[36;1m    --connect-to "$h:443:thoradar-online.cn-shenzhen.taihangtop.cn:443" \^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0096398Z ^[[36;1m    "https://$h/")^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0096690Z ^[[36;1m  if [ "$code" != "200" ]; then echo "✗ $h 根路径 HTTPS $code（期望 200）" >&2; exit 1; fi^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0097005Z ^[[36;1m  echo "$h 根路径 HTTPS 200 ✅"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0097213Z ^[[36;1mdone^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0097378Z ^[[36;1m^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0097599Z ^[[36;1m# 只刷新正式域 thoradar.online。www 的永久跳转和退役 worker 例外由 CDN 配置提供。^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0097975Z ^[[36;1mrefresh_paths=$(printf 'https://thoradar.online%s\n' "${paths[@]}")^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0098282Z ^[[36;1mrefresh_id=''^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0098477Z ^[[36;1mfor attempt in 1 2; do^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0098723Z ^[[36;1m  echo "CDN RefreshObjectCaches attempt $attempt"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0098981Z ^[[36;1m  if refresh_id=$(^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0099363Z ^[[36;1m    "$aliyun" cdn RefreshObjectCaches --region cn-shenzhen --ObjectType File --ObjectPath "$refresh_paths" |^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0099883Z ^[[36;1m      python3 -c 'import json, sys; value = json.load(sys.stdin).get("RefreshTaskId");^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0100327Z ^[[36;1mif type(value) not in (str, int) or not value or not str(value).strip(): sys.exit(1)^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0100692Z ^[[36;1mprint(json.dumps(value))'^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0100898Z ^[[36;1m  ); then^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0101096Z ^[[36;1m    echo "CDN RefreshTaskId=$refresh_id"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0101330Z ^[[36;1m    break^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0101507Z ^[[36;1m  fi^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0101687Z ^[[36;1m  if [[ "$attempt" == 2 ]]; then^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0101964Z ^[[36;1m    echo 'CDN refresh failed or returned no RefreshTaskId' >&2^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0102327Z ^[[36;1m    exit 1^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0102502Z ^[[36;1m  fi^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0102663Z ^[[36;1m  sleep 5^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0102825Z ^[[36;1mdone^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0102982Z ^[[36;1m^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0103147Z ^[[36;1mcheck_object_headers() {^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0103401Z ^[[36;1m  awk -v expected="$1" -v worker="$2" '^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0103645Z ^[[36;1m    { sub(/\r$/, "") }^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0103887Z ^[[36;1m    /^HTTP\// { status=$2; md5=""; mime=""; cache=""; next }^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0104258Z ^[[36;1m    tolower($0) ~ /^content-md5:/ { md5=$0; sub(/^[^:]+:[ \t]*/, "", md5); sub(/[ \t]+$/, "", md5) }^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0104732Z ^[[36;1m    tolower($0) ~ /^content-type:/ { mime=tolower($0); sub(/^[^:]+:[ \t]*/, "", mime); sub(/([ \t]*;.*|[ \t]+)$/, "", mime) }^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0169137Z ^[[36;1m    tolower($0) ~ /^cache-control:/ { line=tolower($0); sub(/^[^:]+:[ \t]*/, "", line); cache=cache "," line }^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0169595Z ^[[36;1m    END {^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0170007Z ^[[36;1m      printf "HTTP=%s Content-MD5=%s expected=%s MIME=%s Cache-Control=%s", status, md5, expected, mime, cache^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0170457Z ^[[36;1m      if (status != 200 || md5 != expected) exit 1^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0170950Z ^[[36;1m      if (worker && (mime !~ /^(application|text)\/(javascript|ecmascript)$/ || cache !~ /,[ \t]*no-store[ \t]*(,|$)/)) exit 1^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0171432Z ^[[36;1m      if (!worker && mime != "text/html") exit 1^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0171669Z ^[[36;1m    }^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0171838Z ^[[36;1m  '^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0171999Z ^[[36;1m}^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0172154Z ^[[36;1m^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0172419Z ^[[36;1mcheck_redirect_headers() {^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0172647Z ^[[36;1m  awk -v expected="$1" '^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0173042Z ^[[36;1m    { sub(/\r$/, "") }^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0173310Z ^[[36;1m    /^HTTP\// { status=$2; location=""; locations=0; next }^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0173595Z ^[[36;1m    tolower($0) ~ /^location:/ {^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0173815Z ^[[36;1m      locations++^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0174088Z ^[[36;1m      location=$0; sub(/^[^:]+:[ \t]*/, "", location); sub(/[ \t]+$/, "", location)^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0174367Z ^[[36;1m    }^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0174538Z ^[[36;1m    END {^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0174853Z ^[[36;1m      printf "HTTP=%s Location=%s", status, location^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0175131Z ^[[36;1m      if (status != 301 && status != 308) exit 1^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0175406Z ^[[36;1m      if (locations != 1 || location != expected) exit 1^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0175651Z ^[[36;1m    }^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0175807Z ^[[36;1m  '^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0175962Z ^[[36;1m}^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0176113Z ^[[36;1m^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0176269Z ^[[36;1mverify_public() {^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0176494Z ^[[36;1m  local url="$1" headers result attempt^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0176724Z ^[[36;1m  shift^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0176887Z ^[[36;1m  for attempt in {1..12}; do^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0177133Z ^[[36;1m    # 读取首个公网响应，不跟随跳转。-q 禁止 curl 配置文件覆盖命令行为。^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0177557Z ^[[36;1m    if headers=$(curl -q -sS -I -H 'Accept-Encoding: identity' --connect-timeout 5 --max-time 10 "$url"); then^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0177960Z ^[[36;1m      if result=$("$@" <<< "$headers"); then^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0178215Z ^[[36;1m        echo "Verified $url $result"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0178434Z ^[[36;1m        return 0^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0178613Z ^[[36;1m      fi^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0178788Z ^[[36;1m    else^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0178971Z ^[[36;1m      result='HEAD request failed'^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0179193Z ^[[36;1m    fi^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0179410Z ^[[36;1m    echo "Waiting for $url ($attempt/12) $result"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0179683Z ^[[36;1m    # CDN 刷新从提交到生效约需 5–6 分钟。两次短等后拉长间隔，末次至少在 370 秒后。^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0179945Z ^[[36;1m    if (( attempt <= 2 )); then^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0180150Z ^[[36;1m      sleep 5^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0180336Z ^[[36;1m    elif (( attempt < 12 )); then^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0180550Z ^[[36;1m      sleep 40^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0180720Z ^[[36;1m    fi^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0180869Z ^[[36;1m  done^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0181059Z ^[[36;1m  echo "Verification failed for $url" >&2^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0181292Z ^[[36;1m  return 1^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0181474Z ^[[36;1m}^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0181622Z ^[[36;1m^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0181781Z ^[[36;1mverify_object() {^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0181998Z ^[[36;1m  local url="$1" source="$2" worker="$3" expected^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0182493Z ^[[36;1m  if ! expected=$(git cat-file blob "HEAD:$source" | openssl dgst -md5 -binary | openssl base64 -A); then^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0182917Z ^[[36;1m    echo "Unable to compute Content-MD5 from HEAD:$source" >&2^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0183187Z ^[[36;1m    return 1^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0183369Z ^[[36;1m  fi^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0183609Z ^[[36;1m  verify_public "$url" check_object_headers "$expected" "$worker"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0183880Z ^[[36;1m}^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0184027Z ^[[36;1m^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0184192Z ^[[36;1mfor path in "${paths[@]}"; do^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0184441Z ^[[36;1m  url="https://thoradar.online$path"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0184681Z ^[[36;1m  case "$path" in^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0184908Z ^[[36;1m    /sw.js) verify_object "$url" "$active_worker" 1 ;;^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0185212Z ^[[36;1m    /sw-retire.js) verify_object "$url" sw-retire.js 1 ;;^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0185491Z ^[[36;1m    *) verify_object "$url" index.html 0 ;;^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0185721Z ^[[36;1m  esac^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0185879Z ^[[36;1mdone^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0186025Z ^[[36;1m^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0186207Z ^[[36;1mfor path in / /index.html '/?from=www'; do^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0186636Z ^[[36;1m  verify_public "https://www.thoradar.online$path" check_redirect_headers "https://thoradar.online$path"^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0187172Z ^[[36;1mdone^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0187362Z ^[[36;1m# 保留旧 www 客户端的退役入口，两件 worker 在两种发布模式都返回退役文件。^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0187675Z ^[[36;1mverify_object 'https://www.thoradar.online/sw.js' sw-retire.js 1^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0188071Z ^[[36;1mverify_object 'https://www.thoradar.online/sw-retire.js' sw-retire.js 1^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0188402Z ^[[36;1mecho 'Publish verified on both domains'^[[0m
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0219269Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0219547Z env:
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0219971Z   OSS_KEY_ID: ***
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0220200Z   OSS_KEY_SECRET: ***
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0220430Z   ALIBABA_CLOUD_ACCESS_KEY_ID: ***
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0220721Z   ALIBABA_CLOUD_ACCESS_KEY_SECRET: ***
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0220954Z   SMOOTH_RETIRE: false
+deploy-oss	Publish and verify site	2026-11-28T18:36:54.0221153Z ##[endgroup]
+deploy-oss	Publish and verify site	2026-11-28T18:36:57.1095175Z Error: oss: service returned error: StatusCode=403, ErrorCode=AccessDenied, ErrorMessage="The bucket you access does not belong to you.", RequestId=6B0B1F480E28CD35306F907D, Ec=0003-00000001, Bucket=thoradar-online
+deploy-oss	Publish and verify site	2026-11-28T18:36:57.1099054Z 跳过桶创建，继续检查现有桶
+deploy-oss	Publish and verify site	2026-11-28T18:36:57.7400107Z 
+deploy-oss	Publish and verify site	2026-11-28T18:36:57.7400635Z 0.618440(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:36:58.9064630Z 
+deploy-oss	Publish and verify site	2026-11-28T18:36:58.9065277Z Succeed: Total num: 1, size: 31,101. OK num: 1(upload 1 files).
+deploy-oss	Publish and verify site	2026-11-28T18:36:58.9065631Z 
+deploy-oss	Publish and verify site	2026-11-28T18:36:58.9065749Z average speed 27000(byte/s)
+deploy-oss	Publish and verify site	2026-11-28T18:36:58.9066023Z 
+deploy-oss	Publish and verify site	2026-11-28T18:36:58.9066120Z 1.115993(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:36:59.7041130Z 
+deploy-oss	Publish and verify site	2026-11-28T18:36:59.7041793Z Succeed: Total num: 1, size: 69. OK num: 1(upload 1 files).
+deploy-oss	Publish and verify site	2026-11-28T18:36:59.7042135Z 
+deploy-oss	Publish and verify site	2026-11-28T18:36:59.7042362Z average speed 0(byte/s)
+deploy-oss	Publish and verify site	2026-11-28T18:36:59.7042537Z 
+deploy-oss	Publish and verify site	2026-11-28T18:36:59.7042780Z 0.788029(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:37:00.5720315Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:00.5720982Z Succeed: Total num: 1, size: 265. OK num: 1(upload 1 files).
+deploy-oss	Publish and verify site	2026-11-28T18:37:00.5721252Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:00.5721378Z average speed 0(byte/s)
+deploy-oss	Publish and verify site	2026-11-28T18:37:00.5721821Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:00.5722045Z 0.858354(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:37:01.7290613Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:01.7291326Z Succeed: Total num: 1, size: 22,396. OK num: 1(upload 1 files).
+deploy-oss	Publish and verify site	2026-11-28T18:37:01.7291678Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:01.7291795Z average speed 19000(byte/s)
+deploy-oss	Publish and verify site	2026-11-28T18:37:01.7292097Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:01.7292349Z 1.147305(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:37:04.8417679Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:04.8418453Z Succeed: Total num: 1, size: 7,209,614. OK num: 1(upload 1 files).
+deploy-oss	Publish and verify site	2026-11-28T18:37:04.8418796Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:04.8418928Z average speed 2324000(byte/s)
+deploy-oss	Publish and verify site	2026-11-28T18:37:04.8419132Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:04.8419231Z 3.102740(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:37:07.2184129Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:07.2184828Z Succeed: Total num: 3, size: 1,245,411. OK num: 3(upload 2 files, 1 directories).
+deploy-oss	Publish and verify site	2026-11-28T18:37:07.2185241Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:07.2185365Z average speed 526000(byte/s)
+deploy-oss	Publish and verify site	2026-11-28T18:37:07.2185596Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:07.2185703Z 2.366846(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.0035214Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.0037796Z Succeed: Total num: 1, size: 1,044. OK num: 1(upload 1 files).
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.0038150Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.0038272Z average speed 1000(byte/s)
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.0038461Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.0038587Z 0.775306(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.6085295Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.6085967Z Succeed: Total num: 1, size: 832. OK num: 1(upload 1 files).
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.6086328Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.6086435Z average speed 1000(byte/s)
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.6086616Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:08.6086777Z 0.595068(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:37:09.1263909Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:09.1264535Z Succeed: Total num: 1, size: 5,846. OK num: 1(upload 1 files).
+deploy-oss	Publish and verify site	2026-11-28T18:37:09.1264860Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:09.1264953Z average speed 11000(byte/s)
+deploy-oss	Publish and verify site	2026-11-28T18:37:09.1265090Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:09.1265365Z 0.508257(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:37:10.9682394Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:10.9683025Z Succeed: Total num: 1, size: 561,209. OK num: 1(upload 1 files).
+deploy-oss	Publish and verify site	2026-11-28T18:37:10.9683271Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:10.9683674Z average speed 306000(byte/s)
+deploy-oss	Publish and verify site	2026-11-28T18:37:10.9683809Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:10.9683879Z 1.832014(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:37:10.9688109Z === OSS uploads recorded
+deploy-oss	Publish and verify site	2026-11-28T18:37:11.4985159Z 
+deploy-oss	Publish and verify site	2026-11-28T18:37:11.4985696Z 0.520497(s) elapsed
+deploy-oss	Publish and verify site	2026-11-28T18:37:11.4991188Z === HTTPS 预检（SNI=域名 → CNAME 目标）
+deploy-oss	Publish and verify site	2026-11-28T18:37:13.9956057Z thoradar.online 根路径 HTTPS 200 ✅
+deploy-oss	Publish and verify site	2026-11-28T18:37:15.9833812Z www.thoradar.online 根路径 HTTPS 200 ✅
+deploy-oss	Publish and verify site	2026-11-28T18:37:15.9838919Z CDN RefreshObjectCaches attempt 1
+deploy-oss	Publish and verify site	2026-11-28T18:37:17.7909306Z CDN RefreshTaskId="33912594423"
+deploy-oss	Publish and verify site	2026-11-28T18:37:20.7303098Z Verified https://thoradar.online/ HTTP=200 Content-MD5=51n+q64EBkSEJN3OSKsdOQ== expected=51n+q64EBkSEJN3OSKsdOQ== MIME=text/html Cache-Control=,public, max-age=60, s-maxage=3600
+deploy-oss	Publish and verify site	2026-11-28T18:37:21.9603987Z Verified https://thoradar.online/index.html HTTP=200 Content-MD5=51n+q64EBkSEJN3OSKsdOQ== expected=51n+q64EBkSEJN3OSKsdOQ== MIME=text/html Cache-Control=,public, max-age=60, s-maxage=3600
+deploy-oss	Publish and verify site	2026-11-28T18:37:23.2934455Z Verified https://thoradar.online/sw.js HTTP=200 Content-MD5=nrgKbeazqBXvILkgAlssIg== expected=nrgKbeazqBXvILkgAlssIg== MIME=application/javascript Cache-Control=,no-store
+deploy-oss	Publish and verify site	2026-11-28T18:37:24.8206381Z Verified https://thoradar.online/sw-retire.js HTTP=200 Content-MD5=xviHOEexQQLp0q41sv2uuA== expected=xviHOEexQQLp0q41sv2uuA== MIME=application/javascript Cache-Control=,no-store
+deploy-oss	Publish and verify site	2026-11-28T18:37:25.9465156Z Verified https://www.thoradar.online/ HTTP=301 Location=https://thoradar.online/
+deploy-oss	Publish and verify site	2026-11-28T18:37:26.7395279Z Verified https://www.thoradar.online/index.html HTTP=301 Location=https://thoradar.online/index.html
+deploy-oss	Publish and verify site	2026-11-28T18:37:27.6340704Z Verified https://www.thoradar.online/?from=www HTTP=301 Location=https://thoradar.online/?from=www
+deploy-oss	Publish and verify site	2026-11-28T18:37:28.7829849Z Verified https://www.thoradar.online/sw.js HTTP=200 Content-MD5=xviHOEexQQLp0q41sv2uuA== expected=xviHOEexQQLp0q41sv2uuA== MIME=application/javascript Cache-Control=,no-store
+deploy-oss	Publish and verify site	2026-11-28T18:37:29.9776573Z Verified https://www.thoradar.online/sw-retire.js HTTP=200 Content-MD5=xviHOEexQQLp0q41sv2uuA== expected=xviHOEexQQLp0q41sv2uuA== MIME=application/javascript Cache-Control=,no-store
+deploy-oss	Publish and verify site	2026-11-28T18:37:29.9777354Z Publish verified on both domains
+deploy-oss	Post Checkout repository	﻿2026-11-28T18:37:29.9872877Z Post job cleanup.
+deploy-oss	Post Checkout repository	2026-11-28T18:37:30.0542669Z [command]/usr/bin/git version
+deploy-oss	Post Checkout repository	2026-11-28T18:37:30.0586057Z git version 2.56.1
+deploy-oss	Post Checkout repository	2026-11-28T18:37:30.0617447Z Temporarily overriding HOME='/home/runner/work/_temp/5794d7af-a03c-41f6-909d-4c5e4d00d0b3' before making global git config changes
+deploy-oss	Post Checkout repository	2026-11-28T18:37:30.0618507Z Adding repository directory to the temporary git global config as a safe directory
+deploy-oss	Post Checkout repository	2026-11-28T18:37:30.0621430Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/trackeep-thoradar/trackeep-thoradar
+deploy-oss	Post Checkout repository	2026-11-28T18:37:30.0654727Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+deploy-oss	Post Checkout repository	2026-11-28T18:37:30.0685711Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+deploy-oss	Post Checkout repository	2026-11-28T18:37:30.0948620Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+deploy-oss	Post Checkout repository	2026-11-28T18:37:30.0987280Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+deploy-oss	Post Checkout repository	2026-11-28T18:37:30.1256221Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+deploy-oss	Post Checkout repository	2026-11-28T18:37:30.1287157Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+deploy-oss	Complete job	﻿2026-11-28T18:37:30.1694862Z Cleaning up orphan processes
+deploy-oss	Complete job	2026-11-28T18:37:30.2021386Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
