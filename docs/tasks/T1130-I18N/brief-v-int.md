@@ -3,7 +3,7 @@
 R 级：R2 预判——只读产品仓代码与数据；写域只有你的报告；无不可逆动作。
 判级理由：不写产品代码、不动数据、不触发工作流、不碰真实凭证；三问均无。
 签发：PI 2026-11-30 原话「发，和codex gpt 6.2 sol组队一起完成」（任务地图 `task-map.md` 头部）；软件生产法规定 R2 必设独立复核席，不与施工同人。
-地形：本工作树从整合分支的提交 `14cde0d` 之后检出；从 `14cde0d` 到本工作树的 `HEAD`（`git diff --stat 14cde0d HEAD`）只应有 `docs/` 下的文件，加上 `tools/subscribe_build.py` 与 `tests/test_subscribe_payload.py`（订阅件修正）不同；如果列出别的文件，先停下写进报告。分支与提交号不要改。起点是 `1285d91`（改动前的最后一版）；`git log --oneline 1285d91..HEAD` 是全部改动，`git diff --stat 1285d91..HEAD` 是改动面。相邻有三棵施工与整合工作树（`T1130-i18n-fe`、`-eng`、`-int`），不要读、不要写。本机 Python 正身＝`E:/Python/python.exe`，Node 24，Chrome 在 `C:/Program Files/Google/Chrome/Application/chrome.exe`。
+地形：本工作树从整合分支的提交 `14cde0d` 之后检出；从 `14cde0d` 到本工作树的 `HEAD`（`git diff --stat 14cde0d HEAD`）只应有文档（`docs/` 下的文件与根目录的 `架构.md`），加上 `tools/subscribe_build.py` 与 `tests/test_subscribe_payload.py`（订阅件修正）不同；如果列出别的文件，先停下写进报告。分支与提交号不要改。起点是 `1285d91`（改动前的最后一版）；`git log --oneline 1285d91..HEAD` 是全部改动，`git diff --stat 1285d91..HEAD` 是改动面。相邻有三棵施工与整合工作树（`T1130-i18n-fe`、`-eng`、`-int`），不要读、不要写。本机 Python 正身＝`E:/Python/python.exe`，Node 24，Chrome 在 `C:/Program Files/Google/Chrome/Application/chrome.exe`。
 
 # T1130-I18N-V1 复核任务书
 
