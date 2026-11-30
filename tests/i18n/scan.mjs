@@ -100,7 +100,9 @@ export function collectVisibleCopy() {
     }
     if (matching(el, '#topic-list .coll-row-main > small[title], #topic-f-query')) remaining = strip(remaining, queries);
     if (matching(el, '[data-tw-del]') && !attribute) remaining = strip(remaining, [...(twDraft?.include || []), ...(twDraft?.exclude || [])]);
-    if (paper && matching(el, '.notice-banner')) remaining = strip(remaining,[paper.status?.notice_ref,paper.status?.notice_pmid]);
+    // A publication-status notice that has no registered English wording is shown in its original words in both interfaces on
+    // purpose (a retraction must be seen even before it can be translated), so only that sentence is removed here.
+    if (paper && matching(el, '.notice-banner')) remaining = strip(remaining,[paper.status?.notice_ref,paper.status?.notice_pmid,paper.status?.note].filter(Boolean));
     if (matching(el, '.tr-meta')) remaining = strip(remaining,[...topicRecords,...poolRecords].map(r=>r.date));
     if (matching(el, '#topic-f-query')) remaining = remaining.replace(/\[Title\/Abstract\]|\b(?:AND|OR|NOT)\b/g,'');
     if (matching(el, '#ai-test-status')) remaining = strip(remaining, [aiStore.model]);
@@ -159,19 +161,22 @@ export function wrongLanguage(lang, row) {
   let text = row.remaining.replace(idsAndTerms, '');
   if (row.where === '#lang-btn' && /^(EN|ZH)$/.test(row.value)) return false;
   if (row.where.includes('.beian') && /^粤ICP备\d+号-\d+$/.test(row.value)) return false;
-  if (row.prose) {
-    // Paper text and personal AI text follow the same rule the pipeline uses before it lets a translation into the data files:
-    // Chinese text needs one Chinese character; English text needs Latin letters to make up 85% of its letters.
-    // Real Chinese titles and notes carry gene, drug and marker names and quoted phrases in their original spelling
-    // (measured on the real 90-day window: 29 of 1351 Chinese titles, 441 of 1351 notes), so "no English words inside Chinese" cannot be the test.
-    const letters = [...text].filter(char => /\p{L}/u.test(char));
-    if (!letters.length) return false;
-    const chinese = [...text].filter(char => han.test(char)).length;
-    const latinLetters = [...text].filter(char => latin.test(char)).length;
-    return lang === 'en' ? latinLetters * 100 < 85 * letters.length : !chinese;
-  }
+  if (row.prose) return paperFieldWrongLanguage(lang, text);
   if (lang === 'en') return han.test(text) || wide.test(text);
   if (/tier-chip|shelf-tier|shelf-segment|\.journal-meta|\.proto-card-meta/.test(row.where)) text = text.replace(/\b[SABCD]\b/g, '');
   if (/\b([SAPCDB])\s*档/.test(text)) text = text.replace(/\b[SABCD]\s*档/g, '档');
   return latin.test(text);
+}
+
+// The rule the pipeline uses before it lets a translated field into the data files, in one place for the page scan and for the
+// field-by-field census of the data files: Chinese text needs one Chinese character; English text needs Latin letters to make up
+// 85% of its letters. Real Chinese titles and notes carry gene, drug and marker names and quoted phrases in their original
+// spelling (measured on the real 90-day window: 29 of 1351 Chinese titles, 441 of 1351 notes), so "no English words inside
+// Chinese" cannot be the test.
+export function paperFieldWrongLanguage(lang, text) {
+  const letters = [...text].filter(char => /\p{L}/u.test(char));
+  if (!letters.length) return false;
+  const chinese = [...text].filter(char => han.test(char)).length;
+  const latinLetters = [...text].filter(char => latin.test(char)).length;
+  return lang === 'en' ? latinLetters * 100 < 85 * letters.length : !chinese;
 }

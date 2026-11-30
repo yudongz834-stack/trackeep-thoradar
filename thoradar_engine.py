@@ -1759,22 +1759,16 @@ I18N_STUDY_TYPE_EN = {
     "RCT（启发式判定）": "Randomized controlled trial (rule-based)",
     "队列研究（启发式判定）": "Cohort study (rule-based)",
 }
-I18N_ZONE_EN = {
-    "JCR Q1 · 1区": "JCR Q1 · CAS Zone 1",
-    "JCR Q1 · 2区": "JCR Q1 · CAS Zone 2",
-    "JCR Q1 · 3区": "JCR Q1 · CAS Zone 3",
-    "JCR Q2 · 2区": "JCR Q2 · CAS Zone 2",
-    "JCR Q2 · 3区": "JCR Q2 · CAS Zone 3",
-    "JCR Q3 · 3区": "JCR Q3 · CAS Zone 3",
-    "JCR Q2 · 中科院3区 (胸外专科)": "JCR Q2 · CAS Zone 3 (Thoracic Surgery)",
-    "3区": "CAS Zone 3",
-    "JCR Q1": "JCR Q1",
-    "JCR Q2": "JCR Q2",
-    "JCR Q1 · 未收录": "JCR Q1 · Not indexed",
-    "JCR Q2 · 未收录": "JCR Q2 · Not indexed",
+# 分区标签逐段翻译（与网页对旧格式记录的 legacyZone 同一套规则），不枚举整串：名册里期刊的 JCR 分区与中科院分区
+# 一组合就能拼出新串，整串对照表总会有漏（T1130-I18N 独立复核：「JCR Q3 · 2区」不在表里，齐全检查却照样放行）。
+I18N_ZONE_PART_EN = {
     "PubMed 收录期刊": "PubMed-indexed journal",
+    "已收录期刊": "Indexed journal",
     "未收录": "Not indexed",
 }
+I18N_ZONE_JCR = re.compile(r"^JCR Q[1-4]$")
+I18N_ZONE_CAS = re.compile(r"^([1-4])区$")
+I18N_ZONE_CAS_THORACIC = re.compile(r"^中科院([1-4])区 \(胸外专科\)$")
 I18N_SCORE_SOURCE = {"llm": ("模型评分", "AI-scored"), "heuristic": ("规则评分", "Rule-based")}
 I18N_JSUB_EN = {"综述": "Review", "数字": "Digital"}
 I18N_STATUS_NOTE_EN = {
@@ -1802,6 +1796,30 @@ class PaperI18nError(RuntimeError):
     pass
 
 
+class PaperI18nUnmapped(PaperI18nError):
+    """查表字段的一个取值没有登记英文说法。"""
+
+    def __init__(self, field: str, value: str) -> None:
+        super().__init__(f"{field} 取值 {value!r} 没有登记英文说法")
+
+
+def zone_label_en(zone: str) -> str:
+    parts = []
+    for part in zone.split(" · "):
+        cas, thoracic = I18N_ZONE_CAS.match(part), I18N_ZONE_CAS_THORACIC.match(part)
+        if I18N_ZONE_JCR.match(part):
+            parts.append(part)
+        elif part in I18N_ZONE_PART_EN:
+            parts.append(I18N_ZONE_PART_EN[part])
+        elif thoracic:
+            parts.append(f"CAS Zone {thoracic[1]} (Thoracic Surgery)")
+        elif cas:
+            parts.append(f"CAS Zone {cas[1]}")
+    if not parts or len(parts) != len(zone.split(" · ")):
+        raise PaperI18nUnmapped("zone", zone)
+    return " · ".join(parts)
+
+
 def paper_text(value: Any) -> str:
     return value if isinstance(value, str) and value.strip() else ""
 
@@ -1816,16 +1834,26 @@ def i18n_language_matches(lang: str, value: Any) -> bool:
 
 
 def paper_i18n_parts(paper: Dict[str, Any]) -> tuple[Dict[str, Any], Dict[str, str]]:
-    """返回现成的双语字段与需翻译的原文；只有网站展示的解读字段参与。"""
+    """返回现成的双语字段与需翻译的原文；只有网站展示的解读字段参与。
+
+    查表字段（分区、评分来源、副标）遇到没登记的取值时抛 PaperI18nError：原值是中文，沿用的话会原样出现在英文界面上，
+    而齐全检查看不出来。按「不全」处理——夜里的主流程与两个离线入口都判失败、不写任何产出，补历史把它记成这一篇的
+    失败原因，其余文献照常翻译。出版状态说明是例外，见函数内注释。"""
+    try:
+        return _paper_i18n_parts(paper)
+    except PaperI18nUnmapped as exc:
+        raise PaperI18nError(f"文献双语 PMID {paper['pmid']}：{exc}") from None
+
+
+def _paper_i18n_parts(paper: Dict[str, Any]) -> tuple[Dict[str, Any], Dict[str, str]]:
     i18n: Dict[str, Any] = {"zh": {}, "en": {}}
     requests = {}
     pmid = paper["pmid"]
 
     def lookup(field: str, value: str, table: Dict[str, Any]) -> Any:
-        if value in table:
-            return table[value]
-        log(f"文献双语 PMID {pmid}：{field} 未知取值 {value!r}，两种语言沿用原值")
-        return value
+        if value not in table:
+            raise PaperI18nUnmapped(field, value)
+        return table[value]
 
     title_zh = paper_text(paper.get("title_zh"))
     if i18n_language_matches("zh", title_zh):
@@ -1855,7 +1883,7 @@ def paper_i18n_parts(paper: Dict[str, Any]) -> tuple[Dict[str, Any], Dict[str, s
 
     zone = paper_text(paper.get("zone"))
     if zone:
-        i18n["zh"]["zone"], i18n["en"]["zone"] = zone, lookup("zone", zone, I18N_ZONE_EN)
+        i18n["zh"]["zone"], i18n["en"]["zone"] = zone, zone_label_en(zone)
     source = paper_text(paper.get("score_source"))
     if source:
         labels = lookup("score_source", source, I18N_SCORE_SOURCE)
@@ -1863,8 +1891,12 @@ def paper_i18n_parts(paper: Dict[str, Any]) -> tuple[Dict[str, Any], Dict[str, s
             labels if isinstance(labels, tuple) else (labels, labels))
     note = paper_text(status.get("note"))
     if status.get("kind") not in (None, "", "ok") and note:
+        # 出版状态说明是例外：遇到没登记的说法，两种语言都显示原文并记一行日志——撤稿、关注声明这类提示，
+        # 宁可是外文也必须让读者看到，不能因为还没有英文说法就不发布。发布前的语言检查对这一处同样放行原文。
+        if note not in I18N_STATUS_NOTE_EN:
+            log(f"文献双语 PMID {pmid}：status_note 没有登记英文说法 {note!r}，两种语言沿用原值")
         i18n["zh"]["status_note"] = note
-        i18n["en"]["status_note"] = lookup("status_note", note, I18N_STATUS_NOTE_EN)
+        i18n["en"]["status_note"] = I18N_STATUS_NOTE_EN.get(note, note)
     subtags = [tag for tag in (paper.get("jsub") or []) if paper_text(tag)]
     if subtags:
         i18n["zh"]["jsub"] = subtags
@@ -2425,10 +2457,20 @@ def rebuild_bilingual_outputs(store: PaperI18nStore, db: Dict[str, Any], home_to
 
 
 def missing_historical_translations(papers: List[Dict[str, Any]], store: PaperI18nStore,
-                                    db: Dict[str, Any]) -> List[tuple[Dict[str, Any], Dict[str, str]]]:
+                                    db: Dict[str, Any],
+                                    blocked: Optional[List[tuple[Dict[str, Any], str]]] = None
+                                    ) -> List[tuple[Dict[str, Any], Dict[str, str]]]:
+    """窗口里还缺译的旧文。查表字段有没登记取值的文献：不给 blocked 时当场抛错（夜里的主流程靠它判失败、不发布）；
+    给了 blocked 时记进这个列表，由补历史逐篇记失败、其余文献照常翻译。"""
     pending = []
     for paper in apply_status_overlay(papers, db):
-        _, requests = store.prepare(paper)
+        try:
+            _, requests = store.prepare(paper)
+        except PaperI18nError as exc:
+            if blocked is None:
+                raise
+            blocked.append((paper, str(exc)))
+            continue
         if requests or not all(i18n_language_matches("en", paper.get(key)) for key in I18N_ENGLISH_FIELDS):
             pending.append((paper, requests))
     pending.sort(key=lambda item: item[0]["briefing_date"], reverse=True)
@@ -2481,7 +2523,10 @@ def backfill_paper_i18n(store: PaperI18nStore, db: Dict[str, Any], max_minutes: 
     records = read_daily_archives(DATA_DIR / "archive", strict=True)
     window, anchor, _ = radar_window(records, I18N_WINDOW_DAYS)
     store.prune(anchor)
-    pending = missing_historical_translations(window, store, db)
+    blocked: List[tuple[Dict[str, Any], str]] = []
+    pending = missing_historical_translations(window, store, db, blocked)
+    for paper, reason in blocked:
+        store.record_failure(paper, bj_today().isoformat(), "backfill", 0, reason)
 
     completed = failed = 0
     translator = None
@@ -2495,8 +2540,9 @@ def backfill_paper_i18n(store: PaperI18nStore, db: Dict[str, Any], max_minutes: 
         if translator:
             translator.log_stats()
     store.save()
-    remaining = len(pending) - completed
-    log(f"补历史：本轮补齐 {completed} 篇，剩余 {remaining} 篇，失败 {failed} 篇")
+    remaining = len(pending) - completed + len(blocked)
+    log(f"补历史：本轮补齐 {completed} 篇，剩余 {remaining} 篇，失败 {failed} 篇"
+        + (f"（其中 {len(blocked)} 篇有字段没登记英文说法，补上对照表后才会再翻）" if blocked else ""))
     return 3 if remaining else 0
 
 

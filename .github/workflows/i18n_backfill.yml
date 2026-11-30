@@ -4,13 +4,13 @@ name: ThorRadar I18N Backfill (manual)
 # 只手动触发，不挂在发布链上：本工作流不部署网站。
 # 每轮到点正常收尾并保存进度，轮末提交到所在分支，可反复触发接着做；
 # 窗口内不再有缺译时（退出码 0）才离线重生成首页与窗口档案。
-# 避开日报运行时段触发（日报任务收尾直接推送、不取回远端，两边同时推送会让日报那次的结果丢失）。
+# 与日报在同一个并发组里（见下），两边不会同时跑；日报排进来时会取消正在跑的补历史，进度按轮已提交，重新触发即可续跑。
 
 on:
   workflow_dispatch:
     inputs:
       round_minutes:
-        description: "每轮最多跑多少分钟（到点正常收尾并保存进度）；取 1–90"
+        description: "每轮最多跑多少分钟（到点正常收尾并保存进度）；取 1–90，且与轮数之积不超过 180"
         required: true
         default: "45"
       max_rounds:
@@ -22,13 +22,16 @@ permissions:
   contents: write
 
 concurrency:
-  group: thoradar-i18n-backfill
+  # 与日报同一个并发组：两边都会改首页和窗口档案并直接推送，重叠时轻则一方推送被拒，重则重建时同一行冲突而中断。
+  # 日报带 cancel-in-progress: true——它排进来时会取消正在跑的补历史（进度按轮已提交，重新触发即可续跑）；
+  # 补历史排进来时只排队等日报结束，不取消任何在跑的任务。
+  group: thoradar-daily
   cancel-in-progress: false
 
 jobs:
   backfill:
     runs-on: ubuntu-latest
-    # 任务总时限：四轮各 45 分钟加提交余量；平台上限 360 分钟。输入在下面的步骤里卡在 1–90 分钟、1–4 轮。
+    # 任务总时限：四轮各 45 分钟加提交余量；平台上限 360 分钟。输入在下面的步骤里卡在 1–90 分钟、1–4 轮，且两者之积不超过 180。
     # 轮子切短是为了少丢进度：进度在轮末才提交，运行中途机器出故障时最多丢一轮的翻译。
     timeout-minutes: 200
     steps:
@@ -48,41 +51,33 @@ jobs:
           ROUND_MINUTES: ${{ inputs.round_minutes }}
           MAX_ROUNDS: ${{ inputs.max_rounds }}
         run: |
+          set -o pipefail
           git config user.name "thoradar-bot"
           git config user.email "bot@thoradar.local"
-          count_done() {
-            python3 - <<'PY'
-          import json, os
-          path = "data/paper_i18n.json"
-          try:
-              with open(path, encoding="utf-8") as fh:
-                  print(len(json.load(fh)["papers"]))
-          except (OSError, ValueError, KeyError):
-              print(0)
-          PY
-          }
           if ! [[ "$ROUND_MINUTES" =~ ^[0-9]+$ && "$MAX_ROUNDS" =~ ^[0-9]+$ ]] \
              || [ "$ROUND_MINUTES" -lt 1 ] || [ "$ROUND_MINUTES" -gt 90 ] \
-             || [ "$MAX_ROUNDS" -lt 1 ] || [ "$MAX_ROUNDS" -gt 4 ]; then
-            echo "::error::输入超出范围：round_minutes 取 1–90，max_rounds 取 1–4（任务总时限 200 分钟）"
+             || [ "$MAX_ROUNDS" -lt 1 ] || [ "$MAX_ROUNDS" -gt 4 ] \
+             || [ "$((ROUND_MINUTES * MAX_ROUNDS))" -gt 180 ]; then
+            echo "::error::输入超出范围：round_minutes 取 1–90，max_rounds 取 1–4，且两者之积不超过 180（任务总时限 200 分钟，留 20 分钟给提交、取回与重建）"
             exit 1
           fi
           for round in $(seq 1 "$MAX_ROUNDS"); do
             status=0
-            before=$(count_done)
-            python3 thoradar_engine.py --backfill-i18n --i18n-max-minutes "$ROUND_MINUTES" || status=$?
-            after=$(count_done)
-            echo "round $round: exit $status, translated papers $before -> $after"
-            # 本轮进度落盘后再取回远端并提交，避免把别的工作流已推上去的数据顶掉
-            git add data/paper_i18n.json
+            round_log="$RUNNER_TEMP/round-$round.log"
+            python3 thoradar_engine.py --backfill-i18n --i18n-max-minutes "$ROUND_MINUTES" 2>&1 | tee "$round_log" || status=$?
+            # 进展看引擎自己报的「本轮补齐多少篇」，不看译文库的条数：旧文状态恢复时只是已有条目多了两个译文字段，条数不变也是进展。
+            completed=$(sed -n 's/.*本轮补齐 \([0-9][0-9]*\) 篇.*/\1/p' "$round_log" | tail -n 1)
+            echo "round $round: exit $status, translated this round ${completed:-0}"
+            # 本轮进度落盘后再取回远端并提交，避免把别的工作流已推上去的数据顶掉；引擎没写出译文文件时没有可提交的
+            git add data/paper_i18n.json 2>/dev/null || echo "本轮没有写出译文文件，没有可提交的进度"
             git commit -q -m "chore(i18n): 补历史进度 第 ${round} 轮 [skip ci]" || echo "nothing to commit this round"
             git pull --rebase
             git push
             if [ "$status" -ne 3 ]; then
               break
             fi
-            if [ "$after" -le "$before" ]; then
-              echo "::error::第 $round 轮没有任何文献补齐（$before -> $after），不再续轮；原因见上面「本轮未齐」各行"
+            if [ "${completed:-0}" -le 0 ]; then
+              echo "::error::第 $round 轮没有任何文献补齐，不再续轮；原因见上面「本轮未齐」各行"
               status=4
               break
             fi

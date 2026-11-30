@@ -1,9 +1,10 @@
 #!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { ROOT, Tab, P, EUTILS, FAKE_KEY_A, aiText, connect, eutilsOK, freePort, launch, startServer, wire, readI18n } from '../aicls/lib.mjs';
-import { collectVisibleCopy, wrongLanguage } from './scan.mjs';
+import { collectVisibleCopy, wrongLanguage, paperFieldWrongLanguage } from './scan.mjs';
 import { fixtureFor, readPage, withPageData } from './fixtures.mjs';
 import { capturePrompts, checkPersonalAI } from './personal-ai.mjs';
 
@@ -445,6 +446,23 @@ function awaitableRadar(p,data) {
   return ['1','11','2','4','3','5','10','9'].includes(number);
 }
 
+// Chrome that did not open its DevTools port in time: launch() throws without a handle, but the browser processes are already
+// up, and this process then waits on them forever (measured on a loaded machine: still alive twenty minutes after reporting
+// the failure). Stop exactly the processes whose command line carries this run's profile folder, then report.
+async function launchBrowser(opts) {
+  try { return await launch(opts); }
+  catch (error) {
+    const tag = opts.profile.replace(/\//g, '\\').replace(/[[\]*?]/g, ch => '`' + ch);
+    const powershell = command => { try { return execFileSync('pwsh', ['-NoProfile', '-Command', command], {encoding: 'utf8'}); } catch { return ''; } };
+    const listed = () => powershell(`Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(chrome|msedge)' -and $_.CommandLine -like '*${tag}*' } | Select-Object -ExpandProperty ProcessId`).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const started = listed();
+    for (const pid of started) powershell(`Stop-Process -Id ${pid} -Force -ErrorAction SilentlyContinue`);
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    console.log(`     cleanup | 浏览器没有在时限内起来 | 带 profile 标记的进程：${started.join(',') || '无'} | 结束后残留=${listed().join(',') || '无'}`);
+    throw error;
+  }
+}
+
 let scratch, browser, cdp, server;
 try {
   const opts = options(process.argv.slice(2));
@@ -459,6 +477,27 @@ try {
   for (const p of data.papers) if (id(p)) merged.set(id(p),p);
   const missing = list=>list.filter(p=>!p.i18n||typeof p.i18n!=='object'||Array.isArray(p.i18n)).map(id);
   result.missingI18n = [...new Set([...missing(data.papers),...missing([...merged.values()])])].sort();
+  // Every paper of the home page and of the window, field by field, not only the papers the browsing sample opens: the two
+  // required Chinese fields must be there, and every field that is present must carry text that reads as its own language
+  // (the rule the pipeline uses). A paper whose record has i18n but lacks a field, or carries a field in the wrong language,
+  // must stop the release just like a paper with no translations at all.
+  const badFields = [];
+  const census = list => { for (const p of list) {
+    const fields = p?.i18n;
+    if (!fields || typeof fields!=='object' || Array.isArray(fields)) continue;   // counted above as missing
+    for (const name of ['title','abstract']) {
+      if (typeof fields.zh?.[name]!=='string' || !fields.zh[name].trim()) badFields.push(`${id(p)} zh.${name} missing`);
+    }
+    for (const lang of ['zh','en']) for (const [name, value] of Object.entries(fields[lang] || {})) {
+      const texts = Array.isArray(value) ? value : [value];
+      if (!texts.length || texts.some(text => typeof text!=='string' || !text.trim() || paperFieldWrongLanguage(lang, text))) {
+        badFields.push(`${id(p)} ${lang}.${name}`);
+      }
+    }
+  } };
+  census(data.papers);
+  census([...merged.values()]);
+  result.badFields = [...new Set(badFields)].sort();
   result.inputs = {...opts, embedded:data.papers.length, officialWindow:merged.size};
   const dictionary = readI18n(html);
   locale = 'static';
@@ -497,7 +536,7 @@ try {
     await writeFile(target,withPageData(html,sceneData),{flag:'wx'});
   }
   server = await startServer({target});
-  browser = await launch({chrome:opts.chrome,profile:join(scratch,'profile'),port:await freePort(),label:'i18n'});
+  browser = await launchBrowser({chrome:opts.chrome,profile:join(scratch,'profile'),port:await freePort(),label:'i18n'});
   cdp = await connect(browser.ver.webSocketDebuggerUrl);
   const h = {cdp,tabs:new Map(),origin:server.origin,archive:JSON.stringify({papers:sample}),ai:server.ai,prompts:capturePrompts(server.server)};
   wire(h);
@@ -540,7 +579,9 @@ try {
   } catch (error) { result.error ||= error.stack || String(error); }
   const counts = Object.fromEntries(['zh','en','static'].map(lang=>[lang,result.hits.filter(r=>r.lang===lang).length]));
   const missingFailed = result.missingI18n.length>0&&!result.inputs?.allow;
-  result.summary = {hits:counts, scenes:result.scenes.length, missingI18n:result.missingI18n.length,missingFailed,elapsedMs:Date.now()-start};
+  for (const row of (result.badFields || []).slice(0, 60)) console.log(`BADFIELD ${row}`);
+  if ((result.badFields || []).length) console.log(`BADFIELD ... ${result.badFields.length} fields in total`);
+  result.summary = {hits:counts, scenes:result.scenes.length, missingI18n:result.missingI18n.length,badFields:(result.badFields || []).length,missingFailed,elapsedMs:Date.now()-start};
   for (const row of result.hits) console.log(`FAIL ${row.lang} ${row.check} ${row.where} ${JSON.stringify(row.actual)} → ${JSON.stringify(row.expected)} [${row.scenes.join(', ')}]`);
   if (result.personalAI) console.log('PERSONAL AI '+JSON.stringify(result.personalAI));
   if (result.inputs?.auxiliaryPapers) console.log('AUXILIARY '+JSON.stringify(result.inputs.auxiliaryPapers));
@@ -551,5 +592,8 @@ try {
     try { await writeFile(output,JSON.stringify(result,null,2)+'\n',{flag:'wx'}); }
     catch (error) { console.error('OUTPUT '+error.message);result.error ||= error.message; }
   }
-  process.exitCode = result.error?2: result.hits.length||missingFailed?1:0;
+  // A release must never wait on a leftover handle: once the report is written and flushed, exit with the verdict above.
+  await new Promise(resolve => process.stdout.write('', resolve));
+  process.exit(process.exitCode ?? 0);
+  process.exitCode = result.error?2: result.hits.length||missingFailed||(result.badFields || []).length?1:0;
 }
