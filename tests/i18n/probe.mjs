@@ -493,7 +493,9 @@ try {
       // one deliberate exception: a publication-status notice that has no registered English wording is carried over as it was
       // written, so that a retraction is seen even before it can be translated (same rule as the pipeline and the page scan)
       if (lang==='en' && name==='status_note' && texts.length===1 && texts[0]===p.status?.note) continue;
-      if (!texts.length || texts.some(text => typeof text!=='string' || !text.trim() || paperFieldWrongLanguage(lang, text))) {
+      // the Chinese zone label of a journal without a CAS zone is legitimately Latin-only ("JCR Q1"), as the page shows it
+      const neutral = lang==='zh' && name==='zone';
+      if (!texts.length || texts.some(text => typeof text!=='string' || !text.trim() || (!neutral && paperFieldWrongLanguage(lang, text)))) {
         badFields.push(`${id(p)} ${lang}.${name}`);
       }
     }
@@ -595,8 +597,8 @@ try {
     try { await writeFile(output,JSON.stringify(result,null,2)+'\n',{flag:'wx'}); }
     catch (error) { console.error('OUTPUT '+error.message);result.error ||= error.message; }
   }
-  // A release must never wait on a leftover handle: once the report is written and flushed, exit with the verdict above.
-  await new Promise(resolve => process.stdout.write('', resolve));
-  process.exit(process.exitCode ?? 0);
   process.exitCode = result.error?2: result.hits.length||missingFailed||(result.badFields || []).length?1:0;
+  // A release must never wait on a leftover handle: once the report is written and the verdict is set, flush and exit with it.
+  await new Promise(resolve => process.stdout.write('', resolve));
+  process.exit(process.exitCode);
 }

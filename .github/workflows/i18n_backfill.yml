@@ -51,6 +51,7 @@ jobs:
           ROUND_MINUTES: ${{ inputs.round_minutes }}
           MAX_ROUNDS: ${{ inputs.max_rounds }}
         run: |
+          set +e          # 每一步的退出码由下面的循环自己判，不让运行机的 -e 提前终止
           set -o pipefail
           git config user.name "thoradar-bot"
           git config user.email "bot@thoradar.local"
@@ -64,9 +65,11 @@ jobs:
           for round in $(seq 1 "$MAX_ROUNDS"); do
             status=0
             round_log="$RUNNER_TEMP/round-$round.log"
-            python3 thoradar_engine.py --backfill-i18n --i18n-max-minutes "$ROUND_MINUTES" 2>&1 | tee "$round_log" || status=$?
+            python3 thoradar_engine.py --backfill-i18n --i18n-max-minutes "$ROUND_MINUTES" 2>&1 | tee "$round_log"
+            status=${PIPESTATUS[0]}          # 引擎自己的退出码；日志即使写不进去也不改写它
             # 进展看引擎自己报的「本轮补齐多少篇」，不看译文库的条数：旧文状态恢复时只是已有条目多了两个译文字段，条数不变也是进展。
             completed=$(sed -n 's/.*本轮补齐 \([0-9][0-9]*\) 篇.*/\1/p' "$round_log" | tail -n 1)
+            [ -s "$round_log" ] || echo "::error::本轮日志没有写出来（$round_log），无法判断本轮补了多少篇；引擎的退出码是 $status，本轮已补的进度照常提交"
             echo "round $round: exit $status, translated this round ${completed:-0}"
             # 本轮进度落盘后再取回远端并提交，避免把别的工作流已推上去的数据顶掉；引擎没写出译文文件时没有可提交的
             git add data/paper_i18n.json 2>/dev/null || echo "本轮没有写出译文文件，没有可提交的进度"
