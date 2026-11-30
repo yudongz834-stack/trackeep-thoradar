@@ -70,7 +70,7 @@ export function collectVisibleCopy() {
     const abstract = matching(el, '.excerpt, .proto-extra-block:nth-child(2)');
     const commentary = matching(el, '.honesty-note:not(.deep-note), .proto-extra-block:first-child');
     const finding = matching(el, '.proto-finding-text, #proto-radar-tip > p');
-    const design = matching(el, '.badges > .badge:nth-child(2)');
+    const design = matching(el, '.badges > .badge:nth-child(2), .proto-type, #proto-radar-tip > small');
     const prose = title || abstract || commentary || finding || design || matching(el, '.deep-note, #topic-run-body .tr-why');
     if (paper && (!paper.i18n || paper.pool_ext)) {
       let values = [];

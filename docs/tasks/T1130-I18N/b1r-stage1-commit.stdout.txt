@@ -1,0 +1,40 @@
+> git commit -m "T1130 phase 1: localize the Thoradar interface"
+[gate] lite 档：仅密钥＋ascii-or-bom 面，board 认领比对跳过。
+[feat/t1130-i18n-fe 2b43769] T1130 phase 1: localize the Thoradar interface
+ 36 files changed, 2121 insertions(+), 161 deletions(-)
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-aicls-regress.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-data.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-engine-self-test.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-poolup-regress.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-pytest-tests.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-ux-probe.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-verify-deploy-retry.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-verify-deploy.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-verify-s1.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-verify-s2.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-verify-s3.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-base-verify-source.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-baseurl-proof-source.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-baseurl-proof-ux.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-notes.md
+ create mode 100644 docs/tasks/T1130-I18N/b1-report.md
+ create mode 100644 docs/tasks/T1130-I18N/b1-scope.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-score-proof-aicls.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-score-proof-poolup.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-score-proof-source.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-score-proof-ux-context.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1-score-proof-ux.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1r-base-deploy.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1r-base-pytest.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1r-base-s1.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1r-base-s2.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1r-base-s3.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1r-base-source.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1r-notes.md
+ create mode 100644 docs/tasks/T1130-I18N/b1r-report.md
+ create mode 100644 docs/tasks/T1130-I18N/b1r-stage1-legacy.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1r-stage1-official.stdout.txt
+ create mode 100644 tests/i18n/fixtures.mjs
+ create mode 100644 tests/i18n/probe.mjs
+ create mode 100644 tests/i18n/scan.mjs
+EXIT 0

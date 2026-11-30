@@ -1640,6 +1640,13 @@ function legacyStatusNote(p){
 }
 function paperText(p,field){
   if((field==='authors_conclusion'||field==='ai_note')&&interpretationPaused(p))return '';
+  if(Object.hasOwn(p,'i18n')){
+    // 英文题名与摘要仍在原字段，其他译文缺项就让该位置显示原有的空态。
+    const value=LANG==='en'&&field==='title'?p.title_en
+      :LANG==='en'&&field==='abstract'?p.abstract_en:p.i18n?.[LANG]?.[field];
+    if(field==='jsub')return Array.isArray(value)?value.filter(s=>typeof s==='string'&&s.trim()):[];
+    return typeof value==='string'&&value.trim()?value:'';
+  }
   switch(field){
     case 'title':return (LANG==='zh'&&p.title_zh)||p.title_en||'';
     case 'abstract':return p.abstract_en||(!interpretationPaused(p)&&p.results)||'';
@@ -3633,6 +3640,7 @@ clsPrewarm();   // 已有 AI 分类缓存的回访用户：首帧先按内容哈
   const protoDomainColor=id=>protoDomainColors[String(id)]||'var(--muted)';
   const protoScore=p=>{const n=Number(p.score_total);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):0};
   const protoTypeLabels={get rct(){return t('type.rct')},get cohort(){return t('type.cohort')},get review(){return t('type.review')},get ai(){return t('type.ai')},get pending(){return t('type.pending')}};
+  const protoDesignLabel=(p,kind)=>Object.hasOwn(p,'i18n')?show(paperText(p,'study_type')):protoTypeLabels[kind];
   function protoTypeIcon(kind){
     const shapes={
       rct:'<rect x="4" y="4" width="12" height="12" rx="2"/><path d="M7 10h6M10 7v6"/>',
@@ -3686,7 +3694,7 @@ clsPrewarm();   // 已有 AI 分类缓存的回访用户：首帧先按内容哈
       const note=paused?t('interp.paused.t'):paperText(p,'ai_note')||t('ai.note.missing');
       return `<li class="queue-item ${state.read.has(p.id)?'read':''}${p.pool_ext?' pool-ext-item':''}" style="--proto-domain:${protoDomainColor(jcatOf(p))}">
         <button type="button" class="queue-btn proto-article ${state.selected===p.id?'selected':''}" data-select="${esc(p.id)}" aria-label="${tf('card.aria',{t:esc(title),s:esc(show(p.score_total))})}">
-          <span class="proto-card-top"><span class="proto-domain">${p.pool_ext?poolBadge(p):esc(jcatLabel(jcatOf(p)))}</span><span class="proto-type">${protoTypeIcon(kind)}${protoTypeLabels[kind]}</span>${i<3?`<span class="proto-priority">${tf('read.prio',{n:String(i+1).padStart(2,'0')})}</span>`:''}<span class="proto-score-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle class="proto-ring-track" cx="20" cy="20" r="16" pathLength="100"/><circle class="proto-ring-value" cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${score} 100"/></svg><span class="proto-score-number">${esc(show(p.score_total))}<small>${t('detail.score')}</small></span></span></span>
+          <span class="proto-card-top"><span class="proto-domain">${p.pool_ext?poolBadge(p):esc(jcatLabel(jcatOf(p)))}</span><span class="proto-type">${protoTypeIcon(kind)}${esc(protoDesignLabel(p,kind))}</span>${i<3?`<span class="proto-priority">${tf('read.prio',{n:String(i+1).padStart(2,'0')})}</span>`:''}<span class="proto-score-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle class="proto-ring-track" cx="20" cy="20" r="16" pathLength="100"/><circle class="proto-ring-value" cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${score} 100"/></svg><span class="proto-score-number">${esc(show(p.score_total))}<small>${t('detail.score')}</small></span></span></span>
           <span class="queue-text"><strong>${esc(title)}</strong><span class="proto-title-en"></span></span>
           <span class="proto-finding"><span class="proto-finding-label">${t(paused?'interp.paused.t':'finding.label')}</span><span class="proto-finding-text">${esc(paused?t('interp.paused.b'):protoFinding(p))}</span></span>
           <span class="proto-card-extra"><span class="proto-extra-block"><b>${t('extra.ai')}</b>${esc(note)}</span><span class="proto-extra-block"><b>${t('extra.abs')}</b>${esc(abstract)}</span></span>
@@ -3711,7 +3719,7 @@ clsPrewarm();   // 已有 AI 分类缓存的回访用户：首帧先按内容哈
     document.querySelectorAll('[aria-describedby="proto-radar-tip"]').forEach(el=>el.removeAttribute('aria-describedby'));
   }
   function protoShowRadarTip(p,anchor){
-    radarTip.innerHTML=`<span class="proto-tip-journal">${esc(journalName(p))} · ${esc(jcatLabel(jcatOf(p)))}</span><strong>${esc(show(paperText(p,'title')))}</strong><p>${esc(protoFinding(p))}</p><small>${esc(protoTypeLabels[protoStudyKind(p)])} · ${tf('tip.score',{n:esc(show(p.score_total))})}</small>`;
+    radarTip.innerHTML=`<span class="proto-tip-journal">${esc(journalName(p))} · ${esc(jcatLabel(jcatOf(p)))}</span><strong>${esc(show(paperText(p,'title')))}</strong><p>${esc(protoFinding(p))}</p><small>${esc(protoDesignLabel(p,protoStudyKind(p)))} · ${tf('tip.score',{n:esc(show(p.score_total))})}</small>`;
     radarTip.hidden=false;anchor.setAttribute('aria-describedby','proto-radar-tip');
     const r=anchor.getBoundingClientRect(),w=radarTip.offsetWidth,h=radarTip.offsetHeight;
     let left=r.right+12;if(left+w>innerWidth-12)left=r.left-w-12;

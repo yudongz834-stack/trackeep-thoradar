@@ -211,6 +211,9 @@ async function runScenes(tab,data,merged) {
     const finding = await value(card+' .proto-finding');
     const extra = await value(card+' .proto-card-extra');
     const interpretation = await value(card+' .proto-card-extra .proto-extra-block:first-child');
+    if (p.i18n) {
+      equal('study-type',card+' .proto-type',await value(card+' .proto-type'),p.i18n[locale]?.study_type||'—');
+    }
     if (paused(p)) {
       for (const [where,copy] of [['.proto-finding',finding],['.proto-card-extra .proto-extra-block:first-child',interpretation]]) {
         const marker = await tab.eval('t("interp.paused.t")');
@@ -223,6 +226,10 @@ async function runScenes(tab,data,merged) {
       const abstract = locale==='zh'?localized?.abstract:p.abstract_en;
       if (abstract && !norm(extra).includes(norm(abstract))) hit('paper-abstract',card+' .proto-card-extra',extra?.slice(0,250),abstract);
       if (localized?.ai_note && !norm(extra).includes(norm(localized.ai_note))) hit('ai_note',card+' .proto-card-extra',extra?.slice(0,250),localized.ai_note);
+      if (!localized?.ai_note && p.ai_note && norm(interpretation).includes(norm(p.ai_note))) hit('missing-field:ai_note',card+' .proto-card-extra',p.ai_note,'No fallback');
+      const snippet = norm(await value(card+' .proto-finding-text'));
+      const source = norm(localized?.authors_conclusion || localized?.ai_note || abstract);
+      if (source && (!snippet || !source.startsWith(snippet))) hit('finding',card+' .proto-finding-text',snippet,'Opening of '+source.slice(0,180));
     }
   }
   async function radar(p,name) {
@@ -233,12 +240,15 @@ async function runScenes(tab,data,merged) {
     const title = locale==='zh'?(p.i18n?p.i18n.zh?.title:p.title_zh||p.title_en):p.title_en;
     equal('paper-title',selector+' @aria-label',await attr(selector,'aria-label'),norm(title)||'—');
     equal('paper-title','#proto-radar-tip strong',await value('#proto-radar-tip strong'),norm(title)||'—');
+    if (p.i18n && !(await value('#proto-radar-tip small'))?.startsWith((p.i18n[locale]?.study_type||'—')+' · ')) {
+      hit('study-type','#proto-radar-tip small',await value('#proto-radar-tip small'),p.i18n[locale]?.study_type||'—');
+    }
     if (paused(p)) equal('pause-radar','#proto-radar-tip p',await value('#proto-radar-tip p'),await tab.eval('t("interp.paused.t")'));
     await query(selector,'(el.dispatchEvent(new Event("mouseleave")),true)');
     return true;
   }
 
-  const normal = data.papers.find(p=>p.status?.kind==='ok'&&p.publish_state!=='degraded'&&p.authors_conclusion)||data.papers.find(p=>!paused(p));
+  const normal = data.papers.find(p=>p.status?.kind==='ok'&&!paused(p)&&p.authors_conclusion)||data.papers.find(p=>!paused(p));
   const downgraded = data.papers.find(p=>p.publish_state==='degraded'&&p.authors_conclusion);
   requireScene(normal && downgraded,'Embedded records must cover a normal and a degraded paper');
   await wait('document.querySelectorAll("#queue-list .queue-btn").length > 0','overview queue');
@@ -260,7 +270,7 @@ async function runScenes(tab,data,merged) {
   await click('.jl-fold summary');
 
   for (const [name,paper] of [['normal',normal],['degraded',downgraded],...data.papers.filter(p=>p.i18n && (
-    p.status.kind==='corrected'||p.status.kind==='retracted'||p.status.kind==='concern'||!p.i18n.zh?.study_type||p.score_source==='heuristic'
+    p.status?.kind==='corrected'||p.status?.kind==='retracted'||p.status?.kind==='concern'||!p.i18n.zh?.study_type||p.score_source==='heuristic'
     )).map(p=>[p.pmid,p])]) {
     scene = 'detail '+name;
     await select(paper);
@@ -292,7 +302,7 @@ async function runScenes(tab,data,merged) {
 
   await view('reading');
   await scan('reading');
-  for (const [name,paper] of [['normal',normal],['degraded',downgraded],...data.papers.filter(p=>p.i18n&&p.status.kind==='corrected').map(p=>['corrected',p])]) {
+  for (const [name,paper] of [['normal',normal],['degraded',downgraded],...data.papers.filter(p=>p.i18n&&(p.status?.kind==='corrected'||!p.i18n.zh?.study_type)).map(p=>[p.status?.kind==='corrected'?'corrected':'missing field',p])]) {
     await typePmid(paper.pmid);
     await click('[data-proto-density="immersive"]');
     await scan('reading '+name);
