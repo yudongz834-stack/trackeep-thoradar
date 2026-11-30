@@ -4,7 +4,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { ROOT, Tab, P, EUTILS, FAKE_KEY_A, aiText, connect, eutilsOK, freePort, launch, startServer, wire, readI18n } from '../aicls/lib.mjs';
 import { collectVisibleCopy, wrongLanguage } from './scan.mjs';
-import { readPage } from './fixtures.mjs';
+import { fixtureFor, readPage, withPageData } from './fixtures.mjs';
 import { capturePrompts, checkPersonalAI } from './personal-ai.mjs';
 
 const result = { scenes: [], hits: [], missingI18n: [], personalAI: null, blockedRequests: [], cleanup: null, error: null };
@@ -59,6 +59,9 @@ function requireScene(ok, message) {
   if (!ok) throw new ScenarioFailure(message);
 }
 const norm = s => String(s ?? '').replace(/\s+/g,' ').trim();
+const paused = p => p.publish_state==='degraded'||['retracted','concern'].includes(p.status?.kind)||
+  (p.status?.kind==='corrected'&&p.status.impact_known!==true);
+const correctedUnknown = p => p.status?.kind==='corrected'&&p.status.impact_known!==true;
 
 class AuditTab extends Tab {
   async goto(url) {
@@ -160,8 +163,6 @@ async function runScenes(tab,data,merged,openedAs) {
     if (open===false) await click('#detail .meta-fold:has(.meta-grid) summary');
     return open!==null;
   };
-  const paused = p => p.publish_state==='degraded'||['retracted','concern'].includes(p.status?.kind)||
-    (p.status?.kind==='corrected'&&p.status.impact_known!==true);
 
   async function checkPaper(p) {
     const local = p.i18n?.[locale];
@@ -255,7 +256,7 @@ async function runScenes(tab,data,merged,openedAs) {
   }
 
   const normal = data.papers.find(p=>p.status?.kind==='ok'&&!paused(p)&&p.authors_conclusion)||data.papers.find(p=>!paused(p));
-  const downgraded = data.papers.find(p=>p.publish_state==='degraded'&&p.authors_conclusion);
+  const downgraded = data.papers.find(p=>p.publish_state==='degraded');
   requireScene(normal && downgraded,'Embedded records must cover a normal and a degraded paper');
   await wait('document.querySelectorAll("#queue-list .queue-btn").length > 0','overview queue');
   await scan('overview');
@@ -328,7 +329,7 @@ async function runScenes(tab,data,merged,openedAs) {
   await wait('document.querySelector(".topbar #window-hint:not([hidden])")','archive failure notice');
   await both('archive failure');
   tab.archiveFault = false;
-  const corrected = merged.filter(p=>p.status?.kind==='corrected'&&p.status.impact_known!==true)
+  const corrected = merged.filter(correctedUnknown)
     .sort((a,b)=>b.briefing_date.localeCompare(a.briefing_date));
   const archiveOnly = merged.find(p=>!data.papers.some(x=>x.pmid===p.pmid));
   const windowDepth = p => Math.round((Date.parse(data.briefing_date)-Date.parse(p.briefing_date))/day)+1;
@@ -452,17 +453,37 @@ try {
   }
 
   scratch = await mkdtemp(join(tmpdir(),'thoradar-i18n-'));
-  server = await startServer({target:opts.target});
-  browser = await launch({chrome:opts.chrome,profile:join(scratch,'profile'),port:await freePort(),label:'i18n'});
-  cdp = await connect(browser.ver.webSocketDebuggerUrl);
-  // Scan the supported window for missing translations, then serve a small
-  // archive made of real entries for the pane and retry checks.
   const current = new Set(data.papers.map(id));
   const past = [...merged.values()].filter(p=>!current.has(id(p)));
-  const sample = [
-    ...past.slice(0,4),
-    ...past.filter(p=>p.status?.kind==='corrected').slice(0,8)
-  ];
+  // Keep the official census above separate from synthetic coverage for a
+  // release with few or no papers of a needed state.
+  const mock = fixtureFor(html).data.papers;
+  const added = [];
+  const add = (record,reason) => {
+    let pmid=Number(record.pmid);
+    while (merged.has(String(pmid))||added.some(p=>p.pmid===String(pmid))) pmid++;
+    const paper={...record,pmid:String(pmid),id:'pmid_'+pmid};
+    (result.inputs.auxiliaryPapers ||= []).push({pmid:paper.pmid,reason});
+    return paper;
+  };
+  if (!data.papers.some(p=>!paused(p))) added.push(add(mock[0],'normal detail'));
+  if (!data.papers.some(p=>p.publish_state==='degraded'&&awaitableRadar(p,data))) {
+    added.push(add(mock[2],'paused detail and radar'));
+  }
+  const sample = [...past.slice(0,4),...past.filter(p=>p.status?.kind==='corrected').slice(0,8)];
+  if (![...data.papers,...sample].some(correctedUnknown)) {
+    const briefing_date=new Date(Date.parse(data.briefing_date)-day).toISOString().slice(0,10);
+    sample.push(add({...mock[3],briefing_date},'unknown correction in archive'));
+  }
+  const sceneData={...data,papers:[...data.papers,...added]};
+  let target=opts.target;
+  if (added.length) {
+    target=join(scratch,'scene-page.html');
+    await writeFile(target,withPageData(html,sceneData),{flag:'wx'});
+  }
+  server = await startServer({target});
+  browser = await launch({chrome:opts.chrome,profile:join(scratch,'profile'),port:await freePort(),label:'i18n'});
+  cdp = await connect(browser.ver.webSocketDebuggerUrl);
   const h = {cdp,tabs:new Map(),origin:server.origin,archive:JSON.stringify({papers:sample}),ai:server.ai,prompts:capturePrompts(server.server)};
   wire(h);
   for (const lang of ['zh','en']) {
@@ -483,7 +504,7 @@ try {
     try {
       await tab.open(h.origin+'/index.html?audit=1');
       equal('direct-language','html.lang',await tab.eval('document.documentElement.lang'),lang==='zh'?'zh-CN':'en');
-      await runScenes(tab,data,[...data.papers,...new Map(sample.map(p=>[id(p),p])).values()],lang);
+      await runScenes(tab,sceneData,[...sceneData.papers,...new Map(sample.map(p=>[id(p),p])).values()],lang);
     } catch (error) {
       if (!(error instanceof ScenarioFailure)) throw error;
       hit('scene',scene,error.message,'Scenario reached');
@@ -507,6 +528,7 @@ try {
   result.summary = {hits:counts, scenes:result.scenes.length, missingI18n:result.missingI18n.length,missingFailed,elapsedMs:Date.now()-start};
   for (const row of result.hits) console.log(`FAIL ${row.lang} ${row.check} ${row.where} ${JSON.stringify(row.actual)} → ${JSON.stringify(row.expected)} [${row.scenes.join(', ')}]`);
   if (result.personalAI) console.log('PERSONAL AI '+JSON.stringify(result.personalAI));
+  if (result.inputs?.auxiliaryPapers) console.log('AUXILIARY '+JSON.stringify(result.inputs.auxiliaryPapers));
   console.log('COVERAGE '+JSON.stringify(Object.fromEntries(['zh','en'].map(lang=>[lang,result.scenes.filter(s=>s.lang===lang).length]))));
   if (result.error) console.error('HARNESS '+result.error);
   console.log('SUMMARY '+JSON.stringify(result.summary));

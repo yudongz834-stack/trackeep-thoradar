@@ -1,0 +1,31 @@
+> E:/Python/python.exe -B -m pytest -q -p no:cacheprovider tests
+...................................................F.................... [ 55%]
+...F.....................................................                [100%]
+================================== FAILURES ===================================
+___________ ExportReconcileTests.test_reconcile_current_zero_drift ____________
+
+self = <test_gate_files.ExportReconcileTests testMethod=test_reconcile_current_zero_drift>
+
+    def test_reconcile_current_zero_drift(self):
+        r = run_cli(TOOLS / "pin_reconcile.py", "--no-snapshot")
+>       self.assertEqual(r.returncode, 0, f"�ֲ����Ӧ��Ư�ƣ�{r.stdout[-600:]}")
+E       AssertionError: 1 != 0 : �ֲ����Ӧ��Ư�ƣ�[FAIL] �������ʧ�� 1 ������fail-closed ���ɲ�ͣ������־����.6����
+E         \u2717 \u786c\u6570\u5b57: \u5e2d\u5b9a\u9489\u6b63\u672c\u4e0d\u53ef\u8fbe D:\\workbench\\thoradar-journal-class\\classify.py\u2014\u2014\u4e66\u7801\u5bf9\u62cd\u5931\u773c\u5373\u505c\uff08\u56db.6\uff09
+
+tests\test_gate_files.py:148: AssertionError
+_____________ PinGuardTests.test_judgment_pins_42_in_classify_py ______________
+
+self = <test_pin_guard.PinGuardTests testMethod=test_judgment_pins_42_in_classify_py>
+
+    def test_judgment_pins_42_in_classify_py(self):
+        """ϯ���� 42 ������־���.4����AST ���� classify.py JUDGMENT_PINS��fail-closed��"""
+        if not CLASSIFY_PY.exists():
+>           self.fail(f"ϯ�����������ɴ{CLASSIFY_PY} �����ڡ����������ʧ�ۼ�ͣ����.6 fail-closed��")
+E           AssertionError: ϯ�����������ɴD:\workbench\thoradar-journal-class\classify.py �����ڡ����������ʧ�ۼ�ͣ����.6 fail-closed��
+
+tests\test_pin_guard.py:123: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_gate_files.py::ExportReconcileTests::test_reconcile_current_zero_drift
+FAILED tests/test_pin_guard.py::PinGuardTests::test_judgment_pins_42_in_classify_py
+2 failed, 127 passed in 4.46s
+EXIT 1

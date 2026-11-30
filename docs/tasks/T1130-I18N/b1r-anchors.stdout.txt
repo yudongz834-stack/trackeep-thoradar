@@ -1,0 +1,17 @@
+SET aicls 102
+{"team":"aicls","id":"M18","prior":1,"now":0,"before":"const pid=paperKey(p),hit=pid?deepStore.items[pid]:null;"}
+{"team":"aicls","id":"M46","prior":1,"now":0,"before":"    deepStore.items[pid]={text:body,at:Date.now()};\n"}
+{"team":"aicls","id":"M54","prior":1,"now":0,"before":"    if(!body)throw new Error(t('deep.empty'));\n"}
+{"team":"aicls","id":"M58","prior":1,"now":0,"before":"if(hint){hint.textContent=t(hintKey||'ai.guide.hint');hint.hidden=false}"}
+{"team":"aicls","id":"M59","prior":1,"now":0,"before":"if(ae&&(ae.id==='tw-add-include'||ae.id==='tw-add-exclude'||ae.id==='ext-search'||renaming(ae)))return;"}
+{"team":"aicls","id":"M60","prior":1,"now":0,"before":"    const ks=Object.keys(deepStore.items);   // 写侧同样夹 200 条：丢 at 最旧（读侧 sanitizeDeep 另有一道，两道同一口径）\n    if(ks.length>DEEP_MAX_ITEMS)ks.sort((a,b)=>deepStore.items[a].at-deepStore.items[b].at).slice(0,ks.length-DEEP_MAX_ITEMS).forEach(k=>{delete deepStore.items[k]});\n"}
+{"team":"aicls","id":"M62","prior":1,"now":0,"before":"throw new Error(redactSecret(`${tf('err.ai.http',{s:res.status})}${detail?`：${detail}`:''}`,true,cfg.apiKey));"}
+{"team":"aicls","id":"M71","prior":1,"now":0,"before":"${detail?`：${detail}`:''}`,true,cfg.apiKey));"}
+{"team":"aicls","id":"M78","prior":1,"now":0,"before":"if(!persistDeep())showToast(t('deep.save.fail'));"}
+{"team":"aicls","id":"M80","prior":1,"now":0,"before":"if(!persistClsNow())showToast(t('cls.save.fail'));"}
+{"team":"aicls","id":"RG08","prior":1,"now":0,"before":"  persistRunsNow();\n}\nfunction finishRun(topic,opts){"}
+{"team":"aicls","id":"RG09","prior":1,"now":0,"before":"function persistMyJournals(){try{localStorage.setItem(LS_MYJOURNALS,JSON.stringify(myJournalsStore))}catch(e){showToast(t('shelf.save.fail'))}}"}
+SET poolup 39
+{"team":"poolup","id":"M10","prior":1,"now":0,"before":"if(!view.stopped)view.failed=e&&e.message?e.message:String(e);"}
+{"team":"poolup","id":"M16","prior":1,"now":0,"before":"<span class=\"queue-text\"><strong>${esc(p.title_zh||p.title_en||'—')}</strong>"}
+{"team":"poolup","id":"F05","prior":1,"now":0,"before":"${esc(p.pool_ext?'':(p.title_en||t('title.en.missing')))}"}
