@@ -1,0 +1,8 @@
+> git commit -m "T1130 phase 3: keep browser AI output in the selected language"
+[gate] lite 档：仅密钥＋ascii-or-bom 面，board 认领比对跳过。
+[feat/t1130-i18n-fe 713c495] T1130 phase 3: keep browser AI output in the selected language
+ 7 files changed, 278 insertions(+), 59 deletions(-)
+ create mode 100644 docs/tasks/T1130-I18N/b1r-stage2-commit.stdout.txt
+ create mode 100644 docs/tasks/T1130-I18N/b1r-stage3-candidate.stdout.txt
+ create mode 100644 tests/i18n/personal-ai.mjs
+EXIT 0

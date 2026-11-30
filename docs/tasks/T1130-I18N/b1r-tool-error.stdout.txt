@@ -1,0 +1,10 @@
+> node tests/i18n/probe.mjs <temp>/tool-error.json --unrecognized
+COVERAGE {"zh":0,"en":0}
+HARNESS Error: Invalid option --unrecognized
+    at options (file:///D:/trackeep/trackeep-product/trackeep-thoradar-wt/T1130-i18n-fe/tests/i18n/probe.mjs:36:13)
+    at file:///D:/trackeep/trackeep-product/trackeep-thoradar-wt/T1130-i18n-fe/tests/i18n/probe.mjs:434:16
+    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+SUMMARY {"hits":{"zh":0,"en":0,"static":0},"scenes":0,"missingI18n":0,"missingFailed":false,"elapsedMs":0}
+EXIT 2

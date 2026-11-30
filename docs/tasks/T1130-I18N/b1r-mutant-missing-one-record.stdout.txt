@@ -1,0 +1,6 @@
+> node tests/i18n/probe.mjs D:\claude-tmp\thoradar-T1130-B1R-e35a7368a4c745d0b188c6488ef42480\mutant-missing-one-record.json --target D:\claude-tmp\thoradar-T1130-B1R-e35a7368a4c745d0b188c6488ef42480\final-fixtures\missing-one-record.html --archive D:\claude-tmp\thoradar-T1130-B1R-e35a7368a4c745d0b188c6488ef42480\final-fixtures\archive.json
+     cleanup | browser pid=69404 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=69404,20560,64248,62920,36688,53724,25660,38964 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+PERSONAL AI {"topic":[{"lang":"zh","calls":1,"verdicts":["related","unrelated"],"reasonCount":2},{"lang":"en","calls":1,"verdicts":["related","unrelated"],"reasonCount":2}],"deep":[{"lang":"zh","calls":1,"textLength":19},{"lang":"en","calls":1,"textLength":68}],"cachedReopenRequests":0}
+COVERAGE {"zh":100,"en":92}
+SUMMARY {"hits":{"zh":0,"en":0,"static":0},"scenes":192,"missingI18n":1,"missingFailed":true,"elapsedMs":45338}
+EXIT 1

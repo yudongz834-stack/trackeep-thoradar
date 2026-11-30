@@ -1,0 +1,38 @@
+> node tests/i18n/probe.mjs D:\claude-tmp\thoradar-T1130-B1R-e35a7368a4c745d0b188c6488ef42480\gate-mutant-stale-topic-panel.json --target D:\claude-tmp\thoradar-T1130-B1R-e35a7368a4c745d0b188c6488ef42480\final-fixtures\stale-topic-panel.html --archive D:\claude-tmp\thoradar-T1130-B1R-e35a7368a4c745d0b188c6488ef42480\final-fixtures\archive.json
+     cleanup | browser pid=54444 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=54444,42964,8916,56684,35068,66740,30556,67228 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+FAIL en other-language #topic-run-stats "抓取 2 · 相关 1 · 不相关 1 · 未判 0" → "Copy in en" [archived topic results · switch from zh, topic caches after reload en]
+FAIL en other-language #topic-run-body > div.tr-note "存档时间 2026/1/3 17:00:00" → "Copy in en" [archived topic results · switch from zh]
+FAIL en other-language #topic-run-body > div.tr-list > article.tr-card > div.tr-card-top > span.tr-badge "相关" → "Copy in en" [archived topic results · switch from zh, topic caches after reload en]
+FAIL en other-language #topic-run-body > div.tr-list > article.tr-card > p.tr-why "既有中文筛选理由。" → "Copy in en" [archived topic results · switch from zh]
+FAIL en other-language #topic-run-body > div.tr-list > article.tr-card > div.tr-card-top > span.tr-badge "不相关" → "Copy in en" [archived topic results · switch from zh, topic caches after reload en]
+FAIL en other-language #topic-run-body > div.tr-list > article.tr-card > p.tr-why "既有不相关理由。" → "Copy in en" [archived topic results · switch from zh]
+FAIL en topic-cache #topic-run-body .tr-why ["既有中文筛选理由。","既有不相关理由。"] → [] [archived topic results · switch from zh]
+FAIL en other-language #topic-run-stats "抓取 0 · 相关 0 · 不相关 0 · 未判 0" → "Copy in en" [topic transport error · switch from zh]
+FAIL en other-language #topic-run-body > div.tr-error "跨域受限：请改用中转地址或自部署转发服务，模板见" → "Copy in en" [topic transport error · switch from zh]
+FAIL en other-language #topic-run-body > div.tr-error > a "站内帮助" → "Copy in en" [topic transport error · switch from zh]
+FAIL en other-language #topic-run-body > div.tr-error "。" → "Copy in en" [topic transport error · switch from zh]
+FAIL en other-language #topic-run-body > div.tr-error "网络请求失败（常见原因：浏览器跨域受限）" → "Copy in en" [topic transport error · switch from zh]
+FAIL en other-language #topic-run-body > div.tr-list > div.coll-empty "没有可显示的结果。" → "Copy in en" [topic transport error · switch from zh]
+FAIL zh other-language #topic-run-stats "Fetched 2 · relevant 1 · unrelated 1 · unjudged 0" → "Copy in zh" [personal topic output zh, archived Chinese topic switched from English, archived topic results · switch from en]
+FAIL zh other-language #topic-run-body > div.tr-list > article.tr-card > div.tr-card-top > span.tr-badge "Relevant" → "Copy in zh" [personal topic output zh, archived Chinese topic switched from English, archived topic results · switch from en]
+FAIL zh other-language #topic-run-body > div.tr-list > article.tr-card > div.tr-card-top > span.tr-badge "Unrelated" → "Copy in zh" [personal topic output zh, archived Chinese topic switched from English, archived topic results · switch from en]
+FAIL zh personal-language topic reasons zh [] → ["研究问题符合主题。","研究问题偏离主题。"] [personal topic output zh]
+FAIL zh other-language #topic-run-body > div.tr-note "Archived 11/30/2026, 12:05:11 PM" → "Copy in zh" [archived Chinese topic switched from English]
+FAIL zh other-language #topic-run-body > div.tr-list > article.tr-card > p.tr-why "The research question matches the topic." → "Copy in zh" [archived Chinese topic switched from English]
+FAIL zh other-language #topic-run-body > div.tr-list > article.tr-card > p.tr-why "The research question differs from the topic." → "Copy in zh" [archived Chinese topic switched from English]
+FAIL zh personal-cache Chinese topic archive ["The research question matches the topic.","The research question differs from the topic."] → ["研究问题符合主题。","研究问题偏离主题。"] [archived Chinese topic switched from English]
+FAIL en other-language #topic-run-body > div.tr-note "存档时间 2026/11/30 12:05:05" → "Copy in en" [topic caches after reload en]
+FAIL en other-language #topic-run-body > div.tr-list > article.tr-card > p.tr-why "研究问题符合主题。" → "Copy in en" [topic caches after reload en]
+FAIL en other-language #topic-run-body > div.tr-list > article.tr-card > p.tr-why "研究问题偏离主题。" → "Copy in en" [topic caches after reload en]
+FAIL en personal-cache topic after reload en ["研究问题符合主题。","研究问题偏离主题。"] → ["The research question matches the topic.","The research question differs from the topic."] [topic caches after reload en]
+FAIL zh other-language #topic-run-body > div.tr-note "Archived 1/3/2026, 5:00:00 PM" → "Copy in zh" [archived topic results · switch from en]
+FAIL zh topic-cache #topic-run-body .tr-why [] → ["既有中文筛选理由。","既有不相关理由。"] [archived topic results · switch from en]
+FAIL zh other-language #topic-run-stats "Fetched 0 · relevant 0 · unrelated 0 · unjudged 0" → "Copy in zh" [topic transport error · switch from en]
+FAIL zh other-language #topic-run-body > div.tr-error "CORS blocked: use a relay URL or a self-hosted forwarding Worker — template in the" → "Copy in zh" [topic transport error · switch from en]
+FAIL zh other-language #topic-run-body > div.tr-error > a "site help" → "Copy in zh" [topic transport error · switch from en]
+FAIL zh other-language #topic-run-body > div.tr-error "Network request failed (often a browser CORS restriction)" → "Copy in zh" [topic transport error · switch from en]
+FAIL zh other-language #topic-run-body > div.tr-list > div.coll-empty "Nothing to show." → "Copy in zh" [topic transport error · switch from en]
+PERSONAL AI {"topic":[{"lang":"zh","calls":1,"verdicts":["related","unrelated"],"reasonCount":0},{"lang":"en","calls":1,"verdicts":["related","unrelated"],"reasonCount":2}],"deep":[{"lang":"zh","calls":1,"textLength":19},{"lang":"en","calls":1,"textLength":68}],"cachedReopenRequests":0}
+COVERAGE {"zh":100,"en":92}
+SUMMARY {"hits":{"zh":15,"en":17,"static":0},"scenes":192,"missingI18n":0,"missingFailed":false,"elapsedMs":53990}
+EXIT 1

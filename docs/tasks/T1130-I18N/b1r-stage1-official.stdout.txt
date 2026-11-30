@@ -1,0 +1,4 @@
+> node tests/i18n/probe.mjs D:\claude-tmp\thoradar-T1130-B1R-e35a7368a4c745d0b188c6488ef42480\stage1-real-final.json --allow-missing-i18n
+     cleanup | browser pid=65036 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=65036,49264,66236,42484,54564,69232,40580,17724,63584,16060,64264 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+SUMMARY {"hits":{"zh":0,"en":0,"static":0},"scenes":148,"missingI18n":1944,"missingFailed":false,"elapsedMs":29389}
+EXIT 0

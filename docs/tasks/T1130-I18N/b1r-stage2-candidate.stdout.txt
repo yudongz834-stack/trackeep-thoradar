@@ -1,0 +1,4 @@
+> node tests/i18n/probe.mjs D:\claude-tmp\thoradar-T1130-B1R-e35a7368a4c745d0b188c6488ef42480\stage2-candidate.json --target D:\claude-tmp\thoradar-T1130-B1R-e35a7368a4c745d0b188c6488ef42480\phase2\candidate.html --archive D:\claude-tmp\thoradar-T1130-B1R-e35a7368a4c745d0b188c6488ef42480\phase2\archive.json
+     cleanup | browser pid=37804 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=37804,57928,2360,61648,58980,59364,48116,19440,42700,8224,5124 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+SUMMARY {"hits":{"zh":0,"en":0,"static":0},"scenes":172,"missingI18n":0,"missingFailed":false,"elapsedMs":25003}
+EXIT 0
