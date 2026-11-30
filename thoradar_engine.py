@@ -1968,7 +1968,8 @@ class PaperI18nStore:
         return i18n, missing
 
     def record_success(self, paper: Dict[str, Any], requests: Dict[str, str],
-                       translations: Dict[str, str]) -> None:
+                       translations: Dict[str, str], *, settled: bool = True) -> None:
+        """存收下的译文。settled＝这一篇已不缺字段；还缺时失败记录留着，累计的次数接着数。"""
         pmid, day = str(paper["pmid"]), paper["briefing_date"]
         existing = self.papers.get(pmid)
         if not isinstance(existing, dict) or not isinstance(existing.get("fields"), dict):
@@ -1980,7 +1981,7 @@ class PaperI18nStore:
                                            "text": value}
             self.papers[pmid] = existing
             self.dirty = True
-        if self.failures.pop(pmid, None) is not None:
+        if settled and self.failures.pop(pmid, None) is not None:
             self.dirty = True
 
     def record_failure(self, paper: Dict[str, Any], day: str, mode: str,
@@ -2008,6 +2009,54 @@ class PaperI18nStore:
             atomic_write_text(self.path, json.dumps({"papers": self.papers, "failures": self.failures},
                                                     ensure_ascii=False, indent=1))
             self.dirty = False
+
+
+def translation_reply(raw: str, wanted: Dict[str, str]) -> tuple[Dict[str, str], str, str]:
+    """读一次模型回复，按字段挑出能用的译文。返回（能用的译文, 还缺字段的原因, 给日志看的回复形状）。
+
+    每个字段的收法与此前相同：键是这一次要的，值是非空字符串，语言对得上。回复整体不合格式时一条也不收——不是完整
+    JSON、顶层多出或缺少键、没有声明 complete、译文里多出没要的键：回复里出现约定以外的东西，说明模型没有照约定办事
+    （包括被原文里的指令带偏），整条作废。与此前不同的只有一处：回复合格、只是少给了几个字段时，给了的字段照收，
+    缺的留到下一次再要（T1130-I18N 补历史实测：成功的文献平均要 1.5 次调用才过，整条作废会让同一次回复里合格的
+    字段白翻）。第三项只为日志：不合格的回复原来不留任何痕迹，偏差长什么样无从查起。"""
+    def excerpt(text: str) -> str:
+        return " ".join(text.split())[:60].replace("::", "∶")   # 不换行、不冒充运行器的指令
+
+    def ends() -> str:
+        return f"回复 {len(raw)} 字，开头「{excerpt(raw[:60])}」，结尾「{excerpt(raw[-60:])}」"
+
+    def shape(reply: Any) -> str:
+        if not isinstance(reply, dict):
+            return f"顶层是 {type(reply).__name__}｜{ends()}"
+        values = reply.get("translations")
+        keys = sorted(map(str, values))[:8] if isinstance(values, dict) else type(values).__name__
+        return (f"顶层键 {sorted(map(str, reply))[:6]}｜complete={reply.get('complete')!r}｜译文键 {keys}"
+                f"｜{ends()}")
+
+    raw = raw if isinstance(raw, str) else ""
+    try:
+        reply = json.loads(raw)
+    except (TypeError, ValueError, RecursionError):
+        return {}, "模型输出不是完整 JSON", ends()
+    values = reply.get("translations") if isinstance(reply, dict) else None
+    if (not isinstance(values, dict) or reply.keys() != {"translations", "complete"}
+            or reply.get("complete") is not True):
+        return {}, "模型输出字段不齐或格式错误", shape(reply)
+    if values.keys() - wanted.keys():
+        return {}, "模型输出字段不齐或格式错误", shape(reply) + "｜多出没要的键"
+    usable, wrong = {}, []
+    for key in wanted:
+        if key not in values:
+            continue
+        text = values[key]
+        if isinstance(text, str) and i18n_language_matches(key.split(".")[0], text):
+            usable[key] = text.strip()
+        else:
+            wrong.append(key)
+    missing = [key for key in wanted if key not in usable]
+    if not missing:
+        return usable, "", ""
+    return usable, ("模型输出语言不符" if wrong else "模型输出字段不齐或格式错误"), shape(reply) + f"｜缺 {missing}"
 
 
 class PaperTranslator:
@@ -2046,45 +2095,41 @@ class PaperTranslator:
             return {}, "", 0
         if not self.llm.available:
             return {}, "模型客户端未配置", 0
-        user = json.dumps(requests, ensure_ascii=False)
-        # 输入不截短。按全部待译文字预留输出空间，再给推理与 JSON 留余量。
-        max_tokens = 4096 + sum(len(source) for source in requests.values())
+        # 回复按字段收（见 translation_reply）：收下的字段记在这里，下一次只向模型要还缺的。
+        accepted: Dict[str, str] = {}
+        left = dict(requests)
+        reason = "模型输出字段不齐或格式错误"
         for attempt in range(1, 4):
             if deadline is not None:
                 translation_time_left(deadline)
+            # 输入不截短。按本次待译文字预留输出空间，再给推理与 JSON 留余量。
+            max_tokens = 4096 + sum(len(source) for source in left.values())
             started = time.monotonic()
             try:
-                raw = self._chat(user, max_tokens, deadline)
+                raw = self._chat(json.dumps(left, ensure_ascii=False), max_tokens, deadline)
             except TranslationDeadline:
                 raise
             except IncompleteLLMResponse:
                 reason = "模型输出未完整结束"
                 continue
             except BudgetExceeded:
-                return {}, "模型成本熔断", attempt
+                return accepted, "模型成本熔断", attempt
             except Exception as exc:   # 客户端内部已重试；接口异常字串可能含请求信息
-                return {}, f"模型接口调用失败（{llm_error_category(exc)}）", attempt
+                return accepted, f"模型接口调用失败（{llm_error_category(exc)}）", attempt
             finally:
                 elapsed = time.monotonic() - started
                 with self.lock:
                     self.calls += 1
                     self.seconds += elapsed
                     self.longest = max(self.longest, elapsed)
-            try:
-                reply = json.loads(raw)
-            except (TypeError, ValueError, RecursionError):
-                reason = "模型输出不是完整 JSON"
-                continue
-            values = reply.get("translations") if isinstance(reply, dict) else None
-            if (not isinstance(values, dict) or reply.keys() != {"translations", "complete"}
-                    or reply.get("complete") is not True or values.keys() != requests.keys()):
-                reason = "模型输出字段不齐或格式错误"
-                continue
-            if not all(i18n_language_matches(key.split(".")[0], text) for key, text in values.items()):
-                reason = "模型输出语言不符"
-                continue
-            return {key: value.strip() for key, value in values.items()}, "", attempt
-        return {}, reason, 3
+            usable, reason, seen = translation_reply(raw, left)
+            accepted.update(usable)
+            left = {key: source for key, source in left.items() if key not in usable}
+            if not left:
+                return accepted, "", attempt
+            with self.lock:   # 四个线程同时写日志，一行一次写完
+                log(f"文献双语 PMID {paper['pmid']}：第 {attempt} 次回复后还缺 {'、'.join(left)}（{reason}）｜{seen}")
+        return accepted, reason, 3
 
     def log_stats(self) -> None:
         log(f"文献翻译调用 {self.calls} 次，累计 {self.seconds:.2f} 秒，最长 {self.longest:.2f} 秒")
@@ -2504,11 +2549,12 @@ def translate_historical_papers(pending: List[tuple[Dict[str, Any], Dict[str, st
                     values, reason, attempts = future.result()
                 except TranslationDeadline:
                     continue
+                if values:
+                    store.record_success(paper, requests, values, settled=not reason)   # 收到的字段先存下
                 if reason:
                     store.record_failure(paper, day, "backfill", attempts, reason)
                     failed += 1
                 else:
-                    store.record_success(paper, requests, values)
                     completed += 1
                 store.save()
                 if deadline is not None and (completed + failed) % 50 == 0:
@@ -2906,12 +2952,13 @@ def run_daily_pipeline(args: argparse.Namespace, store: PaperI18nStore,
     for paper, requests, (values, reason, attempts) in results:
         pmid = str(paper["pmid"])
         attempted.add(pmid)
+        if values:
+            store.record_success(paper, requests, values, settled=not reason)   # 收到的字段先存下
         if reason:
             failed_pmids.add(pmid)
             failed_dois.add(norm_doi(paper.get("doi", "")))
             store.record_failure(paper, day, "nightly", attempts, reason)
         else:
-            store.record_success(paper, requests, values)
             papers.append(paper)
     for pmid, failure in store.failures.items():
         if failure.get("mode") == "nightly" and pmid not in attempted:

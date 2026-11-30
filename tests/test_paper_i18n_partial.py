@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""模型回复按字段收（T1130-I18N 补历史实测后的修正）。
+
+补历史前四轮：成功的文献平均要 1.5 次调用才过，每轮约四百次调用里约三分之一回来后整条作废；作废的原因多数是
+「字段不齐或格式错误」，并且集中在一次要翻两个中文字段的文献上。此前一条回复只要少给一个字段，同一次回复里合格的
+字段也一起丢掉，下一次再从头全要。现在合格的字段先收下，下一次只向模型要还缺的；整条不合格式的回复仍是一条也不收
+（多出没要的键、没有声明 complete、不是完整 JSON），这些判法一条没改。"""
+import json
+from datetime import date
+
+import pytest
+
+import thoradar_engine as eng
+from test_paper_i18n import (FakeLLM, archived_paper, no_network,  # noqa: F401
+                             read_json, source_article, translated_response, workspace)
+
+TITLE, ABSTRACT = "Lung cancer study 61", "Original English abstract 61."
+REQUESTS = {"zh.title": TITLE, "zh.abstract": ABSTRACT}
+GOOD = {"zh.title": "肺癌文献标题", "zh.abstract": "完整中文摘要"}
+EVERYTHING = json.dumps({"translations": GOOD}, ensure_ascii=False)[:-1] + ', "complete": true}'
+
+
+def answer(values, complete=True, **top):
+    return json.dumps({"translations": values, "complete": complete, **top}, ensure_ascii=False)
+
+
+def without(requests, *drop):
+    """合格回复，只是少给 drop 里的字段。"""
+    return answer({key: text for key, text in json.loads(translated_response(requests))["translations"].items()
+                   if key not in drop})
+
+
+def almost_all(requests):
+    """四字段文献的回复：三条合格，少给作者结论的中文。"""
+    return without(requests, "zh.authors_conclusion")
+
+
+def script(*replies):
+    """按调用顺序给回复；每一项是现成的文字，或是按本次请求生成回复的函数；用完后重复最后一个。"""
+    def respond(requests):
+        item = replies[min(len(llm.requests), len(replies)) - 1]
+        return item(requests) if callable(item) else item
+    llm = FakeLLM(respond)
+    return llm
+
+
+def test_good_fields_are_kept_and_only_the_missing_one_is_asked_again():
+    llm = script(answer({"zh.abstract": GOOD["zh.abstract"]}), answer({"zh.title": GOOD["zh.title"]}))
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
+    assert llm.requests == [REQUESTS, {"zh.title": TITLE}]
+    assert llm.token_limits[1] < llm.token_limits[0]
+
+
+def test_a_field_in_the_wrong_language_is_left_out_and_asked_again():
+    llm = script(answer({"zh.abstract": GOOD["zh.abstract"], "zh.title": "Still the English title"}),
+                 answer({"zh.title": GOOD["zh.title"]}))
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
+    assert llm.requests == [REQUESTS, {"zh.title": TITLE}]
+
+
+@pytest.mark.parametrize("bad", [
+    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, extra="额外要求"), id="extra-key-in-translations"),
+    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="多出来的顶层键"), id="extra-top-level-key"),
+    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, complete=False), id="complete-false"),
+    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, complete="true"), id="complete-as-text"),
+    pytest.param('{"translations":{"zh.abstract":"截断', id="truncated-json"),
+    pytest.param("{}", id="empty-object"),
+], )
+def test_a_reply_that_breaks_the_format_is_still_rejected_as_a_whole(bad):
+    llm = script(bad, EVERYTHING)
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
+    assert llm.requests == [REQUESTS, REQUESTS]
+
+
+def test_after_three_tries_the_kept_fields_come_back_with_the_reason():
+    llm = script(answer({"zh.abstract": GOOD["zh.abstract"]}))
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
+        {"zh.abstract": GOOD["zh.abstract"]}, "模型输出字段不齐或格式错误", 3)
+    assert llm.requests == [REQUESTS, {"zh.title": TITLE}, {"zh.title": TITLE}]
+
+
+@pytest.mark.parametrize("last, reason", [
+    ('{"translations":{"zh.title":"English"},"complete":true}', "模型输出语言不符"),
+    ("not json at all", "模型输出不是完整 JSON"),
+])
+def test_the_reason_is_that_of_the_last_reply(last, reason):
+    llm = script(answer({"zh.abstract": GOOD["zh.abstract"]}), last)
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
+        {"zh.abstract": GOOD["zh.abstract"]}, reason, 3)
+
+
+@pytest.mark.parametrize("bad", [
+    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"), id="extra-top-level-key"),
+    pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}', id="raw-line-break"),
+    pytest.param('```json\n{"translations":{"zh.abstract":"截断', id="fenced-and-truncated"),
+], )
+def test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log(capsys, bad):
+    llm = script(bad)
+    values, reason, attempts = eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+    assert (values, attempts) == ({}, 3)
+    lines = [line for line in capsys.readouterr().out.splitlines() if "PMID 61：第 " in line]
+    assert len(lines) == 3 and all(line == line.strip() and "::" not in line for line in lines)
+    said = [line.split("] ", 1)[1] for line in lines]   # 去掉时间戳
+    assert [line.split("：第 ", 1)[1].split(" 次回复")[0] for line in said] == ["1", "2", "3"]
+    assert said[0].startswith(f"文献双语 PMID 61：第 1 次回复后还缺 zh.title、zh.abstract（{reason}）｜")
+    for seen in ("回复 ", "开头「", "结尾「"):
+        assert seen in lines[0]
+
+
+def test_the_log_line_names_the_shape_of_the_reply(capsys):
+    llm = script(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"))
+    eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+    line = [line for line in capsys.readouterr().out.splitlines() if "PMID 61：第 1 次回复后" in line][0]
+    for seen in ("（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'note', 'translations']",
+                 "｜complete=True｜译文键 ['zh.abstract']｜回复 ", "∶warning∶injected"):
+        assert seen in line
+
+
+def test_the_ends_of_an_unparseable_reply_are_logged_on_one_line(capsys):
+    fenced = '```json\n{"translations":{"zh.abstract":"截断'
+    broken = '{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}'
+    for raw, head in ((fenced, "```json {"), (broken, '{"translations": {"zh.abstract": "完整 ∶warning∶中文摘要"}')):
+        llm = script(raw)
+        eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+        lines = [line for line in capsys.readouterr().out.splitlines() if "PMID 61：第 1 次回复后" in line]
+        assert len(lines) == 1 and "（模型输出不是完整 JSON）｜回复 " in lines[0] and f"开头「{head}" in lines[0]
+
+
+def test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest(workspace, capsys):
+    app = workspace
+    app.cold("2026-11-29", [archived_paper("62")])
+    llm = script(almost_all, lambda requests: "{}", "not json")
+    app.set_llm(llm)
+    assert eng.main(["--backfill-i18n"]) == 3
+    assert all(len(requests) == 4 for requests in llm.requests[:1]) and llm.requests[1:] == [
+        {"zh.authors_conclusion": " The outcome improved. "}] * 2
+    saved = read_json(app.store)
+    assert set(saved["papers"]["62"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
+    assert {key: saved["failures"]["62"][key] for key in ("attempts", "runs", "reason")} == {
+        "attempts": 3, "runs": 1, "reason": "模型输出不是完整 JSON"}
+    out = capsys.readouterr().out
+    assert "PMID 62：本轮未齐（模型输出不是完整 JSON），累计翻译调用 3 次、未齐 1 轮" in out
+    assert "本轮补齐 0 篇，剩余 1 篇，失败 1 篇" in out
+
+    app.set_llm(FakeLLM())
+    assert eng.main(["--backfill-i18n"]) == 0
+    assert app.store and read_json(app.store)["papers"]["62"]["fields"]["zh.authors_conclusion"]
+    assert not read_json(app.store)["failures"]
+
+
+def test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles(workspace, capsys):
+    app = workspace
+    app.articles = [source_article("63")]
+    app.set_llm(script(almost_all, lambda requests: "{}"))
+    assert app.run_daily() == 1
+    saved = read_json(app.store)
+    assert set(saved["papers"]["63"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
+    assert (saved["failures"]["63"]["attempts"], saved["failures"]["63"]["runs"]) == (3, 1)
+    assert app.home()["papers"] == [{"pmid": "before"}]
+
+    app.current_date = date(2026, 12, 1)
+    asked = []
+    still_english = answer({"zh.authors_conclusion": "The outcome improved."})
+
+    def record(requests):
+        asked.append(requests)
+        return still_english
+
+    app.set_llm(FakeLLM(record))
+    assert app.run_daily() == 1
+    assert asked == [{"zh.authors_conclusion": " The outcome improved. "}] * 3
+    failure = read_json(app.store)["failures"]["63"]
+    assert (failure["attempts"], failure["runs"], failure["reason"]) == (6, 2, "模型输出语言不符")
+    assert app.home()["papers"] == [{"pmid": "before"}]
+
+    app.current_date = date(2026, 12, 2)
+    llm = FakeLLM()
+    app.set_llm(llm)
+    assert app.run_daily() == 0
+    assert llm.requests == [{"zh.authors_conclusion": " The outcome improved. "}]
+    assert [paper["pmid"] for paper in app.home()["papers"]] == ["63"]
+    assert "63" not in read_json(app.store)["failures"]
