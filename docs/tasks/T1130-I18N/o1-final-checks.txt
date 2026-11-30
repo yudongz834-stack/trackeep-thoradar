@@ -1,0 +1,33 @@
+# 并入 main 的补历史进度之后，在分支末尾上跑的最终检查（主控；原始输出，只换了行尾）
+
+== 架构地图：新克隆里刷新机器块
+arch-scan --write in clone at f4b75d7: exit 0
+arch-scan --write: D:\claude-tmp\T1130-I18N-BUILD\archclone/架构.md 已刷新（5 块）
+copied generated section back | bytes 14613 -> 14613
+架构.md | 18 +++++++++---------
+ 1 file changed, 9 insertions(+), 9 deletions(-)
+
+== 架构地图：提交之后在新克隆里核对
+arch-scan --check on a fresh clone of cc023a5: exit 0 (want 0)
+arch-scan --check: 地图与代码一致（5 块）
+
+== 五个 verify、测试目录、架构地图（accept/run-final.sh 的输出）
+worktree D:/trackeep/trackeep-product/trackeep-thoradar-wt/T1130-i18n-int at cc023a5 | tree clean: 0 changed paths
+files changed since the code commit b21822d that are not markdown: [data/paper_i18n.json docs/tasks/T1130-I18N/o1-architecture-map-check.txt docs/tasks/T1130-I18N/o1-backfill-counts-round5.txt docs/tasks/T1130-I18N/o1-backfill-counts-round6.txt docs/tasks/T1130-I18N/o1-backfill-failure-cuts-round4.txt docs/tasks/T1130-I18N/o1-backfill-run1-statistics.txt docs/tasks/T1130-I18N/o1-broken-copies-after-review-2.txt docs/tasks/T1130-I18N/o1-broken-copies.txt docs/tasks/T1130-I18N/o1-build-after-translation-change.stdout.txt docs/tasks/T1130-I18N/o1-deadline-test-ten-runs.txt docs/tasks/T1130-I18N/o1-footer-after.txt docs/tasks/T1130-I18N/o1-footer-before.txt docs/tasks/T1130-I18N/o1-footer-compare.txt docs/tasks/T1130-I18N/o1-gate-real-shaped-after-translation-change.stdout.txt docs/tasks/T1130-I18N/o1-gate-real-shaped.stdout.txt docs/tasks/T1130-I18N/o1-handover-rehearsal-before-rebase.txt docs/tasks/T1130-I18N/o1-icon-inspect.txt docs/tasks/T1130-I18N/o1-modelling-new-engine.txt docs/tasks/T1130-I18N/o1-modelling-old-engine.txt docs/tasks/T1130-I18N/o1-new-tests-on-old-engine-after-review-2.txt docs/tasks/T1130-I18N/o1-new-tests-on-old-engine.txt docs/tasks/T1130-I18N/o1-nightly-gates-on-round3.txt docs/tasks/T1130-I18N/o1-page-probe.stdout.txt docs/tasks/T1130-I18N/o1-pytest-after-review-2.stdout.txt docs/tasks/T1130-I18N/o1-pytest-footer.stdout.txt docs/tasks/T1130-I18N/o1-pytest-translation-change.stdout.txt docs/tasks/T1130-I18N/o1-review-1-modelling-new-engine.txt docs/tasks/T1130-I18N/o1-review-1-modelling-old-engine.txt docs/tasks/T1130-I18N/o1-review-1-mutants.txt docs/tasks/T1130-I18N/o1-review-2-deadline-timing.txt docs/tasks/T1130-I18N/o1-review-2-mutants-a.txt docs/tasks/T1130-I18N/o1-review-2-mutants-b.txt docs/tasks/T1130-I18N/o1-review-2-mutants-build.txt docs/tasks/T1130-I18N/o1-review-2-mutants-c.txt docs/tasks/T1130-I18N/o1-review-2-stress.txt docs/tasks/T1130-I18N/o1-review-2-workflow-lines.txt docs/tasks/T1130-I18N/o1-rule-and-page-copies.stdout.txt docs/tasks/T1130-I18N/o1-selftest-at-branch-tip.txt docs/tasks/T1130-I18N/o1-structure-compare-before-footer.stdout.txt docs/tasks/T1130-I18N/o1-structure-compare-delta.txt docs/tasks/T1130-I18N/o1-structure-compare.stdout.txt docs/tasks/T1130-I18N/o1-ux-probe.stdout.txt docs/tasks/T1130-I18N/o1-verify-source-after-commit.stdout.txt docs/tasks/T1130-I18N/o1-workflow-real-engine.stdout.txt docs/tasks/T1130-I18N/o1-workflow-sandbox-new.txt docs/tasks/T1130-I18N/o1-workflow-sandbox-old.txt ]
+page 5d47a614dd881dbe | engine 9ebc8bb1c614b3ba | probe 2492dfd01c81ff30 | workflow a8a87689270a86a3
+worktree D:/trackeep/trackeep-product/trackeep-thoradar-wt/T1130-i18n-int at cc023a5
+verify-source exit=0
+verify-deploy exit=0
+verify-s1 exit=0
+verify-s2 exit=0
+verify-s3 exit=0
+pytest exit=1
+FAILED tests/test_gate_files.py::ExportReconcileTests::test_reconcile_current_zero_drift
+FAILED tests/test_pin_guard.py::PinGuardTests::test_judgment_pins_42_in_classify_py
+2 failed, 221 passed, 3 subtests passed in 35.47s
+CHAIN_DONE
+arch-scan --check on a fresh clone of cc023a5: exit 0 (want 0)
+arch-scan --check: 地图与代码一致（5 块）
+arch check exit=0 (want 0)
+CHAIN_DONE
+WRAPPER_DONE exit=0
