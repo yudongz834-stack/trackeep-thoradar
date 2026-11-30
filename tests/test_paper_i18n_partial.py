@@ -61,7 +61,7 @@ def test_a_field_in_the_wrong_language_is_left_out_and_asked_again():
 
 
 @pytest.mark.parametrize("bad", [
-    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, extra="额外要求"), id="extra-key-in-translations"),
+    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"], "extra": "额外要求"}), id="extra-key-in-translations"),
     pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="多出来的顶层键"), id="extra-top-level-key"),
     pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, complete=False), id="complete-false"),
     pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, complete="true"), id="complete-as-text"),
@@ -197,6 +197,8 @@ def test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done(work
 def test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended(workspace):
     app = workspace
     app.cold("2026-11-29", [archived_paper("64")])
+    app.set_llm(script(lambda requests: "{}"))
+    assert eng.main(["--backfill-i18n"]) == 3                      # 前一轮整篇没成，留下失败记录：3 次、1 轮
     asked = []
 
     def respond(requests):
@@ -212,7 +214,7 @@ def test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ende
     assert asked[0] == ["en.ai_note", "en.study_type", "zh.abstract", "zh.authors_conclusion"]
     saved = read_json(app.store)
     assert set(saved["papers"]["64"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
-    assert not saved["failures"]
+    assert (saved["failures"]["64"]["attempts"], saved["failures"]["64"]["runs"]) == (3, 1)   # 到点这一轮不记失败，也不抹掉以前的记录
     llm = FakeLLM()
     app.set_llm(llm)
     assert eng.main(["--backfill-i18n"]) == 0
@@ -223,25 +225,29 @@ def test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ende
 def test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles(workspace, capsys):
     app = workspace
     app.articles = [source_article("63")]
-    app.set_llm(script(almost_all, lambda requests: "{}"))
+    app.set_llm(script(lambda requests: without(requests, "zh.authors_conclusion", "en.ai_note"),
+                       lambda requests: "{}"))
     assert app.run_daily() == 1
     saved = read_json(app.store)
-    assert set(saved["papers"]["63"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
+    assert set(saved["papers"]["63"]["fields"]) == {"zh.abstract", "en.study_type"}
     assert (saved["failures"]["63"]["attempts"], saved["failures"]["63"]["runs"]) == (3, 1)
     assert app.home()["papers"] == [{"pmid": "before"}]
 
+    # 第二晚：解读的英文这次收下了，作者结论的中文还是错的——这一篇仍然没齐，累计次数要接着数
     app.current_date = date(2026, 12, 1)
     asked = []
-    still_english = answer({"zh.authors_conclusion": "The outcome improved."})
 
     def record(requests):
-        asked.append(requests)
-        return still_english
+        asked.append(sorted(requests))
+        values = {"zh.authors_conclusion": "The outcome improved.", "en.ai_note": "English translation."}
+        return answer({key: text for key, text in values.items() if key in requests})
 
     app.set_llm(FakeLLM(record))
     assert app.run_daily() == 1
-    assert asked == [{"zh.authors_conclusion": " The outcome improved. "}] * 3
-    failure = read_json(app.store)["failures"]["63"]
+    assert asked == [["en.ai_note", "zh.authors_conclusion"], ["zh.authors_conclusion"], ["zh.authors_conclusion"]]
+    saved = read_json(app.store)
+    assert set(saved["papers"]["63"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
+    failure = saved["failures"]["63"]
     assert (failure["attempts"], failure["runs"], failure["reason"]) == (6, 2, "模型输出语言不符")
     assert app.home()["papers"] == [{"pmid": "before"}]
 
