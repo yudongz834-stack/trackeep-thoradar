@@ -17,7 +17,8 @@ concurrency:
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # T1130-I18N：每篇文献做完解读接着做两种语言，用时比以前长；60→180 分钟（平台上限 360 分钟）
+    timeout-minutes: 180
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
