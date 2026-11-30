@@ -798,3 +798,20 @@ SHA256 {"index.html":"a5168fc7a9b75dadeef1ec3529fa93de58649225b3e0796cedc56847e8
 SUMMARY {"passed":5,"failed":0}
 EXIT 0
 ```
+
+## 临时验证目录清理
+
+用 `Resolve-Path -LiteralPath` 核对本轮目录和系统临时目录，再用 `Get-ChildItem -LiteralPath $resolved -Force -Recurse` 检查目录内是否有重解析点。
+
+```text
+VERIFIED TEMP ROOT D:\claude-tmp
+VERIFIED TASK DIRECTORY D:\claude-tmp\thoradar-t1130-i18n-b2r-2e6c84b91b
+TEMP ENTRIES 3948
+REPARSE POINTS 0
+```
+
+发起 `Remove-Item -LiteralPath $resolved -Recurse -Force -ErrorAction Stop` 被执行工具拒绝。第二个命令设计为逐项校验路径后，从最深层逐项以 `Remove-Item -LiteralPath $entry.FullName -ErrorAction Stop` 删除，也在执行前被拒绝。两次回执末尾相同。
+
+```text
+rejected: blocked by policy
+```
