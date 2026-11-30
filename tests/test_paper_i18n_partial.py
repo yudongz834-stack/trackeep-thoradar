@@ -153,6 +153,21 @@ def test_the_ends_of_an_unparseable_reply_are_logged_on_one_line(capsys):
         assert len(lines) == 1 and "（模型输出不是完整 JSON）｜回复 " in lines[0] and f"开头「{head}" in lines[0]
 
 
+@pytest.mark.parametrize("bad", [
+    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"], "::note::" + "译" * 600: "多出来的键"},
+                        **{"::warning::" + "键" * 600: "多出来的顶层键"}), id="colons-and-length-in-key-names"),
+    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, complete=["长" * 5000] * 3), id="long-complete"),
+], )
+def test_every_part_of_the_log_line_is_cleaned_and_cut_short(capsys, bad):
+    llm = script(bad)
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == ({}, "模型输出字段不齐或格式错误", 3)
+    lines = capsys.readouterr().out.splitlines()
+    # 键名和 complete 的取值各留最多 60 个字，整行因此有上限；原样写出来会超过一千字
+    assert len(lines) == 3 and all(len(line) < 800 and "::" not in line for line in lines)
+    if "warning" in bad:
+        assert "∶warning∶键" in lines[0] and "∶note∶译" in lines[0]
+
+
 def test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest(workspace, capsys):
     app = workspace
     app.cold("2026-11-29", [archived_paper("62")])
@@ -203,14 +218,15 @@ def test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ende
 
     def respond(requests):
         asked.append(sorted(requests))
-        if len(requests) == 1:            # 第二次只要作者结论，这一回一直等到本轮到点以后
-            time.sleep(1.5)
+        if len(requests) == 1:            # 第二次只要作者结论，这一回一直等到本轮到点以后很久
+            time.sleep(4)
         return almost_all(requests)
 
     app.set_llm(FakeLLM(respond))
     started = time.monotonic()
     assert eng.main(["--backfill-i18n", "--i18n-max-minutes", "0.01"]) == 3
-    assert time.monotonic() - started < 1.3
+    # 本轮限时 0.6 秒：到点就走，不等那一次还没回来的调用（它要 4 秒才回）
+    assert 0.5 < time.monotonic() - started < 2.5
     assert asked[0] == ["en.ai_note", "en.study_type", "zh.abstract", "zh.authors_conclusion"]
     saved = read_json(app.store)
     assert set(saved["papers"]["64"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
