@@ -490,6 +490,9 @@ try {
     }
     for (const lang of ['zh','en']) for (const [name, value] of Object.entries(fields[lang] || {})) {
       const texts = Array.isArray(value) ? value : [value];
+      // one deliberate exception: a publication-status notice that has no registered English wording is carried over as it was
+      // written, so that a retraction is seen even before it can be translated (same rule as the pipeline and the page scan)
+      if (lang==='en' && name==='status_note' && texts.length===1 && texts[0]===p.status?.note) continue;
       if (!texts.length || texts.some(text => typeof text!=='string' || !text.trim() || paperFieldWrongLanguage(lang, text))) {
         badFields.push(`${id(p)} ${lang}.${name}`);
       }
