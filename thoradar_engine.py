@@ -2020,7 +2020,9 @@ def translation_reply(raw: str, wanted: Dict[str, str]) -> tuple[Dict[str, str],
     缺的留到下一次再要（T1130-I18N 补历史实测：成功的文献平均要 1.5 次调用才过，整条作废会让同一次回复里合格的
     字段白翻）。第三项只为日志：不合格的回复原来不留任何痕迹，偏差长什么样无从查起。"""
     def excerpt(text: str) -> str:
-        return " ".join(text.split())[:60].replace("::", "∶")   # 不换行、不冒充运行器的指令
+        # 只留可打印的字符，空白并成一个空格，限长：不换行、不带控制字符、不冒充运行器的指令
+        flat = " ".join("".join(ch for ch in text if ch.isprintable() or ch.isspace()).split())
+        return flat[:60].replace("::", "∶")
 
     def ends() -> str:
         return f"回复 {len(raw)} 字，开头「{excerpt(raw[:60])}」，结尾「{excerpt(raw[-60:])}」"
@@ -2029,9 +2031,10 @@ def translation_reply(raw: str, wanted: Dict[str, str]) -> tuple[Dict[str, str],
         if not isinstance(reply, dict):
             return f"顶层是 {type(reply).__name__}｜{ends()}"
         values = reply.get("translations")
-        keys = sorted(map(str, values))[:8] if isinstance(values, dict) else type(values).__name__
-        return (f"顶层键 {sorted(map(str, reply))[:6]}｜complete={reply.get('complete')!r}｜译文键 {keys}"
-                f"｜{ends()}")
+        keys = ([excerpt(str(key)) for key in sorted(map(str, values))[:8]] if isinstance(values, dict)
+                else excerpt(type(values).__name__))
+        return (f"顶层键 {[excerpt(str(key)) for key in sorted(map(str, reply))[:6]]}｜"
+                f"complete={excerpt(repr(reply.get('complete')))}｜译文键 {keys}｜{ends()}")
 
     raw = raw if isinstance(raw, str) else ""
     try:
@@ -2088,7 +2091,10 @@ class PaperTranslator:
         return result.result()
 
     def translate(self, paper: Dict[str, Any], requests: Dict[str, str],
-                  deadline: Optional[float] = None) -> tuple[Dict[str, str], str, int]:
+                  deadline: Optional[float] = None,
+                  progress: Optional[Dict[str, str]] = None) -> tuple[Dict[str, str], str, int]:
+        """progress：调用方给的一个字典，收下的字段随收随写进去——本轮到点时函数抛 TranslationDeadline，
+        已收的字段靠它留给调用方存下。"""
         if not all(i18n_language_matches("en", paper.get(key)) for key in I18N_ENGLISH_FIELDS):
             return {}, "英文原题或摘要缺失或语言不符", 0
         if not requests:
@@ -2111,6 +2117,8 @@ class PaperTranslator:
                 raise
             except IncompleteLLMResponse:
                 reason = "模型输出未完整结束"
+                with self.lock:
+                    log(f"文献双语 PMID {paper['pmid']}：第 {attempt} 次回复没有完整结束，这一条作废")
                 continue
             except BudgetExceeded:
                 return accepted, "模型成本熔断", attempt
@@ -2124,6 +2132,8 @@ class PaperTranslator:
                     self.longest = max(self.longest, elapsed)
             usable, reason, seen = translation_reply(raw, left)
             accepted.update(usable)
+            if progress is not None:
+                progress.update(usable)
             left = {key: source for key, source in left.items() if key not in usable}
             if not left:
                 return accepted, "", attempt
@@ -2537,17 +2547,21 @@ def translate_historical_papers(pending: List[tuple[Dict[str, Any], Dict[str, st
             item = next(queue, None)
             if item is not None:
                 paper, requests = item
-                in_flight[pool.submit(translator.translate, paper, requests, deadline)] = item
+                progress: Dict[str, str] = {}
+                in_flight[pool.submit(translator.translate, paper, requests, deadline, progress)] = (item, progress)
 
         for _ in range(PAPER_WORKERS):
             submit_next()
         while in_flight:
             ready, _ = wait(in_flight, return_when=FIRST_COMPLETED)
             for future in ready:
-                paper, requests = in_flight.pop(future)
+                (paper, requests), progress = in_flight.pop(future)
                 try:
                     values, reason, attempts = future.result()
                 except TranslationDeadline:
+                    if progress:   # 本轮到点：这一篇到点前收下的字段留下，下一轮只补缺的
+                        store.record_success(paper, requests, progress, settled=False)
+                        store.save()
                     continue
                 if values:
                     store.record_success(paper, requests, values, settled=not reason)   # 收到的字段先存下
@@ -2573,6 +2587,7 @@ def backfill_paper_i18n(store: PaperI18nStore, db: Dict[str, Any], max_minutes: 
     pending = missing_historical_translations(window, store, db, blocked)
     for paper, reason in blocked:
         store.record_failure(paper, bj_today().isoformat(), "backfill", 0, reason)
+    fields_before = sum(len(entry.get("fields", {})) for entry in store.papers.values() if isinstance(entry, dict))
 
     completed = failed = 0
     translator = None
@@ -2587,8 +2602,12 @@ def backfill_paper_i18n(store: PaperI18nStore, db: Dict[str, Any], max_minutes: 
             translator.log_stats()
     store.save()
     remaining = len(pending) - completed + len(blocked)
+    # 新存译文条数：整篇补齐的文献存下的条数，加上只补了一部分的文献存下的条数——
+    # 「补齐 0 篇」不再等于「这一轮什么都没存」，补历史工作流读这两个数来判断还要不要续轮
+    stored = sum(len(entry.get("fields", {})) for entry in store.papers.values() if isinstance(entry, dict)) - fields_before
     log(f"补历史：本轮补齐 {completed} 篇，剩余 {remaining} 篇，失败 {failed} 篇"
-        + (f"（其中 {len(blocked)} 篇有字段没登记英文说法，补上对照表后才会再翻）" if blocked else ""))
+        + (f"（其中 {len(blocked)} 篇有字段没登记英文说法，补上对照表后才会再翻）" if blocked else "")
+        + f"，新存译文 {stored} 条")
     return 3 if remaining else 0
 
 

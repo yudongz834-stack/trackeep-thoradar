@@ -7,6 +7,7 @@
 字段也一起丢掉，下一次再从头全要。现在合格的字段先收下，下一次只向模型要还缺的；整条不合格式的回复仍是一条也不收
 （多出没要的键、没有声明 complete、不是完整 JSON），这些判法一条没改。"""
 import json
+import time
 from datetime import date
 
 import pytest
@@ -93,19 +94,30 @@ def test_the_reason_is_that_of_the_last_reply(last, reason):
 @pytest.mark.parametrize("bad", [
     pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"), id="extra-top-level-key"),
     pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}', id="raw-line-break"),
+    pytest.param('{"translations": {"zh.abstract": "' + "甲" * 80 + '\n::warning::tail"}, "complete": true}',
+                 id="raw-line-break-only-at-the-end"),
+    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, **{"::warning::key": "::warning::value"}),
+                 id="colons-in-a-top-level-key-and-its-value"),
+    pytest.param('{"translations": {"zh.abstract": "完整中文摘要"}, "complete": "::warning::not-true"}',
+                 id="complete-is-text-with-colons"),
+    pytest.param('{"translations": {"zh.abstract": "完整\x1b[31m::warning::中文"}, "complete": true}', id="escape-character"),
     pytest.param('```json\n{"translations":{"zh.abstract":"截断', id="fenced-and-truncated"),
 ], )
-def test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log(capsys, bad):
+def test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log(capsys, bad):
     llm = script(bad)
     values, reason, attempts = eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
     assert (values, attempts) == ({}, 3)
-    lines = [line for line in capsys.readouterr().out.splitlines() if "PMID 61：第 " in line]
-    assert len(lines) == 3 and all(line == line.strip() and "::" not in line for line in lines)
+    # 三次回复就是三行：回复里无论哪里藏着换行，都会多出一行而被这里抓到
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 3 and all(line == line.strip() and "::" not in line and "\x1b" not in line for line in lines)
     said = [line.split("] ", 1)[1] for line in lines]   # 去掉时间戳
+    assert all(line.startswith("文献双语 PMID 61：第 ") for line in said)
     assert [line.split("：第 ", 1)[1].split(" 次回复")[0] for line in said] == ["1", "2", "3"]
     assert said[0].startswith(f"文献双语 PMID 61：第 1 次回复后还缺 zh.title、zh.abstract（{reason}）｜")
+    if "::" in bad:
+        assert "∶warning∶" in said[0]
     for seen in ("回复 ", "开头「", "结尾「"):
-        assert seen in lines[0]
+        assert seen in said[0]
 
 
 def test_the_log_line_names_the_shape_of_the_reply(capsys):
@@ -115,6 +127,20 @@ def test_the_log_line_names_the_shape_of_the_reply(capsys):
     for seen in ("（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'note', 'translations']",
                  "｜complete=True｜译文键 ['zh.abstract']｜回复 ", "∶warning∶injected"):
         assert seen in line
+
+
+def test_a_reply_the_provider_cut_short_leaves_a_line_too(capsys):
+    class CutShort(FakeLLM):
+        def chat(self, system, user, max_tokens, *, require_complete=False, deadline=None):
+            self.requests.append(json.loads(user))
+            if len(self.requests) == 1:
+                raise eng.IncompleteLLMResponse
+            return translated_response(json.loads(user))
+
+    llm = CutShort()
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 1 and "文献双语 PMID 61：第 1 次回复没有完整结束，这一条作废" in lines[0]
 
 
 def test_the_ends_of_an_unparseable_reply_are_logged_on_one_line(capsys):
@@ -146,6 +172,51 @@ def test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_r
     app.set_llm(FakeLLM())
     assert eng.main(["--backfill-i18n"]) == 0
     assert app.store and read_json(app.store)["papers"]["62"]["fields"]["zh.authors_conclusion"]
+    assert not read_json(app.store)["failures"]
+
+
+def test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done(workspace, capsys):
+    app = workspace
+    app.cold("2026-11-29", [archived_paper("65")])
+    app.set_llm(script(lambda requests: without(requests, "zh.authors_conclusion", "en.ai_note"),
+                       lambda requests: "{}"))
+    assert eng.main(["--backfill-i18n"]) == 3
+    assert "本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 2 条" in capsys.readouterr().out
+    llm = script(almost_all, lambda requests: "{}")
+    app.set_llm(llm)
+    assert eng.main(["--backfill-i18n"]) == 3
+    assert "本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 1 条" in capsys.readouterr().out
+    asked = [sorted(requests) for requests in llm.requests]
+    assert asked == [["en.ai_note", "zh.authors_conclusion"], ["zh.authors_conclusion"], ["zh.authors_conclusion"]]
+    saved = read_json(app.store)
+    assert set(saved["papers"]["65"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
+    failure = saved["failures"]["65"]
+    assert (failure["attempts"], failure["runs"]) == (6, 2)   # 两轮都存下过字段，累计次数没有被清零
+
+
+def test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended(workspace):
+    app = workspace
+    app.cold("2026-11-29", [archived_paper("64")])
+    asked = []
+
+    def respond(requests):
+        asked.append(sorted(requests))
+        if len(requests) == 1:            # 第二次只要作者结论，这一回一直等到本轮到点以后
+            time.sleep(1.5)
+        return almost_all(requests)
+
+    app.set_llm(FakeLLM(respond))
+    started = time.monotonic()
+    assert eng.main(["--backfill-i18n", "--i18n-max-minutes", "0.01"]) == 3
+    assert time.monotonic() - started < 1.3
+    assert asked[0] == ["en.ai_note", "en.study_type", "zh.abstract", "zh.authors_conclusion"]
+    saved = read_json(app.store)
+    assert set(saved["papers"]["64"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
+    assert not saved["failures"]
+    llm = FakeLLM()
+    app.set_llm(llm)
+    assert eng.main(["--backfill-i18n"]) == 0
+    assert llm.requests == [{"zh.authors_conclusion": " The outcome improved. "}]
     assert not read_json(app.store)["failures"]
 
 
