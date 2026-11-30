@@ -1,0 +1,19 @@
+remote main a7406b4 | feat/t1130-i18n-followup 4c0cfce | merge-base f081bc38d | commits on main the branch does not have: 3 | expected: no-ff
+PASS the copy of the remote has the same main as the main checkout last fetched
+PASS the copy has the same local branches as the real main checkout
+PASS git checkout main: exit 0
+PASS git pull --ff-only: exit 0
+PASS git pull --ff-only: the copy now sits on the remote main
+PASS git merge --ff-only: refused (the branch is not on top of main) and left main untouched
+PASS nothing reached the remote
+   merge says: hint: Diverging branches can't be fast-forwarded, you need to either:
+   merge says: hint:
+   merge says: hint: 	git merge --no-ff
+   merge says: hint:
+   merge says: hint: or:
+   merge says: hint:
+   merge says: hint: 	git rebase
+   merge says: hint:
+   merge says: hint: Disable this message with "git config set advice.diverging false"
+   merge says: fatal: Not possible to fast-forward, aborting.
+SUMMARY handover-rehearsal (no-ff): 7 PASS / 0 FAIL

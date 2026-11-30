@@ -1,0 +1,42 @@
+INPUT candidate D:\trackeep\trackeep-product\trackeep-thoradar-wt\T1130-i18n-int\index.html | base 1285d91 | embedded papers 12 | same data block on both sides: candidate data spliced into the base page
+NOISE zh: baseline page opened twice differs in 0 places
+SCENE zh overview: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 888 vs 894) | lists and selection equal
+SCENE zh overview-selected-normal: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 892 vs 898) | lists and selection equal
+SCENE zh overview-selected-paused: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 888 vs 894) | lists and selection equal
+SCENE zh overview-next-prev: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 892 vs 898) | lists and selection equal
+SCENE zh overview-dark: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 894 vs 900) | lists and selection equal
+SCENE zh overview-filters-open: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 888 vs 894) | lists and selection equal
+SCENE zh reading: DIFFERENT skeleton (30 changed lines in 18 hunks; tokens 1446 vs 1452) | lists and selection equal
+SCENE zh reading-selected: DIFFERENT skeleton (30 changed lines in 18 hunks; tokens 1450 vs 1456) | lists and selection equal
+SCENE zh personal-collections: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 3355 vs 3361) | lists and selection equal
+SCENE zh personal-collections-edit: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 4829 vs 4835) | lists and selection equal
+SCENE zh personal-sectors: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 3355 vs 3361) | lists and selection equal
+SCENE zh personal-sectors-editor: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 4887 vs 4893) | lists and selection equal
+SCENE zh personal-topics: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 3355 vs 3361) | lists and selection equal
+SCENE zh personal-topics-editor: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 3373 vs 3379) | lists and selection equal
+SCENE zh personal-shelf: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 3355 vs 3361) | lists and selection equal
+SCENE zh mobile-overview: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 888 vs 894) | lists and selection equal
+SCENE zh mobile-reading: DIFFERENT skeleton (30 changed lines in 18 hunks; tokens 1446 vs 1452) | lists and selection equal
+SCENE zh mobile-personal: DIFFERENT skeleton (6 changed lines in 6 hunks; tokens 3355 vs 3361) | lists and selection equal
+NOISE en: baseline page opened twice differs in 0 places
+SCENE en overview: same skeleton (0 changed lines in 0 hunks; tokens 888 vs 888) | lists and selection equal
+SCENE en overview-selected-normal: same skeleton (0 changed lines in 0 hunks; tokens 892 vs 892) | lists and selection equal
+SCENE en overview-selected-paused: same skeleton (0 changed lines in 0 hunks; tokens 888 vs 888) | lists and selection equal
+SCENE en overview-next-prev: same skeleton (0 changed lines in 0 hunks; tokens 892 vs 892) | lists and selection equal
+SCENE en overview-dark: same skeleton (0 changed lines in 0 hunks; tokens 894 vs 894) | lists and selection equal
+SCENE en overview-filters-open: same skeleton (0 changed lines in 0 hunks; tokens 888 vs 888) | lists and selection equal
+SCENE en reading: DIFFERENT skeleton (24 changed lines in 12 hunks; tokens 1446 vs 1446) | lists and selection equal
+SCENE en reading-selected: DIFFERENT skeleton (24 changed lines in 12 hunks; tokens 1450 vs 1450) | lists and selection equal
+SCENE en personal-collections: same skeleton (0 changed lines in 0 hunks; tokens 3355 vs 3355) | lists and selection equal
+SCENE en personal-collections-edit: same skeleton (0 changed lines in 0 hunks; tokens 4829 vs 4829) | lists and selection equal
+SCENE en personal-sectors: same skeleton (0 changed lines in 0 hunks; tokens 3355 vs 3355) | lists and selection equal
+SCENE en personal-sectors-editor: same skeleton (0 changed lines in 0 hunks; tokens 4887 vs 4887) | lists and selection equal
+SCENE en personal-topics: same skeleton (0 changed lines in 0 hunks; tokens 3355 vs 3355) | lists and selection equal
+SCENE en personal-topics-editor: same skeleton (0 changed lines in 0 hunks; tokens 3373 vs 3373) | lists and selection equal
+SCENE en personal-shelf: same skeleton (0 changed lines in 0 hunks; tokens 3355 vs 3355) | lists and selection equal
+SCENE en mobile-overview: same skeleton (0 changed lines in 0 hunks; tokens 888 vs 888) | lists and selection equal
+SCENE en mobile-reading: DIFFERENT skeleton (24 changed lines in 12 hunks; tokens 1446 vs 1446) | lists and selection equal
+SCENE en mobile-personal: same skeleton (0 changed lines in 0 hunks; tokens 3355 vs 3355) | lists and selection equal
+SUMMARY 36 scene comparisons | identical skeleton: 15 | different: 21 -> zh/overview(6), zh/overview-selected-normal(6), zh/overview-selected-paused(6), zh/overview-next-prev(6), zh/overview-dark(6), zh/overview-filters-open(6), zh/reading(30), zh/reading-selected(30), zh/personal-collections(6), zh/personal-collections-edit(6), zh/personal-sectors(6), zh/personal-sectors-editor(6), zh/personal-topics(6), zh/personal-topics-editor(6), zh/personal-shelf(6), zh/mobile-overview(6), zh/mobile-reading(30), zh/mobile-personal(6), en/reading(24), en/reading-selected(24), en/mobile-reading(24)
+UNEXPECTED structural differences beyond the two intended ones: 0
+     cleanup | browser pid=35468 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=35468,51340,34620,62564,56108,18720,27708,4040 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无

@@ -1,0 +1,18 @@
+== m2-08-raw-complete
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[complete-is-text-with-colons]
+1 failed, 24 passed in 1.20s
+== m2-09-raw-translation-keys
+25 passed in 1.24s
+== m2-10-fields-before-after-round
+FAILED tests/test_paper_i18n_partial.py::test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest
+FAILED tests/test_paper_i18n_partial.py::test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done
+FAILED tests/test_paper_i18n_partial.py::test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+3 failed, 22 passed in 0.88s
+== m2-11-no-cut-short-line
+FAILED tests/test_paper_i18n_partial.py::test_a_reply_the_provider_cut_short_leaves_a_line_too
+1 failed, 24 passed in 1.25s
+== m2-12-stored-ignores-partial
+FAILED tests/test_paper_i18n_partial.py::test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done
+1 failed, 24 passed in 1.19s
+== m2-13-no-excerpt-cap
+25 passed in 1.15s

@@ -1,0 +1,35 @@
+head d5acad5 | untouched code: exit 0 | 0 test(s) red | 25 passed in 1.13s
+CAUGHT backfill stores partial fields as if the paper were finished | 1 test(s) red | 1 failed, 24 passed in 1.13s
+          red: test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done
+CAUGHT nightly stores partial fields as if the paper were finished | 1 test(s) red | 1 failed, 24 passed in 1.15s
+          red: test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles
+CAUGHT nothing is saved when a round ends mid-paper | 1 test(s) red | 1 failed, 24 passed in 1.07s
+          red: test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+CAUGHT a paper interrupted by the deadline is treated as finished | 1 test(s) red | 1 failed, 24 passed in 1.12s
+          red: test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+CAUGHT fields accepted in the attempt are not reported to the caller | 1 test(s) red | 1 failed, 24 passed in 1.10s
+          red: test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+CAUGHT good fields of an incomplete reply are dropped | 10 test(s) red | 16 failed, 9 passed in 1.17s
+          red: test_a_field_in_the_wrong_language_is_left_out_and_asked_again
+          red: test_a_reply_that_breaks_the_format_is_still_rejected_as_a_whole
+          red: test_a_reply_the_provider_cut_short_leaves_a_line_too
+          red: test_after_three_tries_the_kept_fields_come_back_with_the_reason
+          red: test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done
+          red: test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+CAUGHT an extra key under translations is tolerated | 1 test(s) red | 1 failed, 24 passed in 1.12s
+          red: test_a_reply_that_breaks_the_format_is_still_rejected_as_a_whole
+CAUGHT colons are written to the log as they came | 3 test(s) red | 8 failed, 17 passed in 1.18s
+          red: test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log
+          red: test_the_ends_of_an_unparseable_reply_are_logged_on_one_line
+          red: test_the_log_line_names_the_shape_of_the_reply
+CAUGHT control characters are written to the log as they came | 1 test(s) red | 1 failed, 24 passed in 1.13s
+          red: test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log
+CAUGHT the complete flag is written raw | 1 test(s) red | 1 failed, 24 passed in 1.15s
+          red: test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log
+CAUGHT top-level key names are written raw | 1 test(s) red | 1 failed, 24 passed in 1.14s
+          red: test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log
+CAUGHT a reply the provider cut short leaves no line | 1 test(s) red | 1 failed, 24 passed in 1.18s
+          red: test_a_reply_the_provider_cut_short_leaves_a_line_too
+CAUGHT stored fields are always reported as zero | 1 test(s) red | 1 failed, 24 passed in 1.17s
+          red: test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done
+SUMMARY broken copies: 13 caught / 0 missed | untouched: 0 test(s) red | 25 passed in 1.13s

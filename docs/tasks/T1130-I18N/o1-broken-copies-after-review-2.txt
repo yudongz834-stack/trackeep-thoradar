@@ -1,0 +1,44 @@
+D:\claude-tmp\T1130-I18N-BUILD\fix2-mutants.py:21: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+  tar.safe_extractall(BASE) if hasattr(tar, 'safe_extractall') else tar.extractall(BASE)
+head 4c0cfce | untouched code: exit 0 | 0 test(s) red | 27 passed in 1.11s
+CAUGHT backfill stores partial fields as if the paper were finished | 1 test(s) red | 1 failed, 26 passed in 1.14s
+          red: test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done
+CAUGHT nightly stores partial fields as if the paper were finished | 1 test(s) red | 1 failed, 26 passed in 1.09s
+          red: test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles
+CAUGHT nothing is saved when a round ends mid-paper | 1 test(s) red | 1 failed, 26 passed in 1.10s
+          red: test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+CAUGHT a paper interrupted by the deadline is treated as finished | 1 test(s) red | 1 failed, 26 passed in 1.11s
+          red: test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+CAUGHT fields accepted in the attempt are not reported to the caller | 1 test(s) red | 1 failed, 26 passed in 1.09s
+          red: test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+CAUGHT good fields of an incomplete reply are dropped | 10 test(s) red | 16 failed, 11 passed in 1.17s
+          red: test_a_field_in_the_wrong_language_is_left_out_and_asked_again
+          red: test_a_reply_that_breaks_the_format_is_still_rejected_as_a_whole
+          red: test_a_reply_the_provider_cut_short_leaves_a_line_too
+          red: test_after_three_tries_the_kept_fields_come_back_with_the_reason
+          red: test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done
+          red: test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+CAUGHT an extra key under translations is tolerated | 1 test(s) red | 1 failed, 26 passed in 1.10s
+          red: test_a_reply_that_breaks_the_format_is_still_rejected_as_a_whole
+CAUGHT colons are written to the log as they came | 4 test(s) red | 9 failed, 18 passed in 1.20s
+          red: test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log
+          red: test_every_part_of_the_log_line_is_cleaned_and_cut_short
+          red: test_the_ends_of_an_unparseable_reply_are_logged_on_one_line
+          red: test_the_log_line_names_the_shape_of_the_reply
+CAUGHT control characters are written to the log as they came | 1 test(s) red | 1 failed, 26 passed in 1.09s
+          red: test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log
+CAUGHT the complete flag is written raw | 2 test(s) red | 2 failed, 25 passed in 1.11s
+          red: test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log
+          red: test_every_part_of_the_log_line_is_cleaned_and_cut_short
+CAUGHT top-level key names are written raw | 2 test(s) red | 2 failed, 25 passed in 1.12s
+          red: test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log
+          red: test_every_part_of_the_log_line_is_cleaned_and_cut_short
+CAUGHT a reply the provider cut short leaves no line | 1 test(s) red | 1 failed, 26 passed in 1.11s
+          red: test_a_reply_the_provider_cut_short_leaves_a_line_too
+CAUGHT stored fields are always reported as zero | 1 test(s) red | 1 failed, 26 passed in 1.11s
+          red: test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done
+CAUGHT translation key names are written raw | 1 test(s) red | 1 failed, 26 passed in 1.11s
+          red: test_every_part_of_the_log_line_is_cleaned_and_cut_short
+CAUGHT nothing in the log line is cut short | 1 test(s) red | 2 failed, 25 passed in 1.13s
+          red: test_every_part_of_the_log_line_is_cleaned_and_cut_short
+SUMMARY broken copies: 15 caught / 0 missed | untouched: 0 test(s) red | 27 passed in 1.11s

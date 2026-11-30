@@ -1,0 +1,8 @@
+[sim] old: engine trackeep-thoradar @ 9e56104 (staged content) | start store papers 0 | shares {'drop a key': 0.2, 'wrong language in one key': 0.05, 'extra key': 0.04, 'not JSON': 0.04, 'complete false': 0.02} | 4 rounds of 13.5 s
+[sim] round 1: exit 3 | 补历史：本轮补齐 246 篇，剩余 1710 篇，失败 13 篇 | calls this round 390 | store papers 246 | fields 615 | failure records 13 | failure records whose paper already carries some fields 0 | diagnostic lines 0 | 14 s
+[sim] round 2: exit 3 | 补历史：本轮补齐 244 篇，剩余 1466 篇，失败 22 篇 | calls this round 409 | store papers 490 | fields 1235 | failure records 22 | failure records whose paper already carries some fields 0 | diagnostic lines 0 | 14 s
+[sim] round 3: exit 3 | 补历史：本轮补齐 220 篇，剩余 1246 篇，失败 22 篇 | calls this round 391 | store papers 710 | fields 1827 | failure records 22 | failure records whose paper already carries some fields 0 | diagnostic lines 0 | 14 s
+[sim] round 4: exit 3 | 补历史：本轮补齐 219 篇，剩余 1027 篇，失败 26 篇 | calls this round 382 | store papers 929 | fields 2356 | failure records 26 | failure records whose paper already carries some fields 0 | diagnostic lines 0 | 14 s
+[sim] calls in total 1572 | replies by kind {'drop a key': 443, 'clean': 903, 'not JSON': 61, 'extra key': 50, 'wrong language in one key': 74, 'complete false': 38}
+[sim] average keys per call 2.51
+SIM_DONE old

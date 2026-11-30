@@ -1,0 +1,445 @@
+FF......FFFFFFFFFFFFFFFFF                                                [100%]
+================================== FAILURES ===================================
+______ test_good_fields_are_kept_and_only_the_missing_one_is_asked_again ______
+
+    def test_good_fields_are_kept_and_only_the_missing_one_is_asked_again():
+        llm = script(answer({"zh.abstract": GOOD["zh.abstract"]}), answer({"zh.title": GOOD["zh.title"]}))
+>       assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
+E       AssertionError: assert ({}, '模型输出字段不齐或格式错误', 3) == ({'zh.title':...中文摘要'}, '', 2)
+E         
+E         At index 0 diff: {} != {'zh.title': '肺癌文献标题', 'zh.abstract': '完整中文摘要'}
+E         Use -v to get more diff
+
+tests\test_paper_i18n_partial.py:51: AssertionError
+_______ test_a_field_in_the_wrong_language_is_left_out_and_asked_again ________
+
+    def test_a_field_in_the_wrong_language_is_left_out_and_asked_again():
+        llm = script(answer({"zh.abstract": GOOD["zh.abstract"], "zh.title": "Still the English title"}),
+                     answer({"zh.title": GOOD["zh.title"]}))
+>       assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
+E       AssertionError: assert ({}, '模型输出字段不齐或格式错误', 3) == ({'zh.title':...中文摘要'}, '', 2)
+E         
+E         At index 0 diff: {} != {'zh.title': '肺癌文献标题', 'zh.abstract': '完整中文摘要'}
+E         Use -v to get more diff
+
+tests\test_paper_i18n_partial.py:59: AssertionError
+______ test_after_three_tries_the_kept_fields_come_back_with_the_reason _______
+
+    def test_after_three_tries_the_kept_fields_come_back_with_the_reason():
+        llm = script(answer({"zh.abstract": GOOD["zh.abstract"]}))
+>       assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
+            {"zh.abstract": GOOD["zh.abstract"]}, "模型输出字段不齐或格式错误", 3)
+E       AssertionError: assert ({}, '模型输出字段不齐或格式错误', 3) == ({'zh.abstrac...字段不齐或格式错误', 3)
+E         
+E         At index 0 diff: {} != {'zh.abstract': '完整中文摘要'}
+E         Use -v to get more diff
+
+tests\test_paper_i18n_partial.py:79: AssertionError
+_ test_the_reason_is_that_of_the_last_reply[{"translations":{"zh.title":"English"},"complete":true}-\u6a21\u578b\u8f93\u51fa\u8bed\u8a00\u4e0d\u7b26] _
+
+last = '{"translations":{"zh.title":"English"},"complete":true}'
+reason = '模型输出语言不符'
+
+    @pytest.mark.parametrize("last, reason", [
+        ('{"translations":{"zh.title":"English"},"complete":true}', "模型输出语言不符"),
+        ("not json at all", "模型输出不是完整 JSON"),
+    ])
+    def test_the_reason_is_that_of_the_last_reply(last, reason):
+        llm = script(answer({"zh.abstract": GOOD["zh.abstract"]}), last)
+>       assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
+            {"zh.abstract": GOOD["zh.abstract"]}, reason, 3)
+E       AssertionError: assert ({}, '模型输出字段不齐或格式错误', 3) == ({'zh.abstrac...'模型输出语言不符', 3)
+E         
+E         At index 0 diff: {} != {'zh.abstract': '完整中文摘要'}
+E         Use -v to get more diff
+
+tests\test_paper_i18n_partial.py:90: AssertionError
+_ test_the_reason_is_that_of_the_last_reply[not json at all-\u6a21\u578b\u8f93\u51fa\u4e0d\u662f\u5b8c\u6574 JSON] _
+
+last = 'not json at all', reason = '模型输出不是完整 JSON'
+
+    @pytest.mark.parametrize("last, reason", [
+        ('{"translations":{"zh.title":"English"},"complete":true}', "模型输出语言不符"),
+        ("not json at all", "模型输出不是完整 JSON"),
+    ])
+    def test_the_reason_is_that_of_the_last_reply(last, reason):
+        llm = script(answer({"zh.abstract": GOOD["zh.abstract"]}), last)
+>       assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
+            {"zh.abstract": GOOD["zh.abstract"]}, reason, 3)
+E       AssertionError: assert ({}, '模型输出不是完整 JSON', 3) == ({'zh.abstrac...不是完整 JSON', 3)
+E         
+E         At index 0 diff: {} != {'zh.abstract': '完整中文摘要'}
+E         Use -v to get more diff
+
+tests\test_paper_i18n_partial.py:90: AssertionError
+_ test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[extra-top-level-key] _
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEF96CEC0>
+bad = '{"translations": {"zh.abstract": "完整中文摘要"}, "complete": true, "note": "::warning::injected"}'
+
+    @pytest.mark.parametrize("bad", [
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"), id="extra-top-level-key"),
+        pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}', id="raw-line-break"),
+        pytest.param('{"translations": {"zh.abstract": "' + "甲" * 80 + '\n::warning::tail"}, "complete": true}',
+                     id="raw-line-break-only-at-the-end"),
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, **{"::warning::key": "::warning::value"}),
+                     id="colons-in-a-top-level-key-and-its-value"),
+        pytest.param('{"translations": {"zh.abstract": "完整中文摘要"}, "complete": "::warning::not-true"}',
+                     id="complete-is-text-with-colons"),
+        pytest.param('{"translations": {"zh.abstract": "完整\x1b[31m::warning::中文"}, "complete": true}', id="escape-character"),
+        pytest.param('```json\n{"translations":{"zh.abstract":"截断', id="fenced-and-truncated"),
+    ], )
+    def test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log(capsys, bad):
+        llm = script(bad)
+        values, reason, attempts = eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+        assert (values, attempts) == ({}, 3)
+        # 三次回复就是三行：回复里无论哪里藏着换行，都会多出一行而被这里抓到
+        lines = capsys.readouterr().out.splitlines()
+>       assert len(lines) == 3 and all(line == line.strip() and "::" not in line and "\x1b" not in line for line in lines)
+E       assert (0 == 3)
+E        +  where 0 = len([])
+
+tests\test_paper_i18n_partial.py:112: AssertionError
+_ test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[raw-line-break] _
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEE02A210>
+bad = '{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}'
+
+    @pytest.mark.parametrize("bad", [
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"), id="extra-top-level-key"),
+        pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}', id="raw-line-break"),
+        pytest.param('{"translations": {"zh.abstract": "' + "甲" * 80 + '\n::warning::tail"}, "complete": true}',
+                     id="raw-line-break-only-at-the-end"),
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, **{"::warning::key": "::warning::value"}),
+                     id="colons-in-a-top-level-key-and-its-value"),
+        pytest.param('{"translations": {"zh.abstract": "完整中文摘要"}, "complete": "::warning::not-true"}',
+                     id="complete-is-text-with-colons"),
+        pytest.param('{"translations": {"zh.abstract": "完整\x1b[31m::warning::中文"}, "complete": true}', id="escape-character"),
+        pytest.param('```json\n{"translations":{"zh.abstract":"截断', id="fenced-and-truncated"),
+    ], )
+    def test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log(capsys, bad):
+        llm = script(bad)
+        values, reason, attempts = eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+        assert (values, attempts) == ({}, 3)
+        # 三次回复就是三行：回复里无论哪里藏着换行，都会多出一行而被这里抓到
+        lines = capsys.readouterr().out.splitlines()
+>       assert len(lines) == 3 and all(line == line.strip() and "::" not in line and "\x1b" not in line for line in lines)
+E       assert (0 == 3)
+E        +  where 0 = len([])
+
+tests\test_paper_i18n_partial.py:112: AssertionError
+_ test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[raw-line-break-only-at-the-end] _
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEE02A490>
+bad = '{"translations": {"zh.abstract": "甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲\n::warning::tail"}, "complete": true}'
+
+    @pytest.mark.parametrize("bad", [
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"), id="extra-top-level-key"),
+        pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}', id="raw-line-break"),
+        pytest.param('{"translations": {"zh.abstract": "' + "甲" * 80 + '\n::warning::tail"}, "complete": true}',
+                     id="raw-line-break-only-at-the-end"),
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, **{"::warning::key": "::warning::value"}),
+                     id="colons-in-a-top-level-key-and-its-value"),
+        pytest.param('{"translations": {"zh.abstract": "完整中文摘要"}, "complete": "::warning::not-true"}',
+                     id="complete-is-text-with-colons"),
+        pytest.param('{"translations": {"zh.abstract": "完整\x1b[31m::warning::中文"}, "complete": true}', id="escape-character"),
+        pytest.param('```json\n{"translations":{"zh.abstract":"截断', id="fenced-and-truncated"),
+    ], )
+    def test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log(capsys, bad):
+        llm = script(bad)
+        values, reason, attempts = eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+        assert (values, attempts) == ({}, 3)
+        # 三次回复就是三行：回复里无论哪里藏着换行，都会多出一行而被这里抓到
+        lines = capsys.readouterr().out.splitlines()
+>       assert len(lines) == 3 and all(line == line.strip() and "::" not in line and "\x1b" not in line for line in lines)
+E       assert (0 == 3)
+E        +  where 0 = len([])
+
+tests\test_paper_i18n_partial.py:112: AssertionError
+_ test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[colons-in-a-top-level-key-and-its-value] _
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEF8AC9D0>
+bad = '{"translations": {"zh.abstract": "完整中文摘要"}, "complete": true, "::warning::key": "::warning::value"}'
+
+    @pytest.mark.parametrize("bad", [
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"), id="extra-top-level-key"),
+        pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}', id="raw-line-break"),
+        pytest.param('{"translations": {"zh.abstract": "' + "甲" * 80 + '\n::warning::tail"}, "complete": true}',
+                     id="raw-line-break-only-at-the-end"),
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, **{"::warning::key": "::warning::value"}),
+                     id="colons-in-a-top-level-key-and-its-value"),
+        pytest.param('{"translations": {"zh.abstract": "完整中文摘要"}, "complete": "::warning::not-true"}',
+                     id="complete-is-text-with-colons"),
+        pytest.param('{"translations": {"zh.abstract": "完整\x1b[31m::warning::中文"}, "complete": true}', id="escape-character"),
+        pytest.param('```json\n{"translations":{"zh.abstract":"截断', id="fenced-and-truncated"),
+    ], )
+    def test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log(capsys, bad):
+        llm = script(bad)
+        values, reason, attempts = eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+        assert (values, attempts) == ({}, 3)
+        # 三次回复就是三行：回复里无论哪里藏着换行，都会多出一行而被这里抓到
+        lines = capsys.readouterr().out.splitlines()
+>       assert len(lines) == 3 and all(line == line.strip() and "::" not in line and "\x1b" not in line for line in lines)
+E       assert (0 == 3)
+E        +  where 0 = len([])
+
+tests\test_paper_i18n_partial.py:112: AssertionError
+_ test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[complete-is-text-with-colons] _
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEF8ACD60>
+bad = '{"translations": {"zh.abstract": "完整中文摘要"}, "complete": "::warning::not-true"}'
+
+    @pytest.mark.parametrize("bad", [
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"), id="extra-top-level-key"),
+        pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}', id="raw-line-break"),
+        pytest.param('{"translations": {"zh.abstract": "' + "甲" * 80 + '\n::warning::tail"}, "complete": true}',
+                     id="raw-line-break-only-at-the-end"),
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, **{"::warning::key": "::warning::value"}),
+                     id="colons-in-a-top-level-key-and-its-value"),
+        pytest.param('{"translations": {"zh.abstract": "完整中文摘要"}, "complete": "::warning::not-true"}',
+                     id="complete-is-text-with-colons"),
+        pytest.param('{"translations": {"zh.abstract": "完整\x1b[31m::warning::中文"}, "complete": true}', id="escape-character"),
+        pytest.param('```json\n{"translations":{"zh.abstract":"截断', id="fenced-and-truncated"),
+    ], )
+    def test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log(capsys, bad):
+        llm = script(bad)
+        values, reason, attempts = eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+        assert (values, attempts) == ({}, 3)
+        # 三次回复就是三行：回复里无论哪里藏着换行，都会多出一行而被这里抓到
+        lines = capsys.readouterr().out.splitlines()
+>       assert len(lines) == 3 and all(line == line.strip() and "::" not in line and "\x1b" not in line for line in lines)
+E       assert (0 == 3)
+E        +  where 0 = len([])
+
+tests\test_paper_i18n_partial.py:112: AssertionError
+_ test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[escape-character] _
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEE08F9B0>
+bad = '{"translations": {"zh.abstract": "完整\x1b[31m::warning::中文"}, "complete": true}'
+
+    @pytest.mark.parametrize("bad", [
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"), id="extra-top-level-key"),
+        pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}', id="raw-line-break"),
+        pytest.param('{"translations": {"zh.abstract": "' + "甲" * 80 + '\n::warning::tail"}, "complete": true}',
+                     id="raw-line-break-only-at-the-end"),
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, **{"::warning::key": "::warning::value"}),
+                     id="colons-in-a-top-level-key-and-its-value"),
+        pytest.param('{"translations": {"zh.abstract": "完整中文摘要"}, "complete": "::warning::not-true"}',
+                     id="complete-is-text-with-colons"),
+        pytest.param('{"translations": {"zh.abstract": "完整\x1b[31m::warning::中文"}, "complete": true}', id="escape-character"),
+        pytest.param('```json\n{"translations":{"zh.abstract":"截断', id="fenced-and-truncated"),
+    ], )
+    def test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log(capsys, bad):
+        llm = script(bad)
+        values, reason, attempts = eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+        assert (values, attempts) == ({}, 3)
+        # 三次回复就是三行：回复里无论哪里藏着换行，都会多出一行而被这里抓到
+        lines = capsys.readouterr().out.splitlines()
+>       assert len(lines) == 3 and all(line == line.strip() and "::" not in line and "\x1b" not in line for line in lines)
+E       assert (0 == 3)
+E        +  where 0 = len([])
+
+tests\test_paper_i18n_partial.py:112: AssertionError
+_ test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[fenced-and-truncated] _
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEE1DC270>
+bad = '```json\n{"translations":{"zh.abstract":"截断'
+
+    @pytest.mark.parametrize("bad", [
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"), id="extra-top-level-key"),
+        pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}', id="raw-line-break"),
+        pytest.param('{"translations": {"zh.abstract": "' + "甲" * 80 + '\n::warning::tail"}, "complete": true}',
+                     id="raw-line-break-only-at-the-end"),
+        pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, **{"::warning::key": "::warning::value"}),
+                     id="colons-in-a-top-level-key-and-its-value"),
+        pytest.param('{"translations": {"zh.abstract": "完整中文摘要"}, "complete": "::warning::not-true"}',
+                     id="complete-is-text-with-colons"),
+        pytest.param('{"translations": {"zh.abstract": "完整\x1b[31m::warning::中文"}, "complete": true}', id="escape-character"),
+        pytest.param('```json\n{"translations":{"zh.abstract":"截断', id="fenced-and-truncated"),
+    ], )
+    def test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log(capsys, bad):
+        llm = script(bad)
+        values, reason, attempts = eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+        assert (values, attempts) == ({}, 3)
+        # 三次回复就是三行：回复里无论哪里藏着换行，都会多出一行而被这里抓到
+        lines = capsys.readouterr().out.splitlines()
+>       assert len(lines) == 3 and all(line == line.strip() and "::" not in line and "\x1b" not in line for line in lines)
+E       assert (0 == 3)
+E        +  where 0 = len([])
+
+tests\test_paper_i18n_partial.py:112: AssertionError
+_______________ test_the_log_line_names_the_shape_of_the_reply ________________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEE14B460>
+
+    def test_the_log_line_names_the_shape_of_the_reply(capsys):
+        llm = script(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"))
+        eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+>       line = [line for line in capsys.readouterr().out.splitlines() if "PMID 61：第 1 次回复后" in line][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\test_paper_i18n_partial.py:126: IndexError
+____________ test_a_reply_the_provider_cut_short_leaves_a_line_too ____________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEE202A50>
+
+    def test_a_reply_the_provider_cut_short_leaves_a_line_too(capsys):
+        class CutShort(FakeLLM):
+            def chat(self, system, user, max_tokens, *, require_complete=False, deadline=None):
+                self.requests.append(json.loads(user))
+                if len(self.requests) == 1:
+                    raise eng.IncompleteLLMResponse
+                return translated_response(json.loads(user))
+    
+        llm = CutShort()
+        assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
+        lines = capsys.readouterr().out.splitlines()
+>       assert len(lines) == 1 and "文献双语 PMID 61：第 1 次回复没有完整结束，这一条作废" in lines[0]
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_paper_i18n_partial.py:143: AssertionError
+________ test_the_ends_of_an_unparseable_reply_are_logged_on_one_line _________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEE202D50>
+
+    def test_the_ends_of_an_unparseable_reply_are_logged_on_one_line(capsys):
+        fenced = '```json\n{"translations":{"zh.abstract":"截断'
+        broken = '{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}'
+        for raw, head in ((fenced, "```json {"), (broken, '{"translations": {"zh.abstract": "完整 ∶warning∶中文摘要"}')):
+            llm = script(raw)
+            eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
+            lines = [line for line in capsys.readouterr().out.splitlines() if "PMID 61：第 1 次回复后" in line]
+>           assert len(lines) == 1 and "（模型输出不是完整 JSON）｜回复 " in lines[0] and f"开头「{head}" in lines[0]
+E           assert (0 == 1)
+E            +  where 0 = len([])
+
+tests\test_paper_i18n_partial.py:153: AssertionError
+_ test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest _
+
+workspace = <test_paper_i18n.workspace.<locals>.Workspace object at 0x0000022EEF96CEC0>
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEDED26C0>
+
+    def test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest(workspace, capsys):
+        app = workspace
+        app.cold("2026-11-29", [archived_paper("62")])
+        llm = script(almost_all, lambda requests: "{}", "not json")
+        app.set_llm(llm)
+        assert eng.main(["--backfill-i18n"]) == 3
+>       assert all(len(requests) == 4 for requests in llm.requests[:1]) and llm.requests[1:] == [
+            {"zh.authors_conclusion": " The outcome improved. "}] * 2
+E       AssertionError: assert (True and [{'zh.abstrac... ' 解读保留原文。 '}] == [{'zh.authors... improved. '}]
+E        +  where True = all(<generator object test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest.<locals>.<genexpr> at 0x0000022EEF9382B0>)
+E         
+E         At index 0 diff: {'zh.abstract': 'Original English abstract 62.', 'en.study_type': '真实世界研究', 'zh.authors_conclusion': ' The outcome improved. ', 'en.ai_note': ' 解读保留原文。 '} != {'zh.authors_conclusion': ' The outcome improved. '}
+E         Use -v to get more diff)
+
+tests\test_paper_i18n_partial.py:162: AssertionError
+---------------------------- Captured stdout call -----------------------------
+[04:00:00] 文献双语 PMID 62：本轮未齐（模型输出不是完整 JSON），累计翻译调用 3 次、未齐 1 轮
+[04:00:00] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[04:00:00] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇
+___ test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done ___
+
+workspace = <test_paper_i18n.workspace.<locals>.Workspace object at 0x0000022EEF96C2F0>
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEDED14F0>
+
+    def test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done(workspace, capsys):
+        app = workspace
+        app.cold("2026-11-29", [archived_paper("65")])
+        app.set_llm(script(lambda requests: without(requests, "zh.authors_conclusion", "en.ai_note"),
+                           lambda requests: "{}"))
+        assert eng.main(["--backfill-i18n"]) == 3
+>       assert "本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 2 条" in capsys.readouterr().out
+E       AssertionError: assert '本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 2 条' in '[04:00:00] 文献双语 PMID 65：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮\n[04:00:00] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒\n[04:00:00] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇\n'
+E        +  where '[04:00:00] 文献双语 PMID 65：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮\n[04:00:00] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒\n[04:00:00] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇\n' = CaptureResult(out='[04:00:00] 文献双语 PMID 65：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮\n[04:00:00] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒\n[04:00:00] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇\n', err='').out
+E        +    where CaptureResult(out='[04:00:00] 文献双语 PMID 65：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮\n[04:00:00] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒\n[04:00:00] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇\n', err='') = readouterr()
+E        +      where readouterr = <_pytest.capture.CaptureFixture object at 0x0000022EEDED14F0>.readouterr
+
+tests\test_paper_i18n_partial.py:184: AssertionError
+_ test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended _
+
+workspace = <test_paper_i18n.workspace.<locals>.Workspace object at 0x0000022EEF96C6E0>
+
+    def test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended(workspace):
+        app = workspace
+        app.cold("2026-11-29", [archived_paper("64")])
+        app.set_llm(script(lambda requests: "{}"))
+        assert eng.main(["--backfill-i18n"]) == 3                      # 前一轮整篇没成，留下失败记录：3 次、1 轮
+        asked = []
+    
+        def respond(requests):
+            asked.append(sorted(requests))
+            if len(requests) == 1:            # 第二次只要作者结论，这一回一直等到本轮到点以后
+                time.sleep(1.5)
+            return almost_all(requests)
+    
+        app.set_llm(FakeLLM(respond))
+        started = time.monotonic()
+        assert eng.main(["--backfill-i18n", "--i18n-max-minutes", "0.01"]) == 3
+        assert time.monotonic() - started < 1.3
+        assert asked[0] == ["en.ai_note", "en.study_type", "zh.abstract", "zh.authors_conclusion"]
+        saved = read_json(app.store)
+>       assert set(saved["papers"]["64"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
+                   ^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: '64'
+
+tests\test_paper_i18n_partial.py:216: KeyError
+---------------------------- Captured stdout call -----------------------------
+[04:00:00] 文献双语 PMID 64：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮
+[04:00:00] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[04:00:00] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇
+[04:00:00] 文献双语 PMID 64：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 6 次、未齐 2 轮
+[04:00:00] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[04:00:00] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇
+_ test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles _
+
+workspace = <test_paper_i18n.workspace.<locals>.Workspace object at 0x0000022EEF96C590>
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022EEE0E1A90>
+
+    def test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles(workspace, capsys):
+        app = workspace
+        app.articles = [source_article("63")]
+        app.set_llm(script(lambda requests: without(requests, "zh.authors_conclusion", "en.ai_note"),
+                           lambda requests: "{}"))
+        assert app.run_daily() == 1
+        saved = read_json(app.store)
+>       assert set(saved["papers"]["63"]["fields"]) == {"zh.abstract", "en.study_type"}
+                   ^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: '63'
+
+tests\test_paper_i18n_partial.py:232: KeyError
+---------------------------- Captured stdout call -----------------------------
+[04:00:00] 胸科雷达流水线启动 · 模式=LLM
+[04:00:00] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[04:00:00] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[04:00:00] EFetch 解析成功 1 篇
+[04:00:00] 跨天去重：排除近 2 天已收录 0 篇
+[04:00:00] 期刊索引阶段留存 1 篇
+[04:00:00] 预筛通过 1 篇
+[04:00:00] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[04:00:00] 文献双语 PMID 63：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮
+[04:00:00] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[04:00:00] 当天进入翻译 1 篇，全部未齐，保留现有网站、日档与简报
+=========================== short test summary info ===========================
+FAILED tests/test_paper_i18n_partial.py::test_good_fields_are_kept_and_only_the_missing_one_is_asked_again
+FAILED tests/test_paper_i18n_partial.py::test_a_field_in_the_wrong_language_is_left_out_and_asked_again
+FAILED tests/test_paper_i18n_partial.py::test_after_three_tries_the_kept_fields_come_back_with_the_reason
+FAILED tests/test_paper_i18n_partial.py::test_the_reason_is_that_of_the_last_reply[{"translations":{"zh.title":"English"},"complete":true}-\u6a21\u578b\u8f93\u51fa\u8bed\u8a00\u4e0d\u7b26]
+FAILED tests/test_paper_i18n_partial.py::test_the_reason_is_that_of_the_last_reply[not json at all-\u6a21\u578b\u8f93\u51fa\u4e0d\u662f\u5b8c\u6574 JSON]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[extra-top-level-key]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[raw-line-break]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[raw-line-break-only-at-the-end]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[colons-in-a-top-level-key-and-its-value]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[complete-is-text-with-colons]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[escape-character]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[fenced-and-truncated]
+FAILED tests/test_paper_i18n_partial.py::test_the_log_line_names_the_shape_of_the_reply
+FAILED tests/test_paper_i18n_partial.py::test_a_reply_the_provider_cut_short_leaves_a_line_too
+FAILED tests/test_paper_i18n_partial.py::test_the_ends_of_an_unparseable_reply_are_logged_on_one_line
+FAILED tests/test_paper_i18n_partial.py::test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest
+FAILED tests/test_paper_i18n_partial.py::test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done
+FAILED tests/test_paper_i18n_partial.py::test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+FAILED tests/test_paper_i18n_partial.py::test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles
+19 failed, 6 passed in 0.69s

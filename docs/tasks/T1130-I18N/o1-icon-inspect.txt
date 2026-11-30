@@ -1,0 +1,11 @@
+file bytes 4060 | sha256 d76f91abf96e543c4dd4fa49960dbfc433c721ee0c23a732a7383991f9900426 | base64 characters 5416
+image 62x67 | bit depth 8 | colour type 3 (6=has alpha, 2=opaque, 3=palette) | interlace 0
+chunks: IHDR(13) PLTE(768) tRNS(57) IDAT(3154) IEND(0) | ends with IEND: True
+PIL: 12.2.0 | mode P | size (62, 67) | info keys ['transparency']
+D:\claude-tmp\T1130-I18N-BUILD\icon-inspect.py:44: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  print('alpha: fully transparent pixels', sum(1 for p in rgba.getdata() if p[3] == 0), '| partly transparent', sum(1 for p in rgba.getdata() if 0 < p[3] < 255), '| opaque', sum(1 for p in rgba.getdata() if p[3] == 255))
+alpha: fully transparent pixels 904 | partly transparent 397 | opaque 2853
+box of the pixels that are not transparent (0, 0, 62, 67)
+D:\claude-tmp\T1130-I18N-BUILD\icon-inspect.py:46: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  opaque = [(p[0], p[1], p[2]) for p in rgba.getdata() if p[3] > 128]
+average colour of the visible pixels (175, 119, 67) | of 3068

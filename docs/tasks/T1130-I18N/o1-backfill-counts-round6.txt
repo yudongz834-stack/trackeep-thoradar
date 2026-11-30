@@ -1,0 +1,106 @@
+commit a96b99b | window 1956 papers | anchor 2026-11-30 | store entries 1131 | failure records 63
+papers by state: {'still needs the model': 825, 'done': 1131}
+done papers by the fields they carry in the store:
+     711  en.study_type+zh.abstract
+     222  en.ai_note+en.study_type+zh.abstract+zh.authors_conclusion
+     109  zh.abstract+zh.title
+      77  en.ai_note+en.authors_conclusion+en.study_type+zh.abstract
+      12  en.ai_note+en.study_type+zh.abstract
+fields still to be translated, by field (papers needing it):
+     825  zh.abstract
+     484  zh.title
+     341  en.study_type
+     220  en.ai_note
+     138  en.authors_conclusion
+      71  zh.authors_conclusion
+failure records by reason and by how many model calls they cost:
+       3  模型输出不是完整 JSON | attempts 3
+       3  模型输出不是完整 JSON | attempts 15
+       1  模型输出不是完整 JSON | attempts 18
+      31  模型输出字段不齐或格式错误 | attempts 3
+       9  模型输出字段不齐或格式错误 | attempts 6
+       8  模型输出字段不齐或格式错误 | attempts 9
+       2  模型输出字段不齐或格式错误 | attempts 12
+       2  模型输出字段不齐或格式错误 | attempts 15
+       3  模型输出字段不齐或格式错误 | attempts 18
+       1  模型输出语言不符 | attempts 6
+failed papers: requested fields and source lengths (characters):
+   42958418 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=2400 zh.title=191
+   42957208 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=2025 zh.title=121
+   42957192 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=1929 zh.title=105
+   42959359 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=2983 zh.title=173
+   42956462 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=2133 zh.title=111
+   42958569 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=1890 zh.title=135
+   42957912 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=2249 zh.title=86
+   42966824 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=136 en.authors_conclusion=96 en.study_type=43 zh.abstract=1798
+   42970107 | 模型输出不是完整 JSON | calls 3 | rounds 1 | en.study_type=33 zh.abstract=1796
+   42967946 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=236 en.authors_conclusion=96 en.study_type=49 zh.abstract=1344
+   42968152 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=252 en.study_type=40 zh.abstract=2049 zh.authors_conclusion=250
+   42967944 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=1742 zh.title=153
+   42970368 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=157 en.authors_conclusion=108 en.study_type=35 zh.abstract=1695
+   42975303 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.study_type=48 zh.abstract=2231
+   42974076 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.study_type=23 zh.abstract=1561
+   42975930 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=243 en.study_type=26 zh.abstract=1417 zh.authors_conclusion=216
+   42975239 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=1613 zh.title=96
+   42971389 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=223 en.study_type=44 zh.abstract=1877 zh.authors_conclusion=252
+   42974868 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=1829 zh.title=121
+   42975956 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=297 en.study_type=58 zh.abstract=1558 zh.authors_conclusion=168
+   42971209 | 模型输出不是完整 JSON | calls 3 | rounds 1 | en.ai_note=173 en.study_type=36 zh.abstract=1191 zh.authors_conclusion=192
+   42974151 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=315 en.study_type=54 zh.abstract=1729 zh.authors_conclusion=332
+   42972335 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=162 en.study_type=28 zh.abstract=1642 zh.authors_conclusion=398
+   42981082 | 模型输出不是完整 JSON | calls 3 | rounds 1 | en.study_type=54 zh.abstract=2022
+   42979327 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=350 en.study_type=65 zh.abstract=1678 zh.authors_conclusion=236
+   42977961 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=2386 zh.title=114
+   42981187 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=162 en.study_type=36 zh.abstract=1237 zh.authors_conclusion=180
+   42978719 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=105 en.study_type=58 zh.abstract=1008 zh.authors_conclusion=110
+   42977385 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=156 en.study_type=43 zh.abstract=690 zh.authors_conclusion=210
+   42978614 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=235 en.study_type=53 zh.abstract=1635 zh.authors_conclusion=180
+   42985489 | 模型输出字段不齐或格式错误 | calls 6 | rounds 2 | en.ai_note=259 en.authors_conclusion=92 en.study_type=36 zh.abstract=2068
+   42986646 | 模型输出字段不齐或格式错误 | calls 6 | rounds 2 | zh.abstract=2642 zh.title=90
+   42983497 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | zh.abstract=2189 zh.title=124
+   42984627 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=195 en.authors_conclusion=52 en.study_type=54 zh.abstract=2103
+   42986539 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=168 en.study_type=45 zh.abstract=2098 zh.authors_conclusion=232
+   42983505 | 模型输出字段不齐或格式错误 | calls 3 | rounds 1 | en.ai_note=291 en.study_type=47 zh.abstract=2335 zh.authors_conclusion=532
+   42994535 | 模型输出字段不齐或格式错误 | calls 6 | rounds 2 | en.study_type=32 zh.abstract=2113
+   42999409 | 模型输出语言不符 | calls 6 | rounds 2 | en.study_type=42 zh.abstract=1779
+   42999608 | 模型输出字段不齐或格式错误 | calls 6 | rounds 2 | en.ai_note=192 en.study_type=57 zh.abstract=2222 zh.authors_conclusion=298
+   42999431 | 模型输出字段不齐或格式错误 | calls 6 | rounds 2 | zh.abstract=3103 zh.title=177
+   42996689 | 模型输出字段不齐或格式错误 | calls 6 | rounds 2 | zh.abstract=1908 zh.title=78
+   42996681 | 模型输出字段不齐或格式错误 | calls 6 | rounds 2 | zh.abstract=2158 zh.title=154
+   42996685 | 模型输出字段不齐或格式错误 | calls 6 | rounds 2 | zh.abstract=2333 zh.title=204
+   42996939 | 模型输出字段不齐或格式错误 | calls 6 | rounds 2 | en.ai_note=176 en.study_type=34 zh.abstract=1889 zh.authors_conclusion=332
+   43002844 | 模型输出字段不齐或格式错误 | calls 9 | rounds 3 | en.ai_note=260 en.study_type=41 zh.abstract=1607 zh.authors_conclusion=252
+   43005568 | 模型输出字段不齐或格式错误 | calls 9 | rounds 3 | en.ai_note=205 en.study_type=28 zh.abstract=2158 zh.authors_conclusion=536
+   43003158 | 模型输出字段不齐或格式错误 | calls 9 | rounds 3 | zh.abstract=1939 zh.title=107
+   43005576 | 模型输出字段不齐或格式错误 | calls 9 | rounds 3 | zh.abstract=1914 zh.title=108
+   43002910 | 模型输出字段不齐或格式错误 | calls 9 | rounds 3 | en.ai_note=237 en.study_type=60 zh.abstract=1863 zh.authors_conclusion=237
+   43009498 | 模型输出字段不齐或格式错误 | calls 9 | rounds 3 | en.ai_note=222 en.study_type=47 zh.abstract=1638 zh.authors_conclusion=125
+   43008767 | 模型输出字段不齐或格式错误 | calls 9 | rounds 3 | en.ai_note=149 en.study_type=48 zh.abstract=1774 zh.authors_conclusion=436
+   43015776 | 模型输出字段不齐或格式错误 | calls 9 | rounds 3 | en.ai_note=217 en.study_type=65 zh.abstract=1954 zh.authors_conclusion=305
+   43025817 | 模型输出字段不齐或格式错误 | calls 12 | rounds 4 | zh.abstract=1849 zh.title=152
+   43033544 | 模型输出字段不齐或格式错误 | calls 12 | rounds 4 | en.ai_note=287 en.study_type=51 zh.abstract=2388 zh.authors_conclusion=303
+   43040303 | 模型输出字段不齐或格式错误 | calls 15 | rounds 5 | en.ai_note=274 en.study_type=50 zh.abstract=3073 zh.authors_conclusion=488
+   43043169 | 模型输出字段不齐或格式错误 | calls 15 | rounds 5 | en.ai_note=213 en.study_type=44 zh.abstract=1587 zh.authors_conclusion=234
+   43050661 | 模型输出不是完整 JSON | calls 15 | rounds 5 | en.ai_note=105 en.study_type=17 zh.abstract=1029 zh.authors_conclusion=231
+   43046210 | 模型输出不是完整 JSON | calls 15 | rounds 5 | zh.abstract=2118 zh.title=159
+   43064238 | 模型输出不是完整 JSON | calls 15 | rounds 5 | en.ai_note=242 en.authors_conclusion=288 en.study_type=47 zh.abstract=2174
+   43071915 | 模型输出不是完整 JSON | calls 18 | rounds 6 | zh.abstract=1984 zh.title=201
+   43081106 | 模型输出字段不齐或格式错误 | calls 18 | rounds 6 | en.ai_note=242 en.study_type=44 zh.abstract=2220 zh.authors_conclusion=282
+   43099636 | 模型输出字段不齐或格式错误 | calls 18 | rounds 6 | en.ai_note=163 en.study_type=37 zh.abstract=2061 zh.authors_conclusion=158
+   43100972 | 模型输出字段不齐或格式错误 | calls 18 | rounds 6 | zh.abstract=2525 zh.title=200
+failed papers by reason and requested-field set:
+      26  模型输出字段不齐或格式错误 | en.ai_note+en.study_type+zh.abstract+zh.authors_conclusion
+      21  模型输出字段不齐或格式错误 | zh.abstract+zh.title
+       5  模型输出字段不齐或格式错误 | en.ai_note+en.authors_conclusion+en.study_type+zh.abstract
+       3  模型输出字段不齐或格式错误 | en.study_type+zh.abstract
+       2  模型输出不是完整 JSON | en.study_type+zh.abstract
+       2  模型输出不是完整 JSON | en.ai_note+en.study_type+zh.abstract+zh.authors_conclusion
+       2  模型输出不是完整 JSON | zh.abstract+zh.title
+       1  模型输出语言不符 | en.study_type+zh.abstract
+       1  模型输出不是完整 JSON | en.ai_note+en.authors_conclusion+en.study_type+zh.abstract
+store entries by field set (all):
+     711  en.study_type+zh.abstract
+     222  en.ai_note+en.study_type+zh.abstract+zh.authors_conclusion
+     109  zh.abstract+zh.title
+      77  en.ai_note+en.authors_conclusion+en.study_type+zh.abstract
+      12  en.ai_note+en.study_type+zh.abstract

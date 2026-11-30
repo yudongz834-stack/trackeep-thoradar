@@ -1,0 +1,59 @@
+PASS runner clone starts at the integration head
+PASS runner clone is clean
+sandbox D:/claude-tmp/T1130-I18N-BUILD/wfreal | head d5acad513 | fake endpoint 127.0.0.1:63736 | round 1 min | 0.25 s per call
+PASS offline entry --regenerate-i18n exits 1 while translations are missing
+PASS offline entry --regenerate-i18n leaves the tree untouched
+PASS offline entry --regenerate-i18n names the count of missing papers
+PASS offline entry --build-archive exits 1 while translations are missing
+PASS offline entry --build-archive leaves the tree untouched
+PASS offline entry --build-archive names the count of missing papers
+PASS the early daily push was accepted (the backfill had not pushed yet)
+PASS a daily-like push from a clone taken before the backfill pushed is rejected (why the two must not overlap)
+  rounds> [03:53:39] 文献双语 PMID 43105226：本轮未齐（模型接口调用失败（HTTP 429）），累计翻译调用 7 次、未齐 3 轮
+  rounds> [03:53:39] 文献双语 PMID 43103143：本轮未齐（模型接口调用失败（HTTP 429）），累计翻译调用 7 次、未齐 3 轮
+  rounds> [03:53:39] 文献双语 PMID 43103056：本轮未齐（模型接口调用失败（HTTP 429）），累计翻译调用 7 次、未齐 3 轮
+  rounds> [03:53:40] 文献双语 PMID 43105832：本轮未齐（模型接口调用失败（HTTP 429）），累计翻译调用 7 次、未齐 3 轮
+  rounds> [03:54:31] 文献翻译调用 713 次，累计 215.61 秒，最长 6.89 秒
+  rounds> [03:54:31] 补历史：本轮补齐 705 篇，剩余 796 篇，失败 4 篇，新存译文 1853 条
+  rounds> round 1: exit 3, translated this round 705, translation fields stored this round 1853
+  rounds> [03:55:33] 文献翻译调用 774 次，累计 205.51 秒，最长 0.39 秒
+  rounds> [03:55:33] 补历史：本轮补齐 771 篇，剩余 28 篇，失败 0 篇，新存译文 1922 条
+  rounds> round 2: exit 3, translated this round 771, translation fields stored this round 1922
+  rounds> [03:55:38] 文献翻译调用 28 次，累计 7.91 秒，最长 0.37 秒
+  rounds> [03:55:38] 补历史：本轮补齐 28 篇，剩余 0 篇，失败 0 篇，新存译文 56 条
+  rounds> round 3: exit 0, translated this round 28, translation fields stored this round 56
+  regen> Already up to date.
+  regen> [03:55:43] 滚动窗档案：1959 篇去重 → 近 90 天 1959 篇 → radar_latest.json
+  regen> Current branch main is up to date.
+  regen> To D:/claude-tmp/T1130-I18N-BUILD/wfreal/remote.git
+  regen>    5a909a7..f855fe0  main -> main
+PASS rounds step exits 0 (window complete within the rounds)
+PASS regenerate step exits 0
+PASS runner tree is clean after both steps
+remote main, newest first:
+    chore(i18n): 90 天窗口两种语言补齐，重生成首页与窗口档案 [skip ci]
+    chore(i18n): 补历史进度 第 3 轮 [skip ci]
+    chore(i18n): 补历史进度 第 2 轮 [skip ci]
+    chore(i18n): 补历史进度 第 1 轮 [skip ci]
+    chore(daily): rehearsal new day pushed during round one [skip ci]
+    T1130-I18N: after review - fields a paper gained are kept when a round ends mid-paper, a round that only store
+    T1130-I18N: a translation reply that lacks some fields keeps the fields it has; rejected replies are described
+    T1130-I18N: architecture map, machine-written part refreshed after the footer change
+PASS every round that made progress pushed one commit
+PASS the last commit on the remote is the regeneration
+PASS the early daily commit sits under the backfill commits
+PASS the rejected late push is not on the remote
+PASS a round commit touches only the translation store
+PASS the pushed tree equals the runner tree
+   regeneration commit touches: data/radar_latest.json ; index.html ; 2 files changed, 2 insertions(+), 2 deletions(-)
+PASS the early daily archive file is on the remote
+PASS the early daily change to feed.xml is on the remote
+store papers 1959 | failures 0 | radar 1959 papers, anchor 2026-12-01 | home 3 papers, dates ['2026-12-01'] | fake endpoint {'http': 1523, '429': 12, 'ok': 1511, 'abandoned': 6}
+PASS window archive: every paper carries a Chinese title and abstract
+PASS window archive: the papers the daily added during the backfill are translated too
+PASS home page: the new day papers, each with a Chinese title and abstract
+PASS no failure record is left once the rate-limited papers were retried
+PASS fake endpoint answered the first requests with 429 and then served the rest
+PASS a round-one failure line names the paper and the reason category
+NOTE rounds: round 1: exit 3, translated this round 705, translation fields stored this round 1853 | round 2: exit 3, translated this round 771, translation fields stored this round 1922 | round 3: exit 0, translated this round 28, translation fields stored this round 56 | rounds step 129 s | regenerate step 4 s | limit per round 1 min
+SUMMARY wf-real: 27 PASS / 0 FAIL
