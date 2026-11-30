@@ -1,0 +1,19 @@
+poolup regress | Chrome/158.0.8127.88 | target=D:\claude-tmp\thoradar-i18n-b1-bc3f29787f054a57a5f125d68b0f45dc\score-only.html（sha256=78ea65bb83ef38be93be4e01f4198fdb7b13507faff60e5c9b9674f6e91aae19）| baseline=1285d91（LF 件 sha256=3551cf8166f116bcbba9c27a6605a16bd86d1b74451388d2ed92278a41071d5b）| label=t1130-b1-score-pool
+PASS R00 既有文案逐键不变（静态）：基线中英两表的每个键在施工后件里同名同值，仅白名单键除外；施工后新增键单列
+     · zh：基线 461 键｜施工后 461 键｜白名单内有意改动 无｜白名单外被改 0｜被删 0｜新增 0
+     · en：基线 461 键｜施工后 461 键｜白名单内有意改动 无｜白名单外被改 0｜被删 0｜新增 0
+FAIL R02 切到阅读视图
+     · 快照 80635 字｜概览列表 39 篇｜界面文案件 82 个｜AI 请求 无｜NCBI 请求 无（后缀＋＝距上一个 ≥3s）｜确认框 0 次
+     ✗ 页面／存储快照与基线不一致：第 1031 字｜基线「…n class=\"proto-score-number\">71<small>SCORE</small></span></span></span><span class=\"queue-text\"><strong>局部晚期小细胞肺癌手术对比同步放化疗：NCDB回顾性数据显示手术组5年总生存更高（」｜施工后「…n class=\"proto-score-number\">71<small>评分</small></span></span></span><span class=\"queue-text\"><strong>局部晚期小细胞肺癌手术对比同步放化疗：NCDB回顾性数据显示手术组5年总生存更高（38.」
+       第 1191 字｜基线「…0.1%）</strong><span class=\"proto-title-en\">Surgery Versus Concurrent Chemoradiation for Locally Advanced Small Cell Lung Cancer.</span></span><span 」｜施工后「…%）</strong><span class=\"proto-title-en\">Surgery Versus Concurrent Chemoradiation for Locally Advanced Small Cell Lung Cancer.</span></span><span cla」
+       第 1351 字｜基线「…oto-finding\"><span class=\"proto-finding-label\">一句话结论 · 原文字段首句</span><span class=\"proto-finding-text\">In this national analysis, patients with loc」｜施工后「…-finding\"><span class=\"proto-finding-label\">一句话结论 · 原文字段首句</span><span class=\"proto-finding-text\">In this national analysis, patients with locall」
+FAIL R08 检索框输入一个词（当场挑：搜得到、但搜不全）
+     · 快照 121144 字｜概览列表 0 篇｜界面文案件 81 个｜AI 请求 无｜NCBI 请求 无（后缀＋＝距上一个 ≥3s）｜确认框 0 次
+     · 场景自检 基线 {"query":"Advanced","list":0,"noQuery":2}｜施工后 {"query":"Advanced","list":0,"noQuery":2}
+     ✗ 场景失真：这一步之后概览列表是空的（基线 0 篇、施工后 0 篇）——筛选逻辑没真正被比到
+     ✗ 场景失真或两侧自检值不同（这一步没有真的改变什么，空对空比不出差异）：基线 {"query":"Advanced","list":0,"noQuery":2}｜施工后 {"query":"Advanced","list":0,"noQuery":2}
+     · 差分汇总：比对的 2 步里 1 步四样逐字一致且零新增调用，1 步有差异
+     cleanup | browser pid=56648 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=56648,43256,61696,38164,53796,28916,26068,37844,59568 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+     cleanup | 临时目录 D:\claude-tmp\thoradar-t1125-aicls-regress-t1130-b1-score-pool 已清空
+
+==== POOLUP REGRESS [t1130-b1-score-pool] SUMMARY 1 PASS / 2 FAIL / 0 SKIP：R00 ✓  R02 ✗  R08 ✗ ====

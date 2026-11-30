@@ -1,0 +1,43 @@
+PS> git branch --show-current
+feat/t1130-i18n-fe
+PS> git rev-parse HEAD
+1285d911cb2819c039026584b71ab4dbdb453c2d
+PS> git diff --stat 1285d91 --
+PS> git diff --exit-code 1285d91 --
+TRACKED_DIFF_EXIT 0
+PS> git ls-files --eol index.html
+i/lf    w/crlf  attr/                 	index.html
+PS> Get-FileHash -Algorithm SHA256 -LiteralPath index.html
+A5168FC7A9B75DADEEF1EC3529FA93DE58649225B3E0796CEDC56847E83249C1
+PS> git status --short --untracked-files=all
+?? docs/tasks/T1130-I18N/b1-base-aicls-regress.stdout.txt
+?? docs/tasks/T1130-I18N/b1-base-data.stdout.txt
+?? docs/tasks/T1130-I18N/b1-base-engine-self-test.stdout.txt
+?? docs/tasks/T1130-I18N/b1-base-poolup-regress.stdout.txt
+?? docs/tasks/T1130-I18N/b1-base-pytest-tests.stdout.txt
+?? docs/tasks/T1130-I18N/b1-base-ux-probe.stdout.txt
+?? docs/tasks/T1130-I18N/b1-base-verify-deploy-retry.stdout.txt
+?? docs/tasks/T1130-I18N/b1-base-verify-deploy.stdout.txt
+?? docs/tasks/T1130-I18N/b1-base-verify-s1.stdout.txt
+?? docs/tasks/T1130-I18N/b1-base-verify-s2.stdout.txt
+?? docs/tasks/T1130-I18N/b1-base-verify-s3.stdout.txt
+?? docs/tasks/T1130-I18N/b1-base-verify-source.stdout.txt
+?? docs/tasks/T1130-I18N/b1-baseurl-proof-source.stdout.txt
+?? docs/tasks/T1130-I18N/b1-baseurl-proof-ux.stdout.txt
+?? docs/tasks/T1130-I18N/b1-notes.md
+?? docs/tasks/T1130-I18N/b1-report.md
+?? docs/tasks/T1130-I18N/b1-scope.stdout.txt
+?? docs/tasks/T1130-I18N/b1-score-proof-aicls.stdout.txt
+?? docs/tasks/T1130-I18N/b1-score-proof-poolup.stdout.txt
+?? docs/tasks/T1130-I18N/b1-score-proof-source.stdout.txt
+?? docs/tasks/T1130-I18N/b1-score-proof-ux-context.stdout.txt
+?? docs/tasks/T1130-I18N/b1-score-proof-ux.stdout.txt
+VERIFIED_TEMP_DIRECTORY D:\claude-tmp\thoradar-i18n-b1-bc3f29787f054a57a5f125d68b0f45dc Directory
+VERIFIED_TEMP_DIRECTORY D:\claude-tmp\T1127-ux-probe\out-t1130-b1-base Directory
+PS> Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(chrome|msedge)\.exe$' -and $_.CommandLine -like '*t1130-b1-*' } | Select-Object -ExpandProperty ProcessId
+BROWSER_RESIDUAL_COUNT 0
+PS> Remove-Item -LiteralPath 'D:\claude-tmp\thoradar-i18n-b1-bc3f29787f054a57a5f125d68b0f45dc' -Recurse -ErrorAction Stop
+PS> Remove-Item -LiteralPath 'D:\claude-tmp\T1127-ux-probe\out-t1130-b1-base' -Recurse -ErrorAction Stop
+PS> Test-Path -LiteralPath for both task-owned evidence folders
+TEMP_PROOF_EXISTS False
+TEMP_BASE_UX_OUTPUT_EXISTS False
