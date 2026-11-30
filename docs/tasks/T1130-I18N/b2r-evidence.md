@@ -737,4 +737,64 @@ EXIT 0
 
 ## 提交和源码门禁
 
-本地提交后回填门禁的命令和原始输出。
+核对首个提交的写域。暂存区检查也通过。
+
+```powershell
+git diff --cached --check
+git diff --cached --name-status 1285d91
+git diff --exit-code 1285d91 -- .github index.html sw.js sw-retire.js data 架构.md README.md
+```
+
+```text
+A	docs/tasks/T1130-I18N/b2-evidence.md
+A	docs/tasks/T1130-I18N/b2-notes.md
+A	docs/tasks/T1130-I18N/b2-report.md
+A	docs/tasks/T1130-I18N/b2r-evidence.md
+A	docs/tasks/T1130-I18N/b2r-notes.md
+A	docs/tasks/T1130-I18N/b2r-report.md
+A	tests/test_paper_i18n.py
+M	thoradar_engine.py
+PROTECTED_DIFF_EXIT 0
+```
+
+现有 `lite` 钩子放行。以下提交包含最终引擎、测试和初稿证据，回填源码输出另作文档提交。
+
+```powershell
+git commit -m 'T1130-I18N: complete bilingual engine and backfill recovery'
+git rev-parse HEAD
+```
+
+```text
+[gate] lite 档：仅密钥＋ascii-or-bom 面，board 认领比对跳过。
+[feat/t1130-i18n-eng 7bdc112] T1130-I18N: complete bilingual engine and backfill recovery
+ 8 files changed, 2832 insertions(+), 90 deletions(-)
+ create mode 100644 docs/tasks/T1130-I18N/b2-evidence.md
+ create mode 100644 docs/tasks/T1130-I18N/b2-notes.md
+ create mode 100644 docs/tasks/T1130-I18N/b2-report.md
+ create mode 100644 docs/tasks/T1130-I18N/b2r-evidence.md
+ create mode 100644 docs/tasks/T1130-I18N/b2r-notes.md
+ create mode 100644 docs/tasks/T1130-I18N/b2r-report.md
+ create mode 100644 tests/test_paper_i18n.py
+EXIT 0
+7bdc1123713f3c8f943b89b82d0141fa2428e991
+```
+
+在引擎提交后的干净工作树运行源码门禁。
+
+```powershell
+git status --porcelain=v1
+git rev-parse HEAD
+node tests/smooth/verify-source.mjs (Join-Path $runRoot 'source.json') --ci
+```
+
+```text
+CLEAN HEAD 7bdc1123713f3c8f943b89b82d0141fa2428e991
+PASS official-data {"name":"official-data","pass":true,"briefingDate":"2026-11-29","paperCount":39,"candidateSha256":"34bfdeb954b4d850504d1f1c8b78eb990ec2028c5853f3213e7d13985a54ffac"}
+PASS official-paper-initialization {"name":"official-paper-initialization","pass":true,"baselineSha256":"f253bf84f3e0101f9b8f699f60167cfeaedd1a14716b5000ca4d83ec0a93ad17","candidateSha256":"f253bf84f3e0101f9b8f699f60167cfeaedd1a14716b5000ca4d83ec0a93ad17"}
+PASS official-window-and-merge {"name":"official-window-and-merge","pass":true,"baselineSha256":"6aba436d17874eac447eb7e35be557de612ca9a7985f97ad262ad9e75e08c795","candidateSha256":"6aba436d17874eac447eb7e35be557de612ca9a7985f97ad262ad9e75e08c795"}
+PASS write-scope {"name":"write-scope","pass":true,"tracked":[],"untracked":[],"outOfScope":[]}
+PASS node-syntax-and-git-diff-check {"name":"node-syntax-and-git-diff-check","pass":true,"syntax":["sw.js","sw-retire.js","tests/smooth/verify-s1.mjs","tests/smooth/verify-s2.mjs","tests/smooth/run-regressions.mjs","tests/smooth/verify-source.mjs","tests/smooth/official-data.mjs","tests/smooth/prepare-ci-ux-baseline.mjs","tests/ux/ux_probe.mjs"]}
+SHA256 {"index.html":"a5168fc7a9b75dadeef1ec3529fa93de58649225b3e0796cedc56847e83249c1","sw.js":"dfd100c733ac89b9149358262970c8ab6f68ceff23de83180b253c3c2d779f76","sw-retire.js":"8f243e72a4d2c85a51194968a0869c6652943e14f0da99af44c14e8a04c1f3c9","tests/smooth/verify-s1.mjs":"619488c94f723f2335ef9a69c070338e6bcb0b35ec3f103ef6d17150722713fa","tests/smooth/verify-s2.mjs":"ce9b6990bcb3ce7a60549898dd65d2dce9c9f1f82eb73c238d879c93de63f8fc","tests/smooth/run-regressions.mjs":"5127c097ab939d906dba9d6271478e6db0e505affff60417b222c2d79160d536","tests/smooth/verify-source.mjs":"55ba9ada1ca5a6a6150bd0c8f18e4fd7a639e1fbdf5f440a5a7e6a62a38f36e2","tests/smooth/official-data.mjs":"1bc1216590ed066fb0fccc799bfd2d784343fb138d1bac2cf0b2932d37ef646b","tests/smooth/prepare-ci-ux-baseline.mjs":"b9bc856bfdeb28675b7ff4c13ab704bdb95caaff84014226bc740be80ff7e958","tests/ux/ux_probe.mjs":"416cf2a9aba4cd6597ef1c2e6128b622f2f735f167c5312c526ec315268ef4c6"}
+SUMMARY {"passed":5,"failed":0}
+EXIT 0
+```
