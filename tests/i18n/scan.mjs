@@ -180,3 +180,20 @@ export function paperFieldWrongLanguage(lang, text) {
   const latinLetters = [...text].filter(char => latin.test(char)).length;
   return lang === 'en' ? latinLetters * 100 < 85 * letters.length : !chinese;
 }
+
+// The pipeline's own test, for the field-by-field census of the data files: the text must read as the language, and a text
+// without one letter (digits and punctuation only) does not read as any language. The page scan keeps using the rule above,
+// where a number in a cell is nothing to report.
+export function paperFieldMatches(lang, text) {
+  return /\p{L}/u.test(text) && !paperFieldWrongLanguage(lang, text);
+}
+
+// The English wordings the pipeline has for publication-status notices (thoradar_engine.py, I18N_STATUS_NOTE_EN; a test holds
+// this table equal to it). A notice that is not in the table is carried over as it was written, in both interfaces, on purpose:
+// a retraction must be seen even before there is an English wording for it.
+export const STATUS_NOTE_EN = {
+  "本文为撤稿/更正/关注声明类通知，不作为研究文献收录": "This is a retraction, correction, or expression-of-concern notice and is not indexed as a research article.",
+  "原文已被撤稿（Retracted Publication）": "The original article has been retracted.",
+  "原文存在更正启事；更正对结论的影响未明，解读暂停": "A correction has been issued. Its impact on the conclusions is unclear, so interpretation is paused.",
+  "原文被发布关注声明（Expression of Concern），解读暂停": "An expression of concern has been issued for the original article, so interpretation is paused."
+};

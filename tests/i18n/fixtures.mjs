@@ -40,8 +40,11 @@ export function fixtureFor(html, bilingual = true) {
     }
     zh.score_source = record.score_source === 'llm' ? '模型评分' : '规则评分';
     en.score_source = record.score_source === 'llm' ? 'AI-scored' : 'Rule-based';
-    zh.jsub = record.jsub;
-    en.jsub = record.jsub.map(x => x === '综述' ? 'Review' : 'Digital');
+    // 副标同夜里的程序：记录上有几条，译文里才有几条；记录上没有，译文里也不该有
+    if (record.jsub.length) {
+      zh.jsub = record.jsub;
+      en.jsub = record.jsub.map(x => x === '综述' ? 'Review' : 'Digital');
+    }
     if (record.status.kind !== 'ok') {
       zh.status_note = '状态说明见出版方通告。';
       en.status_note = 'The publisher issued a status notice.';
@@ -52,16 +55,6 @@ export function fixtureFor(html, bilingual = true) {
       zh.ai_note = `双语站方解读 ${n}。`;
       en.ai_note = `This is the bilingual interpretation ${n}.`;
     }
-    if (n === 5) {
-      delete zh.authors_conclusion;
-      delete zh.ai_note;
-      delete zh.study_type;
-      delete en.ai_note;
-      delete en.study_type;
-      delete en.jsub;
-      delete en.zone;
-      delete en.score_source;
-    }
     record.i18n = { zh, en };
     return record;
   }
@@ -70,7 +63,9 @@ export function fixtureFor(html, bilingual = true) {
     paper(1), paper(2, { score_source: 'heuristic', zone: 'PubMed 收录期刊' }),
     paper(3, { publish_state: 'degraded' }),
     paper(4, { status: corrected }),
-    paper(5),
+    // 发布前检查按夜里的程序同一条规则核对每一篇该有哪些字段，所以夹具里不能有「记录带着某个字段、译文里却缺着」的文献
+    // （那样的记录夜里的程序不会放出来）。这一篇改成真实窗口里最常见的形状：没有副标、解读暂停。
+    paper(5, { publish_state: 'degraded', jsub: [] }),
     paper(6, { status: { ...corrected, impact_known: true } }),
     paper(7, { status: { kind: 'retracted', note: '原文已撤稿' } }),
     paper(8, { status: { kind: 'concern', note: '原文被发布关注声明' } })

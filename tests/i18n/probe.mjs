@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { ROOT, Tab, P, EUTILS, FAKE_KEY_A, aiText, connect, eutilsOK, freePort, launch, startServer, wire, readI18n } from '../aicls/lib.mjs';
-import { collectVisibleCopy, wrongLanguage, paperFieldWrongLanguage } from './scan.mjs';
+import { collectVisibleCopy, wrongLanguage, paperFieldMatches, STATUS_NOTE_EN } from './scan.mjs';
 import { fixtureFor, readPage, withPageData } from './fixtures.mjs';
 import { capturePrompts, checkPersonalAI } from './personal-ai.mjs';
 
@@ -453,12 +453,15 @@ async function launchBrowser(opts) {
   try { return await launch(opts); }
   catch (error) {
     const tag = opts.profile.replace(/\//g, '\\').replace(/[[\]*?]/g, ch => '`' + ch);
-    const powershell = command => { try { return execFileSync('pwsh', ['-NoProfile', '-Command', command], {encoding: 'utf8'}); } catch { return ''; } };
-    const listed = () => powershell(`Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(chrome|msedge)' -and $_.CommandLine -like '*${tag}*' } | Select-Object -ExpandProperty ProcessId`).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    const started = listed();
-    for (const pid of started) powershell(`Stop-Process -Id ${pid} -Force -ErrorAction SilentlyContinue`);
+    const powershell = command => { try { return execFileSync('pwsh', ['-NoProfile', '-Command', command], {encoding: 'utf8'}); } catch { return null; } };
+    // null, not an empty list, when the query itself failed (no pwsh on this machine, or the query errored): "could not look" is not "none left"
+    const pids = command => { const out = powershell(command); return out === null ? null : out.split(/\r?\n/).map(s => s.trim()).filter(Boolean); };
+    const listed = () => pids(`Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(chrome|msedge)' -and $_.CommandLine -like '*${tag}*' } | Select-Object -ExpandProperty ProcessId`);
+    const show = found => found === null ? '未能列出（进程查询失败）' : (found.join(',') || '无');
+    const started = listed(), found = started || [];
+    for (const pid of found) powershell(`Stop-Process -Id ${pid} -Force -ErrorAction SilentlyContinue`);
     await new Promise(resolve => setTimeout(resolve, 1500));
-    console.log(`     cleanup | 浏览器没有在时限内起来 | 带 profile 标记的进程：${started.join(',') || '无'} | 结束后残留=${listed().join(',') || '无'}`);
+    console.log(`     cleanup | 浏览器没有在时限内起来 | 带 profile 标记的进程：${show(started)} | 结束后残留=${show(listed())}`);
     throw error;
   }
 }
@@ -473,35 +476,58 @@ try {
   if (!Array.isArray(papers)) throw new Error('Archive papers must be an array.');
   const id = p=>String(p.pmid||p.id||'');
   const oldest = new Date(Date.parse(data.briefing_date)-89*day).toISOString().slice(0,10);
-  const merged = new Map(papers.filter(p=>p&&id(p)&&p.briefing_date>=oldest&&p.briefing_date<=data.briefing_date).map(p=>[id(p),p]));
+  const archived = papers.filter(p=>p&&id(p)&&p.briefing_date>=oldest&&p.briefing_date<=data.briefing_date);
+  const merged = new Map(archived.map(p=>[id(p),p]));
   for (const p of data.papers) if (id(p)) merged.set(id(p),p);
   const missing = list=>list.filter(p=>!p.i18n||typeof p.i18n!=='object'||Array.isArray(p.i18n)).map(id);
-  result.missingI18n = [...new Set([...missing(data.papers),...missing([...merged.values()])])].sort();
-  // Every paper of the home page and of the window, field by field, not only the papers the browsing sample opens: the two
-  // required Chinese fields must be there, and every field that is present must carry text that reads as its own language
-  // (the rule the pipeline uses). A paper whose record has i18n but lacks a field, or carries a field in the wrong language,
-  // must stop the release just like a paper with no translations at all.
+  // the two published files are read separately: the home page's copy of a paper must not stand in for the archive's copy
+  result.missingI18n = [...new Set([...missing(data.papers),...missing(archived)])].sort();
+  // The pipeline's release rule (thoradar_engine.py, prepare_bilingual_outputs and paper_i18n_parts), restated for the two files
+  // that are published, for every paper and not only the ones the browsing sample opens:
+  //   • the English originals that the English interface shows as they are (title_en, abstract_en) must be there and read as English;
+  //   • every translation the pipeline asks for must be there: zh.title and zh.abstract always, and both languages for each
+  //     other field the record carries (the interpretation fields only while the record shows the interpretation);
+  //   • a field that is there must have its shape (one non-empty text; a list of them for jsub) and read as its own language;
+  //   • one deliberate exception: a publication-status notice with no registered English wording is carried over as it was
+  //     written, so that a retraction is seen even before it can be translated. For a notice that is registered, the English
+  //     column carrying the original means the wording is missing, and that is reported like any other wrong language.
   const badFields = [];
+  const text = value=>typeof value==='string' && value.trim() ? value : '';
+  const pauses = status=>['retracted','concern'].includes(status?.kind) || (status?.kind==='corrected' && !status.impact_known);
+  const subTags = p=>(Array.isArray(p.jsub)?p.jsub:[]).filter(text);
+  const required = p=>{
+    const keys = [['zh','title'],['zh','abstract']];
+    if (text(p.study_type)) keys.push(['zh','study_type'],['en','study_type']);
+    if (p.publish_state==='full' && !pauses(p.status)) for (const name of ['authors_conclusion','ai_note']) if (text(p[name])) keys.push(['zh',name],['en',name]);
+    if (text(p.zone)) keys.push(['zh','zone'],['en','zone']);
+    if (text(p.score_source)) keys.push(['zh','score_source'],['en','score_source']);
+    if (p.status?.kind && p.status.kind!=='ok' && text(p.status.note)) keys.push(['zh','status_note'],['en','status_note']);
+    if (subTags(p).length) keys.push(['zh','jsub'],['en','jsub']);
+    return keys;
+  };
   const census = list => { for (const p of list) {
     const fields = p?.i18n;
     if (!fields || typeof fields!=='object' || Array.isArray(fields)) continue;   // counted above as missing
-    for (const name of ['title','abstract']) {
-      if (typeof fields.zh?.[name]!=='string' || !fields.zh[name].trim()) badFields.push(`${id(p)} zh.${name} missing`);
-    }
+    for (const key of ['title_en','abstract_en']) if (!paperFieldMatches('en',text(p[key]))) badFields.push(`${id(p)} ${key}`);
+    for (const [lang,name] of required(p)) if (typeof fields[lang]?.[name]==='undefined') badFields.push(`${id(p)} ${lang}.${name} missing`);
     for (const lang of ['zh','en']) for (const [name, value] of Object.entries(fields[lang] || {})) {
-      const texts = Array.isArray(value) ? value : [value];
-      // one deliberate exception: a publication-status notice that has no registered English wording is carried over as it was
-      // written, so that a retraction is seen even before it can be translated (same rule as the pipeline and the page scan)
-      if (lang==='en' && name==='status_note' && texts.length===1 && texts[0]===p.status?.note) continue;
-      // the Chinese zone label of a journal without a CAS zone is legitimately Latin-only ("JCR Q1"), as the page shows it
-      const neutral = lang==='zh' && name==='zone';
-      if (!texts.length || texts.some(text => typeof text!=='string' || !text.trim() || (!neutral && paperFieldWrongLanguage(lang, text)))) {
-        badFields.push(`${id(p)} ${lang}.${name}`);
+      const texts = name==='jsub' ? value : [value];
+      if (!Array.isArray(texts) || !texts.length || texts.some(t=>typeof t!=='string' || !t.trim()) ||
+          (name==='jsub' && texts.length!==subTags(p).length)) {
+        badFields.push(`${id(p)} ${lang}.${name}`);   // not one non-empty text, or not one entry per sub-tag of the record
+        continue;
       }
+      if (name==='status_note') {
+        const note = text(p.status?.note);
+        // shown as it was written: the original in the Chinese column, and in the English column only when there is no wording for it
+        if (texts.length===1 && texts[0]===note && (lang==='zh' || !Object.hasOwn(STATUS_NOTE_EN,note))) continue;
+      }
+      // the Chinese zone label of a journal without a CAS zone is legitimately Latin-only ("JCR Q1"), as the page shows it
+      if (!(lang==='zh' && name==='zone') && texts.some(t=>!paperFieldMatches(lang,t))) badFields.push(`${id(p)} ${lang}.${name}`);
     }
   } };
   census(data.papers);
-  census([...merged.values()]);
+  census(archived);
   result.badFields = [...new Set(badFields)].sort();
   result.inputs = {...opts, embedded:data.papers.length, officialWindow:merged.size};
   const dictionary = readI18n(html);

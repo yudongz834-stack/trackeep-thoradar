@@ -55,13 +55,34 @@ jobs:
           set -o pipefail
           git config user.name "thoradar-bot"
           git config user.email "bot@thoradar.local"
-          if ! [[ "$ROUND_MINUTES" =~ ^[0-9]+$ && "$MAX_ROUNDS" =~ ^[0-9]+$ ]] \
-             || [ "$ROUND_MINUTES" -lt 1 ] || [ "$ROUND_MINUTES" -gt 90 ] \
+          if ! [[ "$ROUND_MINUTES" =~ ^[0-9]+$ && "$MAX_ROUNDS" =~ ^[0-9]+$ ]]; then
+            echo "::error::输入不是整数：round_minutes 取 1–90，max_rounds 取 1–4，且两者之积不超过 180（任务总时限 200 分钟，留 20 分钟给提交、取回与重建）"
+            exit 1
+          fi
+          # 按十进制读：带前导零的数（050、090）在算术里会被当成八进制或直接报错，曾经绕过下面的总预算检查。
+          ROUND_MINUTES=$((10#$ROUND_MINUTES))
+          MAX_ROUNDS=$((10#$MAX_ROUNDS))
+          if [ "$ROUND_MINUTES" -lt 1 ] || [ "$ROUND_MINUTES" -gt 90 ] \
              || [ "$MAX_ROUNDS" -lt 1 ] || [ "$MAX_ROUNDS" -gt 4 ] \
              || [ "$((ROUND_MINUTES * MAX_ROUNDS))" -gt 180 ]; then
             echo "::error::输入超出范围：round_minutes 取 1–90，max_rounds 取 1–4，且两者之积不超过 180（任务总时限 200 分钟，留 20 分钟给提交、取回与重建）"
             exit 1
           fi
+          # 取回远端并推送一轮的进度；连续三次不成就地停下（退出码 5）。推不上去还接着跑，新翻译只能留在用完即弃的运行机上。
+          # 重试前先撤掉上一次卡在半路的取回，本地这一轮的提交原样保留。
+          save_round() {
+            local attempt
+            for attempt in 1 2 3; do
+              if [ "$attempt" -gt 1 ]; then
+                git rebase --abort >/dev/null 2>&1
+                sleep 10
+              fi
+              if git pull --rebase && git push; then return 0; fi
+              echo "::warning::第 $1 轮的进度第 $attempt 次取回或推送没有成功"
+            done
+            echo "::error::第 $1 轮的进度连续 3 次没能推上去，不再续轮；此前各轮已推送的进度不受影响。原因见上面的 git 输出（冲突、权限或网络）。"
+            return 1
+          }
           for round in $(seq 1 "$MAX_ROUNDS"); do
             status=0
             round_log="$RUNNER_TEMP/round-$round.log"
@@ -74,8 +95,10 @@ jobs:
             # 本轮进度落盘后再取回远端并提交，避免把别的工作流已推上去的数据顶掉；引擎没写出译文文件时没有可提交的
             git add data/paper_i18n.json 2>/dev/null || echo "本轮没有写出译文文件，没有可提交的进度"
             git commit -q -m "chore(i18n): 补历史进度 第 ${round} 轮 [skip ci]" || echo "nothing to commit this round"
-            git pull --rebase
-            git push
+            if ! save_round "$round"; then
+              status=5
+              break
+            fi
             if [ "$status" -ne 3 ]; then
               break
             fi
@@ -86,7 +109,7 @@ jobs:
             fi
           done
           if [ "$status" -ne 0 ]; then
-            echo "::error::补历史没有做完（退出码 $status：3＝本轮到点仍有剩余，4＝某一轮没有进展，1＝程序出错）"
+            echo "::error::补历史没有做完（退出码 $status：3＝本轮到点仍有剩余，4＝某一轮没有进展，5＝某一轮的进度没能推上去，1＝程序出错）"
             exit "$status"
           fi
 
@@ -97,5 +120,11 @@ jobs:
           python3 thoradar_engine.py --regenerate-i18n
           git add index.html data/
           git commit -q -m "chore(i18n): 90 天窗口两种语言补齐，重生成首页与窗口档案 [skip ci]" || echo "nothing to commit"
-          git pull --rebase
-          git push
+          for attempt in 1 2 3; do
+            if git pull --rebase && git push; then exit 0; fi
+            echo "::warning::重建后的文件第 $attempt 次没能推上去"
+            git rebase --abort >/dev/null 2>&1
+            sleep 10
+          done
+          echo "::error::重建后的文件连续 3 次没能推上去；再触发一次本工作流就会重做重建（很快）"
+          exit 1

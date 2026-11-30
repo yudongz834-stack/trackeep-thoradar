@@ -5,6 +5,7 @@
 独立复核查出：分区、副标、出版状态说明这些查表翻译的字段，遇到表里没有的取值时原先沿用中文原值，
 齐全检查照样放行，英文界面上就会出现中文。现在按「不全」处理，并且分区标签改成逐段翻译。"""
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -115,3 +116,48 @@ def test_backfill_goes_on_and_records_why_one_paper_cannot_be_translated(workspa
     radar = read_json(app.radar)
     assert radar["count"] == 3
     assert [paper["i18n"]["en"]["zone"] for paper in radar["papers"] if paper["pmid"] == "45"] == ["Zone 2 (pending review)"]
+
+
+# ---- 出版状态说明：两种语言沿用原文是给「还没登记的说法」留的例外 ----------------------------------------------
+# 发布前的语言检查要知道一句话有没有登记，才能分清「没登记所以沿用原文」和「登记了却漏了英文」。它和夜里的程序各存一份
+# 对照表，下面两条把两份表钉在一起：程序能写出的每一句都已登记；检查用的表与程序的表逐项相同。
+
+SCAN = Path(__file__).resolve().parent / "i18n" / "scan.mjs"
+
+
+def test_every_status_note_the_pipeline_can_write_has_an_english_wording():
+    import xml.etree.ElementTree as ET
+
+    def article(types=(), refs=()):
+        pts = "".join(f"<PublicationType>{pt}</PublicationType>" for pt in types)
+        cc = "".join(f'<CommentsCorrections RefType="{kind}"><PMID>1</PMID><RefSource>J. 2026</RefSource></CommentsCorrections>'
+                     for kind in refs)
+        # the parser is given the whole record and looks for the citation below it
+        return ET.fromstring(f"<PubmedArticle><MedlineCitation><Article><PublicationTypeList>{pts}</PublicationTypeList></Article>"
+                             f"<CommentsCorrectionsList>{cc}</CommentsCorrectionsList></MedlineCitation></PubmedArticle>")
+
+    C = eng.Collector
+    cases = [
+        ("ok", article()),
+        ("notice", article([C.PT_RETRACTION_NOTICE])), ("notice", article([C.PT_ERRATUM_NOTICE])),
+        ("notice", article(refs=["retractionof"])), ("notice", article(refs=["erratumfor"])),
+        ("retracted", article([C.PT_RETRACTED])), ("retracted", article(refs=[C.REF_RETRACTED_IN])),
+        ("corrected", article([C.PT_CORRECTED_REPUB])), ("corrected", article(refs=[C.REF_ERRATUM_IN])),
+        ("concern", article(refs=[C.REF_EOC_IN])),
+    ]
+    written = set()
+    for kind, elem in cases:
+        status = C.parse_status(elem)
+        assert status["kind"] == kind, (kind, status)
+        if status["note"]:
+            written.add(status["note"])
+    assert written == set(eng.I18N_STATUS_NOTE_EN), {
+        "程序会写、却没有登记英文说法": sorted(written - set(eng.I18N_STATUS_NOTE_EN)),
+        "登记了、程序却不再写出": sorted(set(eng.I18N_STATUS_NOTE_EN) - written)}
+
+
+def test_release_check_and_pipeline_share_the_registered_status_notes():
+    source = SCAN.read_text(encoding="utf-8")
+    block = re.search(r"export const STATUS_NOTE_EN = (\{.*?\n\});", source, re.S)
+    assert block, "tests/i18n/scan.mjs 里找不到 STATUS_NOTE_EN"
+    assert json.loads(block.group(1)) == eng.I18N_STATUS_NOTE_EN
