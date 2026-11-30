@@ -9,7 +9,8 @@ export function collectVisibleCopy() {
     ...topicsStore.topics.map(t => t.name)
   ];
   const queries = topicsStore.topics.flatMap(t => [t.query, t.query.length > 56 ? t.query.slice(0, 56) + '…' : t.query]);
-  const topicRecords = runState?.items || [];
+  const topicRecords = runState?.archive && typeof topicArchive === 'function'
+    ? topicArchive(runState.topicId).run?.items || [] : runState?.items || [];
   const poolRecords = poolView?.items || [];
   const extJournals = [...extStore.journals, ...extPick.candidates];
   const journals = [

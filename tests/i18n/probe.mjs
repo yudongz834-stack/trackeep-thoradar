@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os';
 import { ROOT, Tab, P, EUTILS, FAKE_KEY_A, aiText, connect, eutilsOK, freePort, launch, startServer, wire, readI18n } from '../aicls/lib.mjs';
 import { collectVisibleCopy, wrongLanguage } from './scan.mjs';
 import { readPage } from './fixtures.mjs';
+import { capturePrompts, checkPersonalAI } from './personal-ai.mjs';
 
-const result = { scenes: [], hits: [], missingI18n: [], blockedRequests: [], cleanup: null, error: null };
+const result = { scenes: [], hits: [], missingI18n: [], personalAI: null, blockedRequests: [], cleanup: null, error: null };
 const start = Date.now();
 const seen = new Map();
 const chromeDefault = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
@@ -100,8 +101,8 @@ function seeds(lang,data,origin) {
     [key+'topics.v1']:{version:1,topics:[{id:'t_audit',name:'自选 Audit topic',query:'lung cancer AND 生物标志物',days:1,cap:5,
       createdAt:at,lastRun:{at,ran:2,related:1}}]},
     [key+'topicruns.v1']:{v:1,runs:{t_audit:{at,ran:2,items:[
-      {pmid:'80000311',title:'An on-demand topic result',journal:'Audit Topic Journal',date:'2026',verdict:'related',why:''},
-      {pmid:'80000312',title:'Another on-demand topic result',journal:'Audit Topic Journal',date:'2026',verdict:'unrelated',why:''}
+      {pmid:'80000311',title:'An on-demand topic result',journal:'Audit Topic Journal',date:'2026',verdict:'related',why:'既有中文筛选理由。'},
+      {pmid:'80000312',title:'Another on-demand topic result',journal:'Audit Topic Journal',date:'2026',verdict:'unrelated',why:'既有不相关理由。'}
     ]}}},
     [key+'ai.v1']:{baseUrl:origin,apiKey:FAKE_KEY_A,model:'audit-model',sessionOnly:false},
     [key+'journals.ext.v1']:{v:1,journals:[entry]},
@@ -112,7 +113,7 @@ function seeds(lang,data,origin) {
   };
 }
 
-async function runScenes(tab,data,merged) {
+async function runScenes(tab,data,merged,openedAs) {
   const query = (selector, body) => tab.eval(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});return el?(${body}):null})()`);
   const value = selector => query(selector,'el.textContent.trim()');
   const attr = (selector, attribute) => query(selector,`el.getAttribute(${JSON.stringify(attribute)})`);
@@ -244,6 +245,11 @@ async function runScenes(tab,data,merged) {
       hit('study-type','#proto-radar-tip small',await value('#proto-radar-tip small'),p.i18n[locale]?.study_type||'—');
     }
     if (paused(p)) equal('pause-radar','#proto-radar-tip p',await value('#proto-radar-tip p'),await tab.eval('t("interp.paused.t")'));
+    await flip(name);
+    const switched=locale==='zh'?(p.i18n?p.i18n.zh?.title:p.title_zh||p.title_en):p.title_en;
+    equal('radar-switch','#proto-radar-tip strong',await value('#proto-radar-tip strong'),norm(switched)||'—');
+    await click('#lang-btn');
+    locale=await tab.eval('LANG');
     await query(selector,'(el.dispatchEvent(new Event("mouseleave")),true)');
     return true;
   }
@@ -376,7 +382,13 @@ async function runScenes(tab,data,merged) {
   await personal('topics');
   await both('AI settings');
   await click('#topic-list [data-topic-view]');
-  await both('archived topic results');
+  await scan('archived topic results');
+  const reasons=()=>tab.eval('[...document.querySelectorAll("#topic-run-body .tr-why")].map(el=>el.textContent.trim())');
+  const expected=lang=>lang==='zh'?['既有中文筛选理由。','既有不相关理由。']:[];
+  equal('topic-cache','#topic-run-body .tr-why',await reasons(),expected(locale));
+  await flip('archived topic results');
+  equal('topic-cache','#topic-run-body .tr-why',await reasons(),expected(locale));
+  await click('#lang-btn');
   await click('#topic-close');
   await click('#topic-list [data-topic-new]');
   await click('#topic-editor [data-topic-save]');
@@ -406,6 +418,11 @@ async function runScenes(tab,data,merged) {
   await both('narrow overview');
   await view('reading');
   await both('narrow reading');
+  if (openedAs==='zh') {
+    await tab.h.cdp.send('Emulation.clearDeviceMetricsOverride',{},tab.sid);
+    const legacyPaper=data.papers.find(p=>p.pmid!==normal.pmid)||normal;
+    result.personalAI=await checkPersonalAI(tab,normal,legacyPaper,{click,wait,scan,equal,value,select});
+  }
 }
 function awaitableRadar(p,data) {
   const number=String((data.journal_meta||{})[String(p.journal_abbr||'').toUpperCase()]||'');
@@ -446,7 +463,7 @@ try {
     ...past.slice(0,4),
     ...past.filter(p=>p.status?.kind==='corrected').slice(0,8)
   ];
-  const h = {cdp,tabs:new Map(),origin:server.origin,archive:JSON.stringify({papers:sample}),ai:server.ai};
+  const h = {cdp,tabs:new Map(),origin:server.origin,archive:JSON.stringify({papers:sample}),ai:server.ai,prompts:capturePrompts(server.server)};
   wire(h);
   for (const lang of ['zh','en']) {
     locale = lang;
@@ -454,7 +471,7 @@ try {
     const tab = new AuditTab(h,'i18n-'+lang);
     tab.archiveRequests = 0;
     tab.network = 'ok';
-    tab.preScript = Object.entries(seeds(lang,data,h.origin)).map(([k,v])=>
+    tab.preScript = 'localStorage.clear();'+Object.entries(seeds(lang,data,h.origin)).map(([k,v])=>
       `localStorage.setItem(${JSON.stringify(k)},${JSON.stringify(typeof v==='string'?v:JSON.stringify(v))});`).join('\n')+
        '\nlocalStorage.removeItem("thoradar.view.v1");localStorage.removeItem("thoradar.eutils.lastdone.v1");';
     tab.responder = async (p,rec,t) => {
@@ -466,7 +483,7 @@ try {
     try {
       await tab.open(h.origin+'/index.html?audit=1');
       equal('direct-language','html.lang',await tab.eval('document.documentElement.lang'),lang==='zh'?'zh-CN':'en');
-      await runScenes(tab,data,[...data.papers,...new Map(sample.map(p=>[id(p),p])).values()]);
+      await runScenes(tab,data,[...data.papers,...new Map(sample.map(p=>[id(p),p])).values()],lang);
     } catch (error) {
       if (!(error instanceof ScenarioFailure)) throw error;
       hit('scene',scene,error.message,'Scenario reached');
@@ -489,6 +506,8 @@ try {
   const missingFailed = result.missingI18n.length>0&&!result.inputs?.allow;
   result.summary = {hits:counts, scenes:result.scenes.length, missingI18n:result.missingI18n.length,missingFailed,elapsedMs:Date.now()-start};
   for (const row of result.hits) console.log(`FAIL ${row.lang} ${row.check} ${row.where} ${JSON.stringify(row.actual)} → ${JSON.stringify(row.expected)} [${row.scenes.join(', ')}]`);
+  if (result.personalAI) console.log('PERSONAL AI '+JSON.stringify(result.personalAI));
+  console.log('COVERAGE '+JSON.stringify(Object.fromEntries(['zh','en'].map(lang=>[lang,result.scenes.filter(s=>s.lang===lang).length]))));
   if (result.error) console.error('HARNESS '+result.error);
   console.log('SUMMARY '+JSON.stringify(result.summary));
   if (output) {
