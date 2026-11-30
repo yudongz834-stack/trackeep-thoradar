@@ -12,11 +12,11 @@ on:
       round_minutes:
         description: "每轮最多跑多少分钟（到点正常收尾并保存进度）；取 1–90"
         required: true
-        default: "90"
+        default: "45"
       max_rounds:
-        description: "本次运行最多跑几轮（某一轮没有任何进展就不再续轮）；取 1–2"
+        description: "本次运行最多跑几轮（某一轮没有任何进展就不再续轮）；取 1–4"
         required: true
-        default: "2"
+        default: "4"
 
 permissions:
   contents: write
@@ -28,7 +28,8 @@ concurrency:
 jobs:
   backfill:
     runs-on: ubuntu-latest
-    # 任务总时限：两轮各 90 分钟加提交余量；平台上限 360 分钟。输入在下面的步骤里卡在 1–90 分钟、1–2 轮
+    # 任务总时限：四轮各 45 分钟加提交余量；平台上限 360 分钟。输入在下面的步骤里卡在 1–90 分钟、1–4 轮。
+    # 轮子切短是为了少丢进度：进度在轮末才提交，运行中途机器出故障时最多丢一轮的翻译。
     timeout-minutes: 200
     steps:
       - name: Checkout repository
@@ -62,8 +63,8 @@ jobs:
           }
           if ! [[ "$ROUND_MINUTES" =~ ^[0-9]+$ && "$MAX_ROUNDS" =~ ^[0-9]+$ ]] \
              || [ "$ROUND_MINUTES" -lt 1 ] || [ "$ROUND_MINUTES" -gt 90 ] \
-             || [ "$MAX_ROUNDS" -lt 1 ] || [ "$MAX_ROUNDS" -gt 2 ]; then
-            echo "::error::输入超出范围：round_minutes 取 1–90，max_rounds 取 1–2（任务总时限 200 分钟）"
+             || [ "$MAX_ROUNDS" -lt 1 ] || [ "$MAX_ROUNDS" -gt 4 ]; then
+            echo "::error::输入超出范围：round_minutes 取 1–90，max_rounds 取 1–4（任务总时限 200 分钟）"
             exit 1
           fi
           for round in $(seq 1 "$MAX_ROUNDS"); do
@@ -93,6 +94,8 @@ jobs:
 
       - name: Regenerate website files offline once the window is complete
         run: |
+          # 先取回远端（期间日报可能已经推了新的一天），再在最新的主分支上重建，避免推送时被顶回
+          git pull --rebase
           python3 thoradar_engine.py --regenerate-i18n
           git add index.html data/
           git commit -q -m "chore(i18n): 90 天窗口两种语言补齐，重生成首页与窗口档案 [skip ci]" || echo "nothing to commit"

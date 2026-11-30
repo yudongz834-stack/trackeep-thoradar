@@ -57,6 +57,10 @@ jobs:
           $env:XREV_SCRATCH = Join-Path $env:RUNNER_TEMP 'smooth-ux'
           node tests/ux/ux_probe.mjs --target index.html --base-html "$env:RUNNER_TEMP/smooth-ux-baseline.html" --label smooth-ci
 
+      # 每篇文献两种语言的文字齐了才发布（T1130-I18N）：中文、英文各把全部界面走一遍，缺译文或有另一种语言的界面文字即判失败，不部署。
+      - name: Verify interface and paper language in Chinese and English
+        run: node tests/i18n/probe.mjs "$env:RUNNER_TEMP/i18n-gate.json"
+
   deploy-oss:
     needs: smooth-verify
     runs-on: ubuntu-latest
