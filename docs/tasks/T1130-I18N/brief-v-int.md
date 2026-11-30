@@ -1,9 +1,9 @@
 键字段：目标目录=D:/trackeep/trackeep-product/trackeep-thoradar-wt/T1130-i18n-rev；任务号=T1130-I18N-V1；交付=对整合分支的独立复核报告（只找错、不施工；每条发现带复现命令与原始输出）；写域=只限本工作树内 `docs/tasks/T1130-I18N/` 下以 `v-` 起头的新文件。
-轨道位置：Thoradar 中英文切换全覆盖·第 4 步「独立复核」。整合分支 `feat/t1130-i18n-int` 上代码定稿的提交 `14cde0d` 已由主控整合并自测（其后到本工作树检出点之间只有文档与任务书的提交）；本单是 R2 必设的独立复核。你与两位施工席、主控都不是同一会话：施工席的报告和主控的结论只当线索，不当证据；结论只凭你自己跑出来的东西。
+轨道位置：Thoradar 中英文切换全覆盖·第 4 步「独立复核」。整合分支 `feat/t1130-i18n-int` 上提交 `14cde0d` 已由主控整合并自测，其后只多一处产品代码改动（订阅件不带译文：`tools/subscribe_build.py` 与新测试 `tests/test_subscribe_payload.py`），其余都是文档与任务书；本单是 R2 必设的独立复核。你与两位施工席、主控都不是同一会话：施工席的报告和主控的结论只当线索，不当证据；结论只凭你自己跑出来的东西。
 R 级：R2 预判——只读产品仓代码与数据；写域只有你的报告；无不可逆动作。
 判级理由：不写产品代码、不动数据、不触发工作流、不碰真实凭证；三问均无。
 签发：PI 2026-11-30 原话「发，和codex gpt 6.2 sol组队一起完成」（任务地图 `task-map.md` 头部）；软件生产法规定 R2 必设独立复核席，不与施工同人。
-地形：本工作树从整合分支代码定稿的提交 `14cde0d` 之后检出；从 `14cde0d` 到本工作树的 `HEAD` 只应有 `docs/` 下的文件不同（`git diff --stat 14cde0d HEAD`），如果列出别的文件，先停下写进报告。分支与提交号不要改。起点是 `1285d91`（改动前的最后一版）；`git log --oneline 1285d91..HEAD` 是全部改动，`git diff --stat 1285d91..HEAD` 是改动面。相邻有三棵施工与整合工作树（`T1130-i18n-fe`、`-eng`、`-int`），不要读、不要写。本机 Python 正身＝`E:/Python/python.exe`，Node 24，Chrome 在 `C:/Program Files/Google/Chrome/Application/chrome.exe`。
+地形：本工作树从整合分支的提交 `14cde0d` 之后检出；从 `14cde0d` 到本工作树的 `HEAD`（`git diff --stat 14cde0d HEAD`）只应有 `docs/` 下的文件，加上 `tools/subscribe_build.py` 与 `tests/test_subscribe_payload.py`（订阅件修正）不同；如果列出别的文件，先停下写进报告。分支与提交号不要改。起点是 `1285d91`（改动前的最后一版）；`git log --oneline 1285d91..HEAD` 是全部改动，`git diff --stat 1285d91..HEAD` 是改动面。相邻有三棵施工与整合工作树（`T1130-i18n-fe`、`-eng`、`-int`），不要读、不要写。本机 Python 正身＝`E:/Python/python.exe`，Node 24，Chrome 在 `C:/Program Files/Google/Chrome/Application/chrome.exe`。
 
 # T1130-I18N-V1 复核任务书
 
@@ -19,11 +19,12 @@ PI 的原话：「切到中文就是全界面都是中文，切到英文就是�
 
 1. **引擎**（`thoradar_engine.py`，＋约 700 行；测试 `tests/test_paper_i18n.py`）。翻译、齐全检查、补历史（`--backfill-i18n`）、重建网站文件（`--regenerate-i18n`）、译文库 `data/paper_i18n.json` 的读写。施工席报告 `b2-report.md`、`b2r-report.md`，证据 `b2-evidence.md`、`b2r-evidence.md`。
 2. **网页**（`index.html`，＋约 400／－200 行；新目录 `tests/i18n/`）。界面取词、文献取字函数 `paperText()`、暂停判定 `interpretationPaused()`、语言切换重绘、个人 AI 按语言分缓存、随仓的语言检查 `tests/i18n/probe.mjs` 与 `scan.mjs`。施工席报告 `b1r-report.md`（含 40 条有意改动清单与差异对账表）。
-3. **主控在验收后做的修正**（提交 `c145e3c`，以及其后的整合提交 `1199e82`；合并提交 `14cde0d` 只并入当天日报的数据文件，代码零改动）。逐条理由见 `task-map.md` 的 N3 行，这里只列位置：
+3. **主控在验收后做的修正**（提交 `c145e3c`，以及其后的整合提交 `1199e82`；合并提交 `14cde0d` 只并入当天日报的数据文件，代码零改动；再其后的一个提交是订阅件修正）。逐条理由见 `task-map.md` 的 N3 行，这里只列位置：
    - 读者自己的 AI 服务或 NCBI 返回的报错原文原样上屏（`providerOriginals`、`keepProviderOriginal`），不再按界面语言替换成一句通用说明。
    - 阅读卡与雷达提示上的研究类型小标签，保持改动前的五个固定分组标签（`protoTypeLabels`），不换成每篇的长描述。
    - 中文提示里三处英文词与一处不通顺的句子改成中文。
    - 语言检查对文献文字的判据，改成与引擎放行译文的那条一致；摘要比对先归一空白；新增一个「服务方报错原文」场景。
+   - 订阅件（`tools/subscribe_build.py` 生成的 RSS、`api/v1/` 下三个 JSON、Skill 说明）不导出 `i18n`。原因：这三个 JSON 是整篇记录原样导出的，窗口档案带上译文后日件 49→84 KB、周件 1141→2007 KB、月件 5036→8912 KB（主控在真实形状数据上量的）；PI 要的是网站双语，订阅面不在其中，所以保持原有字段。新测试 `tests/test_subscribe_payload.py`。
 4. **整合件**：`.github/workflows/deploy_oss.yml`（发布前多一步语言检查）、新工作流 `.github/workflows/i18n_backfill.yml`、日报与月扫工作流的任务上限 60→180 分钟、`架构.md`。
 
 ## 三、两种语言的数据格式（引擎与网页共用的约定）
@@ -45,15 +46,15 @@ PI 的原话：「切到中文就是全界面都是中文，切到英文就是�
 
 **D. 网页除了文字以外有没有变。** 以 `1285d91` 为对照：页面结构（元素、类名、状态属性）、筛选结果、队列顺序、存进浏览器的内容。官方两段代码（`SITE_DATA`／`PAPERS` 初始化与 `mergePapers`／`inWindow`）必须与 `1285d91` 逐字相同，数据块只能由引擎重生成。
 
-**E. 主控的四处修正本身对不对。** 报错原文原样上屏后，钥匙打码还在不在（服务方把钥匙回写进报文的情况）；阅读卡小标签是否与 `1285d91` 一致；语言检查的新判据会不会放过真的漏译（自己造「整段是另一种语言」的样本，检查必须变红），同时不再对真实的中文题名误报。
+**E. 主控的几处修正本身对不对。** 报错原文原样上屏后，钥匙打码还在不在（服务方把钥匙回写进报文的情况）；阅读卡小标签是否与 `1285d91` 一致；语言检查的新判据会不会放过真的漏译（自己造「整段是另一种语言」的样本，检查必须变红），同时不再对真实的中文题名误报；订阅件三个 JSON 与 RSS、Skill 说明是否真的与改动前逐字节相同（同一天的数据，带译文与不带译文各生成一遍比）。另查还有没有别的地方因为窗口档案多了 `i18n` 而跟着变：读 `data/radar_latest.json` 或首页内嵌数据的，除了网页、两个离线入口和订阅件，还有谁。
 
-**F. 两个工作流与语言检查在发布机上的可行性。** 补历史工作流：每轮进度是否在轮末提交、取回远端再推、退出码判断、「日报同时推送」时重建那一步会不会把日报顶掉。发布前那一步语言检查：时限（要求部署机整次不超过 5 分钟，本机约 50 秒）、输出路径在仓库外、Chrome 路径、清理浏览器进程的方式在 Windows 发布机上能不能成立。
+**F. 两个工作流与语言检查在发布机上的可行性。** 补历史工作流：每轮进度是否在轮末提交、取回远端再推、退出码判断、「日报同时推送」时重建那一步会不会把日报顶掉；某一轮到点时正在路上的请求怎么收场、一轮会不会明显超过时限（任务总时限 200 分钟，四轮各 45 分钟）。发布前那一步语言检查：时限（给网页席的任务书要求这一步在部署用的机器上整次不超过 5 分钟；本机约 50 秒；它所在的发布检查任务整体上限 25 分钟）、输出路径在仓库外、Chrome 路径、清理浏览器进程的方式在 Windows 发布机上能不能成立。
 
 ## 五、必须自己跑的（不能只读别人的输出）
 
 在本工作树根目录，结果文件一律写到系统临时目录下你自己新建的子目录，不要写进仓库：
 
-- `E:/Python/python.exe -B thoradar_engine.py --self-test`；`E:/Python/python.exe -B -m pytest -q -p no:cacheprovider tests`（改动前是 127 过 2 败，现在应是 176 过 2 败；败的两条是老问题：`test_gate_files.py::test_reconcile_current_zero_drift`、`test_pin_guard.py::test_judgment_pins_42_in_classify_py`，本机缺外部文件）。
+- `E:/Python/python.exe -B thoradar_engine.py --self-test`；`E:/Python/python.exe -B -m pytest -q -p no:cacheprovider tests`（改动前是 127 过 2 败，现在应是 179 过 2 败；败的两条是老问题：`test_gate_files.py::test_reconcile_current_zero_drift`、`test_pin_guard.py::test_judgment_pins_42_in_classify_py`，本机缺外部文件）。
 - `node tests/smooth/verify-source.mjs <临时路径> --ci`、`verify-deploy.mjs`、`verify-s1.mjs`、`verify-s2.mjs`、`verify-s3.mjs`（基线全过；`--ci` 那一项要求工作树里没有未提交的改动，所以先确认 `git status` 干净）。
 - 语言检查：`node tests/i18n/fixtures.mjs <系统临时目录下已存在的子目录>` 生成夹具，再 `node tests/i18n/probe.mjs <仓库外结果路径> --target <子目录>/base.html --archive <子目录>/archive.json`（旧页，应退出 1）、`--target <子目录>/candidate.html`（候选，应退出 0）、不带 `--target` 直接跑（正式页现在还没有译文，应因缺译退出 1，缺译篇数见输出）。另做至少四个改坏对照：复制候选页到临时目录、各改一处（恢复一处写死的英文界面文字；让某个面板在切换语言后不重绘；从夹具数据里去掉一篇的 `i18n`；让一篇解读暂停的文献在阅读卡上重新显示解读），每个都必须让检查退出 1。（挑改动位置时选那个场景里看得见的元素：阅读工具条里的小标题在现页面是隐藏的，改它检查不会红。）
 - `node tests/ux/ux_probe.mjs --target index.html --base HEAD`（应全过）；`node tests/aicls/aicls_regress.mjs --target index.html --baseline HEAD` 与 `node tests/poolup/poolup_regress.mjs --target index.html --baseline HEAD`（以自身为基准，应各 39 过 1 败，败的是基线旧败 R08）。
@@ -69,4 +70,4 @@ PI 的原话：「切到中文就是全界面都是中文，切到英文就是�
 
 ## 七、交付
 
-报告写到 `docs/tasks/T1130-I18N/v-int-report.md`。最终答复里要有四个二级标题节，标题原文照写：`## 验证状态`、`## 改动清单`、`## 地图影响`、`## 遗留风险`，每节正文写实事（「改动清单」写你新建了哪些文件；「地图影响」写你读写过哪些范围）。另加发现清单，每条写：严重度（高／中／低）、位置（文件与行号）、现象、复现命令、原始输出所在路径、建议。没有发现的项也要写明你是怎么核的、跑了什么、结果是什么。最终答复的末行只写任务书顶部注入的送达暗号。
+报告写到 `docs/tasks/T1130-I18N/v-int-report.md`。最终答复里要有四个二级标题节，标题原文照写：`## 验证状态`、`## 改动清单`、`## 地图影响`、`## 遗留风险`，每节正文写实事（「改动清单」写你新建了哪些文件；「地图影响」写你读写过哪些范围）。另加发现清单，每条写：严重度（高／中／低）、位置（文件与行号）、现象、复现命令、原始输出所在路径、建议。没有发现的项也要写明你是怎么核的、跑了什么、结果是什么。另列一份盲区清单：哪些地方你的核对看不到（例如真实模型端点的限流与译文质量、GitHub 发布机上的实际运行、线上），要靠什么补。最终答复的末行只写任务书顶部注入的送达暗号。

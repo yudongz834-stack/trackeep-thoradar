@@ -43,6 +43,14 @@ def _window(radar: dict, days: int) -> list:
             if start_d <= date.fromisoformat(p.get("briefing_date") or "1970-01-01") <= end_d]
 
 
+# 网站的两种语言文字（i18n）是页面用的：RSS／API／Skill 这几个订阅面保持原有字段，不随网页加字段而变大（T1130-I18N）。
+SITE_ONLY_FIELDS = ("i18n",)
+
+
+def _public(papers: list) -> list:
+    return [{k: v for k, v in p.items() if k not in SITE_ONLY_FIELDS} for p in papers]
+
+
 def compose_period(radar: dict, label: str, days: int) -> tuple:
     """周报/月报卡片：(title, body)。label 如 '周报 (11-03~11-09)'。"""
     rows = _window(radar, days)
@@ -97,7 +105,7 @@ def build_daily_api(radar: dict) -> dict:
     return {"date": rows[0].get("briefing_date") if rows else "",
             "generated_at": radar.get("generated_at"), "count": len(rows),
             "categories": dict(Counter(p.get("category_label") or "其他" for p in rows)),
-            "papers": rows}
+            "papers": _public(rows)}
 
 
 SKILL_MD = """# 胸科雷达 ThorRadar · Agent Skill
@@ -147,7 +155,7 @@ def main() -> int:
         (ROOT / "api" / "v1").mkdir(parents=True, exist_ok=True)
         (ROOT / "api" / "v1" / "weekly.json").write_text(json.dumps(
             {"period": label, "generated_at": radar.get("generated_at"),
-             "count": len(_window(radar, 7)), "papers": _window(radar, 7)},
+             "count": len(_window(radar, 7)), "papers": _public(_window(radar, 7))},
             ensure_ascii=False, indent=1), encoding="utf-8")
         _push(title, body, "weekly")
     elif mode == "--monthly":
@@ -160,7 +168,7 @@ def main() -> int:
         (ROOT / "api" / "v1").mkdir(parents=True, exist_ok=True)
         (ROOT / "api" / "v1" / "monthly.json").write_text(json.dumps(
             {"period": label, "generated_at": radar.get("generated_at"),
-             "count": len(_window(radar, 31)), "papers": _window(radar, 31)},
+             "count": len(_window(radar, 31)), "papers": _public(_window(radar, 31))},
             ensure_ascii=False, indent=1), encoding="utf-8")
         _push(title, body, "monthly")
     else:
