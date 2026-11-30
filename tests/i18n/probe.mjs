@@ -118,7 +118,8 @@ function seeds(lang,data,origin) {
 
 async function runScenes(tab,data,merged,openedAs) {
   const query = (selector, body) => tab.eval(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});return el?(${body}):null})()`);
-  const value = selector => query(selector,'el.textContent.trim()');
+  // Real abstracts contain line breaks and double spaces, so what the page shows is compared after collapsing whitespace, like the expectation.
+  const value = selector => query(selector,'el.textContent.replace(/\\s+/g," ").trim()');
   const attr = (selector, attribute) => query(selector,`el.getAttribute(${JSON.stringify(attribute)})`);
   const act = async (expr, label=expr) => requireScene(await tab.eval(expr)==='ok','Control not found: '+label);
   const click = selector => act(P.click(selector),selector);
@@ -213,8 +214,12 @@ async function runScenes(tab,data,merged,openedAs) {
     const finding = await value(card+' .proto-finding');
     const extra = await value(card+' .proto-card-extra');
     const interpretation = await value(card+' .proto-card-extra .proto-extra-block:first-child');
+    // The reading card keeps the five grouped design labels, as before the change: a per-paper description up to 60 characters long
+    // wrapped the top row of 10 of 12 real cards. The paper's own study description is shown in the detail.
     if (p.i18n) {
-      equal('study-type',card+' .proto-type',await value(card+' .proto-type'),p.i18n[locale]?.study_type||'—');
+      const chip = await value(card+' .proto-type');
+      const grouped = await tab.eval("['rct','cohort','review','ai','pending'].map(k=>t('type.'+k))");
+      if (!grouped.includes(chip)) hit('study-type',card+' .proto-type',chip,'One of the grouped labels: '+grouped.join(' | '));
     }
     if (paused(p)) {
       for (const [where,copy] of [['.proto-finding',finding],['.proto-card-extra .proto-extra-block:first-child',interpretation]]) {
@@ -242,8 +247,10 @@ async function runScenes(tab,data,merged,openedAs) {
     const title = locale==='zh'?(p.i18n?p.i18n.zh?.title:p.title_zh||p.title_en):p.title_en;
     equal('paper-title',selector+' @aria-label',await attr(selector,'aria-label'),norm(title)||'—');
     equal('paper-title','#proto-radar-tip strong',await value('#proto-radar-tip strong'),norm(title)||'—');
-    if (p.i18n && !(await value('#proto-radar-tip small'))?.startsWith((p.i18n[locale]?.study_type||'—')+' · ')) {
-      hit('study-type','#proto-radar-tip small',await value('#proto-radar-tip small'),p.i18n[locale]?.study_type||'—');
+    if (p.i18n) {
+      const tip = await value('#proto-radar-tip small');
+      const grouped = await tab.eval("['rct','cohort','review','ai','pending'].map(k=>t('type.'+k))");
+      if (!grouped.some(label => tip.startsWith(label+' · '))) hit('study-type','#proto-radar-tip small',tip,'A grouped design label: '+grouped.join(' | '));
     }
     if (paused(p)) equal('pause-radar','#proto-radar-tip p',await value('#proto-radar-tip p'),await tab.eval('t("interp.paused.t")'));
     await flip(name);
@@ -408,6 +415,14 @@ async function runScenes(tab,data,merged,openedAs) {
   await click('#ai-test');
   await wait('document.querySelector("#ai-test-status").classList.contains("bad")','synthetic AI HTTP error');
   await both('AI HTTP error');
+  // The reader's own service answers in its own words. Those words must reach the reader in both languages; a generic sentence in their place
+  // would hide the most common cause (a rejected key), so the reader could not fix the settings.
+  tab.h.ai.respond = ()=>({status:401,text:'Incorrect API key provided',delay:0});
+  await click('#ai-test');
+  await wait('document.querySelector("#ai-test-status").classList.contains("bad")','AI HTTP error with the service\'s own words');
+  await both('AI HTTP error with the service\'s own words');
+  const providerStatus = await value('#ai-test-status');
+  if (!providerStatus.includes('Incorrect API key provided')) hit('provider-detail','#ai-test-status',providerStatus,"The service's own words");
   tab.h.ai.respond = rec=>aiText(rec,'OK');
   await click('#ai-test');
   await wait('document.querySelector("#ai-test-status").classList.contains("ok")','AI connection status');

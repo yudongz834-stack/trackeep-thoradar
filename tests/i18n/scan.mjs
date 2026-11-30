@@ -104,6 +104,12 @@ export function collectVisibleCopy() {
     if (matching(el, '.tr-meta')) remaining = strip(remaining,[...topicRecords,...poolRecords].map(r=>r.date));
     if (matching(el, '#topic-f-query')) remaining = remaining.replace(/\[Title\/Abstract\]|\b(?:AND|OR|NOT)\b/g,'');
     if (matching(el, '#ai-test-status')) remaining = strip(remaining, [aiStore.model]);
+    // The reader's own AI service and NCBI answer in their own words. Those words are shown as they came (after masking) in the
+    // places that report a failure or a connection test, so only text equal to what that service returned is removed here.
+    if (typeof providerOriginals !== 'undefined' && providerOriginals.length &&
+        matching(el, '#ai-test-status, #topic-run-body .tr-error, #topic-run-body .tr-why, #pool-body .tr-error, #ext-candidates .ai-hint, .deep-err, #scheme-editor .ai-hint, #scheme-editor .cls-progress')) {
+      remaining = strip(remaining, providerOriginals);
+    }
     if (matching(el, '#topic-run-body .tr-title, #pool-body .tr-title, #pool-body .pl-abs')) {
       const record = el.closest('#pool-body') ? poolRecords : topicRecords;
       remaining = strip(remaining, record.flatMap(r => [r.title, el.matches('.pl-abs') ? r.abstract : '']));
@@ -153,17 +159,19 @@ export function wrongLanguage(lang, row) {
   let text = row.remaining.replace(idsAndTerms, '');
   if (row.where === '#lang-btn' && /^(EN|ZH)$/.test(row.value)) return false;
   if (row.where.includes('.beian') && /^粤ICP备\d+号-\d+$/.test(row.value)) return false;
+  if (row.prose) {
+    // Paper text and personal AI text follow the same rule the pipeline uses before it lets a translation into the data files:
+    // Chinese text needs one Chinese character; English text needs Latin letters to make up 85% of its letters.
+    // Real Chinese titles and notes carry gene, drug and marker names and quoted phrases in their original spelling
+    // (measured on the real 90-day window: 29 of 1351 Chinese titles, 441 of 1351 notes), so "no English words inside Chinese" cannot be the test.
+    const letters = [...text].filter(char => /\p{L}/u.test(char));
+    if (!letters.length) return false;
+    const chinese = [...text].filter(char => han.test(char)).length;
+    const latinLetters = [...text].filter(char => latin.test(char)).length;
+    return lang === 'en' ? latinLetters * 100 < 85 * letters.length : !chinese;
+  }
   if (lang === 'en') return han.test(text) || wide.test(text);
   if (/tier-chip|shelf-tier|shelf-segment|\.journal-meta|\.proto-card-meta/.test(row.where)) text = text.replace(/\b[SABCD]\b/g, '');
   if (/\b([SAPCDB])\s*档/.test(text)) text = text.replace(/\b[SABCD]\s*档/g, '档');
-  if (!latin.test(text)) return false;
-  if (!row.prose || !han.test(text)) return true;
-  // In Chinese manuscript prose, keep isolated scientific names and acronyms.
-  // Two or more consecutive ordinary Latin words are a phrase. A short run of
-  // capitalized words can be a person/institution name embedded in Chinese text.
-  for (const phrase of text.matchAll(/[\p{Script=Latin}][\p{Script=Latin}\d'-]*(?:[ \t]+[\p{Script=Latin}][\p{Script=Latin}\d'-]*)+/gu)) {
-    const words = phrase[0].split(/\s+/);
-    if (!words.every(word => /^[A-Z][\p{Script=Latin}\d'-]*$/u.test(word))) return true;
-  }
-  return false;
+  return latin.test(text);
 }
