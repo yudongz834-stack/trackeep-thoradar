@@ -1886,7 +1886,15 @@ def atomic_write_text(path: Path, content: str) -> None:
             tmp.write(content)
             tmp.flush()
             os.fsync(tmp.fileno())
-        os.replace(temp_path, path)
+        # Windows 上目标文件正被别的程序读着时，替换会报「拒绝访问」；稍等再试，短暂占用最多等一秒（T1130-I18N 主控验收实测）。
+        for attempt in range(20):
+            try:
+                os.replace(temp_path, path)
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.05)
     finally:
         if temp_path is not None:
             temp_path.unlink(missing_ok=True)
