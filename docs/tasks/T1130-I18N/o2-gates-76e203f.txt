@@ -1,0 +1,23 @@
+clone of 76e203f12ca952014df534b199219fa1c7947064 | dirty paths: 0
+worktree D:/claude-tmp/T1130-I18N-BUILD/gateclone-p at 76e203f
+verify-source exit=0
+verify-deploy exit=0
+verify-s1 exit=0
+verify-s2 exit=0
+verify-s3 exit=0
+pytest exit=1
+FAILED tests/test_gate_files.py::ExportReconcileTests::test_reconcile_current_zero_drift
+FAILED tests/test_pin_guard.py::PinGuardTests::test_judgment_pins_42_in_classify_py
+2 failed, 247 passed, 3 subtests passed in 33.31s
+CHAIN_DONE
+--- broken workers: each must be red
+s1 no-local-return exit=1 (want 1) | second-open-uses-cache-storage-before-slow-origin 
+s1 allow-truncated exit=1 (want 1) | truncated-html-cannot-overwrite-healthy-shell 
+s2 no-retire-cleanup exit=1 (want 1) | retirement-cleans-prefix-unregisters-and-notifies-open-reader 
+--- red sample: the new verify-s1.mjs on the page that still carries the sentence
+page in the clone now carries the sentence: 0
+s1 on the old page exit=0 (want 1) | PASS page-carries-no-local-copy-status-sentence {"indexBytes":464717};PASS native-default-zero-registrations-and-caches {"response":{"type":"Document","loaderId":"07C3E4992206E2623;PASS opt-in-first-open-native-and-install-reloads {"response":{"type":"Document","loaderId":"5A991E34F98C46406;PASS second-open-uses-cache-storage-before-slow-origin {"response":{"type":"Document","loaderId":"589BA2F13EAE;PASS background-update-keeps-document-and-reading-state {"page":{"url":"http://127.0.0.1:53243/index.html?sw=1;PASS third-open-root-uses-v2-and-shows-no-status-on-mobile {"response":{"type":"Document","loaderId":"000113A2;PASS ai-post-and-cross-origin-fetch-remain-native {"mock":{"post":{"result":"local mock"},"cross":"cross-origi;PASS truncated-html-cannot-overwrite-healthy-shell {"response":{"type":"Document","loaderId":"3ED5D796DDF816BB;PASS query-opt-out-clears-only-shell-caches-and-returns-to-network {"exit":{"response":{"type":"Document","loa;PASS no-uncaught-page-errors [];
+page restored: 0 dirty paths
+CLONE_GATES_P_DONE
+exit=0
+--- red sample corrected (the p2 run above used HEAD~1, which already carries the page without the sentence; re-run on ff492d5's page): SUMMARY {"passed":6,"failed":4,"endedAt":"2026-12-01T01:59:25.376Z"}

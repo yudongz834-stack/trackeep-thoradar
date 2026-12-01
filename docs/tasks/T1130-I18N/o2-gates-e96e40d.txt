@@ -1,0 +1,14 @@
+clone of e96e40dbdf32bc92d69f2456514eea393a264d13 | branch feat/t1130-i18n-followup | dirty paths: 0
+worktree D:/claude-tmp/T1130-I18N-BUILD/gateclone at e96e40d
+verify-source exit=0
+verify-deploy exit=0
+verify-s1 exit=0
+verify-s2 exit=0
+verify-s3 exit=0
+pytest exit=1
+FAILED tests/test_gate_files.py::ExportReconcileTests::test_reconcile_current_zero_drift
+FAILED tests/test_pin_guard.py::PinGuardTests::test_judgment_pins_42_in_classify_py
+2 failed, 243 passed, 3 subtests passed in 36.47s
+CHAIN_DONE
+CLONE_GATES_DONE
+exit=0

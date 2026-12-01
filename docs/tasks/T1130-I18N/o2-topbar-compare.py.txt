@@ -1,0 +1,64 @@
+# Orchestrator: compare two top-bar measurements (accept/topbar-measure.mjs) of the same page before and after the status
+# sentence was removed: for every language, viewport and view, the controls (other than the status row itself) keep their
+# size (nothing squashed or stretched), the bar is no taller than before, and where the main area sits right under the bar
+# it moves up by exactly what the bar lost.  Rows of the personal view are left out of the last comparison: there the main
+# area is not shown (its box is zero).
+# usage: E:/Python/python.exe topbar-compare.py <out dir> <label before> <label after>
+import json
+import sys
+
+sys.stdout.reconfigure(encoding='utf-8', line_buffering=True)
+OUT, BEFORE, AFTER = sys.argv[1:4]
+before = json.load(open(f'{OUT}/topbar-{BEFORE}.json', encoding='utf-8'))['rows']
+after = json.load(open(f'{OUT}/topbar-{AFTER}.json', encoding='utf-8'))['rows']
+key = lambda r: (r['lang'], r['name'], r['view'])
+b = {key(r): r for r in before}
+a = {key(r): r for r in after}
+print(f'rows: before {len(before)}, after {len(after)}, same keys: {set(b) == set(a)}')
+TOL = 0.6
+size_changed, taller, deck_mismatch, missing, compared = [], [], [], [], 0
+for k in sorted(a, key=lambda x: (x[0], x[1], x[2])):
+    x, y = b.get(k), a[k]
+    if not x:
+        continue
+    controls = lambda r, with_status: {c['key'].rsplit('#', 1)[0]: c for c in r['kids'] if c['shown'] and 'window-hint' not in c['key']
+                                       and (with_status or 'shell-status' not in c['key'])}
+    bx, by = controls(x, False), controls(y, False)
+    if set(bx) != set(by):
+        missing.append((k, sorted(set(bx) ^ set(by))))
+    for i in set(bx) & set(by):
+        compared += 1
+        if abs(bx[i]['box']['w'] - by[i]['box']['w']) > TOL or abs(bx[i]['box']['h'] - by[i]['box']['h']) > TOL:
+            size_changed.append((k, i, bx[i]['box']['w'], by[i]['box']['w'], bx[i]['box']['h'], by[i]['box']['h']))
+    if y['bar']['h'] > x['bar']['h'] + TOL:
+        taller.append((k, x['bar']['h'], y['bar']['h']))
+    if k[2] != 'personal' and x['deck'] and y['deck'] and x['deck']['h'] and y['deck']['h']:
+        if abs((x['deck']['t'] - y['deck']['t']) - (x['bar']['h'] - y['bar']['h'])) > TOL:
+            deck_mismatch.append((k, round(x['deck']['t'] - y['deck']['t'], 1), round(x['bar']['h'] - y['bar']['h'], 1)))
+status_rows_before = sum(1 for r in before if r['status'])
+status_rows_after = sum(1 for r in after if r['status'])
+overflow_after = [k for k, r in a.items() if r['docSW'] > r['vw']]
+print(f'controls compared: {compared} | sizes changed: {len(size_changed)}', size_changed[:6])
+print(f'bars taller after: {len(taller)}', taller[:6])
+print(f'main area under the bar did not move up by what the bar lost (overview and reading rows): {len(deck_mismatch)}', deck_mismatch[:6])
+print(f'controls missing on one side (the status row itself is not counted): {len(missing)}', missing[:6])
+print(f'the status row is on {status_rows_before} rows before and {status_rows_after} after; the sentence is visible on '
+      f'{sum(1 for r in before if r["shown"])} rows before and {sum(1 for r in after if r["shown"])} after; '
+      f'the page scrolls sideways on {sum(1 for r in before if r["docSW"] > r["vw"])} rows before and {len(overflow_after)} after {overflow_after[:4]}')
+print('--- bar height by viewport (zh, overview): before -> after | first row height rule | status element | sentence | deck top | deck height')
+for name in dict.fromkeys(k[1] for k in a):
+    k = ('zh', name, 'overview')
+    x, y = b.get(k), a.get(k)
+    if x and y:
+        print(f'   {name:9s} bar {x["bar"]["h"]:6.1f} -> {y["bar"]["h"]:6.1f} | rows {x["bar"]["rows"]!r} -> {y["bar"]["rows"]!r} | '
+              f'status {"yes" if x["status"] else "no "} / {"yes" if y["status"] else "no "} | sentence {len(x["shown"])} / {len(y["shown"])} | '
+              f'deck top {x["deck"]["t"]:.1f} -> {y["deck"]["t"]:.1f} | deck height {x["deck"]["h"]:.1f} -> {y["deck"]["h"]:.1f}')
+k = ('en', '901x700', 'overview')
+if k in a and k in b:
+    x, y = b[k], a[k]
+    print(f'--- English 901x700 (the one viewport where the brand block is as tall as 58px): bar {x["bar"]["h"]} -> {y["bar"]["h"]} | '
+          f'deck height {x["deck"]["h"]} -> {y["deck"]["h"]} | deck bottom {x["deck"]["b"]} -> {y["deck"]["b"]} | '
+          f'footer bottom {x["footer"]["b"]} -> {y["footer"]["b"]} (viewport {y["vh"]}) | page width {x["docSW"]} -> {y["docSW"]} (viewport {y["vw"]})')
+ok = set(b) == set(a) and not size_changed and not taller and not deck_mismatch and not missing and not overflow_after
+print('TOPBAR COMPARE', 'SAME CONTROLS, BAR NO TALLER, MAIN AREA MOVED WITH THE BAR, NO SIDEWAYS SCROLL' if ok else 'DIFFERENCES FOUND')
+sys.exit(0 if ok else 1)

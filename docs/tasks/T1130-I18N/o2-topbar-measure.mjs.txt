@@ -1,0 +1,73 @@
+// Orchestrator's one-off, read-only: how the top bar lies on the page before and after the status sentence was removed.
+// Opens the page in a headless browser of its own, in both languages, at eleven widths from 1440 down to 320, in the three
+// views, and reads the boxes of the top bar, of each of its controls, of the deck and of the footer. Nothing is clicked but
+// the view buttons. No key, no network call (requests to NCBI are blocked as in every probe of this repository).
+// Usage: SITE=<worktree with tests/aicls/lib.mjs> PAGE=<index.html> LABEL=<name> OUT=<dir> node topbar-measure.mjs
+//        then: E:/Python/python.exe topbar-compare.py <out dir> <label before> <label after>
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const SITE = process.env.SITE, PAGE = process.env.PAGE || join(SITE, 'index.html'), LABEL = process.env.LABEL || 'run', OUT = process.env.OUT || tmpdir();
+const { Tab, connect, freePort, launch, sleep, startServer, wire, P } = await import(pathToFileURL(join(SITE, 'tests', 'aicls', 'lib.mjs')).href);
+const VIEWS = ['overview', 'reading', 'personal'];
+const VPS = [
+  ['1440x714', 1440, 714, false], ['1280x720', 1280, 720, false], ['1180x800', 1180, 800, false], ['1100x700', 1100, 700, false],
+  ['1024x768', 1024, 768, false], ['901x700', 901, 700, false], ['900x700', 900, 700, false], ['768x1024', 768, 1024, false],
+  ['720x900', 720, 900, false], ['640x800', 640, 800, false], ['430x800', 430, 800, true], ['390x844', 390, 844, true],
+  ['360x740', 360, 740, true], ['320x568', 320, 568, true]
+];
+const MEASURE = String.raw`(()=>{
+  const q=s=>document.querySelector(s); const bar=q('.topbar'); if(!bar) return JSON.stringify({missing:true});
+  const rd=n=>Math.round(n*10)/10;
+  const box=e=>{const b=e.getBoundingClientRect();return {l:rd(b.left),t:rd(b.top),r:rd(b.right),b:rd(b.bottom),w:rd(b.width),h:rd(b.height)}};
+  const cs=getComputedStyle(bar);
+  const kids=[...bar.children].map((e,i)=>({key:(e.id||e.className||e.tagName).toString().split(' ')[0]+'#'+i,box:box(e),shown:getComputedStyle(e).display!=='none'&&b0(e)}));
+  function b0(e){const b=e.getBoundingClientRect();return b.width>0&&b.height>0}
+  return JSON.stringify({
+    vw:innerWidth,vh:innerHeight,docSW:document.documentElement.scrollWidth,bodySW:document.body.scrollWidth,
+    bar:Object.assign(box(bar),{height:cs.height,minHeight:cs.minHeight,position:cs.position,rows:cs.gridTemplateRows,gap:cs.rowGap,colGap:cs.columnGap,scrollH:bar.scrollHeight,clientH:bar.clientHeight,scrollW:bar.scrollWidth,clientW:bar.clientWidth}),
+    kids, deck:q('.deck')?box(q('.deck')):null, footer:q('.footer')?box(q('.footer')):null,
+    status:q('#shell-status')?Object.assign(box(q('#shell-status')),{text:(q('#shell-status').textContent||'').slice(0,60),hidden:q('#shell-status').hidden}):null,
+    hint:q('.topbar>.window-hint')?{text:(q('.topbar>.window-hint').textContent||'').slice(0,40)}:null,
+    shown:((document.body.innerText||'').match(/本地副本|已核对|与服务器一致|联网打开|有新版|Local copy|Matches the server|Checking for updates|next visit|Opened over the network/g)||[]).slice(0,3)
+  });
+})()`;
+const rows = [], bad = [];
+const scratch = mkdtempSync(join(tmpdir(), 't1130-topbar-'));
+let browser, harness, srv;
+const size = async (t, v) => { await harness.cdp.send('Emulation.setDeviceMetricsOverride', v, t.sid); await sleep(250); };
+try {
+  browser = await launch({ chrome: 'C:/Program Files/Google/Chrome/Application/chrome.exe', profile: join(scratch, 'profile'), port: await freePort(), label: 'topbar-measure' });
+  harness = { cdp: await connect(browser.ver.webSocketDebuggerUrl), tabs: new Map(), origin: '' };
+  wire(harness);
+  srv = await startServer({ target: PAGE });
+  for (const lang of ['zh', 'en']) for (const [name, width, height, mobile] of VPS) for (const view of VIEWS) {
+    const t = new Tab(harness, 'probe');
+    t.preScript = `localStorage.clear();sessionStorage.clear();localStorage.setItem('thoradar.lang.v1',${JSON.stringify(lang)});`;
+    t.responder = async (p, rec, tab) => { await tab.h.cdp.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'BlockedByClient' }, tab.sid); rec.code = 'blocked'; };
+    await t.open(`${srv.origin}/index.html`);
+    await size(t, { width, height, deviceScaleFactor: 1, mobile });
+    if (view !== 'overview') { await t.eval(P.view(view)); await sleep(450); } else await sleep(300);
+    let m;
+    try { m = JSON.parse(await t.eval(MEASURE)); } catch (e) { bad.push(`${lang} ${name} ${view}: measure failed: ${e.message}`); await t.close(); continue; }
+    rows.push({ lang, name, width, height, view, ...m });
+    await t.close();
+  }
+} catch (error) {
+  bad.push('HARNESS ' + String(error && error.stack || error).slice(0, 600));
+} finally {
+  harness?.cdp.close();
+  const residual = browser ? await browser.stop() : 'no browser';
+  if (srv) await new Promise(r => { const timer = setTimeout(r, 3000); srv.server.close(() => { clearTimeout(timer); r(); }); if (typeof srv.server.closeAllConnections === 'function') srv.server.closeAllConnections(); });
+  try { rmSync(scratch, { recursive: true, force: true }); } catch (e) { bad.push('cleanup: ' + e.message); }
+  writeFileSync(join(OUT, `topbar-${LABEL}.json`), JSON.stringify({ site: SITE, page: PAGE, residual, rows, bad }, null, 1) + '\n');
+  if (residual) bad.push('residual ' + JSON.stringify(residual));
+}
+const over = rows.filter(r => r.docSW > r.vw).map(r => `${r.lang} ${r.name} ${r.view}`);
+const outside = rows.flatMap(r => r.kids.filter(k => k.shown && (k.box.t < r.bar.t - 0.6 || k.box.b > r.bar.b + 0.6 || k.box.l < r.bar.l - 0.6 || k.box.r > r.bar.r + 0.6)).map(k => `${r.lang} ${r.name} ${r.view} ${k.key}`));
+const sentence = rows.filter(r => r.shown.length).length;
+const heights = ['1440x714', '901x700', '900x700', '390x844', '320x568'].map(n => { const r = rows.find(x => x.lang === 'zh' && x.name === n && x.view === 'overview'); return `${n}:${r ? r.bar.h : '?'}`; }).join(' ');
+console.log(`TOPBAR ${LABEL} | rows ${rows.length} | failed ${bad.length} | status element on ${rows.filter(r => r.status).length} rows | sentence visible on ${sentence} rows | horizontal overflow: ${over.length ? over.slice(0, 8).join('; ') : 'none'} | control outside the bar: ${outside.length ? outside.slice(0, 8).join('; ') : 'none'} | bar heights (zh, overview): ${heights}`);
+if (bad.length) console.log(bad.slice(0, 5).join('\n'));

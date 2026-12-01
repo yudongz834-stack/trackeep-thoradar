@@ -1,0 +1,75 @@
+commit origin/ma | window 1956 | store papers 1956 | failures 0
+
+=== PMID 42914560 | 2 fields
+  zh.title               source   164 ->    36  ratio 0.220 | numbers 0 -> 0 | not carried: [] | guard would refuse: False
+      source ends: …' expanded NK cells infusion for improved control of esophageal cancer.'
+      taken ends: …'四特异性抗体联合体外扩增NK细胞输注用于改善食管癌控制的开发与临床前评价'
+  zh.abstract            source  2659 ->   739  ratio 0.278 | numbers 3 -> 3 | not carried: [] | guard would refuse: False
+      source ends: …' of tetraspecific antibodies for NK cell-based immunotherapy for ESCC.'
+      taken ends: …'桥接ESCC细胞与NK细胞。该抗体具有增强NK细胞对ESCC抗肿瘤活性的潜力。本研究支持四特异性抗体用于NK细胞免疫治疗ESCC的临床转化。'
+
+=== PMID 43015776 | 4 fields
+  zh.abstract            source  1954 ->   650  ratio 0.333 | numbers 22 -> 22 | not carried: [] | guard would refuse: False
+      source ends: …'tudy provides a scientific basis for MXLS as a potential COPD therapy.'
+      taken ends: …'抑制铁死亡，从而在CS与LPS诱导的COPD模型中发挥治疗作用，且至少部分由此介导。本研究为MXLS作为COPD潜在治疗药物提供了科学依据。'
+  en.study_type          source    65 ->   286  ratio 4.400 | numbers 2 -> 2 | not carried: [] | guard would refuse: False
+      source ends: …'CS暴露联合LPS诱导的COPD小鼠模型干预实验，地塞米松为阳性对照，辅以体外CD4+ T细胞共培养与抗PD-1抗体干预的机制研究'
+      taken ends: …'ng in vitro CD4+ T cell co-culture and anti-PD-1 antibody intervention'
+  zh.authors_conclusion  source   305 ->   113  ratio 0.370 | numbers 3 -> 3 | not carried: [] | guard would refuse: False
+      source ends: …'tudy provides a scientific basis for MXLS as a potential COPD therapy.'
+      taken ends: …'铁死亡，从而在香烟烟雾与LPS诱导的COPD模型中发挥治疗作用，且至少部分由此介导。本研究为MXLS作为COPD潜在治疗药物提供了科学依据。'
+  en.ai_note             source   217 ->   763  ratio 3.516 | numbers 0 -> 0 | not carried: [] | guard would refuse: False
+      source ends: …"化、盲法与排除标准；小鼠CS+LPS模型与人体COPD的外推性及中药复方批次一致性信息不足；'与地塞米松疗效相当'属无数据支持的主张性表述。"
+      taken ends: …"le to dexamethasone' is an unsubstantiated claim lacking data support."
+
+=== PMID 43099636 | 4 fields
+  zh.abstract            source  2061 ->   664  ratio 0.322 | numbers 30 -> 30 | not carried: [] | guard would refuse: False
+      source ends: …'by suppressing NK cell function and driving immunosuppression in LUAD.'
+      taken ends: …'S6则可消除这一效应。结论：SOX2-OT通过其分子支架功能增强E2F1与HES6的相互作用，从而抑制NK细胞功能并驱动LUAD的免疫抑制。'
+  en.study_type          source    37 ->   132  ratio 3.568 | numbers 0 -> 0 | not carried: [] | guard would refuse: False
+      source ends: …'临床前机制研究（生物信息学+细胞/分子实验+荷瘤小鼠模型），无患者结局数据'
+      taken ends: …'ular experiments + tumor-bearing mouse model), no patient outcome data'
+  zh.authors_conclusion  source   158 ->    56  ratio 0.354 | numbers 4 -> 4 | not carried: [] | guard would refuse: False
+      source ends: …'by suppressing NK cell function and driving immunosuppression in LUAD.'
+      taken ends: …'SOX2-OT通过其分子支架功能增强E2F1与HES6的相互作用，从而抑制NK细胞功能并驱动LUAD的免疫抑制。'
+  en.ai_note             source   163 ->   698  ratio 4.282 | numbers 2 -> 2 | not carried: [] | guard would refuse: False
+      source ends: …"证明该轴对免疫治疗应答的预测价值；过表达模型不能等同于可成药靶点干预；功能实验多为体外，体内仅报告'促进肿瘤生长、减少NK浸润'的定性结论。"
+      taken ends: …"f 'promoting tumor growth and reducing NK infiltration' were reported."
+
+=== PMID 42903280 | 4 fields
+  zh.abstract            source  2553 ->   901  ratio 0.353 | numbers 26 -> 26 | not carried: [] | guard would refuse: False
+      source ends: …'B-dependent p38/NF-κB axis may represent a novel therapeutic strategy.'
+      taken ends: …'p38/NF-κB p65轴，该轴是VILI中巨噬细胞驱动炎症的关键介质。靶向BMPRIB依赖的p38/NF-κB轴可能是一种新的治疗策略。'
+  en.study_type          source    59 ->   163  ratio 2.763 | numbers 1 -> 1 | not carried: [] | guard would refuse: False
+      source ends: …'基础实验研究：小鼠在体机械通气模型（Control/LVT/HVT）+ RAW264.7巨噬细胞体外功能获得/缺失实验'
+      taken ends: …'ain- and loss-of-function experiments in RAW264.7 macrophages in vitro'
+  zh.authors_conclusion  source   262 ->   108  ratio 0.412 | numbers 4 -> 4 | not carried: [] | guard would refuse: False
+      source ends: …'B-dependent p38/NF-κB axis may represent a novel therapeutic strategy.'
+      taken ends: …'p38/NF-κB p65轴，该轴是VILI中巨噬细胞驱动炎症的关键介质。靶向BMPRIB依赖的p38/NF-κB轴可能是一种新的治疗策略。'
+  en.ai_note             source   234 ->   783  ratio 3.346 | numbers 5 -> 5 | not carried: [] | guard would refuse: False
+      source ends: …'，存在脱靶可能；未见人肺组织或临床VILI标本验证；“novel therapeutic strategy”为由小鼠+细胞系结果的外推表述。'
+      taken ends: …'ategy" is an extrapolation based on results from mice and a cell line.'
+
+=== PMID 42882029 | 2 fields
+  zh.title               source   174 ->    53  ratio 0.305 | numbers 0 -> 0 | not carried: [] | guard would refuse: False
+      source ends: …'omotic Leak or Major Morbidity After Minimally Invasive Esophagectomy.'
+      taken ends: …'术前CRP-白蛋白-淋巴细胞（CALLY）指数与生存相关，但不能预测微创食管切除术后吻合口漏或重大并发症。'
+  zh.abstract            source  1960 ->   794  ratio 0.405 | numbers 34 -> 35 | not carried: [] | guard would refuse: False
+      source ends: …'belongs with prognostic markers rather than perioperative risk scores.'
+      taken ends: …'：该指数对早期手术并发症未提供有用信息，却与生存独立相关，尽管这一信号在仅校正CRP后便不再成立。它应归入预后标志物，而非围手术期风险评分。'
+
+=== PMID 42859408 | 2 fields
+  zh.title               source   143 ->    40  ratio 0.280 | numbers 1 -> 1 | not carried: [] | guard would refuse: False
+      source ends: …'glutathione S-transferase isoenzymes in non-small cell lung carcinoma.'
+      taken ends: …'非小细胞肺癌中细胞色素P450和谷胱甘肽S-转移酶同工酶蛋白表达的组织特异性差异'
+  zh.abstract            source  1807 ->   648  ratio 0.359 | numbers 33 -> 33 | not carried: [] | guard would refuse: False
+      source ends: …' contribute to metabolic processes associated with NSCLC pathogenesis.'
+      taken ends: …'GSTM1和GSTT1的差异表明，AC和SCC在异物代谢和细胞防御方面可能存在差异，且这些同工酶可能参与与NSCLC发病机制相关的代谢过程。'
+
+=== PMID 42868718 | 2 fields
+  zh.title               source   118 ->    39  ratio 0.331 | numbers 0 -> 0 | not carried: [] | guard would refuse: False
+      source ends: …'age I ALK-positive NSCLC patients: a retrospective, multicenter study.'
+      taken ends: …'I期ALK阳性非小细胞肺癌患者辅助恩沙替尼的疗效与安全性：一项多中心回顾性研究'
+  zh.abstract            source  2011 ->   609  ratio 0.303 | numbers 18 -> 20 | not carried: [] | guard would refuse: False
+      source ends: …'f risk-adapted adjuvant ALK-TKI therapy in stage I ALK-positive NSCLC.'
+      taken ends: …'益仍有待进一步明确。这些发现具有假设生成的意义，支持进一步开展前瞻性研究，以评估I期ALK阳性NSCLC中风险适应性辅助ALK-TKI治疗。'

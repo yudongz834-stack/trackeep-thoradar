@@ -1,0 +1,23 @@
+rows: before 84, after 84, same keys: True
+controls compared: 426 | sizes changed: 0 []
+bars taller after: 3 [(('en', '901x700', 'overview'), 58, 59), (('en', '901x700', 'personal'), 58, 59), (('en', '901x700', 'reading'), 58, 59)]
+main area under the bar did not move up by what the bar lost (overview and reading rows): 0 []
+controls missing on one side (the status row itself is not counted): 0 []
+the status row is on 84 rows before and 0 after; the sentence is visible on 0 rows before and 0 after; the page scrolls sideways on 0 rows before and 0 after []
+--- bar height by viewport (zh, overview): before -> after | first row height rule | status element | sentence | deck top | deck height
+   1440x714  bar   58.0 ->   58.0 | rows '57px' -> '57px' | status yes / no  | sentence 0 / 0 | deck top 58.0 -> 58.0 | deck height 620.0 -> 620.0
+   1280x720  bar   58.0 ->   58.0 | rows '57px' -> '57px' | status yes / no  | sentence 0 / 0 | deck top 58.0 -> 58.0 | deck height 626.0 -> 626.0
+   1180x800  bar   58.0 ->   58.0 | rows '57px' -> '57px' | status yes / no  | sentence 0 / 0 | deck top 58.0 -> 58.0 | deck height 706.0 -> 706.0
+   1100x700  bar   58.0 ->   58.0 | rows '57px' -> '57px' | status yes / no  | sentence 0 / 0 | deck top 58.0 -> 58.0 | deck height 606.0 -> 606.0
+   1024x768  bar   58.0 ->   58.0 | rows '57px' -> '57px' | status yes / no  | sentence 0 / 0 | deck top 58.0 -> 58.0 | deck height 674.0 -> 674.0
+   901x700   bar   58.0 ->   58.0 | rows '57px' -> '57px' | status yes / no  | sentence 0 / 0 | deck top 58.0 -> 58.0 | deck height 606.0 -> 606.0
+   900x700   bar  172.1 ->  172.1 | rows '43.1406px 44px 40px' -> '43.1406px 44px 40px' | status yes / no  | sentence 0 / 0 | deck top 172.1 -> 172.1 | deck height 2351.2 -> 2351.2
+   768x1024  bar  172.1 ->  172.1 | rows '43.1406px 44px 40px' -> '43.1406px 44px 40px' | status yes / no  | sentence 0 / 0 | deck top 172.1 -> 172.1 | deck height 2415.6 -> 2415.6
+   720x900   bar  172.1 ->  172.1 | rows '43.1406px 44px 40px' -> '43.1406px 44px 40px' | status yes / no  | sentence 0 / 0 | deck top 172.1 -> 172.1 | deck height 2436.2 -> 2436.2
+   640x800   bar  172.1 ->  172.1 | rows '43.1406px 44px 40px' -> '43.1406px 44px 40px' | status yes / no  | sentence 0 / 0 | deck top 172.1 -> 172.1 | deck height 2456.8 -> 2456.8
+   430x800   bar  172.1 ->  172.1 | rows '43.1406px 44px 40px' -> '43.1406px 44px 40px' | status yes / no  | sentence 0 / 0 | deck top 172.1 -> 172.1 | deck height 2520.2 -> 2520.2
+   390x844   bar  169.5 ->  169.5 | rows '42.4688px 44px 40px' -> '42.4688px 44px 40px' | status yes / no  | sentence 0 / 0 | deck top 169.5 -> 169.5 | deck height 2604.2 -> 2604.2
+   360x740   bar  169.5 ->  169.5 | rows '42.4688px 44px 40px' -> '42.4688px 44px 40px' | status yes / no  | sentence 0 / 0 | deck top 169.5 -> 169.5 | deck height 2640.9 -> 2640.9
+   320x568   bar  169.5 ->  169.5 | rows '42.4688px 44px 40px' -> '42.4688px 44px 40px' | status yes / no  | sentence 0 / 0 | deck top 169.5 -> 169.5 | deck height 2676.7 -> 2676.7
+--- English 901x700 (the one viewport where the brand block is as tall as 58px): bar 58 -> 59 | deck height 606 -> 605 | deck bottom 664 -> 664 | footer bottom 700 -> 700 (viewport 700) | page width 901 -> 901 (viewport 901)
+TOPBAR COMPARE DIFFERENCES FOUND

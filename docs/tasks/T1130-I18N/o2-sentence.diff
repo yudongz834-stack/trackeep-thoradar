@@ -1,0 +1,567 @@
+diff --git a/README.md b/README.md
+index e49aef8..6d34916 100644
+--- a/README.md
++++ b/README.md
+@@ -41,7 +41,7 @@ LLM 精评（PICO 提取 + 反阳性偏倚条款）、四元组数值核验，
+ - 首次访问仍走原生网络/OSS/CDN；复访由 `sw.js` 从 Cache Storage 先打开 `/index.html`，后台核新，当前阅读页不自动刷新，新版在下次打开时生效。
+ - 只处理同源 GET 的 `/` 与 `/index.html` 导航；AI、NCBI、POST、跨域、个性化 API 与个人 `localStorage` 不经过这层缓存。`SITE_DATA` 仍是唯一官方数据真相。
+ - 写入前校验 HTTP 200、同源 basic 响应、HTML MIME、完整页面、真实内联脚本中的数据块、有效 `YYYY-MM-DD` 日期及 `papers` 数组；异常、截断、空壳、注释伪数据和错误响应不得覆盖健康副本。合法零篇日允许更新。
+-- 弱网/离线只承诺当日首页副本，并显示实际数据日期与核新状态；多日档案拉取失败时持续提示，未新增 90 天离线缓存。`?sw=0` 可注销并清理本 origin 的前缀缓存，`sw-retire.js` 是服务端退役版。
++- 弱网/离线只承诺当日首页副本（页面不显示副本的状态）；多日档案拉取失败时持续提示，未新增 90 天离线缓存。`?sw=0` 可注销并清理本 origin 的前缀缓存，`sw-retire.js` 是服务端退役版。
+ - `deploy_oss.yml` 会先跑发布模拟、源码检查、缓存回归和界面回归，再上传两件 worker；worker 强制 `no-store`。CDN 只刷新本账号管理的主域地址，两个域名仍逐一按 `Content-MD5` 验真；`www` 不属本账号时不得混入刷新请求，但内容陈旧仍判发布失败。手动发布可选退役模式，把 `sw-retire.js` 发布到真实 `/sw.js` 地址；正常发布可恢复。
+ - **边界**：发布链和日报验收已完成本机验证，线上是否生效须以实际发布后的双域验收为准；真机/iOS 和完整退役演练未验。push、deploy、CDN 刷新及退役演练唯 PI 亲手。
+ 
+diff --git a/index.html b/index.html
+index f155729..4bc254c 100644
+--- a/index.html
++++ b/index.html
+@@ -620,18 +620,18 @@ body:not([data-proto-view="reading"]) .proto-density{display:none}       /* 密
+   body[data-proto-view="reading"] .deck{max-width:1840px;grid-template-columns:minmax(0,1fr) clamp(390px,22vw,460px)}
+   .proto-view-btn{min-height:34px;padding-inline:12px}
+ }
+-/* 首页副本状态跟随顶栏，窄屏也能看到正在阅读的数据日期。 */
+-.topbar:has(> :is(.shell-status,.window-hint)){height:auto;min-height:58px}
+-.shell-status,.topbar>.window-hint{grid-column:1/-1;color:var(--text-2);font-size:12px;line-height:1.4;margin:0}
++/* 顶栏按内容撑高、不低于 58px，下面的主区跟着顶栏的实际高度走；档案拉取失败的提示占顶栏第二行。 */
++.topbar{height:auto;min-height:58px}
++.topbar>.window-hint{grid-column:1/-1;color:var(--text-2);font-size:12px;line-height:1.4;margin:0}
+ @media(min-width:901px){
+-  .topbar:has(> :is(.shell-status,.window-hint)){grid-template-rows:46px;row-gap:0;padding-bottom:6px}
+-  .topbar:has(> :is(.shell-status,.window-hint))+.deck{height:calc(100vh - var(--proto-header-h,58px) - 36px)}
++  .topbar:has(> .window-hint){grid-template-rows:46px;row-gap:0;padding-bottom:6px}
++  .topbar+.deck{height:calc(100vh - var(--proto-header-h,58px) - 36px)}
+ }
+ 
+ /* T1128-READABILITY: formal hierarchy and user-facing terminology; presentation only. */
+ .brand-name{font-size:24px;letter-spacing:.04em}
+ .brand-sub{margin-top:3px;font-size:12px;line-height:1.35;letter-spacing:.01em;color:var(--text-2)}
+-.topbar:has(> :is(.shell-status,.window-hint)){grid-template-rows:56px}
++.topbar:has(> .window-hint){grid-template-rows:56px}
+ .proto-view-btn{min-height:36px;padding:6px 12px;font-size:12.5px;color:var(--text-2)}
+ .proto-view-btn kbd{font-size:9px;opacity:.75}
+ .proto-view-btn[aria-selected="true"]{color:var(--card);border-color:var(--text);background:var(--text);box-shadow:var(--shadow-sm)}
+@@ -642,7 +642,7 @@ body:not([data-proto-view="reading"]) .proto-density{display:none}       /* 密
+ .scope-head h1{font-size:22px}
+ @media(max-width:1350px) and (min-width:901px){
+   .brand-name{font-size:22px}.brand-sub{font-size:11px}
+-  .topbar:has(> :is(.shell-status,.window-hint)){grid-template-rows:52px}
++  .topbar:has(> .window-hint){grid-template-rows:52px}
+   .scope-head h1{font-size:19px}
+ }
+ @media(min-width:1351px) and (max-width:1400px){
+@@ -653,7 +653,7 @@ body:not([data-proto-view="reading"]) .proto-density{display:none}       /* 密
+   .brand{min-width:0}.brand>div{min-width:0}.brand-sub{white-space:normal}
+   .proto-view-btn{font-size:12px;padding-inline:8px}
+   .proto-view-btn kbd{display:none}
+-  .topbar:has(> :is(.shell-status,.window-hint)){grid-template-rows:64px}
++  .topbar:has(> .window-hint){grid-template-rows:64px}
+ }
+ @media(max-width:900px){
+   .brand-name{font-size:22px}.brand-sub{font-size:11px;max-width:calc(100vw - 82px)}
+@@ -872,16 +872,6 @@ zh:{
+ 'err.unexpected':'请求未能完成，请重试。',
+ 'deep.language':'AI 返回的深评语言与本次请求不符，请重试。',
+ 'roll.fail.date':'实际只显示 {d} 当日副本／历史档案不可用',
+-'shell.date':'数据 {d}',
+-'shell.date.unknown':'日期未知',
+-'shell.network':'联网打开',
+-'shell.checking':'本地副本 · 核对更新中',
+-'shell.current':'本地副本 · 已核对，与服务器一致',
+-'shell.updated':'有新版，下次打开生效',
+-'shell.unavailable':'本地副本 · 暂未核实更新',
+-'shell.fallback':'联网打开 · 本地副本不可用',
+-'shell.disabled':'本地副本已停用',
+-'shell.disableFailed':'未能停用本地副本',
+ 'doc.title':'Thoradar · 胸科文献雷达','brand.name':'Thoradar','brand.sub':'胸科医学文献 · 每日扫描与个性化追踪','lang.tip':'切换到英文界面','lang.btn':'EN',
+ 'scan.nogen.time':'生成时间 —','scan.date':'数据日期','scan.nodata':'暂无数据','scan.note':'出版状态已标注',
+ 'view.switcher.aria':'主视图切换','view.overview':'概览','view.overview.title':'概览：文献队列、雷达与锁定详情','view.reading':'阅读','view.reading.title':'阅读：完整标题、结论与证据','view.personal':'个性化','view.personal.title':'个性化：期刊合集、自定义阵地、我的主题与我的书架',
+@@ -969,16 +959,6 @@ en:{
+ 'err.unexpected':'The request could not be completed. Please try again.',
+ 'deep.language':'The review was returned in a different language. Please try again.',
+ 'roll.fail.date':'Showing only the {d} daily copy / Historical archive unavailable',
+-'shell.date':'Data {d}',
+-'shell.date.unknown':'Unknown',
+-'shell.network':'Opened over the network',
+-'shell.checking':'Local copy · Checking for updates',
+-'shell.current':'Local copy · Matches the server',
+-'shell.updated':'Update available on your next visit',
+-'shell.unavailable':'Local copy · Could not check for updates',
+-'shell.fallback':'Opened over the network · Local copy unavailable',
+-'shell.disabled':'Local copy disabled',
+-'shell.disableFailed':'Could not disable the local copy',
+ 'doc.title':'Thoradar · Thoracic Literature Radar','brand.name':'Thoradar','brand.sub':'Thoracic Medical Literature · Daily Scanning and Personalized Tracking','lang.tip':'Switch to Chinese interface','lang.btn':'ZH',
+ 'scan.nogen.time':'Generated —','scan.date':'DATA DATE','scan.nodata':'NO DATA','scan.note':'Publication status annotated',
+ 'view.switcher.aria':'Primary views','view.overview':'Overview','view.overview.title':'Overview: literature queue, radar and selected detail','view.reading':'Reading','view.reading.title':'Reading: full titles, findings and evidence','view.personal':'Personalize','view.personal.title':'Personalize: journal collections, custom sectors, my topics and my bookshelf',
+@@ -3860,7 +3840,6 @@ clsPrewarm();   // 已有 AI 分类缓存的回访用户：首帧先按内容哈
+   document.body.dataset.protoReady='true';
+ })();
+ </script>
+-<div class="shell-status" id="shell-status" role="status" hidden></div>
+ <script>
+ (() => {
+   const { hostname, protocol, pathname, search, searchParams } = new URL(location.href);
+@@ -3873,28 +3852,8 @@ clsPrewarm();   // 已有 AI 分类缓存的回访用户：首帧先按内容哈
+   let storage;
+   try { worker = navigator.serviceWorker; } catch (_) {}
+   try { storage = window.caches; } catch (_) {}
+-  const workerUrl = new URL('/sw.js', location.origin).href;
+-  const retireUrl = new URL('/sw-retire.js', location.origin).href;
+-  const controller = worker?.controller?.scriptURL === workerUrl ? worker.controller : null;
+-  const canRegister = production || (local && optIn);
+-  if (!disable && ((search && !optIn) || (!canRegister && !(local && controller)))) return;
+-
+-  const banner = document.getElementById('shell-status');
+-  document.querySelector('.topbar').append(banner);
+-  banner.hidden = false;
+-  const date = SITE_DATA.briefing_date || String(SITE_DATA.generated_at || '').slice(0, 10);
+-  let status = 'network';
+-  function renderStatus() {
+-    banner.textContent = `${tf('shell.date',{d:date||t('shell.date.unknown')})} · ${t('shell.'+status)}`;
+-  }
+-  function show(next) {
+-    status = next;
+-    renderStatus();
+-  }
+-  document.getElementById('lang-btn').addEventListener('click', renderStatus);
+-  show('network');
+-
+   if (disable) {
++    // ?sw=0：退出离线副本——注销本站的服务工作线程，只清首页副本自己的缓存，别的缓存不动
+     (async () => {
+       if (worker) {
+         const registrations = await worker.getRegistrations();
+@@ -3904,39 +3863,14 @@ clsPrewarm();   // 已有 AI 分类缓存的回访用户：首帧先按内容哈
+         const names = await storage.keys();
+         await Promise.all(names.filter(name => name.startsWith('thoradar-shell-')).map(name => storage.delete(name)));
+       }
+-      show('disabled');
+-    })().catch(() => show('disableFailed'));
+-    return;
+-  }
+-  if (!worker || !storage) {
+-    show('fallback');
++    })().catch(() => {});
+     return;
+   }
+-
+-  let replyTimeout;
+-  worker.addEventListener('message', event => {
+-    if (event.data?.type === 'thoradar-shell-retired' &&
+-        [workerUrl, retireUrl].includes(event.source?.scriptURL)) {
+-      clearTimeout(replyTimeout);
+-      show(event.data.unregistered && event.data.cleared ? 'disabled' : 'disableFailed');
+-      return;
+-    }
+-    if (status === 'disabled' || status === 'disableFailed' || !controller ||
+-        event.source !== controller || event.data?.type !== 'thoradar-shell-state') return;
+-    const next = event.data.status;
+-    if (!['network', 'checking', 'current', 'updated', 'unavailable', 'fallback'].includes(next)) return;
+-    if (next !== 'checking') clearTimeout(replyTimeout);
+-    show(next);
+-  });
+-  if (controller) {
+-    show('checking');
+-    replyTimeout = setTimeout(() => show('unavailable'), 12000);
+-    try { controller.postMessage({ type: 'thoradar-shell-status' }); }
+-    catch (_) { clearTimeout(replyTimeout); show('unavailable'); }
++  // 页面不显示离线副本的状态（PI 2026-12-01 定）；核对更新由服务工作线程自己在后台做
++  if ((search && !optIn) || !worker || !storage) return;
++  if (production || (local && optIn)) {
++    worker.register(new URL('/sw.js', location.origin).href, { updateViaCache: 'none' }).catch(() => {});
+   }
+-  if (canRegister) worker.register(workerUrl, { updateViaCache: 'none' }).catch(() => {
+-    if (!controller) show('fallback');
+-  });
+ })();
+ </script>
+ </body>
+diff --git a/tests/smooth/verify-s1.mjs b/tests/smooth/verify-s1.mjs
+index 6ea7141..47d3dc5 100644
+--- a/tests/smooth/verify-s1.mjs
++++ b/tests/smooth/verify-s1.mjs
+@@ -38,6 +38,14 @@ result.sha256 = {
+   'sw.js': sha256(sourceWorker),
+   'tests/smooth/verify-s1.mjs': sha256(await readFile(new URL(import.meta.url)))
+ };
++// PI 2026-12-01: the page no longer carries the local-copy status sentence (「数据 … · 本地副本 · 已核对，与服务器一致」).
++// The worker still checks for updates; the page only registers it. The state is read from the worker below.
++// Only the page around the embedded data is looked at: the papers themselves may contain any of these words.
++const dataBlock = /\/\*__THORADAR_DATA_START__\*\/[\s\S]*?\/\*__THORADAR_DATA_END__\*\//;
++const shellOnly = sourceHtml.replace(dataBlock, '');
++check('page-carries-no-local-copy-status-sentence',
++  shellOnly.length < sourceHtml.length && !/本地副本|已核对|与服务器一致|有新版|联网打开|Local copy|Matches the server|Checking for updates|next visit|Opened over the network|shell-status|'shell\./.test(shellOnly),
++  { indexBytes: Buffer.byteLength(sourceHtml), shellBytes: Buffer.byteLength(shellOnly) });
+ const firstDate = /const SITE_DATA = \{"generated_at":"(\d{4}-\d\d-\d\d)([^\"]*)","briefing_date":"(\d{4}-\d\d-\d\d)"/.exec(sourceHtml);
+ if (!firstDate) throw new Error('Official date fixture anchor missing');
+ const dateV1 = firstDate[3];
+@@ -148,15 +156,15 @@ async function evaluate(fn, ...args) {
+ }
+ 
+ const snapshot = () => evaluate(() => {
+-  const banner = document.getElementById('shell-status');
+-  const rect = banner.getBoundingClientRect();
+   const nav = performance.getEntriesByType('navigation')[0];
+   return {
+     url: location.href,
+     date: SITE_DATA.briefing_date,
+     points: document.querySelectorAll('#blips .blip').length,
+-    banner: banner.textContent,
+-    bannerInViewport: !banner.hidden && rect.height > 0 && rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight,
++    banner: document.getElementById('shell-status')?.textContent ?? null,   // must stay null: the page shows no status
++    // The top bar's own text only (not the papers): it must carry none of the words of the removed sentence.
++    shown: [document.querySelector('.topbar')?.innerText, document.documentElement.lang].join('\n')
++      .match(/本地副本|已核对|与服务器一致|有新版|联网打开|Local copy|Matches the server|Checking for updates|next visit|Opened over the network/g) ?? [],
+     documentId: window.__solS1Document,
+     view: document.body.dataset.protoView,
+     viewport: [innerWidth, innerHeight],
+@@ -184,8 +192,25 @@ const storage = () => evaluate(async () => {
+   };
+ });
+ 
+-const waitForBanner = (text) => until(text, () => evaluate(text =>
+-  document.getElementById('shell-status').textContent.includes(text), text));
++// What the worker remembers about this page: the page asks, the worker answers with the state of its last check.
++const shellState = () => evaluate(() => new Promise(resolve => {
++  const hub = navigator.serviceWorker;
++  const controller = hub?.controller;
++  if (!controller) return resolve('uncontrolled');
++  const timer = setTimeout(() => { hub.removeEventListener('message', on); resolve('no-reply'); }, 4000);
++  const on = event => {
++    if (event.data?.type !== 'thoradar-shell-state' || event.source !== controller) return;
++    clearTimeout(timer);
++    hub.removeEventListener('message', on);
++    resolve(event.data.status);
++  };
++  hub.addEventListener('message', on);
++  try { controller.postMessage({ type: 'thoradar-shell-status' }); }
++  catch (_) { clearTimeout(timer); hub.removeEventListener('message', on); resolve('uncontrolled'); }
++}));
++// 14 seconds: the worker itself gives up on a check after 8, and the answer has to be read after that
++const waitForState = (...names) => until('shell state ' + names.join(' or '), async () =>
++  names.includes(await shellState()), 14000);
+ 
+ async function navigate(origin, path) {
+   const url = origin + path;
+@@ -231,31 +256,31 @@ async function verify(origin, crossOrigin) {
+   const refresh = result.requests.find(row => row.variant === 'v2' && row.url === '/index.html?sw=1' && row.pragma === 'no-cache');
+   const pendingAtSnapshot = refresh?.finishedAtMs === null;
+   const paintAtMs = second.page.timeOriginMs + second.page.firstContentfulPaintMs;
++  const stateAtSnapshot = await shellState();
+   check('second-open-uses-cache-storage-before-slow-origin', second.response.serviceWorkerResponseSource === 'cache-storage' &&
+-    second.page.date === dateV1 && second.page.points > 0 && second.page.bannerInViewport &&
+-    second.page.banner.includes(dateV1) && second.page.banner.includes('核对更新中') &&
++    second.page.date === dateV1 && second.page.points > 0 && stateAtSnapshot === 'checking' && second.page.shown.length === 0 &&
+     pendingAtSnapshot && paintAtMs < refresh.startedAtMs + delayMs,
+-  { ...second, pendingAtSnapshot, paintAtMs, refresh });
++  { ...second, stateAtSnapshot, pendingAtSnapshot, paintAtMs, refresh });
+   if (mutation === 'no-local-return') return;
+ 
+   await evaluate(() => document.getElementById('proto-tab-reading').click());
+-  await waitForBanner('有新版，下次打开生效');
++  await waitForState('updated');
+   const still = await snapshot();
+   const updatedStorage = await storage();
+   check('background-update-keeps-document-and-reading-state', still.documentId === second.page.documentId &&
+     still.timeOriginMs === second.page.timeOriginMs && still.view === 'reading' && still.date === dateV1 &&
+-    still.banner.includes(dateV1) && updatedStorage.cachedDate === v2.date &&
++    still.shown.length === 0 && updatedStorage.cachedDate === v2.date &&
+     refresh.finishedAtMs - refresh.startedAtMs >= delayMs - 5,
+   { page: still, storage: updatedStorage, refresh });
+ 
+   delayMs = 0;
+   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, session);
+   const third = await navigate(origin, '/');
+-  await waitForBanner('与服务器一致');
++  await waitForState('current');
+   const mobile = await snapshot();
+   const rootRequest = result.requests.find(row => row.url === '/' && row.variant === 'v2' && row.pragma === 'no-cache');
+-  check('third-open-root-uses-v2-and-reports-date-on-mobile', third.response.serviceWorkerResponseSource === 'cache-storage' &&
+-    mobile.date === v2.date && mobile.points > 0 && mobile.banner.includes(v2.date) && mobile.bannerInViewport &&
++  check('third-open-root-uses-v2-and-shows-no-status-on-mobile', third.response.serviceWorkerResponseSource === 'cache-storage' &&
++    mobile.date === v2.date && mobile.points > 0 && mobile.shown.length === 0 && mobile.banner === null &&
+     mobile.viewport[0] === 390 && !!rootRequest, { ...third, mobile, rootRequest });
+ 
+   const apiUrl = origin + '/api/ai-probe';
+@@ -278,29 +303,35 @@ async function verify(origin, crossOrigin) {
+ 
+   variant = 'truncated';
+   const unhealthy = await navigate(origin, '/index.html');
+-  await until('validation result for the truncated page', async () => {
+-    const { banner } = await snapshot();
+-    return banner.includes('暂未核实更新') || banner.includes('有新版');
+-  });
++  const truncatedState = await until('validation result for the truncated page', async () => {
++    const state = await shellState();
++    return state === 'unavailable' || state === 'updated' ? state : false;
++  }, 14000);
+   const protectedPage = await snapshot();
+   const protection = await storage();
+   const badRequest = result.requests.find(row => row.variant === 'truncated' && row.url === '/index.html');
+   check('truncated-html-cannot-overwrite-healthy-shell', unhealthy.response.serviceWorkerResponseSource === 'cache-storage' &&
+-    protectedPage.date === v2.date && protectedPage.banner.includes('暂未核实更新') && !!badRequest &&
++    protectedPage.date === v2.date && truncatedState === 'unavailable' && protectedPage.shown.length === 0 && !!badRequest &&
+     protection.paths.join(',') === '/index.html' && protection.cachedDate === v2.date && protection.complete,
+-  { ...unhealthy, page: protectedPage, storage: protection, badRequest });
++  { ...unhealthy, truncatedState, page: protectedPage, storage: protection, badRequest });
+   if (mutation !== 'none') return;
+ 
+   variant = 'v2';
+   await evaluate(async () => { await caches.open('sol-s1-unrelated'); });
+   const exit = await navigate(origin, '/?sw=0');
+-  await waitForBanner('本地副本已停用');
++  // ?sw=0 的页面自己不报告；看浏览器的实际状态：本站的服务工作线程注销、首页副本的缓存清掉、别的缓存留着
++  await until('local copy switched off', async () => {
++    const value = await storage();
++    return value.registrations === 0 && value.names.join(',') === 'sol-s1-unrelated' && value;
++  });
+   const cleared = await storage();
+   const afterExit = await navigate(origin, '/');
+   const finalStorage = await storage();
+   check('query-opt-out-clears-only-shell-caches-and-returns-to-network', !exit.response.fromServiceWorker &&
+     cleared.registrations === 0 && cleared.names.join(',') === 'sol-s1-unrelated' && !afterExit.response.fromServiceWorker &&
+-    !finalStorage.controller && finalStorage.registrations === 0 && finalStorage.names.join(',') === 'sol-s1-unrelated',
++    !finalStorage.controller && finalStorage.registrations === 0 && finalStorage.names.join(',') === 'sol-s1-unrelated' &&
++    exit.page.banner === null && exit.page.shown.length === 0 && afterExit.page.banner === null && afterExit.page.shown.length === 0 &&
++    afterExit.page.points > 0,
+   { exit, cleared, afterExit, finalStorage });
+ }
+ 
+diff --git a/tests/smooth/verify-s2.mjs b/tests/smooth/verify-s2.mjs
+index c57579c..de3c835 100644
+--- a/tests/smooth/verify-s2.mjs
++++ b/tests/smooth/verify-s2.mjs
+@@ -161,6 +161,13 @@ async function withPage(label, run, { mobile = false, beforeDocument } = {}) {
+       width: mobile ? 390 : 1440, height: mobile ? 844 : 900, deviceScaleFactor: 1, mobile
+     });
+     if (beforeDocument) await send('Page.addScriptToEvaluateOnNewDocument', { source: beforeDocument });
++    // The page no longer listens for the worker (the status sentence is gone). The check listens instead, from the
++    // first moment of every document, so that the one notice the retiring worker sends is not missed.
++    await send('Page.addScriptToEvaluateOnNewDocument', { source:
++      "window.__s2Retired = null; (() => { let hub; try { hub = navigator.serviceWorker; } catch (_) {} if (!hub) return; " +
++      "hub.addEventListener('message', event => { if (event.data?.type === 'thoradar-shell-retired') " +
++      "window.__s2Retired = { cleared: !!event.data.cleared, unregistered: !!event.data.unregistered, " +
++      "from: event.source?.scriptURL ?? null }; }); })();" });
+     async function evaluate(fn, ...args) {
+       const { result: value, exceptionDetails } = await send('Runtime.evaluate', {
+         expression: `(${fn})(${args.map(arg => JSON.stringify(arg)).join(',')})`,
+@@ -177,7 +184,11 @@ async function withPage(label, run, { mobile = false, beforeDocument } = {}) {
+       };
+       return {
+         date: SITE_DATA.briefing_date, points: document.querySelectorAll('#blips .blip').length,
+-        status: describe('shell-status'), warning: describe('window-hint'),
++        banner: document.getElementById('shell-status')?.textContent ?? null,   // must stay null: the page shows no status
++        // The top bar's own text only (not the papers): it must carry none of the words of the removed sentence.
++        shown: [document.querySelector('.topbar')?.innerText, document.documentElement.lang].join('\n')
++          .match(/本地副本|已核对|与服务器一致|有新版|联网打开|Local copy|Matches the server|Checking for updates|next visit|Opened over the network/g) ?? [],
++        warning: describe('window-hint'),
+         view: document.body.dataset.protoView, timeOrigin: performance.timeOrigin, viewport: [innerWidth, innerHeight],
+         days: state.days, papers: PAPERS.length, selected: state.selected
+       };
+@@ -219,9 +230,25 @@ async function withPage(label, run, { mobile = false, beforeDocument } = {}) {
+       });
+       return { doc, page: await snapshot() };
+     }
+-    const status = part => until('banner ' + part, async () => {
+-      const page = await snapshot();
+-      return page.status.text?.includes(part) && page;
++    // What the worker remembers about this page: the page asks, the worker answers with the state of its last check.
++    const shellState = () => evaluate(() => new Promise(resolve => {
++      const hub = navigator.serviceWorker;
++      const controller = hub?.controller;
++      if (!controller) return resolve('uncontrolled');
++      const timer = setTimeout(() => { hub.removeEventListener('message', on); resolve('no-reply'); }, 4000);
++      const on = event => {
++        if (event.data?.type !== 'thoradar-shell-state' || event.source !== controller) return;
++        clearTimeout(timer);
++        hub.removeEventListener('message', on);
++        resolve(event.data.status);
++      };
++      hub.addEventListener('message', on);
++      try { controller.postMessage({ type: 'thoradar-shell-status' }); }
++      catch (_) { clearTimeout(timer); hub.removeEventListener('message', on); resolve('uncontrolled'); }
++    }));
++    const state = name => until('shell state ' + name, async () => {
++      const current = await shellState();
++      return current === name && { ...await snapshot(), shellState: current };
+     });
+     const warm = async (hash = v1.hash) => {
+       const first = await navigate('/index.html?sw=1');
+@@ -231,7 +258,7 @@ async function withPage(label, run, { mobile = false, beforeDocument } = {}) {
+       });
+       return first;
+     };
+-    await run({ send, evaluate, snapshot, storage, navigate, status, warm });
++    await run({ send, evaluate, snapshot, storage, navigate, state, warm });
+   } finally {
+     if (session) sessions.delete(session);
+     await cdp.send('Target.disposeBrowserContext', { browserContextId });
+@@ -268,14 +295,14 @@ async function verifyMatrix() {
+             });
+             nav = await page.navigate('/index.html');
+           }
+-          const visible = await page.status('暂未核实更新');
++          const visible = await page.state('unavailable');
+           const saved = await page.storage();
+           const upstream = requestsSince(offset).filter(row => row.version === variant);
+           const offline = variant === 'offline' ? await page.evaluate(() => !navigator.onLine) : null;
+           const rejected = variant === 'offline' ? (upstream.length ? upstream.every(row => row.destroyedSocket) : offline)
+             : variant === 'timeout' ? upstream.some(row => !!row.disconnectedMs || !row.finishedMs)
+             : upstream.some(row => row.status === (endpoints[variant].status ?? 200));
+-          return { pass: isCached(nav) && visible.date === v1.date && visible.status.visible && rejected &&
++          return { pass: isCached(nav) && visible.date === v1.date && visible.shown.length === 0 && rejected &&
+             storageHealthy(saved, v1.hash), nav, visible, saved, upstream, offline, emulationNavigationError };
+         } finally {
+           if (variant === 'offline') await page.send('Network.emulateNetworkConditions', {
+@@ -288,10 +315,10 @@ async function verifyMatrix() {
+       shell = 'offline';
+       const offset = result.requests.length;
+       const nav = await page.navigate('/');
+-      const visible = await page.status('暂未核实更新');
++      const visible = await page.state('unavailable');
+       const saved = await page.storage();
+       const upstream = requestsSince(offset);
+-      return { pass: isCached(nav) && visible.status.visible && storageHealthy(saved, v1.hash) &&
++      return { pass: isCached(nav) && visible.shown.length === 0 && storageHealthy(saved, v1.hash) &&
+         upstream.some(row => row.url === '/' && row.destroyedSocket), nav, visible, saved, upstream };
+     });
+   });
+@@ -301,7 +328,7 @@ async function verifyInstall() {
+   await withPage('install-update', async page => {
+     await page.warm();
+     await page.navigate('/');
+-    await page.status('与服务器一致');
++    await page.state('current');
+     await page.evaluate(() => document.querySelector('#proto-tab-reading').click());
+     const before = await page.snapshot();
+     await check('install-updates-existing-healthy-copy', async () => {
+@@ -342,16 +369,16 @@ async function verifyQuota() {
+   await withPage('low-quota', async page => {
+     await page.warm();
+     await page.navigate('/');
+-    await page.status('与服务器一致');
++    await page.state('current');
+     await check('low-quota-native-write-fails-but-preserves-healthy-copy', async () => {
+       const probe = await quotaState(page, Buffer.byteLength(v1.html) + 65_536);
+       const offset = result.requests.length;
+       shell = 'v3';
+       const nav = await page.navigate('/');
+-      const visible = await page.status('暂未核实更新');
++      const visible = await page.state('unavailable');
+       const saved = await page.storage();
+       const upstream = requestsSince(offset);
+-      return { pass: probe.write === 'QuotaExceededError' && isCached(nav) && visible.status.visible &&
++      return { pass: probe.write === 'QuotaExceededError' && isCached(nav) && visible.shown.length === 0 &&
+         storageHealthy(saved, v1.hash) && upstream.some(row => row.version === 'v3' && row.status === 200),
+       probe, nav, visible, saved, upstream };
+     });
+@@ -368,11 +395,11 @@ async function verifyQuota() {
+       await until('cold worker finishes attempted install', async () => (await page.storage()).active === 'activated');
+       const probe = await quotaState(page, 1, 1);
+       const next = await page.navigate('/');
+-      const visible = await page.status('本地副本不可用').catch(() => page.snapshot());
++      const visible = await page.state('fallback');
+       const saved = await page.storage();
+       return { pass: probe.write === 'QuotaExceededError' && probe.browserQuota.overrideActive &&
+         probe.browserQuota.usage >= probe.browserQuota.quota && !first.doc.fromServiceWorker && notShellCache(first) &&
+-        notShellCache(next) && visible.status.visible && visible.status.text.includes('本地副本不可用') && !saved.hash,
++        notShellCache(next) && visible.shown.length === 0 && visible.points > 0 && !saved.hash,
+       probe, first, next, visible, saved };
+     });
+   });
+@@ -423,9 +450,10 @@ async function verifyUnavailableApis() {
+   await withPage('sw-unavailable', async page => {
+     await check('service-worker-api-unavailable-keeps-native-site-usable', async () => {
+       const first = await page.navigate('/index.html?sw=1');
+-      const snapshot = await page.status('本地副本不可用');
++      const snapshot = await page.snapshot();
+       const saved = await page.storage();
+-      return { pass: !first.doc.fromServiceWorker && notShellCache(first) && snapshot.status.visible &&
++      return { pass: !first.doc.fromServiceWorker && notShellCache(first) && snapshot.points > 0 &&
++        snapshot.banner === null && snapshot.shown.length === 0 &&
+         saved.registrations === 0 && !saved.names?.length && !result.requests.some(row => row.scenario === scenario && row.url === '/sw.js'),
+       first, snapshot, saved };
+     });
+@@ -434,9 +462,10 @@ async function verifyUnavailableApis() {
+   await withPage('cache-unavailable', async page => {
+     await check('cache-storage-access-denied-keeps-native-site-usable', async () => {
+       const first = await page.navigate('/index.html?sw=1');
+-      const snapshot = await page.status('本地副本不可用');
++      const snapshot = await page.snapshot();
+       const saved = await page.storage();
+-      return { pass: !first.doc.fromServiceWorker && notShellCache(first) && snapshot.status.visible &&
++      return { pass: !first.doc.fromServiceWorker && notShellCache(first) && snapshot.points > 0 &&
++        snapshot.banner === null && snapshot.shown.length === 0 &&
+         saved.registrations === 0 && saved.storageError === 'SecurityError' &&
+         !result.requests.some(row => row.scenario === scenario && row.url === '/sw.js'), first, snapshot, saved };
+     });
+@@ -447,16 +476,16 @@ async function verifyUnavailableApis() {
+       const first = await page.navigate('/index.html?sw=1');
+       await until('worker without storage activates', async () => (await page.storage()).active === 'activated');
+       const next = await page.navigate('/');
+-      const visible = await page.status('本地副本不可用');
++      const visible = await page.state('fallback');
+       const saved = await page.storage();
+       return { pass: !first.doc.fromServiceWorker && notShellCache(first) && notShellCache(next) &&
+-        visible.status.visible && !saved.names.length, first, next, visible, saved };
++        visible.shown.length === 0 && !saved.names.length, first, next, visible, saved };
+     });
+   });
+   await withPage('archive-with-shell-mobile', async page => {
+     await page.warm();
+     await page.navigate('/');
+-    await page.status('与服务器一致');
++    await page.state('current');
+     await verifyArchive(page, 'archive-warning-persists-with-controlled-shell-on-mobile');
+   }, { mobile: true });
+ }
+@@ -466,7 +495,7 @@ async function verifyRetirement() {
+     staleCanonical = true;
+     await page.warm();
+     await page.navigate('/');
+-    await page.status('与服务器一致');
++    await page.state('current');
+     await page.evaluate(async () => {
+       await caches.open('thoradar-shell-earlier-test-version');
+       await caches.open('s2-unrelated-cache');
+@@ -474,14 +503,20 @@ async function verifyRetirement() {
+     await page.evaluate(() => document.querySelector('#proto-tab-reading').click());
+     const before = await page.snapshot();
+     const initial = await page.storage();
+-    await check('retirement-cleans-prefix-unregisters-and-notifies-open-reader', async () => {
++    // The page itself no longer listens (the status sentence is gone); the listener added above must receive the notice.
++    await check('retirement-cleans-prefix-unregisters-and-posts-the-notice', async () => {
+       script = 'retire';
+       await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
+-      const after = await page.status('本地副本已停用');
++      const after = await until('the retiring worker notifies the open page', async () => {
++        const note = await page.evaluate(() => window.__s2Retired);
++        return note?.cleared && note.unregistered && /\/sw(?:-retire)?\.js$/.test(note.from ?? '') &&
++          { ...await page.snapshot(), retired: note };
++      });
+       const saved = await page.storage();
+       return { pass: initial.names.includes('thoradar-shell-earlier-test-version') && initial.hash === v1.hash &&
+         saved.registrations === 0 && saved.names.join(',') === 's2-unrelated-cache' && before.timeOrigin === after.timeOrigin &&
+-        before.selected === after.selected && before.date === after.date && after.view === 'reading', before, after, initial, saved };
++        before.selected === after.selected && before.date === after.date && after.view === 'reading' && after.shown.length === 0,
++      before, after, initial, saved };
+     });
+     if (mutation !== 'none') return;
+     await check('post-retirement-next-open-gets-current-edition-from-origin', async () => {
+@@ -491,7 +526,7 @@ async function verifyRetirement() {
+       const saved = await page.storage();
+       const upstream = requestsSince(offset);
+       return { pass: !next.doc.fromServiceWorker && !next.doc.fromDiskCache && next.page.date === v2.date &&
+-        !next.page.status.visible && !next.page.status.text && saved.registrations === 0 && !saved.controller &&
++        next.page.banner === null && next.page.shown.length === 0 && saved.registrations === 0 && !saved.controller &&
+         upstream.some(row => row.url === '/' && row.version === 'v2' && row.status === 200), next, saved, upstream };
+     });
+     await check('reinstall-fetches-fresh-canonical-and-does-not-restore-stale-http-copy', async () => {
+@@ -508,7 +543,7 @@ async function verifyRetirement() {
+       const reinstall = await page.warm(v2.hash);
+       const saved = await page.storage();
+       const again = await page.navigate('/');
+-      const verified = await page.status('与服务器一致');
++      const verified = await page.state('current');
+       const upstream = requestsSince(offset);
+       return { pass: prime === v1.date && stale === v1.date && staleHit && !reinstall.doc.fromServiceWorker &&
+         reinstall.page.date === v2.date && isCached(again) && verified.date === v2.date &&

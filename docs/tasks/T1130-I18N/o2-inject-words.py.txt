@@ -1,0 +1,54 @@
+# Orchestrator: put the words of the removed status sentence into the text of a paper inside the page's embedded data
+# (between the two data markers), so that a check that looks for the sentence can be shown to look at the page only and
+# not at the papers.  Nothing is re-serialised: the words are inserted by string surgery at the end of an existing value,
+# so the data block keeps its exact formatting (the checks read the data date out of it with a fixed pattern).
+# usage: E:/Python/python.exe inject-words.py <index.html>            add the words
+#        E:/Python/python.exe inject-words.py <index.html> --count    print whether the word groups are in the data block
+import json
+import sys
+
+START, END = '/*__THORADAR_DATA_START__*/', '/*__THORADAR_DATA_END__*/'
+ENGLISH = ' Local copy number was assessed; matches the server at the next visit; checking for updates; opened over the network.'
+CHINESE = '已核对，有新版；联网打开。'
+path = sys.argv[1]
+text = open(path, 'rb').read().decode('utf-8')
+a, b = text.index(START) + len(START), text.index(END)
+block = text[a:b]
+
+
+def end_of_value(at):
+    """index of the closing quote of the JSON string value that starts right after position `at`"""
+    i = at
+    while True:
+        j = block.index('"', i)
+        back, k = 0, j - 1
+        while k >= 0 and block[k] == '\\':
+            back, k = back + 1, k - 1
+        if back % 2 == 0:
+            return j
+        i = j + 1
+
+
+def extend(key, words):
+    at = block.index(f'"{key}":"') + len(f'"{key}":"')
+    j = end_of_value(at)
+    return block[:j] + words.replace('"', '\\"') + block[j:], len(block[at:j])
+
+
+if '--count' in sys.argv:
+    print(json.dumps({'englishInBlock': ENGLISH.strip(' .') in block, 'chineseInBlock': CHINESE in block}, ensure_ascii=False))
+    sys.exit(0)
+assert ENGLISH not in block and CHINESE not in block, 'already injected'
+new_block = block
+done = []
+new_block, size = extend('abstract_en', ENGLISH)
+done.append(f'abstract_en (value was {size} chars) +{len(ENGLISH)} chars')
+block = new_block
+for key in ('ai_note', 'abstract_zh', 'title_zh'):                 # the first of these the block has
+    if f'"{key}":"' in block:
+        new_block, size = extend(key, CHINESE)
+        done.append(f'{key} (value was {size} chars) +{len(CHINESE)} chars')
+        break
+json.loads(new_block.split('=', 1)[1].strip().rstrip(';'))      # the data must still be valid JSON
+open(path, 'wb').write((text[:a] + new_block + text[b:]).encode('utf-8'))
+print('injected: ' + '; '.join(done) + f' | block {len(block)} -> {len(new_block)} chars')

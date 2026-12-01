@@ -1,0 +1,23 @@
+[09:23:11] mode go
+ok   the integration worktree is on feat/t1130-i18n-followup (it is on feat/t1130-i18n-followup)
+ok   its tip is 8ea73af (it is at 8ea73af)
+ok   what the push carries is four commits touching exactly ['tests/test_paper_i18n_partial.py', 'tests/test_paper_i18n_undeclared.py', 'thoradar_engine.py', '架构.md'] (it would be ['tests/test_paper_i18n_partial.py', 'tests/test_paper_i18n_undeclared.py', 'thoradar_engine.py', '架构.md'])
+note   uncommitted in the worktree (not part of the push): ['M index.html', ' M tests/smooth/verify-s1.mjs', ' M tests/smooth/verify-s2.mjs']
+ok   the remote can be read
+ok   the remote main is still 3e41c44 (it is at 3e41c44)
+ok   the remote main is an ancestor of the tip (a plain forward move, no history rewritten)
+ok   nothing on the remote main that is not in the tip (0)
+ok   the push carries 4 commits (it would carry 4)
+ok   the remote has main and nothing else (1 refs)
+ok   no push-time hook would change what is sent ([])
+ok   the todo list carries the order and the second exception registration
+[09:23:14] all preconditions hold
+[09:23:14] sending: the branch tip -> remote main, forward move only, no tags
+[09:23:18] the command ended with exit 0
+   To [address]
+    	8ea73af706713c5efb2500687293629ed66ce27b:refs/heads/main	3e41c44..8ea73af
+   Done
+ok   the remote main now points at the pushed commit (remote says 8ea73af)
+ok   after a fresh read the remote-tracking main is 8ea73af
+ok   the remote still has main and nothing else (1 refs)
+PUSHED 09:23:21 | remote main 8ea73af | commits sent 4

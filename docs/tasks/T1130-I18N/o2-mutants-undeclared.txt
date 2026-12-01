@@ -1,0 +1,27 @@
+untouched code: 102 passed in 28.13s | exit 0
+CAUGHT the length and number guard is not applied when the flag is missing | 1 failed, 1 passed in 0.31s
+CAUGHT the guard is applied to replies that carry the flag | 1 failed, 4 passed in 0.33s
+CAUGHT a flag that says false is accepted | 1 failed, 10 passed in 0.33s
+CAUGHT a flag written after the object is read as true whatever it says | 1 failed, 10 passed in 0.34s
+CAUGHT words after the flag do not stop the repair | 1 failed, 17 passed in 0.34s
+CAUGHT another key written after the object counts as the flag | 1 failed, 13 passed in 0.34s
+CAUGHT the object is read loosely after the repair | 1 failed, 19 passed in 0.37s
+CAUGHT a reply without the flag leaves no line | 1 failed in 0.32s
+CAUGHT a too-short field is reported under the generic reason | 1 failed, 1 passed in 0.33s
+CAUGHT the length floor for Chinese is raised to 0.2 | 1 failed, 21 passed in 0.40s
+CAUGHT the length floor for English is raised to 2.6 | 1 failed, 21 passed in 0.51s
+CAUGHT numbers are not compared with the source | 1 failed, 1 passed in 0.31s
+CAUGHT length is not compared with the source | 1 failed, 2 passed in 0.33s
+CAUGHT the number rule starts from one number in the source | 1 failed, 21 passed in 0.51s
+CAUGHT the number rule demands every number rather than half | 1 failed, 25 passed in 0.39s
+CAUGHT every reply is reported as one without the flag | 1 failed, 1 passed in 0.40s
+CAUGHT a too-short field throws out the good fields of the same reply | 1 failed, 1 passed in 0.33s
+CAUGHT a too-short field is taken as well | 1 failed, 1 passed in 0.35s
+CAUGHT the log does not say the flag was written outside the object | 1 failed, 10 passed in 0.33s
+CAUGHT the log does not name the fields that are too short | 1 failed, 1 passed in 0.32s
+CAUGHT words before the object do not stop the repair | 1 failed, 20 passed in 0.33s
+CAUGHT the log does not say the flag was outside the object when the reply carries an extra key | 1 failed, 22 passed in 0.39s
+CAUGHT the log does not say the flag was outside the object on the last path | 1 failed, 23 passed in 0.38s
+CAUGHT a decimal counts as two numbers | 1 failed, 25 passed in 0.38s
+broken copies caught: 24 of 24
+untouched code again: 102 passed in 28.67s | exit 0

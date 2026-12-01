@@ -1,0 +1,31 @@
+...................................................F.................... [ 28%]
+........................................................................ [ 57%]
+................................................F....................... [ 86%]
+.................................                                     [100%]
+================================== FAILURES ===================================
+___________ ExportReconcileTests.test_reconcile_current_zero_drift ____________
+
+self = <test_gate_files.ExportReconcileTests testMethod=test_reconcile_current_zero_drift>
+
+    def test_reconcile_current_zero_drift(self):
+        r = run_cli(TOOLS / "pin_reconcile.py", "--no-snapshot")
+>       self.assertEqual(r.returncode, 0, f"现册对拍应零漂移：{r.stdout[-600:]}")
+E       AssertionError: 1 != 0 : 现册对拍应零漂移：[FAIL] 书码对拍失配 1 条——fail-closed 保旧册停更（意志书四.6）：
+E         ✗ 硬数字: 席定钉正本不可达 D:\workbench\thoradar-journal-class\classify.py——书码对拍失眼即停（四.6）
+
+tests\test_gate_files.py:148: AssertionError
+_____________ PinGuardTests.test_judgment_pins_42_in_classify_py ______________
+
+self = <test_pin_guard.PinGuardTests testMethod=test_judgment_pins_42_in_classify_py>
+
+    def test_judgment_pins_42_in_classify_py(self):
+        """席定钉 42 条（意志书二.4）：AST 复算 classify.py JUDGMENT_PINS，fail-closed。"""
+        if not CLASSIFY_PY.exists():
+>           self.fail(f"席定钉正本不可达：{CLASSIFY_PY} 不存在——书码对拍失眼即停（四.6 fail-closed）")
+E           AssertionError: 席定钉正本不可达：D:\workbench\thoradar-journal-class\classify.py 不存在——书码对拍失眼即停（四.6 fail-closed）
+
+tests\test_pin_guard.py:123: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_gate_files.py::ExportReconcileTests::test_reconcile_current_zero_drift
+FAILED tests/test_pin_guard.py::PinGuardTests::test_judgment_pins_42_in_classify_py
+2 failed, 247 passed, 3 subtests passed in 33.61s

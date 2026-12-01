@@ -1,0 +1,13 @@
+clone at 924abe3 | dirty paths: 0
+i18n probe (release language check) exit=0 (want 0) | SUMMARY {"hits":{"zh":0,"en":0,"static":0},"scenes":178,"missingI18n":0,"badFields":0,"missingFailed":false,"elapsedMs":39813}
+--- the deploy workflow's interface check, both shapes
+--- 1. the branch tip (first parent carries the same page): must be green
+prepare [head] exit=0 at 924abe3a1f76b7a672d65daf0db2f1a98d089c23 | {"revision":"924abe3a1f76b7a672d65daf0db2f1a98d089c23","parent":"76e203f12ca952014df534b199219fa1c7947064","output":"D:/claude-tmp/T1130-I18N-BUILD/accept/int/ux-ci-o2/baseline-head.html","briefingDate":"2026-11-30","paperCount":1
+ux probe [head] exit=0 | SUMMARY 46 PASS / 0 FAIL
+--- 2. a merge commit on top of remote main (first parent = the page without the footer): must be green
+simulated merge commit e6c5a3e | first parent ff492d5 (ff492d5a141c6aaa63a7d516ed5351cba10f2256 wanted) | page identical to the branch tip: yes
+prepare [merge] exit=0 at e6c5a3e3ca33db89048bcbab84b895105dd72602 | {"revision":"e6c5a3e3ca33db89048bcbab84b895105dd72602","parent":"ff492d5a141c6aaa63a7d516ed5351cba10f2256","output":"D:/claude-tmp/T1130-I18N-BUILD/accept/int/ux-ci-o2/baseline-merge.html","briefingDate":"2026-11-30","paperCount":
+ux probe [merge] exit=0 | SUMMARY 46 PASS / 0 FAIL
+CHAIN_DONE
+POST_P_DONE
+exit=0

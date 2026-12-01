@@ -1,0 +1,17 @@
+accepted translations checked: 4931
+the guard would turn away: 3 {'en.ai_note': 1, 'zh.abstract': 2}
+    ('en.ai_note', '42999608', 4.01, 1, 3)
+    ('zh.abstract', '43024009', 0.301, 1, 5)
+    ('zh.abstract', '43099043', 0.328, 2, 6)
+no flag      -> ({'zh.title': '肺癌文献标题', 'zh.abstract': '完整中文摘要'}, '') True
+flag after   -> ({'zh.title': '肺癌文献标题', 'zh.abstract': '完整中文摘要'}, '') False
+false after  -> ({}, '模型输出字段不齐或格式错误', '顶层键 [\'complete\', \'translations\']｜complete=False｜译文键 [\'zh.abstract\', \'zh.title\']｜回复 85 字，开头「{"translations": {"zh.title": "肺癌文献标题", "zh.abstract": "完整中文」，结尾「le": "肺癌文献标题", "zh.abstract": "完整中文摘要"}} , "complete":false}」｜complete 写在顶层对象外面')
+comment after-> ({}, '模型输出不是完整 JSON')
+flag false   -> ({}, '模型输出字段不齐或格式错误', '顶层键 [\'complete\', \'translations\']｜complete=False｜译文键 [\'zh.abstract\', \'zh.title\']｜回复 84 字，开头「{"translations": {"zh.title": "肺癌文献标题", "zh.abstract": "完整中文」，结尾「tle": "肺癌文献标题", "zh.abstract": "完整中文摘要"}, "complete": false}」')
+extra key    -> ({}, '模型输出字段不齐或格式错误', '顶层键 [\'complete\', \'translations\']｜complete=True｜译文键 [\'extra\', \'zh.abstract\', \'zh.title\']｜回复 98 字，开头「{"translations": {"zh.title": "肺癌文献标题", "zh.abstract": "完整中文」，结尾「, "zh.abstract": "完整中文摘要", "extra": "额外"}, "complete": true}」｜多出没要的键')
+short no flag-> ('模型没有声明译完，译文相对原文短得不合常理', '顶层键 [\'translations\']｜complete=None｜译文键 [\'zh.abstract\']｜回复 39 字，开头「{"translations": {"zh.abstract": "短。"}}」，结尾「{"translations": {"zh.abstract": "短。"}}」｜缺 [\'zh.abstract\']｜太短 [\'zh.abstract\']')
+short + flag -> ({'zh.abstract': '短。'}, '')
+numbers kept, half the length, no flag -> False
+numbers dropped, half the length, no flag -> True
+digits under half -> True
+en floor -> True False

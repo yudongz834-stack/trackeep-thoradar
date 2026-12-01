@@ -1,0 +1,111 @@
+origin/main: ff492d5a14
+    ff492d5 2026-12-01 01:24:45 +0000 chore(i18n): 90 天窗口两种语言补齐，重生成首页与窗口档案 [skip ci]
+    ed64bc1 2026-12-01 01:24:42 +0000 chore(i18n): 补历史进度 第 1 轮 [skip ci]
+    8ea73af 2026-12-01 09:13:17 +0800 T1130-I18N: architecture map, machine-written part refreshed after the review fixes
+    9c906ed 2026-12-01 09:12:11 +0800 T1130-I18N: after the independent review of the flag-less reply change - truthful wording, four more tests, nothing 
+    e96e40d 2026-12-01 09:02:00 +0800 T1130-I18N: architecture map, machine-written part refreshed (one more test file; the translation store as of backfi
+    d652035 2026-12-01 08:57:22 +0800 T1130-I18N: a reply that left out the complete flag is taken when length and numbers match the source
+fresh copy at ff492d5a14 | files: index.html 0.47 MB | data/radar_latest.json 12.42 MB | data/paper_i18n.json 4.68 MB
+[release check on the real files] exit 0 (want 0) | ['SUMMARY {"hits":{"zh":0,"en":0,"static":0},"scenes":178,"missingI18n":0,"badFields":0,"missingFailed":false,"elapsedMs":41887}']
+[inputs] window papers 1956 | anchor 2026-11-30 | days 90 | home papers 12 (all of them inside the window: True) | store papers 1956 | store failures 0
+[coverage] window papers without a Chinese title or abstract: 0 []
+[coverage] failure records in the store: 0 | by reason: {}
+[coverage] Chinese abstract length (chars): min 7 | p10 389 | median 632 | p90 887 | max 2320
+[fields seen] {'zh.study_type': 1956, 'zh.zone': 1956, 'zh.score_source': 1956, 'zh.title': 1956, 'zh.abstract': 1956, 'en.study_type': 1956, 'en.zone': 1956, 'en.score_source': 1956, 'zh.ai_note': 531, 'en.ai_note': 531, 'zh.auth
+== EN_WITH_NON_LATIN: 2 field(s) in 2 paper(s)
+== LEAKED_MARKER: 2 field(s) in 2 paper(s)
+== NO_END_PUNCTUATION: 187 field(s) in 92 paper(s)
+
+[samples] 8 of 1956 translated papers, random with seed 1130
+--- PMID 42996665 | J Thorac Dis | 2026-Oct-30
+   EN title   : Posterior mediastinal Müllerian cysts: a single-center retrospective analysis.
+   ZH title   : 后纵隔Müllerian囊肿的椎旁解剖特征与术中分离方式：单中心7例手术-病理对照分析
+   EN abstract: BACKGROUND: Posterior mediastinal Müllerian cysts are rare cystic lesions typically occurring in women in their 40s to 60s and located in the paraspinal region. Evidence is mainly limited to case reports, and their anatomical characteristics and pathological b
+   ZH abstract: 背景：后纵隔Müllerian囊肿是一种罕见的囊性病变，通常发生于40至60岁女性，位于椎旁区域。目前证据主要局限于病例报告，其解剖学特征及好发部位的病理基础仍不清楚。本研究旨在探讨此类囊肿的解剖学特征以及手术所见与病理所见之间的关系。方法：本单中心回顾性分析纳入了2010年1月至2024年12月间接受手术切除并经病理诊断为后纵隔Müllerian囊肿的7例患者。回顾性分析其临床、影像学、术中及病
+   zh.study_type: 单中心回顾性病例系列（n=7，2010-2024），手术与病理特征描述性研究
+   zh.zone: 未收录
+   zh.score_source: 模型评分
+   en.study_type: Single-center retrospective case series (n=7, 2010–2024), descriptive study of surgical and pathological features
+   en.zone: Not indexed
+   en.score_source: AI-scored
+--- PMID 42957195 | Eur Respir J | 2026-Oct-29
+   EN title   : Don't discard the supernatant: pleural fluid cfDNA for molecular profiling in lung cancer.
+   ZH title   : 胸水上清 cfDNA 用于 NSCLC 分子分型的应用定位：可选择性使用但需前瞻验证
+   EN abstract: Pleural fluid supernatant cfDNA should be routinely preserved and can already be used selectively for molecular profiling in NSCLC, while broader implementation requires prospective clinical validation.
+   ZH abstract: 胸腔积液上清液cfDNA应常规予以保存，并且已可选择性地用于非小细胞肺癌（NSCLC）的分子谱分析，而更广泛的应用仍有待前瞻性临床验证。
+   ZH note    : 摘要仅为一句结论性推荐，未提供研究类型、样本量、检测平台、对照样本、主要终点及任何可核验数值；“can already be used selectively”属推荐性表述而非数据结论，证据强度无法评估；作者同时承认广泛实施仍需前瞻性临床验证，提示当前证据尚不足以支持常规化应用。
+   EN note    : The abstract consists of only a single concluding recommendation, providing no study type, sample size, assay platform, control samples, primary endpoints, or any verifiable numerical values; "can already be used selecti
+   zh.study_type: 研究信/观点评论（摘要仅含结论性陈述，研究设计、样本与终点均不可得）
+   zh.zone: JCR Q1 · 1区
+   zh.score_source: 模型评分
+   en.study_type: Research letter / commentary (the abstract contains only concluding statements; study design, samples, and endpoints are not available)
+   en.zone: JCR Q1 · CAS Zone 1
+   en.score_source: AI-scored
+--- PMID 43041818 | ERJ Open Res | 2026-Nov
+   EN title   : Bacterial load, respiratory symptoms and inhaled antibiotic treatment in adults with bronchiectasis: a post hoc analysis of the TORNASOL trial.
+   ZH title   : 支气管扩张症成年患者的细菌载量、呼吸道症状与吸入抗生素治疗：TORNASOL试验的事后分析
+   EN abstract: RATIONALE: Inhaled aztreonam improves symptoms in bronchiectasis, with baseline bacterial load predicting therapeutic responses in Western populations. Evidence for inhaled tobramycin, a widely used alternative, remained limited in non-Western countries. The o
+   ZH abstract: RATIONALE（背景）：吸入氨曲南可改善支气管扩张症患者的症状，且基线细菌载量可预测西方人群的治疗反应。而作为广泛使用的替代药物，吸入妥布霉素在非西方国家的证据仍然有限。本研究旨在探讨基线细菌载量如何调节吸入妥布霉素的症状反应，并确定支气管扩张症患者的哪些症状改善最为理想。 METHODS（方法）：对TORNASOL随机、安慰剂对照试验进行事后分析，纳入中国357例合并铜绿假单胞菌感染的支气管
+   zh.study_type: 研究类型待评定（启发式模式）
+   zh.zone: JCR Q1 · 2区
+   zh.score_source: 规则评分
+   en.study_type: Study type pending (rule-based)
+   en.zone: JCR Q1 · CAS Zone 2
+   en.score_source: Rule-based
+--- PMID 43003310 | Int J Radiat Oncol Biol Phys | 2026-Nov-09
+   EN title   : Patterns of Treatment and Clinical Outcomes in Patients With Stage 1/2 EGFR-mutated Non-Small Cell Lung Cancer Treated With Stereotactic Body Radiatio
+   ZH title   : 早期（I/II期）EGFR突变NSCLC接受SBRT的真实世界疗效：4年无进展生存率不足50%
+   EN abstract: PURPOSE: We report clinical outcomes, mutation testing patterns, and treatment patterns from a global, real-world, retrospective, observational study in patients with stage 1/2 epidermal growth factor receptor (EGFR)-mutated non-small cell lung cancer (NSCLC).
+   ZH abstract: 目的：我们报告一项全球性、真实世界、回顾性观察研究的临床结局、突变检测模式和治疗模式，研究对象为1/2期表皮生长因子受体（EGFR）突变的非小细胞肺癌（NSCLC）患者。方法与材料：数据提取自1/2期EGFR突变NSCLC成人患者（2016年1月至2019年12月诊断）的医疗记录，这些患者接受了作为标准治疗的立体定向体部放疗（SBRT）。主要目标是评估真实世界无进展生存期（rwPFS）。次要目标包
+   zh.study_type: 全球多中心回顾性真实世界观察性研究 · 主要终点rwPFS
+   zh.zone: JCR Q1 · 1区
+   zh.score_source: 模型评分
+   en.study_type: Global multicenter retrospective real-world observational study · Primary endpoint: rwPFS
+   en.zone: JCR Q1 · CAS Zone 1
+   en.score_source: AI-scored
+--- PMID 42983605 | Pneumonia (Nathan) | 2026-Nov-05
+   EN title   : Air pollution is associated with a distinct pathogen spectrum in community-acquired pneumonia: a prospective multicentre cohort study.
+   ZH title   : 空气污染与社区获得性肺炎的特定病原谱相关：一项前瞻性多中心队列研究
+   EN abstract: BACKGROUND: Community-acquired pneumonia (CAP) is the leading cause of death due to infection worldwide, with its incidence and disease course influenced by air pollution exposure. Little is known about how air pollution influences microbiological findings in 
+   ZH abstract: 背景：社区获得性肺炎（CAP）是全球感染所致死亡的首要原因，其发病率和病程受空气污染暴露的影响。目前对于空气污染如何影响CAP患者的微生物学检查结果知之甚少。 方法：患者来源于一项CAP前瞻性多中心研究（CAPNETZ）。收集了城市层面的空气污染数据，纳入前长达一个月的数据均予以考虑。采用广义线性混合效应logistic回归模型检验其与痰病原检出及细胞计数的关联，并校正临床混杂因素、中心层面异质性
+   zh.study_type: 前瞻性多中心观察性队列研究（CAPNETZ）· 城市级空气污染暴露与痰病原检出的关联分析
+   zh.zone: JCR Q2 · 3区
+   zh.score_source: 模型评分
+   en.study_type: Prospective multicentre observational cohort study (CAPNETZ) · Analysis of the association between city-level air pollution exposure and sputum pathogen detection
+   en.zone: JCR Q2 · CAS Zone 3
+   en.score_source: AI-scored
+--- PMID 42924050 | Case Rep Oncol | 2026
+   EN title   : Infected Anterior Mediastinal Epidermoid Cyst Mimicking Mature Cystic Teratoma and Adherent to the Pericardium: A Case Report.
+   ZH title   : 前纵隔感染性表皮样囊肿误诊为成熟囊性畸胎瘤并粘连心包：一例VATS完整切除病例报告
+   EN abstract: INTRODUCTION: Mediastinal epidermoid cysts are exceptionally rare benign lesions, particularly in the anterior mediastinum. Their nonspecific clinical and radiological features may resemble other anterior mediastinal masses, including thymic lesions and mature
+   ZH abstract: 引言：纵隔表皮样囊肿是一种极为罕见的良性病变，尤其多见于前纵隔。其临床和影像学表现缺乏特异性，可能与其他前纵隔肿物相似，包括胸腺病变和成熟囊性畸胎瘤，使术前诊断具有挑战性。病例介绍：一名35岁男性，无相关内科或外科病史，因胸骨后胸痛2个月就诊。体格检查及心脏评估均无异常。胸部X线显示纵隔增宽，而增强计算机断层扫描（CT）显示一界限清楚的前纵隔肿物，大小约为7 × 5 × 3 cm。CT引导下穿刺活
+   zh.study_type: 病例报告（单例）· 诊断与手术处理描述
+   zh.zone: PubMed 收录期刊
+   zh.score_source: 模型评分
+   en.study_type: Case report (single case) · Description of diagnosis and surgical management
+   en.zone: PubMed-indexed journal
+   en.score_source: AI-scored
+--- PMID 42931848 | Clin Cancer Res | 2026-Oct-26
+   EN title   : ENTRÉE Lung: An Open-label Platform Study Investigating the Safety and Pharmacokinetics of Belrestotug Combinations in Advanced Non-Small Cell Lung Ca
+   ZH title   : ENTRÉE Lung：一项开放标签平台研究，考察 belrestotug 联合方案在晚期非小细胞肺癌中的安全性与药代动力学。
+   EN abstract: Purpose ENTRÉE Lung (NCT03739710) was a global, open-label, platform study investigating novel immunotherapy combinations in advanced non-small cell lung cancer (NSCLC) following progression on anti-PD-(L)1 and platinum-based treatment. We report findings with
+   ZH abstract: 目的 ENTRÉE Lung（NCT03739710）是一项全球性、开放标签的平台研究，考察在抗 PD-(L)1 及含铂治疗进展后的晚期非小细胞细胞肺癌（NSCLC）中，新型免疫治疗联合方案的应用。我们报告 dostarlimab（抗 PD-1）联合 belrestotug（抗 TIGIT）以及是否联合 nelistotug（抗 CD96）的研究结果。患者与方法 本研究包括含剂量递增与剂量扩展的安
+   zh.study_type: RCT（启发式判定）
+   zh.zone: JCR Q1 · 1区
+   zh.score_source: 规则评分
+   en.study_type: Randomized controlled trial (rule-based)
+   en.zone: JCR Q1 · CAS Zone 1
+   en.score_source: Rule-based
+--- PMID 42967453 | Eur J Cancer | 2026-Oct-29
+   EN title   : Radical local treatment for patients with NSCLC following oligoprogression after chemoradiation and durvalumab.
+   ZH title   : 局部晚期NSCLC放化疗及度伐利尤单抗后寡进展患者接受根治性局部治疗的生存结局（多中心回顾性，41例，无对照）
+   EN abstract: BACKGROUND: The role of local ablative therapy (LAT) in patients with locally advanced NSCLC who develop oligoprogressive disease (oligo-PD) after chemoradiotherapy (CRT) and maintenance durvalumab remains unclear. MATERIALS AND METHODS: This multicenter retro
+   ZH abstract: 背景：局部消融治疗（LAT）在接受放化疗（CRT）及度伐利尤单抗维持治疗后出现寡进展（oligo-PD）的局部晚期NSCLC患者中的作用尚不明确。 材料与方法：本多中心回顾性研究纳入了在CRT及至少一剂度伐利尤单抗治疗后出现寡进展、并在七个中心（2016–2023）接受单纯LAT的局部晚期NSCLC患者。寡进展定义为≤3个器官内≤5个进展灶。LAT包括手术、根治剂量放疗或冷冻消融，均以治愈为目的针
+   zh.study_type: 多中心回顾性队列研究（无对照，7中心2016-2023），从局部治疗时点评估PFS/OS
+   zh.zone: JCR Q1 · 1区
+   zh.score_source: 模型评分
+   en.study_type: Multicenter retrospective cohort study (uncontrolled, 7 centers, 2016-2023), evaluating PFS/OS from the time of local therapy
+   en.zone: JCR Q1 · CAS Zone 1
+   en.score_source: AI-scored
+SUMMARY post-backfill: PASS | release check exit 0
+POST_CHECK_DONE
