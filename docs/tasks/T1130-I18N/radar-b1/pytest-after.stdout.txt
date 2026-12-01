@@ -1,0 +1,54 @@
+...........................F.......................................... [ 21%]
+...............................................................F........ [ 42%]
+........................................................................ [ 64%]
+............................................................F........... [ 86%]
+.............................................                         [100%]
+================================== FAILURES ===================================
+_____ TestFullEpmcMode.test_open_breaker_routes_full_epmc_even_with_pmids _____
+
+self = <test_dualsource_integration.TestFullEpmcMode testMethod=test_open_breaker_routes_full_epmc_even_with_pmids>
+
+    def test_open_breaker_routes_full_epmc_even_with_pmids(self):
+        # 断路器已 OPEN（前日掐锁遗留）→ 即便清单在手也整条切 EPMC（契约钉：不信任 NCBI 清单）
+        self.breaker.state = "OPEN"
+        self.breaker.tripped_at = "2026-11-08T10:00:00"
+        recs = [make_record("1")]
+        with mock.patch.object(epmc, "epmc_search_day", return_value=recs):
+            out = ds.run_dualsource_fallback(
+                None, ["1"], [], self.cfg, self.funnel, 3, self.seen, self.breaker, reason="probe_fail")
+>       self.assertEqual(len(out), 1)
+                         ^^^^^^^^
+E       TypeError: object of type 'NoneType' has no len()
+
+test_dualsource_integration.py:110: TypeError
+---------------------------- Captured stdout call -----------------------------
+[dualsource] 【双源】patch：NCBI 清单 1 篇 → EPMC 补取 1 篇
+[dualsource] 【双源】合并后零带摘要记录——判双源齐断，维持 CI 重试
+___________ ExportReconcileTests.test_reconcile_current_zero_drift ____________
+
+self = <test_gate_files.ExportReconcileTests testMethod=test_reconcile_current_zero_drift>
+
+    def test_reconcile_current_zero_drift(self):
+        r = run_cli(TOOLS / "pin_reconcile.py", "--no-snapshot")
+>       self.assertEqual(r.returncode, 0, f"现册对拍应零漂移：{r.stdout[-600:]}")
+E       AssertionError: 1 != 0 : 现册对拍应零漂移：[FAIL] 书码对拍失配 1 条——fail-closed 保旧册停更（意志书四.6）：
+E         ✗ 硬数字: 席定钉正本不可达 D:\workbench\thoradar-journal-class\classify.py——书码对拍失眼即停（四.6）
+
+tests\test_gate_files.py:148: AssertionError
+_____________ PinGuardTests.test_judgment_pins_42_in_classify_py ______________
+
+self = <test_pin_guard.PinGuardTests testMethod=test_judgment_pins_42_in_classify_py>
+
+    def test_judgment_pins_42_in_classify_py(self):
+        """席定钉 42 条（意志书二.4）：AST 复算 classify.py JUDGMENT_PINS，fail-closed。"""
+        if not CLASSIFY_PY.exists():
+>           self.fail(f"席定钉正本不可达：{CLASSIFY_PY} 不存在——书码对拍失眼即停（四.6 fail-closed）")
+E           AssertionError: 席定钉正本不可达：D:\workbench\thoradar-journal-class\classify.py 不存在——书码对拍失眼即停（四.6 fail-closed）
+
+tests\test_pin_guard.py:123: AssertionError
+=========================== short test summary info ===========================
+FAILED test_dualsource_integration.py::TestFullEpmcMode::test_open_breaker_routes_full_epmc_even_with_pmids
+FAILED tests/test_gate_files.py::ExportReconcileTests::test_reconcile_current_zero_drift
+FAILED tests/test_pin_guard.py::PinGuardTests::test_judgment_pins_42_in_classify_py
+3 failed, 328 passed, 5 subtests passed in 36.36s
+EXIT=1
