@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """模型回复没有声明 complete（T1130-I18N 补历史第四次运行实测后的第二次修正）。
 
-第四次运行留下 26 条作废的回复。23 条只差一个 complete：顶层只有 translations，要的字段都在，结尾是完整的句子。
-另外 3 条把 complete 写在了顶层对象外面（…}} , "complete": true}），被当成不是完整 JSON。两种形状都是同一篇每次
-都这样，其中 7 篇连败二三十次，窗口因此补不齐。现在的判法：声明写了就必须是 true（照旧）；没写的，长度和数字
-对得上原文的字段照收；写在对象外面的只认实测到的那一种写法，按写在里面读。"""
+第四次运行留下 26 条作废的回复，涉及 11 篇文献。23 条只差一个 complete：顶层只有 translations，要的字段都在，结尾
+是完整的句子。另外 3 条把 complete 写在了顶层对象外面（…}} , "complete": true}），被当成不是完整 JSON。同一篇会
+反复给出这两种形状；到第十六轮还有 7 篇没齐，各连败 18–48 次，窗口因此补不齐。现在的判法：声明写了就必须是 true
+（照旧）；没写的，长度和数字对得上原文的字段照收；写在对象外面的只认实测到的那一种写法，按写在里面读。"""
 import json
 
 import pytest
@@ -140,6 +140,7 @@ NOT_THE_FLAG = [
     pytest.param(no_flag(GOOD) + ' , "complete": true} Done.', id="words-after-the-flag"),
     pytest.param(flagged(GOOD) + ' , "complete": true}', id="declared-twice"),
     pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文"}} , "complete": true}', id="line-break-inside"),
+    pytest.param('Here you are:\n' + no_flag(GOOD) + ' , "complete": true}', id="words-before-the-object"),
 ]
 
 
@@ -183,8 +184,39 @@ def test_backfill_takes_such_replies_and_still_refuses_one_that_is_too_short(wor
     assert not read_json(app.store)["failures"] and len(read_json(app.store)["papers"]["73"]["fields"]) == 4
 
 
-def test_the_guard_sits_below_every_translation_the_backfill_has_accepted():
-    """下限取自已收下的 1949 篇译文：译成中文最短 0.178，译成英文最短 0.647；原文不少于 3 个数而译文不到一半的只有 3 条。"""
+def outside(values):
+    """标志写在顶层对象外面：{"translations": <values>} , "complete": true}"""
+    return '{"translations": ' + json.dumps(values, ensure_ascii=False) + '} , "complete": true}'
+
+
+@pytest.mark.parametrize("values, usable, reason, tail", [
+    pytest.param(dict(GOOD, extra="额外要求"), {}, "模型输出字段不齐或格式错误", "｜多出没要的键｜complete 写在顶层对象外面",
+                 id="extra-translation-key"),
+    pytest.param({"zh.title": "The English title", "zh.abstract": "完整中文摘要"}, {"zh.abstract": "完整中文摘要"},
+                 "模型输出语言不符", "｜complete 写在顶层对象外面｜缺 ['zh.title']", id="title-in-the-wrong-language"),
+])
+def test_the_log_shape_says_when_the_flag_was_written_outside_the_object(values, usable, reason, tail):
+    got, why, seen, undeclared = eng.translation_reply(outside(values), REQUESTS)
+    assert (got, why, undeclared) == (usable, reason, False)
+    assert seen.endswith(tail)
+
+
+def test_numbers_written_as_chinese_numerals_are_asked_again_without_the_flag(capsys):
+    # 已知的一道缝：原文 6 个数，译文把其中 4 个写成了汉字，数字这一条会把它当成没译完。这一次不收；模型下一次
+    # 回复写了声明（下面第二次）或者把数写成阿拉伯数字，就收。带声明的同样译文照收。
+    source = "In phase 1, 14 patients and 10 professionals took part; phase 2 involved 2 patients and 3 professionals."
+    numerals = "第一阶段纳入14名患者和10名专业人员；第二阶段由两名患者和三名专业人员参与。"
+    assert eng.translation_too_short(numerals, source, "zh")
+    llm = script(no_flag({"zh.abstract": numerals}), flagged({"zh.abstract": numerals}))
+    assert eng.PaperTranslator(llm).translate(archived_paper("71", abstract_en=source), {"zh.abstract": source}) == (
+        {"zh.abstract": numerals}, "", 2)
+    assert lines(capsys)[0].endswith(f"｜缺 ['zh.abstract']｜太短 ['zh.abstract']")
+
+
+def test_the_guard_uses_the_floors_measured_on_the_accepted_translations():
+    """下限取自已收下的 1949 篇译文（4931 个字段）的实测——那一次实测的原始输出在仓外（guard-on-real.txt）：
+    长度这一条碰不到其中任何一条，数字这一条碰到 3 条。这里只钉下限本身的用法。"""
+    assert eng.I18N_NUMBER.findall("p = 0.04，HR 0.71 and 120 of 1,000") == ["0.04", "0.71", "120", "1", "000"]
     assert not eng.translation_too_short("甲" * 15, "A" * 100, "zh")      # 长度比 0.15
     assert eng.translation_too_short("甲" * 14, "A" * 100, "zh")
     assert not eng.translation_too_short("B" * 50, "丙" * 100, "en")      # 长度比 0.5
