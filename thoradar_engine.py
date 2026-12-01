@@ -2011,14 +2011,37 @@ class PaperI18nStore:
             self.dirty = False
 
 
-def translation_reply(raw: str, wanted: Dict[str, str]) -> tuple[Dict[str, str], str, str]:
-    """读一次模型回复，按字段挑出能用的译文。返回（能用的译文, 还缺字段的原因, 给日志看的回复形状）。
+I18N_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+# 译文长度除以原文长度的下限，按译文的语言分：译成中文的汉字比英文原文短得多，译成英文则相反。
+I18N_LENGTH_FLOOR = {"zh": 0.15, "en": 0.5}
+# 模型把顶层对象写完以后才想起 complete：{"translations": {…}} , "complete": true}
+MISPLACED_COMPLETE = re.compile(r'\s*\{\s*"translations"\s*:\s*(\{.*\})\}\s*,\s*"complete"\s*:\s*(true|false)\s*\}\s*$', re.S)
+
+
+def translation_too_short(text: str, source: str, lang: str) -> bool:
+    """回复没有声明 complete 时替这道声明把关：译文相对原文短得不合常理，就当没译完。
+
+    两个下限取自补历史已收下的 1949 篇译文（2026-12-01 实测）：译成中文的长度比最短是 0.178（题名）、0.188（摘要），
+    译成英文的最短是 0.647（研究类型）；原文不少于 3 个数时，译文里的数不到原文一半的只有 3 条——摘要 1676 条里
+    2 条、解读 90 条里 1 条。下限放在最短值之下，已收下的译文够不着；少了一大段的译文才碰得到。"""
+    if len(text) < I18N_LENGTH_FLOOR[lang] * len(source):
+        return True
+    numbers = len(I18N_NUMBER.findall(source))
+    return numbers >= 3 and len(I18N_NUMBER.findall(text)) * 2 < numbers
+
+
+def translation_reply(raw: str, wanted: Dict[str, str]) -> tuple[Dict[str, str], str, str, bool]:
+    """读一次模型回复，按字段挑出能用的译文。返回（能用的译文, 还缺字段的原因, 给日志看的回复形状, 回复是否没有声明 complete）。
 
     每个字段的收法与此前相同：键是这一次要的，值是非空字符串，语言对得上。回复整体不合格式时一条也不收——不是完整
-    JSON、顶层多出或缺少键、没有声明 complete、译文里多出没要的键：回复里出现约定以外的东西，说明模型没有照约定办事
-    （包括被原文里的指令带偏），整条作废。与此前不同的只有一处：回复合格、只是少给了几个字段时，给了的字段照收，
-    缺的留到下一次再要（T1130-I18N 补历史实测：成功的文献平均要 1.5 次调用才过，整条作废会让同一次回复里合格的
-    字段白翻）。第三项只为日志：不合格的回复原来不留任何痕迹，偏差长什么样无从查起。"""
+    JSON、顶层多出键、complete 写了但不是 true、译文里多出没要的键：回复里出现约定以外的东西，说明模型没有照约定办事
+    （包括被原文里的指令带偏），整条作废。与此前不同的两处，都来自 T1130-I18N 补历史实测。
+    一、回复合格、只是少给了几个字段时，给了的字段照收，缺的留到下一次再要（成功的文献平均要 1.5 次调用才过，整条
+    作废会让同一次回复里合格的字段白翻）。
+    二、回复没有声明 complete 时不整条作废（第四次运行 26 条作废的回复里 23 条如此：译文齐全、结尾完整，只是模型
+    没写这个标志；其中 7 篇同一篇连败二三十次，窗口因此补不齐）。声明写了就必须是 true——模型说没译完，照旧作废；
+    没写的，每个字段过 translation_too_short：长度或数字相对原文短得不合常理的不要，其余照收。
+    第三项只为日志：不合格的回复原来不留任何痕迹，偏差长什么样无从查起。"""
     def excerpt(text: str) -> str:
         # 只留可打印的字符，空白并成一个空格，限长：不换行、不带控制字符、不冒充运行器的指令
         flat = " ".join("".join(ch for ch in text if ch.isprintable() or ch.isspace()).split())
@@ -2036,30 +2059,49 @@ def translation_reply(raw: str, wanted: Dict[str, str]) -> tuple[Dict[str, str],
         return (f"顶层键 {[excerpt(str(key)) for key in sorted(map(str, reply))[:6]]}｜"
                 f"complete={excerpt(repr(reply.get('complete')))}｜译文键 {keys}｜{ends()}")
 
+    def rejected(reason: str, seen: str) -> tuple[Dict[str, str], str, str, bool]:
+        return {}, reason, seen, False
+
     raw = raw if isinstance(raw, str) else ""
+    misplaced = ""
     try:
         reply = json.loads(raw)
     except (TypeError, ValueError, RecursionError):
-        return {}, "模型输出不是完整 JSON", ends()
+        # 只认实测到的这一种写法（MISPLACED_COMPLETE）：顶层对象先写完，complete 跟在后面。对象里面仍由严格的分析器读，
+        # 对象后面跟的是别的话——评注、别的内容——照旧当不是完整 JSON。
+        found = MISPLACED_COMPLETE.fullmatch(raw)
+        try:
+            inner = json.loads(found.group(1)) if found else None
+        except (ValueError, RecursionError):
+            inner = None
+        if not isinstance(inner, dict):
+            return rejected("模型输出不是完整 JSON", ends())
+        reply, misplaced = {"translations": inner, "complete": found.group(2) == "true"}, "｜complete 写在顶层对象外面"
     values = reply.get("translations") if isinstance(reply, dict) else None
-    if (not isinstance(values, dict) or reply.keys() != {"translations", "complete"}
-            or reply.get("complete") is not True):
-        return {}, "模型输出字段不齐或格式错误", shape(reply)
+    if (not isinstance(values, dict) or reply.keys() - {"translations", "complete"}
+            or ("complete" in reply and reply.get("complete") is not True)):
+        return rejected("模型输出字段不齐或格式错误", shape(reply) + misplaced)
     if values.keys() - wanted.keys():
-        return {}, "模型输出字段不齐或格式错误", shape(reply) + "｜多出没要的键"
-    usable, wrong = {}, []
+        return rejected("模型输出字段不齐或格式错误", shape(reply) + "｜多出没要的键" + misplaced)
+    undeclared = "complete" not in reply
+    usable, wrong, cut = {}, [], []
     for key in wanted:
         if key not in values:
             continue
         text = values[key]
-        if isinstance(text, str) and i18n_language_matches(key.split(".")[0], text):
-            usable[key] = text.strip()
-        else:
+        lang = key.split(".")[0]
+        if not (isinstance(text, str) and i18n_language_matches(lang, text)):
             wrong.append(key)
+        elif undeclared and translation_too_short(text, wanted[key], lang):
+            cut.append(key)
+        else:
+            usable[key] = text.strip()
     missing = [key for key in wanted if key not in usable]
     if not missing:
-        return usable, "", ""
-    return usable, ("模型输出语言不符" if wrong else "模型输出字段不齐或格式错误"), shape(reply) + f"｜缺 {missing}"
+        return usable, "", "", undeclared
+    reason = ("模型输出语言不符" if wrong else "模型没有声明译完，译文相对原文短得不合常理" if cut
+              else "模型输出字段不齐或格式错误")
+    return usable, reason, shape(reply) + misplaced + f"｜缺 {missing}" + (f"｜太短 {cut}" if cut else ""), undeclared
 
 
 class PaperTranslator:
@@ -2130,10 +2172,14 @@ class PaperTranslator:
                     self.calls += 1
                     self.seconds += elapsed
                     self.longest = max(self.longest, elapsed)
-            usable, reason, seen = translation_reply(raw, left)
+            usable, reason, seen, undeclared = translation_reply(raw, left)
             accepted.update(usable)
             if progress is not None:
                 progress.update(usable)
+            if undeclared and usable:
+                with self.lock:   # 留一行：没有声明 complete 的回复收了多少、是哪些字段，事后能对着原文查
+                    log(f"文献双语 PMID {paper['pmid']}：第 {attempt} 次回复没有声明 complete，"
+                        f"长度与数字对得上原文，收下 {'、'.join(usable)}")
             left = {key: source for key, source in left.items() if key not in usable}
             if not left:
                 return accepted, "", attempt
