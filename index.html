@@ -620,12 +620,12 @@ body:not([data-proto-view="reading"]) .proto-density{display:none}       /* 密�
   body[data-proto-view="reading"] .deck{max-width:1840px;grid-template-columns:minmax(0,1fr) clamp(390px,22vw,460px)}
   .proto-view-btn{min-height:34px;padding-inline:12px}
 }
-/* 顶栏按内容撑高、不低于 58px；档案拉取失败的提示跟随顶栏。 */
+/* 顶栏按内容撑高、不低于 58px，下面的主区跟着顶栏的实际高度走；档案拉取失败的提示占顶栏第二行。 */
 .topbar{height:auto;min-height:58px}
 .topbar>.window-hint{grid-column:1/-1;color:var(--text-2);font-size:12px;line-height:1.4;margin:0}
 @media(min-width:901px){
   .topbar:has(> .window-hint){grid-template-rows:46px;row-gap:0;padding-bottom:6px}
-  .topbar:has(> .window-hint)+.deck{height:calc(100vh - var(--proto-header-h,58px) - 36px)}
+  .topbar+.deck{height:calc(100vh - var(--proto-header-h,58px) - 36px)}
 }
 
 /* T1128-READABILITY: formal hierarchy and user-facing terminology; presentation only. */
