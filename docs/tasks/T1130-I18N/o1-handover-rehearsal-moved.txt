@@ -1,0 +1,18 @@
+PASS the copy of the remote has the same main as the main checkout last fetched
+PASS the branch already contains remote main (nothing on main that the branch does not have)
+remote main moved on: a96b99b61 -> 048b1b60f
+PASS the copy has the same local branches as the real main checkout
+PASS git checkout main: exit 0
+PASS git pull --ff-only: exit 0
+PASS git pull --ff-only: the copy now sits on the remote main
+PASS git merge --no-edit: exit 0 and makes a merge commit (nothing to type in an editor)
+PASS the merge commit has the moved main as first parent and the branch tip as second parent
+PASS the merged tree differs from the branch tip in the translation store only (what the extra round changed)
+PASS the translation store after the merge is the moved main's (the branch had not changed it since it took main in)
+PASS the merged translation store parses and holds every paper entry both sides had
+PASS the working copy is clean after the merge
+   what the merge brings onto main: 55 files changed, 3068 insertions(+), 54 deletions(-)
+PASS git push origin main: exit 0
+PASS after the push the remote main is what the copy has
+   commits the push brings to the remote: 10
+SUMMARY handover-rehearsal (moved): 14 PASS / 0 FAIL

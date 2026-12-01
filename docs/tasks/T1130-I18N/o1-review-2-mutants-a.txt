@@ -1,0 +1,25 @@
+== m2-01-settled-always
+FAILED tests/test_paper_i18n_partial.py::test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done
+1 failed, 24 passed in 1.30s
+== m2-02-no-ws-normalise
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[raw-line-break]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[raw-line-break-only-at-the-end]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[escape-character]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[fenced-and-truncated]
+FAILED tests/test_paper_i18n_partial.py::test_the_ends_of_an_unparseable_reply_are_logged_on_one_line
+5 failed, 20 passed in 1.21s
+== m2-03-no-printable-filter
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[escape-character]
+1 failed, 24 passed in 1.57s
+== m2-04-no-progress-update
+FAILED tests/test_paper_i18n_partial.py::test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+1 failed, 24 passed in 1.36s
+== m2-05-no-deadline-store
+FAILED tests/test_paper_i18n_partial.py::test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+1 failed, 24 passed in 1.14s
+== m2-06-deadline-store-settled
+FAILED tests/test_paper_i18n_partial.py::test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+1 failed, 24 passed in 1.14s
+== m2-07-raw-top-keys
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log[colons-in-a-top-level-key-and-its-val
+1 failed, 24 passed in 1.15s

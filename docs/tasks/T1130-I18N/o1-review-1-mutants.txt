@@ -1,0 +1,33 @@
+== mut1-no-ws-normalise
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log[raw-line-break]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log[fenced-and-truncated]
+FAILED tests/test_paper_i18n_partial.py::test_the_ends_of_an_unparseable_reply_are_logged_on_one_line
+3 failed, 79 passed in 32.03s
+== mut2-no-colon-replace
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log[extra-top-level-key]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log[raw-line-break]
+FAILED tests/test_paper_i18n_partial.py::test_the_log_line_names_the_shape_of_the_reply
+FAILED tests/test_paper_i18n_partial.py::test_the_ends_of_an_unparseable_reply_are_logged_on_one_line
+4 failed, 78 passed in 30.47s
+== mut3-no-tail-excerpt
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log[extra-top-level-key]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log[raw-line-break]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log[fenced-and-truncated]
+FAILED tests/test_paper_i18n_partial.py::test_the_log_line_names_the_shape_of_the_reply
+4 failed, 78 passed in 29.63s
+== mut4-settled-always
+82 passed in 29.93s
+== mut5-reason-of-first
+FAILED tests/test_paper_i18n_partial.py::test_the_reason_is_that_of_the_last_reply[{"translations":{"zh.title":"English"},"complete":true}-\u6a21\u578b\u8f93\u51fa\u8bed\u8a00\u4e0d\u7b26]
+FAILED tests/test_paper_i18n_partial.py::test_the_reason_is_that_of_the_last_reply[not json at all-\u6a21\u578b\u8f93\u51fa\u4e0d\u662f\u5b8c\u6574 JSON]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log[raw-line-break]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log[fenced-and-truncated]
+FAILED tests/test_paper_i18n_partial.py::test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest
+FAILED tests/test_paper_i18n_partial.py::test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles
+FAILED tests/test_paper_i18n.py::test_three_failures_stay_out_of_outputs_and_both_ledgers_then_retry
+7 failed, 75 passed in 30.57s
+== mut6-accept-extra-top
+FAILED tests/test_paper_i18n_partial.py::test_a_reply_that_breaks_the_format_is_still_rejected_as_a_whole[extra-key-in-translations]
+FAILED tests/test_paper_i18n_partial.py::test_a_reply_that_breaks_the_format_is_still_rejected_as_a_whole[extra-top-level-key]
+FAILED tests/test_paper_i18n_partial.py::test_a_rejected_reply_leaves_one_line_that_cannot_break_the_log[extra-top-level-key]
+3 failed, 79 passed in 31.15s

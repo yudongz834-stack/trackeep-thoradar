@@ -1,0 +1,5 @@
+commit b2ee070 | window papers 1956 | home papers (latest daily file) 12 | auto backfill limit 50 papers
+gate 1: old papers still needing the model = 1349 -> stops before publishing (more than the limit)
+papers that failed in all 3 rounds so far: 11 (each after [9] model calls)
+if everything else were translated: gate 1 would count 11 papers -> within the limit, the night would retry them
+gate 2 on that make-believe store: fails -> 发布前双语检查未通过：11 篇未齐，PMID 43071915 (zh.title,zh.abstract)、43075135 (zh.title,zh.abstract)、43073911 (zh.abstract,en.study_ty

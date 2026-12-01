@@ -1,0 +1,8 @@
+[sim] rv-old: engine from D:\claude-tmp\T1130-I18N-BUILD\review-followup\old (git archive export) | start store papers 0 | shares {'drop a key': 0.2, 'wrong language in one key': 0.05, 'extra key': 0.04, 'not JSON': 0.04, 'complete false': 0.02} | 3 rounds of 25.0 s
+[sim] round 1: exit 3 | 补历史：本轮补齐 462 篇，剩余 1494 篇，失败 32 篇 | calls this round 734 | store papers 462 | fields 1163 | failure records 32 | failure records whose paper already carries some fields 0 | diagnostic lines 0 | 25 s
+[sim] round 2: exit 3 | 补历史：本轮补齐 421 篇，剩余 1073 篇，失败 45 篇 | calls this round 721 | store papers 883 | fields 2237 | failure records 45 | failure records whose paper already carries some fields 0 | diagnostic lines 0 | 25 s
+[sim] round 3: exit 3 | 补历史：本轮补齐 374 篇，剩余 699 篇，失败 52 篇 | calls this round 685 | store papers 1257 | fields 3232 | failure records 52 | failure records whose paper already carries some fields 0 | diagnostic lines 0 | 25 s
+[sim] calls in total 2140 | replies by kind {'drop a key': 623, 'clean': 1213, 'not JSON': 77, 'extra key': 74, 'wrong language in one key': 103, 'complete false': 50}
+[sim] average keys per call 2.55
+SIM_DONE rv-old
+old exit=0

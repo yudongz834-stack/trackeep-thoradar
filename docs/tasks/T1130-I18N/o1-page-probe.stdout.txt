@@ -1,0 +1,56 @@
+NOTE inputs: home papers 12 | window papers 1956 | with i18n in window 1956 | mode new
+PASS 1 new zh desktop: home renders every embedded paper
+PASS 1 new zh desktop: first card title is in the interface language
+PASS 1 new zh desktop: home has no horizontal overflow
+PASS 1 new zh desktop: detail of a normal paper shows the expected abstract or interpretation
+NOTE reading cards (desktop): cards 12 | chip text max 9 chars (median 7), chip width max 104px of card 474px | top-row heights 52px | cards whose top row is taller than one line: 0
+PASS 1 new zh desktop: reading view has no horizontal overflow
+PASS 1 new zh desktop: every reading-card title is non-empty and in the interface language
+PASS 1 new zh desktop: no page exception on the way
+PASS 1 new zh mobile: home renders every embedded paper
+PASS 1 new zh mobile: first card title is in the interface language
+PASS 1 new zh mobile: home has no horizontal overflow
+PASS 1 new zh mobile: detail of a normal paper shows the expected abstract or interpretation
+NOTE reading cards (mobile): cards 12 | chip text max 9 chars (median 7), chip width max 104px of card 346px | top-row heights 52/83px | cards whose top row is taller than one line: 1
+PASS 1 new zh mobile: reading view has no horizontal overflow
+PASS 1 new zh mobile: every reading-card title is non-empty and in the interface language
+PASS 1 new zh mobile: no page exception on the way
+PASS 1 new en desktop: home renders every embedded paper
+PASS 1 new en desktop: first card title is in the interface language
+PASS 1 new en desktop: home has no horizontal overflow
+PASS 1 new en desktop: detail of a normal paper shows the expected abstract or interpretation
+PASS 1 new en desktop: reading view has no horizontal overflow
+PASS 1 new en desktop: every reading-card title is non-empty and in the interface language
+PASS 1 new en desktop: no page exception on the way
+PASS 1 new en mobile: home renders every embedded paper
+PASS 1 new en mobile: first card title is in the interface language
+PASS 1 new en mobile: home has no horizontal overflow
+PASS 1 new en mobile: detail of a normal paper shows the expected abstract or interpretation
+PASS 1 new en mobile: reading view has no horizontal overflow
+PASS 1 new en mobile: every reading-card title is non-empty and in the interface language
+PASS 1 new en mobile: no page exception on the way
+NOTE window load: 255 ms until rendered | queue cards 1956 | radar blips 1310
+PASS 2 new zh window: window loaded and rendered
+PASS 2 new zh window: 40 papers of the window open with every field in the interface language
+NOTE with the whole window loaded: language switch 239 ms | one keystroke in search 194 ms
+PASS 2 new zh window: no page exception on the way
+NOTE window load: 861 ms until rendered | queue cards 1956 | radar blips 1310
+PASS 2 new en window: window loaded and rendered
+PASS 2 new en window: 40 papers of the window open with every field in the interface language
+NOTE with the whole window loaded: language switch 359 ms | one keystroke in search 291 ms
+PASS 2 new en window: no page exception on the way
+PASS 3 new zh provider error: connection test shows the service's own words
+PASS 3 new zh provider error: connection test keeps the page's own wording
+PASS 3 new zh provider error: after a language switch the status is re-worded and the service's words stay
+PASS 3 new zh provider error: a failed personal review shows the service's own words
+PASS 3 new zh provider error: the fake key never reaches console text or the page errors
+PASS 3 new zh provider error: the fake key is never written on the page
+PASS 3 new en provider error: connection test shows the service's own words
+PASS 3 new en provider error: connection test keeps the page's own wording
+PASS 3 new en provider error: after a language switch the status is re-worded and the service's words stay
+PASS 3 new en provider error: a failed personal review shows the service's own words
+PASS 3 new en provider error: the fake key never reaches console text or the page errors
+PASS 3 new en provider error: the fake key is never written on the page
+     cleanup | browser pid=53644 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=53644,70284,56584,45560,69448,56892,54360,62132 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+SUMMARY new: 46 PASS / 0 FAIL | residual 0
+INTPAGE_NEW_WRAPPER_DONE exit=0

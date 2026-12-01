@@ -1,0 +1,15 @@
+PASS the copy of the remote has the same main as the main checkout last fetched
+PASS the branch already contains remote main (nothing on main that the branch does not have)
+PASS the copy has the same local branches as the real main checkout
+PASS git checkout main: exit 0
+PASS git pull --ff-only: exit 0
+PASS git pull --ff-only: the copy now sits on the remote main
+PASS git merge --no-edit: exit 0 and says Fast-forward
+PASS main is now exactly the branch tip
+PASS the merged tree is byte for byte the tree of the branch tip
+PASS the working copy is clean after the merge
+   what the merge brings onto main: 55 files changed, 3068 insertions(+), 54 deletions(-)
+PASS git push origin main: exit 0
+PASS after the push the remote main is what the copy has
+   commits the push brings to the remote: 9
+SUMMARY handover-rehearsal (ff): 12 PASS / 0 FAIL

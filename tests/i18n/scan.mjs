@@ -160,7 +160,8 @@ const idsAndTerms = /https?:\/\/[^\s，。；）／]+|\b10\.\d{4,9}\/[-._;()/:\w
 export function wrongLanguage(lang, row) {
   let text = row.remaining.replace(idsAndTerms, '');
   if (row.where === '#lang-btn' && /^(EN|ZH)$/.test(row.value)) return false;
-  if (row.where.includes('.beian') && /^粤ICP备\d+号-\d+$/.test(row.value)) return false;
+  // Filing numbers are shown as issued in both interfaces (the second is the public-security filing).
+  if (row.where.includes('.beian') && /^(?:粤ICP备\d+号-\d+|粤公网安备\d+号)$/.test(row.value)) return false;
   if (row.prose) return paperFieldWrongLanguage(lang, text);
   if (lang === 'en') return han.test(text) || wide.test(text);
   if (/tier-chip|shelf-tier|shelf-segment|\.journal-meta|\.proto-card-meta/.test(row.where)) text = text.replace(/\b[SABCD]\b/g, '');

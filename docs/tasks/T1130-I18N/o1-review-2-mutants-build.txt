@@ -1,0 +1,20 @@
+m2-01-settled-always written
+m2-02-no-ws-normalise written
+m2-03-no-printable-filter written
+m2-04-no-progress-update written
+m2-05-no-deadline-store written
+m2-06-deadline-store-settled written
+m2-07-raw-top-keys written
+Traceback (most recent call last):
+  File "D:\claude-tmp\T1130-I18N-BUILD\review-followup\probes\make_mutants2.py", line 32, in <module>
+    if d.exists(): shutil.rmtree(d)
+                   ~~~~~~~~~~~~~^^^
+  File "E:\Python\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "E:\Python\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.rmdir, path, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Python\Lib\shutil.py", line 631, in _rmtree_unsafe
+    os.rmdir(path)
+    ~~~~~~~~^^^^^^
+OSError: [WinError 145] 目录不是空的。: 'D:\\claude-tmp\\T1130-I18N-BUILD\\review-followup\\new2\\m2-08-raw-complete'
