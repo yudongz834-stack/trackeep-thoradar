@@ -40,9 +40,12 @@ result.sha256 = {
 };
 // PI 2026-12-01: the page no longer carries the local-copy status sentence (「数据 … · 本地副本 · 已核对，与服务器一致」).
 // The worker still checks for updates; the page only registers it. The state is read from the worker below.
+// Only the page around the embedded data is looked at: the papers themselves may contain any of these words.
+const dataBlock = /\/\*__THORADAR_DATA_START__\*\/[\s\S]*?\/\*__THORADAR_DATA_END__\*\//;
+const shellOnly = sourceHtml.replace(dataBlock, '');
 check('page-carries-no-local-copy-status-sentence',
-  !/本地副本|已核对|与服务器一致|Local copy|Matches the server|shell-status|'shell\./.test(sourceHtml),
-  { indexBytes: Buffer.byteLength(sourceHtml) });
+  shellOnly.length < sourceHtml.length && !/本地副本|已核对|与服务器一致|有新版|联网打开|Local copy|Matches the server|Checking for updates|next visit|Opened over the network|shell-status|'shell\./.test(shellOnly),
+  { indexBytes: Buffer.byteLength(sourceHtml), shellBytes: Buffer.byteLength(shellOnly) });
 const firstDate = /const SITE_DATA = \{"generated_at":"(\d{4}-\d\d-\d\d)([^\"]*)","briefing_date":"(\d{4}-\d\d-\d\d)"/.exec(sourceHtml);
 if (!firstDate) throw new Error('Official date fixture anchor missing');
 const dateV1 = firstDate[3];
@@ -159,7 +162,9 @@ const snapshot = () => evaluate(() => {
     date: SITE_DATA.briefing_date,
     points: document.querySelectorAll('#blips .blip').length,
     banner: document.getElementById('shell-status')?.textContent ?? null,   // must stay null: the page shows no status
-    shown: [document.body.innerText, document.documentElement.lang].join('\n').match(/本地副本|已核对|与服务器一致|Local copy|Matches the server/g) ?? [],
+    // The top bar's own text only (not the papers): it must carry none of the words of the removed sentence.
+    shown: [document.querySelector('.topbar')?.innerText, document.documentElement.lang].join('\n')
+      .match(/本地副本|已核对|与服务器一致|有新版|联网打开|Local copy|Matches the server|Checking for updates|next visit|Opened over the network/g) ?? [],
     documentId: window.__solS1Document,
     view: document.body.dataset.protoView,
     viewport: [innerWidth, innerHeight],
@@ -203,8 +208,9 @@ const shellState = () => evaluate(() => new Promise(resolve => {
   try { controller.postMessage({ type: 'thoradar-shell-status' }); }
   catch (_) { clearTimeout(timer); hub.removeEventListener('message', on); resolve('uncontrolled'); }
 }));
+// 14 seconds: the worker itself gives up on a check after 8, and the answer has to be read after that
 const waitForState = (...names) => until('shell state ' + names.join(' or '), async () =>
-  names.includes(await shellState()));
+  names.includes(await shellState()), 14000);
 
 async function navigate(origin, path) {
   const url = origin + path;
@@ -300,7 +306,7 @@ async function verify(origin, crossOrigin) {
   const truncatedState = await until('validation result for the truncated page', async () => {
     const state = await shellState();
     return state === 'unavailable' || state === 'updated' ? state : false;
-  });
+  }, 14000);
   const protectedPage = await snapshot();
   const protection = await storage();
   const badRequest = result.requests.find(row => row.variant === 'truncated' && row.url === '/index.html');
@@ -323,7 +329,9 @@ async function verify(origin, crossOrigin) {
   const finalStorage = await storage();
   check('query-opt-out-clears-only-shell-caches-and-returns-to-network', !exit.response.fromServiceWorker &&
     cleared.registrations === 0 && cleared.names.join(',') === 'sol-s1-unrelated' && !afterExit.response.fromServiceWorker &&
-    !finalStorage.controller && finalStorage.registrations === 0 && finalStorage.names.join(',') === 'sol-s1-unrelated',
+    !finalStorage.controller && finalStorage.registrations === 0 && finalStorage.names.join(',') === 'sol-s1-unrelated' &&
+    exit.page.banner === null && exit.page.shown.length === 0 && afterExit.page.banner === null && afterExit.page.shown.length === 0 &&
+    afterExit.page.points > 0,
   { exit, cleared, afterExit, finalStorage });
 }
 

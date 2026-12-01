@@ -185,7 +185,8 @@ async function withPage(label, run, { mobile = false, beforeDocument } = {}) {
       return {
         date: SITE_DATA.briefing_date, points: document.querySelectorAll('#blips .blip').length,
         banner: document.getElementById('shell-status')?.textContent ?? null,   // must stay null: the page shows no status
-        shown: [document.body.innerText, document.documentElement.lang].join('\n')
+        // The top bar's own text only (not the papers): it must carry none of the words of the removed sentence.
+        shown: [document.querySelector('.topbar')?.innerText, document.documentElement.lang].join('\n')
           .match(/本地副本|已核对|与服务器一致|有新版|联网打开|Local copy|Matches the server|Checking for updates|next visit|Opened over the network/g) ?? [],
         warning: describe('window-hint'),
         view: document.body.dataset.protoView, timeOrigin: performance.timeOrigin, viewport: [innerWidth, innerHeight],
@@ -502,7 +503,8 @@ async function verifyRetirement() {
     await page.evaluate(() => document.querySelector('#proto-tab-reading').click());
     const before = await page.snapshot();
     const initial = await page.storage();
-    await check('retirement-cleans-prefix-unregisters-and-notifies-open-reader', async () => {
+    // The page itself no longer listens (the status sentence is gone); the listener added above must receive the notice.
+    await check('retirement-cleans-prefix-unregisters-and-posts-the-notice', async () => {
       script = 'retire';
       await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
       const after = await until('the retiring worker notifies the open page', async () => {
