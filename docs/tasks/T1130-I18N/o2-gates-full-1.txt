@@ -1,0 +1,41 @@
+clone of ab193e8f50dc56edd856f3fda91e59f05da14515 | dirty paths: 0
+worktree D:/claude-tmp/T1130-I18N-BUILD/gateclone-p at ab193e8
+verify-source exit=0
+verify-deploy exit=0
+verify-s1 exit=0
+verify-s2 exit=0
+verify-s3 exit=0
+pytest exit=1
+FAILED tests/test_gate_files.py::ExportReconcileTests::test_reconcile_current_zero_drift
+FAILED tests/test_pin_guard.py::PinGuardTests::test_judgment_pins_42_in_classify_py
+2 failed, 247 passed, 3 subtests passed in 33.40s
+CHAIN_DONE
+ok   verify-source exit code
+ok   verify-deploy exit code
+ok   verify-s1 exit code
+ok   verify-s2 exit code
+ok   verify-s3 exit code
+grep: D:/claude-tmp/T1130-I18N-BUILD/accept/int/p4-a/pytest.stdout.txt: No such file or directory
+FAIL pytest: exactly the two old failures (the chain writes its own output folder) (got , want 2)
+--- broken workers: each must be red
+ok   s1 no-local-return comes out red | second-open-uses-cache-storage-before-slow-origin 
+ok   s1 allow-truncated comes out red | truncated-html-cannot-overwrite-healthy-shell 
+ok   s2 no-retire-cleanup comes out red | retirement-cleans-prefix-unregisters-and-posts-the-notice 
+--- red sample: the new verify-s1.mjs on the page that still carries the sentence (ff492d5a141c6aaa63a7d516ed5351cba10f2256)
+page in the clone now carries the sentence element: 1
+ok   the red sample really is the page with the sentence
+ok   s1 on the page with the sentence comes out red | page-carries-no-local-copy-status-sentence second-open-uses-cache-storage-before-slow-origin background-update-keeps-document-and-reading-state third-open-root-uses-v2-and-shows-no-status-on-mobile truncated-html-cannot-overwrite-healthy-shell query-opt-out-clears-only-shell-caches-and-returns-to-network  | SUMMARY {"passed":4,"failed":6,"endedAt":"2026-12-01T02:46:10.317Z"}
+--- green sample: the words of the sentence inside a paper's text (in the embedded data) must not turn s1 or s2 red
+injected: abstract_en (value was 2065 chars) +117 chars; ai_note (value was 192 chars) +13 chars | block 74699 -> 74712 chars
+words now inside the data block: {"englishInBlock": true, "chineseInBlock": true}
+injected: abstract_en (value was 2065 chars) +117 chars; ai_note (value was 192 chars) +13 chars | block 74697 -> 74710 chars
+--- control: the earlier check (76e203f), which looked at the whole page, must come out red on this same page
+ok   the earlier s1 on a page whose papers carry the words comes out red | page-carries-no-local-copy-status-sentence 
+--- the check as it is now, on the same page whose papers carry the words
+injected: abstract_en (value was 2065 chars) +117 chars; ai_note (value was 192 chars) +13 chars | block 74699 -> 74712 chars
+ok   s1 on a page whose papers carry the words | SUMMARY {"passed":10,"failed":0,"endedAt":"2026-12-01T02:46:30.186Z"}
+ok   s2 on a page whose papers carry the words | SUMMARY {"passed":24,"failed":0}
+page restored: 0 dirty paths
+expectations not met: 1
+CLONE_GATES_P_DONE
+exit=1
