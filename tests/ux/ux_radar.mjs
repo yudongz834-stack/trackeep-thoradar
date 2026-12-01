@@ -7,6 +7,8 @@
 //      为什么留 2.8 像素：浏览器对这种热区的实际命中范围比样式写的圆略大——2026-12-01 实测（三种窗口、五种宽度、四个亚像素位置、
 //      72 个方向）：圆点最大超出 1.4 像素，旋转 45° 的方点最大超出 2.35 像素，带边框的队列点反而小 0.6–2.1 像素。
 //      两个名义圆相切时，最外这 2 像素多的透明部分会重叠，谁在上面谁得到点击；可见的点本身离名义圆边至少 3.1 像素，不受影响。
+//      另一条（2026-12-01 复核查出、已修）：队列点带 2px 边框，伪元素热区从内框起算，名义圆内曾有一圈 2px 空洞——点到空洞会穿透到扇区、
+//      把筛选打开并跳到别的文章。页面已把热区补回（.blip.proto-blip.cohort::after{inset:-7px}）；这里在名义圆内再取两圈（R−1.2、R−0.4）守着。
 //   I2 可见点不出自己的扇形，也不出盘；可点圆外缘不超过盘宽的 44%（扇区标题在 45.5%）。
 //   I3 先算后摆：上图的是本扇区按分数从高到低排在前面的那些；没上图的在左边列表里有一行、是一枚按钮（键盘到得了）。
 //      开着筛选时列表里的文献优先（列表里的多过位置数时取分数高的），余下的位置给其余文献里分数高的（淡显）；放上去的仍只按分数定半径。
@@ -25,7 +27,7 @@ const CAPACITY_FLOOR=18;  // 官方 8 个扇区时每个扇区至少放得下的
 const SMALL_FLOOR=14;     // 矮屏（1440×660，盘 331.5px）与小手机（320×740，盘 300px）上每扇区的下限：盘小、最大的点又宽时放不下 18 个，其余进列表
 const HINT='#scope-overflow';   // 「放不下」提示的元素：没有放不下的文献时不显示
 const SIZES=[[1440,900,false,'桌面'],[1024,768,false,'窄桌面'],[390,844,true,'手机'],[1440,714,false,'验收档'],[1440,660,false,'矮屏'],[320,740,true,'小手机']];
-const BAD=['centreNotOwn','overlapPairs','ringOther','ringNotOwn','haloBigger','outside','beyondEdge','outsideDisc','monoBad','topkBad','listMissing','overflowNoButton','listedMissed'];
+const BAD=['centreNotOwn','overlapPairs','ringOther','ringNotOwn','haloBigger','outside','beyondEdge','outsideDisc','monoBad','topkBad','listMissing','overflowNoButton','listedMissed','hintCount'];
 
 // ---------- 页面侧：量一遍（一段在页面里跑的函数；参数随调用传入） ----------
 function measurePage(opt){
@@ -40,7 +42,7 @@ function measurePage(opt){
   const onDisc=new Set(els.map(e=>String(e.dataset.select)));
   const out={scopePx:+S.toFixed(1),sectors:sectors.length,marks:els.length,members:members.length,window:win.length,ex:{},perSector:[],
     centreNotOwn:0,overlapPairs:0,minSlack:null,ringOther:0,ringNotOwn:0,haloBigger:0,outside:0,beyondEdge:0,outsideDisc:0,monoBad:0,topkBad:0,
-    listMissing:0,overflow:0,overflowNoButton:0,listed:0,listedOnDisc:0,dim:0,listedMissed:0};
+    listMissing:0,overflow:0,overflowNoButton:0,listed:0,listedOnDisc:0,dim:0,listedMissed:0,queueRows:0,hintCount:0};
   const note=(k,v)=>{if(!out.ex[k])out.ex[k]=[];if(out.ex[k].length<3)out.ex[k].push(v)};
   const marks=[];
   for(const e of els){
@@ -53,13 +55,15 @@ function measurePage(opt){
     const m={e,id,sec,mx,my,w,R,rPct:d/S*100};
     marks.push(m);if(g)g.marks.push(m);
     if(d+rho>S/2+0.5){out.outsideDisc++;note('outsideDisc',id)}
-    if(m.rPct+R/S*100>EDGE_MAX+0.3){out.beyondEdge++;note('beyondEdge',id+'@'+m.rPct.toFixed(1)+'%')}
+    if(m.rPct+R/S*100>EDGE_MAX+0.05){out.beyondEdge++;note('beyondEdge',id+'@'+m.rPct.toFixed(1)+'%')}   // 容差 0.05 个百分点（盘宽 300 像素时 0.15 像素）——比要抓的回归还大的容差会放过回归（2026-12-01 复核查出：0.3 的容差放过 .44→.443 的改动）
     if(sectors.length>1&&Math.abs(off)+Math.asin(Math.min(1,rho/d))*180/Math.PI>width/2+TOL_DEG){out.outside++;note('outside',id+' off='+off.toFixed(1)+'°')}
     // 落点检查只对能点的点做：被筛掉的文献是淡显点，样式本来就是点不到的（.blip.dim{pointer-events:none}），它们只参加距离、扇形、盘这几项
     if(e.classList.contains('dim'))continue;
     if(document.elementFromPoint(mx,my)!==e){out.centreNotOwn++;note('centreNotOwn',id)}
     const inner=w/2+0.4;                 // 紧贴可见图形内侧的一圈（圆点与旋转方点都盖得住）
-    const rings=[...new Set([inner,...(R-FUZZ>inner+0.3?[R-FUZZ]:[])])];
+    // 名义圆内再取一圈（R−1.5）：2026-12-01 复核查出，队列点的热区被 2px 边框吃掉一圈，空洞正落在「近边界」这一段——固定方向若跳过这段就漏。
+    // 不取 R−0.4 以内的圈：实测命中边界在像素格上摇摆约 1 像素（旋转方点更明显），太贴边的圈会红在噪声带上；队列点那个 2px 深的洞由 R−1.5 抓。
+    const rings=[...new Set([inner,R-1.5,R-FUZZ].filter(q=>q>inner+0.2))];
     for(let a=0;a<angles;a++){const t=a/angles*2*Math.PI,ct=Math.cos(t),st=Math.sin(t);
       for(const q of rings){const hit=document.elementFromPoint(mx+q*ct,my+q*st);if(hit!==e){out.ringNotOwn++;if(hit&&hit.classList&&hit.classList.contains('blip')){out.ringOther++;note('ringOther',id)}else note('ringNotOwn',id+'@'+q.toFixed(1))}}
       if(document.elementFromPoint(mx+(R+OUTER)*ct,my+(R+OUTER)*st)===e){out.haloBigger++;note('haloBigger',id)}}
@@ -69,6 +73,7 @@ function measurePage(opt){
     if(s<-TOL_PX){out.overlapPairs++;note('overlapPairs',a.id+'×'+b.id+' '+s.toFixed(2)+'px')}}
   const score=x=>Number(x.s)||0;
   const inListPapers=filtered(),listed=new Set(inListPapers.filter(p=>tierOk(p)&&groups.has(assign(p))).map(p=>String(p.id)));   // 当前列表里、在上盘扇区里的文献（与页面传给雷达的 list 同一个算式）
+  out.queueRows=inListPapers.length;
   out.listed=listed.size;out.dim=els.filter(e=>e.classList.contains('dim')).length;
   for(const g of groups.values()){
     const ms=members.filter(p=>assign(p)===g.cat).map(p=>({id:String(p.id),s:p.score_total}))
@@ -96,6 +101,9 @@ function measurePage(opt){
   const hint=opt.hint?document.querySelector(opt.hint):null,hr=hint?hint.getBoundingClientRect():null;
   out.hint={present:!!hint,visible:Boolean(hint&&hr.width>0&&hr.height>0&&!hint.hidden&&getComputedStyle(hint).visibility!=='hidden'&&getComputedStyle(hint).display!=='none'),
     text:hint?(hint.textContent||'').replace(/\s+/g,' ').trim().slice(0,140):null};
+  // 提示里的两个数必须与列表对账：「盘上」＝列表里已上图的篇数，「列表另有」＝列表总行数减它（2026-12-01 复核查出：只数可上盘的会比列表行数少）
+  if(out.hint.visible){const nums=(out.hint.text.match(/\d+/g)||[]).map(Number),want=[out.listedOnDisc,Math.max(0,out.queueRows-out.listedOnDisc)];
+    if(nums.length<2||nums[0]!==want[0]||nums[1]!==want[1]){out.hintCount++;note('hintCount','提示「'+out.hint.text+'」应写 '+want[0]+' 与 '+want[1]+'（列表 '+out.queueRows+' 行）')}}
   out.lang=String(document.documentElement.lang||'');
   return out;
 }
@@ -229,6 +237,9 @@ export async function radarChecks({h,path,fresh,size,sleep,P,JUDGE,sec,check,not
       e.style.left=(50+Math.cos(a)*r).toFixed(2)+'%';e.style.top=(50+Math.sin(a)*r).toFixed(2)+'%';return e.dataset.select})()`,(m,before)=>m.outside>before.outside,(m,before)=>'出扇形 '+m.outside+'（改坏前 '+before.outside+'）',()=>t.eval('render();1')],
     ['热区从 5 像素放大到 9 像素',`(()=>{const s=document.createElement('style');s.id='probe-halo';s.textContent='.blip.proto-blip::after{inset:-9px!important}';document.head.appendChild(s);return 1})()`,(m,before)=>m.haloBigger>before.haloBigger,(m,before)=>'圆外 '+OUTER+'px 仍是自己 '+m.haloBigger+'（改坏前 '+before.haloBigger+'）',()=>t.eval(`(()=>{const s=document.querySelector('#probe-halo');if(s)s.remove();return 1})()`)],
     ['列表里删掉一行',`(()=>{const b=document.querySelector('#queue-list [data-select]');const id=b.dataset.select;b.remove();return id})()`,(m,before)=>m.listMissing>before.listMissing,(m,before)=>'列表缺行 '+m.listMissing+'（改坏前 '+before.listMissing+'）',()=>t.eval('render();1')],
+    ['一个点挪过 44% 线',`(()=>{const e=document.querySelector('#blips .blip');const box=document.querySelector('#scope').getBoundingClientRect().width,R=(parseFloat(getComputedStyle(e).width)+10)/2;
+      const l=parseFloat(e.style.left)-50,tp=parseFloat(e.style.top)-50,ang=Math.atan2(tp,l),rPct=44.2-R/box*100;
+      e.style.left=(50+Math.cos(ang)*rPct).toFixed(2)+'%';e.style.top=(50+Math.sin(ang)*rPct).toFixed(2)+'%';return e.dataset.select})()`,(m,before)=>m.beyondEdge>before.beyondEdge,(m,before)=>'过 44% 线 '+m.beyondEdge+'（改坏前 '+before.beyondEdge+'）',()=>t.eval('render();1')],
   ];
   for(const [what,doIt,detected,describe,undo] of breakIt){
     const before=await measure(t);const did=await t.eval(doIt);const m=await measure(t);await undo();await sleep(250);const again=await measure(t);
@@ -275,8 +286,8 @@ export async function radarChecks({h,path,fresh,size,sleep,P,JUDGE,sec,check,not
     check(second.length===SIZES.length&&failing(second).length===0&&second.every((r,i)=>r.marks===first[i].marks),`第二遍出问题的窗口：${second.filter((r,i)=>badOf(r).length||r.marks!==first[i].marks).map(r=>`${r.name}（${badOf(r).join('、')||'点数 '+r.marks+'≠第一遍'}）`).join('；')||'无'}`);
     check(trips.length===2&&trips.every(tr=>!tripBad(tr)),`切视图出问题的：${trips.filter(tr=>tripBad(tr)).map(tr=>`${tr.name}（切走前点 ${tr.before.marks}，切回后点 ${tr.after.marks}${badOf(tr.after).length?'，'+badOf(tr.after).join('、'):''}；${tr.views.map(v=>`${v.view}：盘${v.shown?'显示':'不显示'}、点 ${v.marks}`).join('、')}）`).join('；')||'无'}`);
     note(`切视图：${trips.map(tr=>`${tr.name} 切走前点 ${tr.before.marks}→${tr.views.map(v=>`${v.view} 盘${v.shown?'显示':'不显示'}`).join('、')}→切回后点 ${tr.after.marks}、最小余量 ${tr.after.minSlack}px`).join('｜')}`);L.end();
-    sec('F12f','F12f 检测器自检：六处改坏各被检出，恢复后各项计数与改坏前相同');
-    check(self.length===6&&self.every(s=>s.detected&&s.restored),`没检出或没恢复的：${self.filter(s=>!s.detected||!s.restored).map(s=>s.what).join('、')||'无'}（实际做了 ${self.length} 处）`);
+    sec('F12f','F12f 检测器自检：七处改坏各被检出，恢复后各项计数与改坏前相同');
+    check(self.length===7&&self.every(s=>s.detected&&s.restored),`没检出或没恢复的：${self.filter(s=>!s.detected||!s.restored).map(s=>s.what).join('、')||'无'}（实际做了 ${self.length} 处）`);
     note(self.map(s=>`${s.what}→${s.detected?'检出':'没检出'}（${s.detail||'换成 '+s.swapped+' 后「不是分数靠前」'+s.topkBad}），${s.restored?'恢复后各项计数与改坏前相同':'恢复后与改坏前不同'}`).join('｜'));L.end();
     sec('F12g','F12g 摆点检查流页面零运行期异常');check(errors===0,`页面运行期异常 ${errors} 条：${t.errors.slice(0,2).join(' | ').slice(0,300)}`);L.end();
   }

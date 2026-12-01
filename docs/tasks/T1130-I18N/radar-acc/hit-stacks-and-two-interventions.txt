@@ -1,0 +1,23 @@
+disc 370px | stolen samples: 5
+  pmid_43111829 ring 7.22px 15° -> stack: path.journal-sector  > svg#journal-sectors.journal-sectors > svg.scope-grid > div#scope.scope > div.scope-stage > section.scope-panel > main#deck.deck > body. > html.
+  pmid_43111829 ring 7.22px 30° -> stack: path.journal-sector  > svg#journal-sectors.journal-sectors > svg.scope-grid > div#scope.scope > div.scope-stage > section.scope-panel > main#deck.deck > body. > html.
+  pmid_43111829 ring 7.22px 45° -> stack: path.journal-sector  > svg#journal-sectors.journal-sectors > svg.scope-grid > div#scope.scope > div.scope-stage > section.scope-panel > main#deck.deck > body. > html.
+  pmid_43111829 ring 7.22px 60° -> stack: path.journal-sector  > svg#journal-sectors.journal-sectors > svg.scope-grid > div#scope.scope > div.scope-stage > section.scope-panel > main#deck.deck > body. > html.
+  pmid_43111829 ring 7.22px 75° -> stack: path.journal-sector  > svg#journal-sectors.journal-sectors > svg.scope-grid > div#scope.scope > div.scope-stage > section.scope-panel > main#deck.deck > body. > html.
+after (a) sector layer pointer-events:none:
+  pmid_43111829 -> topmost svg#journal-sectors.journal-sectors
+  pmid_43111829 -> topmost svg#journal-sectors.journal-sectors
+  pmid_43111829 -> topmost svg#journal-sectors.journal-sectors
+  pmid_43111829 -> topmost svg#journal-sectors.journal-sectors
+  pmid_43111829 -> topmost svg#journal-sectors.journal-sectors
+after (b) marks z-index 9999:
+  pmid_43111829 -> topmost path.journal-sector 
+  pmid_43111829 -> topmost path.journal-sector 
+  pmid_43111829 -> topmost path.journal-sector 
+  pmid_43111829 -> topmost path.journal-sector 
+  pmid_43111829 -> topmost path.journal-sector 
+layers: #blips: position static, z-index auto, isolation auto, opacity 1, transform none, filter none, contain none | #journal-sectors: position absolute, z-index 1, isolation auto, opacity 1, transform none, filter none, contain none | #scope: position relative, z-index auto, isolation isolate, opacity 1, transform none, filter none, contain none | .scope-stage: position relative, z-index auto, isolation auto, opacity 1, transform none, filter none, contain none
+diag2 exit=0
+     cleanup | browser pid=41680 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=41680,39260,35712,43300,15452,36228,46380,48596,40096,3520,41192 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+cleanup | temporary folder removed
+cleanup | browser processes left: none

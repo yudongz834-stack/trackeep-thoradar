@@ -477,6 +477,7 @@ body[data-proto-view="reading"][data-proto-density="immersive"] .proto-card-extr
 .legend-shape.ai{border-radius:2px;transform:rotate(45deg);background:var(--card);border:1.5px solid var(--accent-dark)}
 .blip.proto-blip{width:calc(var(--proto-size,12px)*var(--proto-mark-scale,1));height:calc(var(--proto-size,12px)*var(--proto-mark-scale,1));background:var(--proto-domain,var(--muted));box-shadow:0 0 var(--proto-glow,0) color-mix(in srgb,var(--proto-domain,var(--accent)) 60%,transparent)}
 .blip.proto-blip::after{content:"";position:absolute;inset:-5px;border-radius:50%}   /* 视觉点缩小，点击热区适度外扩；密集处不再抢邻点 */
+.blip.proto-blip.cohort::after{inset:-7px}   /* 队列点带 2px 边框（box-sizing:border-box，伪元素从内框起算）：热区补回这 2px，仍是从可见边缘外扩 5px——2026-12-01 复核查出：不补的话名义圆内有一圈 2px 空洞，点到空洞会穿透到扇区、把筛选打开并跳到别的文章 */
 .blip.proto-blip.rct{background:var(--proto-domain,var(--accent))}
 .blip.proto-blip.cohort{background:var(--card);border-color:var(--proto-domain,var(--accent-dark))}
 .blip.proto-blip.proto-kind-review{clip-path:none;background:transparent;box-shadow:none}
@@ -1804,8 +1805,8 @@ function positions(items,list,groups,assignOf,width,scale){
     for(const p of members){
       const cohort=designOf(p)==='cohort',visibleWidth=Math.max(radarBlipSize(p.score_total)*scale,cohort?4:0);
       markWidth=Math.max(markWidth,visibleWidth);
-      // 留 2px 给圆缘命中取整；队列点的 2px 边框让其伪元素热区本身内收。
-      spacingWidth=Math.max(spacingWidth,visibleWidth+(cohort?.125:2));
+      // 留 2px 给圆缘命中取整。队列点的边框已把热区补回（见样式表里的 .cohort::after），间距与其他点一视同仁。
+      spacingWidth=Math.max(spacingWidth,visibleWidth+2);
     }
     const slots=radarSlots(width,groups.length,markWidth,spacingWidth);
     // 位置先分给列表里的文献（列表里的放不下时取分数高的），余下的位置再给其余上盘文献里分数高的；放上去的仍只按分数定半径。
@@ -1918,8 +1919,9 @@ function renderScopeBlips(list,base,groups,assignOf){
     const cls=[designOf(p),state.selected===p.id&&visible.has(p.id)?'selected':'',state.read.has(p.id)?'read':'',visible.has(p.id)?'':'dim'].join(' ');
     return `<button class="blip ${cls}" style="left:${pos.left.toFixed(6)}%;top:${pos.top.toFixed(6)}%" data-select="${esc(p.id)}" title="${tf('blip.title',{j:esc(journalName(p)),s:esc(show(p.score_total)),t:esc(show(paperText(p,'title')))})}" aria-label="${esc(show(paperText(p,'title')))}"></button>`;
   }).join('');
-  const shown=list.filter(p=>placed.has(p.id)).length,more=list.length-shown;
-  const hint=$('#scope-overflow'),copy=width>0&&more?tf('scope.overflow',{shown,more}):'';
+  const shown=list.filter(p=>placed.has(p.id)).length,more=Math.max(0,personalFiltered().length-shown);   // 与左边列表的行数对账：「列表另有」＝整份列表里没有点的行数（含按设计不上盘的扇区），读者数列表对得上
+  const full=list.length-shown;   // 「放不下」＝该上盘却没位置的篇数：只有它决定提示显不显示（放得下时不多出一个字）
+  const hint=$('#scope-overflow'),copy=width>0&&full?tf('scope.overflow',{shown,more}):'';
   hint.hidden=!copy;
   if(hint.textContent!==copy)hint.textContent=copy;
 }
