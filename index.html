@@ -1919,7 +1919,9 @@ function renderScopeBlips(list,base,groups,assignOf){
     const cls=[designOf(p),state.selected===p.id&&visible.has(p.id)?'selected':'',state.read.has(p.id)?'read':'',visible.has(p.id)?'':'dim'].join(' ');
     return `<button class="blip ${cls}" style="left:${pos.left.toFixed(6)}%;top:${pos.top.toFixed(6)}%" data-select="${esc(p.id)}" title="${tf('blip.title',{j:esc(journalName(p)),s:esc(show(p.score_total)),t:esc(show(paperText(p,'title')))})}" aria-label="${esc(show(paperText(p,'title')))}"></button>`;
   }).join('');
-  const shown=list.filter(p=>placed.has(p.id)).length,more=Math.max(0,personalFiltered().length-shown);   // 与左边列表的行数对账：「列表另有」＝整份列表里没有点的行数（含按设计不上盘的扇区），读者数列表对得上
+  const shown=list.filter(p=>placed.has(p.id)).length;
+  const rows=new Set([...document.querySelectorAll('#queue-list [data-select]')].map(e=>String(e.dataset.select))).size;
+  const more=Math.max(0,rows-shown);   // 与左边列表的真实行数（按文献编号去重）对账：「列表另有」＝列表里没有点的篇数（含按设计不上盘的与池外混排的），读者数列表对得上
   const full=list.length-shown;   // 「放不下」＝该上盘却没位置的篇数：只有它决定提示显不显示（放得下时不多出一个字）
   const hint=$('#scope-overflow'),copy=width>0&&full?tf('scope.overflow',{shown,more}):'';
   hint.hidden=!copy;

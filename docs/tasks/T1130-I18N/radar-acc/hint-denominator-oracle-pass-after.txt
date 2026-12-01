@@ -1,0 +1,8 @@
+# hint denominator oracle (oracle-static2.mjs, V5's oracle adapted to the fixed check) against the fixed tree, 2026-12-02
+{"caseName":"normal","realRows":290,"expectedCopy":"122 on radar, 168 more in the list.","displayed":"122 on radar, 168 more in the list.","realMatch":true,"detector":0,"verdict":"detector agrees with the rows","notes":[]}
+{"caseName":"third-number","realRows":290,"expectedCopy":"122 on radar, 168 more in the list.","displayed":"122 on radar, 168 more in the list. 999","realMatch":false,"detector":1,"verdict":"detector agrees with the rows","notes":[["hintCount","提示「122 on radar, 168 more in the list. 999」应写 122 与 168（列表 290 行，整句恰好这两个数）"]]}
+{"caseName":"duplicate-row","realRows":291,"expectedCopy":"122 on radar, 169 more in the list.","displayed":"122 on radar, 168 more in the list.","realMatch":false,"detector":1,"verdict":"detector agrees with the rows","notes":[["hintCount","提示「122 on radar, 168 more in the list.」应写 122 与 169（列表 291 行，整句恰好这两个数）"]]}
+{"caseName":"pool-local","realRows":291,"expectedCopy":"122 on radar, 169 more in the list.","displayed":"122 on radar, 169 more in the list.","realMatch":true,"detector":0,"verdict":"detector agrees with the rows","notes":[]}
+cases where the detector disagrees with the real rows: 0
+oracle exit=0
+exit=0

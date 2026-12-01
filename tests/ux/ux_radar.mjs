@@ -27,7 +27,7 @@ const CAPACITY_FLOOR=18;  // 官方 8 个扇区时每个扇区至少放得下的
 const SMALL_FLOOR=14;     // 矮屏（1440×660，盘 331.5px）与小手机（320×740，盘 300px）上每扇区的下限：盘小、最大的点又宽时放不下 18 个，其余进列表
 const HINT='#scope-overflow';   // 「放不下」提示的元素：没有放不下的文献时不显示
 const SIZES=[[1440,900,false,'桌面'],[1024,768,false,'窄桌面'],[390,844,true,'手机'],[1440,714,false,'验收档'],[1440,660,false,'矮屏'],[320,740,true,'小手机']];
-const BAD=['centreNotOwn','overlapPairs','ringOther','ringNotOwn','haloBigger','outside','beyondEdge','outsideDisc','monoBad','topkBad','listMissing','overflowNoButton','listedMissed','hintCount'];
+const BAD=['centreNotOwn','overlapPairs','ringOther','ringNotOwn','haloBigger','outside','beyondEdge','outsideDisc','monoBad','topkBad','listMissing','overflowNoButton','listedMissed','hintCount','fixtureShape'];
 
 // ---------- 页面侧：量一遍（一段在页面里跑的函数；参数随调用传入） ----------
 function measurePage(opt){
@@ -73,7 +73,11 @@ function measurePage(opt){
     if(s<-TOL_PX){out.overlapPairs++;note('overlapPairs',a.id+'×'+b.id+' '+s.toFixed(2)+'px')}}
   const score=x=>Number(x.s)||0;
   const inListPapers=filtered(),listed=new Set(inListPapers.filter(p=>tierOk(p)&&groups.has(assign(p))).map(p=>String(p.id)));   // 当前列表里、在上盘扇区里的文献（与页面传给雷达的 list 同一个算式）
-  out.queueRows=inListPapers.length;
+  // 列表行数按页面上真实的行数（#queue-list 里带选择柄的元素，按文献编号去重）：筛选结果数不等于行数——列表还能混排池外缓存（2026-12-02 交叉审核席查出）
+  out.queueRows=new Set([...document.querySelectorAll('#queue-list [data-select]')].map(e=>String(e.dataset.select))).size;
+  const shapes={rct:0,ai:0,review:0,cohort:0,pending:0};
+  for(const e of els){for(const k of Object.keys(shapes))if(e.classList.contains('proto-kind-'+k)){shapes[k]++;break}}
+  out.shapes=shapes;   // 场景自证：合成文献的研究类型必须真映射到形状（2026-12-02 交叉审核席查出英文全称被全认成默认圆点）
   out.listed=listed.size;out.dim=els.filter(e=>e.classList.contains('dim')).length;
   for(const g of groups.values()){
     const ms=members.filter(p=>assign(p)===g.cat).map(p=>({id:String(p.id),s:p.score_total}))
@@ -103,14 +107,14 @@ function measurePage(opt){
     text:hint?(hint.textContent||'').replace(/\s+/g,' ').trim().slice(0,140):null};
   // 提示里的两个数必须与列表对账：「盘上」＝列表里已上图的篇数，「列表另有」＝列表总行数减它（2026-12-01 复核查出：只数可上盘的会比列表行数少）
   if(out.hint.visible){const nums=(out.hint.text.match(/\d+/g)||[]).map(Number),want=[out.listedOnDisc,Math.max(0,out.queueRows-out.listedOnDisc)];
-    if(nums.length<2||nums[0]!==want[0]||nums[1]!==want[1]){out.hintCount++;note('hintCount','提示「'+out.hint.text+'」应写 '+want[0]+' 与 '+want[1]+'（列表 '+out.queueRows+' 行）')}}
+    if(nums.length!==2||nums[0]!==want[0]||nums[1]!==want[1]){out.hintCount++;note('hintCount','提示「'+out.hint.text+'」应写 '+want[0]+' 与 '+want[1]+'（列表 '+out.queueRows+' 行，整句恰好这两个数）')}}   // 整句恰好两个数：多一个尾随数字也算不符（2026-12-02 交叉审核席的验算样本）
   out.lang=String(document.documentElement.lang||'');
   return out;
 }
 
 // ---------- 页面侧：摆场景（三段在页面里跑的函数） ----------
 function setPapersPage(spec){   // 把页面里的文献整体换成合成的：字段照抄一篇真文献，只改编号、分类、期刊、分数、研究类型
-  const KINDS={rct:'Randomized controlled trial',cohort:'Cohort study',review:'Systematic review',ai:'Machine learning',pending:'Editorial'};
+  const KINDS={rct:'随机对照试验 Randomized controlled trial',cohort:'队列研究 Cohort study',review:'系统综述 Systematic review',ai:'机器学习 Machine learning',pending:'Editorial'};   // 页面按中文关键词认研究类型（protoStudyKind）：写英文全称会被全认成默认圆点——2026-12-02 交叉审核席查出，合成场景里方点与三角一直没被真测过
   if(!window.__probeBase){const w=windowPapers();window.__probeBase=w[0]||PAPERS[0]}
   const base=window.__probeBase;
   PAPERS=spec.map((o,i)=>Object.assign({},base,{id:'synth_'+String(i).padStart(5,'0'),pmid:String(99000000+i),title_en:'Synthetic paper '+i,title_zh:'',abstract_en:'',abstract_zh:'',
@@ -171,7 +175,9 @@ export async function radarChecks({h,path,fresh,size,sleep,P,JUDGE,sec,check,not
   for(const [w,hh,mobile,name] of SIZES){
     await at(t,w,hh,mobile);
     await t.eval(call0(officialPage));await t.eval(call0(setPapersPage,floorSpec));await sleep(200);
-    const f=await measure(t);floor.push({name,w,hh,mobile,...f});console.log(`  [容量下限·${name} ${w}×${hh}] ${line(f)}`);
+    const f=await measure(t);
+    if(!f.shapes.rct||!f.shapes.review||!f.shapes.ai){f.fixtureShape=1;console.log(`  [场景自证] 容量下限场景的形状没造对：${JSON.stringify(f.shapes)}——合成文献的研究类型没映射到方点/三角`)}
+    floor.push({name,w,hh,mobile,...f});console.log(`  [容量下限·${name} ${w}×${hh}] ${line(f)}`);
     await t.eval(call0(setPapersPage,wideSpec));await sleep(200);
     const w0=await measure(t);wide.push({name,w,hh,mobile,...w0});console.log(`  [容量·同扇区有一枚 9 像素点·${name} ${w}×${hh}] 点 ${w0.marks}/${w0.members}、每扇区最多 ${Math.max(...w0.perSector.map(s=>s.marks))}、没上图 ${w0.overflow}、提示「${w0.hint.text}」｜${badOf(w0).length?'问题：'+badOf(w0).join('、'):'不变量都成立'}`);
     await t.eval(call0(setPapersPage,overSpec));await sleep(200);
