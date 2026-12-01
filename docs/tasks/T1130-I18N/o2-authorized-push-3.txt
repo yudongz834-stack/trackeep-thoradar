@@ -1,0 +1,40 @@
+[10:36:58] mode check | tip 78f2bf8 | commits 5 | base ff492d5
+ok   the integration worktree is on feat/t1130-i18n-followup (it is on feat/t1130-i18n-followup)
+ok   its tip is 78f2bf8 (it is at 78f2bf8)
+ok   every file the push carries is the page, its two checks, the README, the map or a record under docs/tasks/T1130-I18N (outside: [])
+ok   the worktree is clean (it has [])
+ok   the remote can be read
+ok   the remote main is still ff492d5 (it is at ff492d5)
+ok   the remote main is an ancestor of the tip (a plain forward move, no history rewritten)
+ok   nothing on the remote main that is not in the tip (0)
+ok   the push carries 5 commits (it would carry 5)
+ok   the remote has main and nothing else (1 refs)
+ok   no daily or backfill run is going (they end with a plain push of their own): []
+ok   no push-time hook would change what is sent ([])
+ok   the todo list carries the order and the exception registration
+[10:37:04] all preconditions hold
+CHECK_ONLY: nothing was sent
+[10:37:12] mode go | tip 78f2bf8 | commits 5 | base ff492d5
+ok   the integration worktree is on feat/t1130-i18n-followup (it is on feat/t1130-i18n-followup)
+ok   its tip is 78f2bf8 (it is at 78f2bf8)
+ok   every file the push carries is the page, its two checks, the README, the map or a record under docs/tasks/T1130-I18N (outside: [])
+ok   the worktree is clean (it has [])
+ok   the remote can be read
+ok   the remote main is still ff492d5 (it is at ff492d5)
+ok   the remote main is an ancestor of the tip (a plain forward move, no history rewritten)
+ok   nothing on the remote main that is not in the tip (0)
+ok   the push carries 5 commits (it would carry 5)
+ok   the remote has main and nothing else (1 refs)
+ok   no daily or backfill run is going (they end with a plain push of their own): []
+ok   no push-time hook would change what is sent ([])
+ok   the todo list carries the order and the exception registration
+[10:37:17] all preconditions hold
+[10:37:17] sending: the branch tip -> remote main, forward move only, no tags
+[10:37:21] the command ended with exit 0
+   To [address]
+    	78f2bf83ee87cf41d6bb87d46553562fef8eff0b:refs/heads/main	ff492d5..78f2bf8
+   Done
+ok   the remote main now points at the pushed commit (remote says 78f2bf8)
+ok   after a fresh read the remote-tracking main is 78f2bf8
+ok   the remote still has main and nothing else (1 refs)
+PUSHED 10:37:25 | remote main 78f2bf8 | commits sent 5
