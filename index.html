@@ -1788,9 +1788,11 @@ function radarSlots(width,sectorCount,markWidth,spacingWidth){
   }
   return slots;
 }
-function positions(items,groups,assignOf,width,scale){
+function positions(items,list,groups,assignOf,width,scale){
   const map=new Map(),byGroup=new Map(groups.map(g=>[g.cat,[]]));
   const scoreOf=p=>{const n=Number(p.score_total);return Number.isFinite(n)?n:-Infinity};
+  const byScore=(a,b)=>scoreOf(b)-scoreOf(a)||String(a.id).localeCompare(String(b.id),'en');
+  const listed=new Set(list.map(p=>p.id));   // 当前列表里的文献（读者正在看的）；筛掉的上盘文献只作淡显
   const scores=items.map(scoreOf).filter(Number.isFinite);
   const high=scores.length?Math.max(...scores):1,low=scores.length?Math.min(...scores):0,span=high-low||1;
   items.forEach(p=>byGroup.get(assignOf(p))?.push(p));
@@ -1806,16 +1808,18 @@ function positions(items,groups,assignOf,width,scale){
       spacingWidth=Math.max(spacingWidth,visibleWidth+(cohort?.125:2));
     }
     const slots=radarSlots(width,groups.length,markWidth,spacingWidth);
-    members.sort((a,b)=>scoreOf(b)-scoreOf(a)||String(a.id).localeCompare(String(b.id),'en'));
-    const count=Math.min(members.length,slots.length),middle=-Math.PI/2+(sector+.5)*wedge;
+    // 位置先分给列表里的文献（列表里的放不下时取分数高的），余下的位置再给其余上盘文献里分数高的；放上去的仍只按分数定半径。
+    const wanted=members.filter(p=>listed.has(p.id)).sort(byScore),rest=members.filter(p=>!listed.has(p.id)).sort(byScore);
+    const picked=wanted.slice(0,slots.length).concat(rest.slice(0,Math.max(0,slots.length-wanted.length))).sort(byScore);
+    const count=picked.length,middle=-Math.PI/2+(sector+.5)*wedge;
     let first=0;
     for(let i=0;i<count;i++){
-      const score=scoreOf(members[i]),desired=width*(Number.isFinite(score)?.20+(high-score)/span*.18:.40);
+      const score=scoreOf(picked[i]),desired=width*(Number.isFinite(score)?.20+(high-score)/span*.18:.40);
       const last=slots.length-count+i;
       // 保留所有余下入围文献的槽位，再找当前分数最接近的距离。
       while(first<last&&Math.abs(slots[first+1].radius-desired)<Math.abs(slots[first].radius-desired))first++;
       const {radius,offset}=slots[first++],angle=middle+offset,r=radius*100/width;
-      map.set(members[i].id,{left:50+Math.cos(angle)*r,top:50+Math.sin(angle)*r});
+      map.set(picked[i].id,{left:50+Math.cos(angle)*r,top:50+Math.sin(angle)*r});
     }
   });
   return map;
@@ -1908,7 +1912,7 @@ const radarScale=()=>matchMedia('(max-width:900px)').matches?.75:1;
 function renderScopeBlips(list,base,groups,assignOf){
   const width=$('#scope').getBoundingClientRect().width,scale=radarScale();
   radarLayout={list,base,groups,assignOf,width,scale};
-  const visible=new Set(list.map(p=>p.id)),placed=positions(base,groups,assignOf,width,scale);
+  const visible=new Set(list.map(p=>p.id)),placed=positions(base,list,groups,assignOf,width,scale);
   $('#blips').innerHTML=base.filter(p=>placed.has(p.id)).map(p=>{
     const pos=placed.get(p.id);
     const cls=[designOf(p),state.selected===p.id&&visible.has(p.id)?'selected':'',state.read.has(p.id)?'read':'',visible.has(p.id)?'':'dim'].join(' ');

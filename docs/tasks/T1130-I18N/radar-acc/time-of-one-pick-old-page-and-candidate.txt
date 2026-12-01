@@ -1,0 +1,19 @@
+=== page as it was (7b2cf8e)
+script clock (ms), 1 day(s): papers 65 | marks 55 | render 11.3 | select 4.9 | filtered 0.4 | personalFiltered 0.1 | renderOnly 3.7 | layout 28.2 | scopeRect 0
+real click wall-clock (ms), 1 day(s): 43112883:own move 23 / down 3 / up 26 / read 46 ; 43110020:own move 10 / down 2 / up 39 / read 14 ; 43110022:own move 8 / down 2 / up 39 / read 4 ; 43110406:own move 10 / down 4 / up 40 / read 40 ; 43110490:own move 10 / down 3 / up 35 / read 43 ; 43109949:own move 6 / down 1 / up 33 / read 4 ; 43107796:own move 8 / down 3 / up 35 / read 4 ; 43108698:own move 11 / down 2 / up 31 / read 14
+script clock (ms), 7 day(s): papers 290 | marks 256 | render 31.9 | select 23.4 | filtered 2.5 | personalFiltered 1.6 | renderOnly 17.8 | layout 43.3 | scopeRect 0
+real click wall-clock (ms), 7 day(s): 43112883:own move 10 / down 2 / up 118 / read 5 ; 43110020:own move 45 / down 3 / up 92 / read 44 ; 43110022:own move 117 / down 3 / up 88 / read 43 ; 43110406:own move 148 / down 2 / up 94 / read 43 ; 43110490:own move 8 / down 2 / up 95 / read 6 ; 43109949:own move 124 / down 3 / up 94 / read 5 ; 43107796:own move 20 / down 4 / up 192 / read 6 ; 43108698:NOT OWN move 7 / down 5 / up 210 / read 5
+loopback ai calls logged by the test server: 0 | page errors 0
+     cleanup | browser pid=37264 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=37264,62500,67476,25424,67912,45904,8864,46888,57048,68724,21436 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+cleanup | browser processes left: none | temporary folder removed
+cost exit=0
+=== candidate (working copy with the orchestrator's small change)
+script clock (ms), 1 day(s): papers 65 | marks 55 | render 17 | select 21.7 | filtered 0.2 | personalFiltered 0 | renderOnly 16.4 | layout 7.4 | scopeRect 0
+real click wall-clock (ms), 1 day(s): 43112883:own move 18 / down 4 / up 26 / read 52 ; 43110020:own move 11 / down 26 / up 41 / read 4 ; 43110022:own move 8 / down 4 / up 36 / read 15 ; 43110406:own move 13 / down 2 / up 38 / read 35 ; 43110490:own move 10 / down 3 / up 33 / read 38 ; 43109949:own move 6 / down 3 / up 38 / read 42 ; 43107796:own move 10 / down 4 / up 31 / read 37 ; 43108698:own move 14 / down 2 / up 33 / read 5
+script clock (ms), 7 day(s): papers 290 | marks 124 | render 71.1 | select 55 | filtered 1.8 | personalFiltered 1.9 | renderOnly 68.2 | layout 30.2 | scopeRect 0
+real click wall-clock (ms), 7 day(s): 43112883:own move 4 / down 3 / up 83 / read 7 ; 43110020:own move 3 / down 3 / up 85 / read 40 ; 43110022:own move 86 / down 3 / up 88 / read 39 ; 43110406:own move 81 / down 2 / up 87 / read 38 ; 43110490:own move 88 / down 2 / up 80 / read 39 ; 43109949:own move 75 / down 2 / up 81 / read 47 ; 43107796:own move 72 / down 5 / up 82 / read 39 ; 43108698:own move 105 / down 2 / up 94 / read 5
+loopback ai calls logged by the test server: 0 | page errors 0
+     cleanup | browser pid=70288 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=70288,60532,56172,59096,43244,19804,62260,39688,17644,61304,65128 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+cleanup | browser processes left: none | temporary folder removed
+cost exit=0
+cost exit=0

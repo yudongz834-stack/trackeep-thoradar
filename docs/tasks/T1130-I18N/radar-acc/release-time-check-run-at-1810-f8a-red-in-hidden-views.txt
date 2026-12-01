@@ -1,0 +1,56 @@
+clone of 33c3df807bec26a58e3bf16544b3f28769c0aa27 | dirty paths: 0 | commits after the base 7b2cf8e: 2 | branch: feat/t1130-radar-accept
+--- files the two commits after the base touch
+ 35 files changed, 2885 insertions(+), 26 deletions(-)
+paths outside tests/ux and docs/tasks/T1130-I18N and index.html: 0
+ok   only index.html, tests/ux and the campaign folder are touched
+--- gate and tests chain
+worktree D:/claude-tmp/T1130-I18N-BUILD/gateclone-r at 33c3df8
+verify-source exit=0
+verify-deploy exit=0
+verify-s1 exit=0
+verify-s2 exit=0
+verify-s3 exit=0
+pytest exit=1
+FAILED tests/test_gate_files.py::ExportReconcileTests::test_reconcile_current_zero_drift
+FAILED tests/test_pin_guard.py::PinGuardTests::test_judgment_pins_42_in_classify_py
+2 failed, 247 passed, 3 subtests passed in 33.90s
+CHAIN_DONE
+ok   verify-source exit code
+ok   verify-deploy exit code
+ok   verify-s1 exit code
+ok   verify-s2 exit code
+ok   verify-s3 exit code
+ok   pytest: exactly the two old failures (counted in pytest's own output)
+--- interface check, the way the publish workflow runs it (baseline prepared from the first parent)
+ok   baseline prepared from the first parent | {"revision":"33c3df807bec26a58e3bf16544b3f28769c0aa27","parent":"4850099e01047fad94b4fc2ba59ba3bdab5a6c1d","output":"D:/claude-tmp/T1130-I18N-BUILD/accept/int/radar-r1-g/ux-baseline.html","briefingDat
+FAIL interface check exit code | ==== UX PROBE [radar-ci] SUMMARY 52 PASS / 1 FAIL：F2a ✓  F2b ✓  F2c ✓  F2d ✓  F2e ✓  F2f ✓  F2g ✓  F2h ✓  F3a ✓  F3b ✓  F3b2 ✓  F3c ✓  F3d ✓  F3e ✓  F4a ✓  F4b ✓  F4c ✓  F4d ✓  F4e ✓  F5a ✓  F5b ✓  F5c ✓  F5d ✓  F5e ✓  F6a ✓  F6b ✓  F7a ✓  F7b ✓  F7c ✓  F7d ✓  F7e ✓  F10a ✓  F10b ✓  F10c ✓  F10d ✓  F11a ✓  F11b ✓  F11c ✓  F11d ✓  F12a ✓  F12b ✓  F12c ✓  F12d ✓  F12e ✓  F12f ✓  F12g ✓  F9a ✓  F9b ✓  F9c ✓  F8a ✗  F8b ✓  F8c ✓  F8d ✓ ==== (got 1, want 0)
+FAIL interface check: passes counted (46 before + 7 new) (got 52, want 53)
+FAIL interface check: no failing check (got 1, want 0)
+ok   all seven checks of the new section pass
+FAIL F8a passes for the commit that changes the layout (got 0, want 1)
+--- negative control: the new section on the first parent's page (the old layout) must come out red
+ok   new section on the old layout | ==== UX PROBE [radar-ci-base] SUMMARY 1 PASS / 6 FAIL：F12a ✗  F12b ✗  F12c ✗  F12d ✗  F12e ✗  F12f ✗  F12g ✓ ====
+--- interface and paper language check
+ok   interface and paper language check | SUMMARY {"hits":{"zh":0,"en":0,"static":0},"scenes":186,"missingI18n":0,"badFields":0,"missingFailed":false,"elapsedMs":50512}
+--- broken workers: each must be red
+ok   s1 no-local-return comes out red | second-open-uses-cache-storage-before-slow-origin 
+ok   s1 allow-truncated comes out red | truncated-html-cannot-overwrite-healthy-shell 
+ok   s2 no-retire-cleanup comes out red | retirement-cleans-prefix-unregisters-and-posts-the-notice 
+--- red sample: verify-s1 on the page that still carries the sentence (451d74e)
+ok   the red sample really is the page with the sentence
+ok   s1 on the page with the sentence comes out red | page-carries-no-local-copy-status-sentence second-open-uses-cache-storage-before-slow-origin background-update-keeps-document-and-reading-state third-open-root-uses-v2-and-shows-no-status-on-mobile truncated-html-cannot-overwrite-healthy-shell query-opt-out-clears-only-shell-caches-and-returns-to-network  | SUMMARY {"passed":4,"failed":6,"endedAt":"2026-12-01T10:18:54.492Z"}
+--- green sample: the words of the sentence inside a paper's text must not turn s1 or s2 red
+injected: abstract_en (value was 3132 chars) +117 chars; ai_note (value was 286 chars) +13 chars | block 348952 -> 348965 chars
+words now inside the data block: {"englishInBlock": true, "chineseInBlock": true}
+injected: abstract_en (value was 2065 chars) +117 chars; ai_note (value was 192 chars) +13 chars | block 58716 -> 58729 chars
+--- control: the earlier check (451d74e), which looked at the whole page, must come out red on this same page
+FAIL the earlier s1 on a page whose papers carry the words comes out red |  (got 0, want 1)
+--- the check as it is now, on the same page whose papers carry the words
+injected: abstract_en (value was 3132 chars) +117 chars; ai_note (value was 286 chars) +13 chars | block 348952 -> 348965 chars
+ok   s1 on a page whose papers carry the words | SUMMARY {"passed":10,"failed":0,"endedAt":"2026-12-01T10:19:16.176Z"}
+ok   s2 on a page whose papers carry the words | SUMMARY {"passed":24,"failed":0}
+page restored: 0 dirty paths
+expectations not met: 5
+CLONE_GATES_R_DONE
+gates exit=1
+end 18:20:00
