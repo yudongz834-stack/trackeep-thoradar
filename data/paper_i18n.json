@@ -29468,64 +29468,122 @@
     }
    },
    "briefing_date": "2026-10-15"
-  }
- },
- "failures": {
-  "43099636": {
-   "first_day": "2026-11-30",
-   "last_day": "2026-12-01",
-   "attempts": 48,
-   "runs": 16,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
-  },
-  "43015776": {
-   "first_day": "2026-12-01",
-   "last_day": "2026-12-01",
-   "attempts": 39,
-   "runs": 13,
-   "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
   },
   "42914560": {
-   "first_day": "2026-12-01",
-   "last_day": "2026-12-01",
-   "attempts": 30,
-   "runs": 10,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "fields": {
+    "zh.title": {
+     "source_sha256": "943e6916b13fe656489d39e2f70d910d8ed95dfe42d1c2445a424218eeddcfaa",
+     "text": "四特异性抗体联合体外扩增NK细胞输注用于改善食管癌控制的开发与临床前评价"
+    },
+    "zh.abstract": {
+     "source_sha256": "9ab26c94b70cba5fe9cd9873f850153105e831e4baa3486908c1cbef272618a4",
+     "text": "背景：食管鳞状细胞癌（ESCC）具有高度异质性，导致药物疗效有限并产生耐药。抗体疗法因缓解率低而获益有限。多特异性抗体可同时靶向多种肿瘤抗原和自然杀伤（NK）细胞受体，有望克服这些挑战，但其在ESCC治疗中的疗效尚不明确。方法：对ESCC患者样本进行转录组测序和数据库分析，以鉴定肿瘤抗原。设计多特异性抗体以靶向肿瘤抗原和NK细胞表面标志物。采用快速蛋白液相色谱和表面等离子体共振对抗体进行质量控制。利用多种ESCC细胞系和不同供者的NK细胞，通过流式细胞术评估NK细胞的杀伤活性和活化状态。采用免疫荧光实验验证共定位。通过转录组测序、流式细胞术和蛋白质免疫印迹探究分子机制。建立皮下移植瘤和转移瘤模型，评估抗体联合NK细胞过继转移的体内抗肿瘤效力。结果：EGFR在所有ESCC样本中均持续高表达，而MET在复发性ESCC中特异性上调；数据库分析亦验证了两种抗原在肿瘤组织中的过表达。成功构建了可结合多种抗原的抗体。体外实验中，与单纯NK细胞组相比，四特异性抗体使NK细胞对ESCC细胞系及紫杉醇耐药细胞系的杀伤活性显著提高，最高达30%。转录组分析及实验验证表明，抗体可激活免疫通路，上调NK细胞中肿瘤坏死因子-α、干扰素-γ和颗粒酶B的表达，但同时也诱导了NK细胞耗竭。体内实验中，四特异性抗体联合NK细胞输注表现出更优的抗肿瘤效果，与对照组相比，早期模型肿瘤体积缩小82.3%，晚期模型缩小65.7%。在转移瘤模型中同样观察到治疗效果。此外，联合治疗耐受性良好，并增强了肿瘤组织中NK细胞的浸润。结论：我们开发了四特异性抗体，可有效桥接ESCC细胞与NK细胞。该抗体具有增强NK细胞对ESCC抗肿瘤活性的潜力。本研究支持四特异性抗体用于NK细胞免疫治疗ESCC的临床转化。"
+    }
+   },
+   "briefing_date": "2026-10-25"
+  },
+  "43099636": {
+   "fields": {
+    "zh.abstract": {
+     "source_sha256": "585e1e51686323300da2e052e4ff99a7d6a676f18532e635723e1d89ecae3225",
+     "text": "背景：肺腺癌（LUAD）通过构建免疫抑制性肿瘤微环境来逃避免疫监视。在该微环境中，自然杀伤（NK）细胞功能受损被认为是促进肿瘤进展和免疫逃逸的重要机制。然而，控制LUAD中NK细胞功能的分子网络仍不完全清楚。因此，我们考察了SOX2-OT/E2F1/HES6轴在LUAD免疫抑制中的作用，并阐明了其调控机制。方法：我们利用TIMER3.0数据库分析HES6与NK细胞浸润的相关性，随后使用临床LUAD样本验证该相关性。通过RT-qPCR、蛋白质印迹、流式细胞术、LDH释放试验和ELISA评估HES6对NK细胞功能的影响。采用ChIP、双荧光素酶报告试验、RNA pull-down和免疫荧光来明确SOX2-OT、E2F1与HES6之间的调控关系。最后，我们利用荷瘤小鼠模型检验SOX2-OT/E2F1/HES6轴对肿瘤生长和NK细胞浸润的影响。结果：HES6在LUAD中表达显著下调，且与NK细胞浸润水平呈正相关。功能实验显示，过表达HES6可直接增强NK细胞的细胞毒性，提高活化NK细胞的比例，并促进效应细胞因子IFN-γ和TNF-α的分泌。机制研究表明，转录因子E2F1直接结合于HES6启动子并抑制其转录活性。lncRNA SOX2-OT作为分子支架，增强了E2F1对HES6的转录抑制作用。体内实验证实，过表达SOX2-OT可显著促进肿瘤生长并减弱NK细胞浸润，而同时过表达HES6则可消除这一效应。结论：SOX2-OT通过其分子支架功能增强E2F1与HES6的相互作用，从而抑制NK细胞功能并驱动LUAD的免疫抑制。"
+    },
+    "en.study_type": {
+     "source_sha256": "dbaa04d7dbe7fc41a3c68861dd2b2a98c47737cf39ff94248b181d91eedd4e80",
+     "text": "Preclinical mechanistic study (bioinformatics + cellular/molecular experiments + tumor-bearing mouse model), no patient outcome data"
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "2ee8f6b23bfed4ba04dca067595ade6d14a7e2f711c3cea342840bcc236021e8",
+     "text": "SOX2-OT通过其分子支架功能增强E2F1与HES6的相互作用，从而抑制NK细胞功能并驱动LUAD的免疫抑制。"
+    },
+    "en.ai_note": {
+     "source_sha256": "f24e9be71d8cc8a3e7ca9dcb5ca5501062010003c1a59bf0490a694b2d59b8d0",
+     "text": "Purely preclinical study, with no quantitative information such as sample size, effect size, CI, or P values — insufficient information; the correlation between HES6 and NK infiltration comes mainly from the TIMER3.0 database, and the sample size and statistical data for validation in clinical specimens are not reported in the abstract; correlation does not imply causation, and the predictive value of this axis for immunotherapy response has not been demonstrated; overexpression models cannot be equated to druggable target intervention; most functional experiments were in vitro, and in vivo only qualitative conclusions of 'promoting tumor growth and reducing NK infiltration' were reported."
+    }
+   },
+   "briefing_date": "2026-11-28"
+  },
+  "43015776": {
+   "fields": {
+    "zh.abstract": {
+     "source_sha256": "3bbe12882818bf23d1591e6789e823a7739abff9d5a3080ad0edb31f61c675e6",
+     "text": "背景与目的：慢性阻塞性肺疾病（COPD）是一种由免疫失调和铁死亡驱动的进行性呼吸系统疾病，目前针对其发病机制的治疗手段有限。麻黄楼石汤（MXLS）是经改良的中药方剂，已在COPD临床应用中显示出疗效，但其分子机制尚不明确。本研究旨在探讨MXLS治疗COPD的作用机制。方法：通过香烟烟雾（CS）暴露联合脂多糖（LPS）诱导建立COPD小鼠模型，灌胃给予MXLS，并以地塞米松（DX）作为阳性对照。评估肺功能、组织病理学改变、CD4+ T细胞亚群、PD-1/PD-L1表达以及铁死亡相关指标。体外实验包括Th17极化诱导、CD4+ T细胞与MLE-12细胞共培养以及抗PD-1抗体干预。结果：MXLS显著改善了CS与LPS诱导的COPD小鼠的肺功能，减轻了气道炎症和肺泡破坏，其疗效与DX相当。MXLS下调肺组织及CD4+ T细胞中PD-1/PD-L1的表达，通过降低Th17细胞频率、提高Treg细胞比例恢复Th17/Treg平衡，并通过减少Fe2+蓄积、恢复GSH/SOD水平以及上调铁死亡相关保护蛋白（GPX4、SLC7A11、FTH1）抑制铁死亡。体外实验中，经MXLS调控的CD4+ T细胞减轻了上皮细胞的炎症和铁死亡，MXLS与抗PD-1抗体联用可增强上述效应。结论：MXLS可能通过调控PD-1/PD-L1通路，同时恢复Th17/Treg免疫稳态并抑制铁死亡，从而在CS与LPS诱导的COPD模型中发挥治疗作用，且至少部分由此介导。本研究为MXLS作为COPD潜在治疗药物提供了科学依据。"
+    },
+    "en.study_type": {
+     "source_sha256": "3a087393a6527c70e54df0ed501da521a2e7a92e10f7377a48e0291f2c598a9a",
+     "text": "Intervention study in a COPD mouse model induced by cigarette smoke (CS) exposure combined with lipopolysaccharide (LPS), with dexamethasone as the positive control, supplemented by mechanistic investigations involving in vitro CD4+ T cell co-culture and anti-PD-1 antibody intervention"
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "487a83078bb924dbd81595badbc3bbc3681b8833e6bdd50714a0d11241e8edf5",
+     "text": "MXLS可能通过调控PD-1/PD-L1通路，同时恢复Th17/Treg免疫稳态并抑制铁死亡，从而在香烟烟雾与LPS诱导的COPD模型中发挥治疗作用，且至少部分由此介导。本研究为MXLS作为COPD潜在治疗药物提供了科学依据。"
+    },
+    "en.ai_note": {
+     "source_sha256": "4452d8ea46db8cae5e6a82137c0ea1d4ad30284892ef015756f66dad23feb5a5",
+     "text": "The abstract reports no sample sizes, effect sizes, confidence intervals, or P values; all efficacy statements (e.g., improved lung function, efficacy comparable to DX, significantly) are qualitative descriptions unsupported by statistical values, providing insufficient information. No primary or secondary endpoints were prespecified, and multiple outcome measures are reported without any explanation of multiplicity adjustment. Randomization, blinding, and exclusion criteria were not reported. The translatability of the murine CS+LPS model to human COPD and the batch consistency information for the traditional Chinese medicine formula are insufficient. The statement 'efficacy comparable to dexamethasone' is an unsubstantiated claim lacking data support."
+    }
+   },
+   "briefing_date": "2026-11-13"
   },
   "42903280": {
-   "first_day": "2026-12-01",
-   "last_day": "2026-12-01",
-   "attempts": 27,
-   "runs": 9,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
-  },
-  "42859408": {
-   "first_day": "2026-12-01",
-   "last_day": "2026-12-01",
-   "attempts": 21,
-   "runs": 7,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
-  },
-  "42882029": {
-   "first_day": "2026-12-01",
-   "last_day": "2026-12-01",
-   "attempts": 21,
-   "runs": 7,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "fields": {
+    "zh.abstract": {
+     "source_sha256": "92d1ca219889c8172e861e0f7c32589184427b596a3310233697cbeb1c9f103b",
+     "text": "背景：呼吸机所致肺损伤（VILI）是机械通气的重要医源性并发症，其中失调的炎症反应（尤其是巨噬细胞驱动的反应）会放大肺损伤。尽管骨形态发生蛋白（BMP）信号通路在肺部疾病中具有情境依赖性效应，但特异性BMP受体（BMPRs）是否在VILI期间调控巨噬细胞功能尚不清楚。方法：接受机械通气的小鼠被随机分为Control（仅气管插管、不进行通气）、LVT（低潮气量）和HVT（高潮气量）组。暴露于HVT的小鼠经气管内给予外源性BMP4或BMP I型受体拮抗剂LDN193189。通过超声、大体评分、湿/干比值和组织病理学评估肺损伤严重程度。检测巨噬细胞聚集、M1/M2极化、间质巨噬细胞与肺泡巨噬细胞（IM/AM）比值以及BMP受体表达。进行转录组学分析以鉴定差异表达基因和富集通路。体外实验在RAW264.7巨噬细胞中进行BMPRIB的功能获得与功能缺失实验（过表达和敲低），以评估细胞因子/趋化因子的产生、迁移及MAPK通路激活。使用p38抑制剂SB202190探究下游信号通路。结果：与Control和LVT组相比，HVT诱导了时间依赖性的巨噬细胞聚集、M1/M2极化偏移以及IM/AM比值的进行性升高。引人注目的是，HVT选择性上调肺巨噬细胞中的BMPRIB，同时下调BMPRII，而BMPRIA保持不变。气管内给予BMP4加剧了这些效应，而LDN193189则逆转了BMP4诱导的巨噬细胞聚集、M1极化和IM/AM升高，并抑制了ERK、JNK、p38和p65信号通路的激活。转录组分析显示，BMP4富集了MAPK和炎症相关通路，而联合给予LDN193189可部分逆转这种富集。在BMP4刺激的RAW264.7巨噬细胞中，BMPRIB过表达增强而BMPRIB敲低减弱细胞因子/趋化因子的产生和迁移。药理学抑制p38（SB202190）可消除BMP4在巨噬细胞中诱导的促炎效应。结论：HVT诱导的肺巨噬细胞BMPRIB上调，使BMP4得以激活BMPRIB依赖的p38/NF-κB p65轴，该轴是VILI中巨噬细胞驱动炎症的关键介质。靶向BMPRIB依赖的p38/NF-κB轴可能是一种新的治疗策略。"
+    },
+    "en.study_type": {
+     "source_sha256": "887c6c0a2964b12ab6fb7111f254b0f3a070ac93f8e77df4fdd41851508fd495",
+     "text": "Basic experimental study: in vivo mouse mechanical ventilation model (Control/LVT/HVT) plus gain- and loss-of-function experiments in RAW264.7 macrophages in vitro"
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "7903ae35c8f686c08493bb1ccc12b2f87ef95bfa2bd1646b6321213af9c4a5b4",
+     "text": "HVT诱导的肺巨噬细胞BMPRIB上调，使BMP4得以激活BMPRIB依赖的p38/NF-κB p65轴，该轴是VILI中巨噬细胞驱动炎症的关键介质。靶向BMPRIB依赖的p38/NF-κB轴可能是一种新的治疗策略。"
+    },
+    "en.ai_note": {
+     "source_sha256": "4d06b598483bd17e03f237789a8691ce38b7b33a4400bc9fb2b62c4b6aba1dbd",
+     "text": "The abstract consists entirely of qualitative descriptions and lacks sample sizes, statistics, and effect sizes, making it impossible to judge the magnitude of differences and reproducibility; the core claim that \"HVT selectively upregulates BMPRIB while downregulating BMPRII, with BMPRIA unchanged\" is presented without quantitative or statistical support; intratracheal administration of exogenous BMP4 is a supraphysiological stimulus; the \"BMP4–BMPRIB–p38/NF-κB\" chain relies mainly on cross-validation with pharmacological inhibitors (LDN193189, SB202190), so off-target effects cannot be excluded; no validation in human lung tissue or clinical VILI specimens is shown; the statement \"novel therapeutic strategy\" is an extrapolation based on results from mice and a cell line."
+    }
+   },
+   "briefing_date": "2026-10-23"
   },
   "42868718": {
-   "first_day": "2026-12-01",
-   "last_day": "2026-12-01",
-   "attempts": 18,
-   "runs": 6,
-   "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "fields": {
+    "zh.title": {
+     "source_sha256": "008b2f36140ac7d9a45bfdbecedca42e34c202b61fdce8c3e15445223c9d349f",
+     "text": "I期ALK阳性非小细胞肺癌患者辅助恩沙替尼的疗效与安全性：一项多中心回顾性研究"
+    },
+    "zh.abstract": {
+     "source_sha256": "52342a9debe939b6ae950ac9154fd53884c99a5074d6c0e911b3352118267a69",
+     "text": "背景：具有高危病理特征的I期ALK阳性非小细胞肺癌（NSCLC）患者中，辅助恩沙替尼的作用尚不明确。本项多中心回顾性研究旨在评估辅助恩沙替尼在该人群中的疗效与安全性。方法：纳入2017年3月至2026年3月期间来自中国五个中心的393例完全切除的I期ALK阳性NSCLC患者。患者分为恩沙替尼组（n = 63）和观察组（n = 330）。采用逆概率治疗加权（IPTW）和倾向性评分匹配（PSM）来平衡基线特征。主要终点为无病生存期（DFS），次要终点包括总生存期（OS）和安全性。结果：IPTW后，两组间基线特征均衡良好。恩沙替尼组的3年DFS率高于观察组（100% vs. 90.2%；P = 0.014）。在具有高危病理特征（微乳头或实性亚型、复杂腺体病理亚型占比≥10%、黏液性腺癌或气腔内播散）的患者中，恩沙替尼组3年DFS为100%，而观察组为86.5%（P = 0.016）。两组间OS未见显著差异。恩沙替尼组87.3%的患者发生不良事件，均为1-2级，最常见的不良事件为皮疹（85.7%）。结论：探索性分析提示辅助恩沙替尼与表现出高危病理特征的I期ALK阳性NSCLC患者良好的DFS结局存在关联。同时观察到良好的安全性特征。对于无高危因素的患者，辅助恩沙替尼的获益仍有待进一步明确。这些发现具有假设生成的意义，支持进一步开展前瞻性研究，以评估I期ALK阳性NSCLC中风险适应性辅助ALK-TKI治疗。"
+    }
+   },
+   "briefing_date": "2026-10-15"
+  },
+  "42882029": {
+   "fields": {
+    "zh.title": {
+     "source_sha256": "5489443914621fea2c27c349a074f60cb7e8ef939250fb7bc7d874f230b55788",
+     "text": "术前CRP-白蛋白-淋巴细胞（CALLY）指数与生存相关，但不能预测微创食管切除术后吻合口漏或重大并发症。"
+    },
+    "zh.abstract": {
+     "source_sha256": "137c3ab7995c84e46e5fc2928d44f3f5d8fa5418512d99c8580678cde47231ca",
+     "text": "背景/目的：C反应蛋白-白蛋白-淋巴细胞（CALLY）指数既被推崇为术后并发症的标志物，也被视为生存的预后因素。这些主张很少被同时验证，其阈值通常来源于随后用于验证该指数的数据集，而且该指数也鲜少与其各组分进行比较。我们在一个微创食管切除队列中对这两方面进行了检验。方法：回顾性分析单中心连续接受胸腔镜或机器人胸腔阶段手术的食管切除病例。该指数根据术前白蛋白、C反应蛋白和淋巴细胞计数计算得出。短期终点为重大并发症（Clavien-Dindo分级≥3级）和吻合口漏；生存分析采用Kaplan-Meier法和Cox法，内部截断值通过自助法（bootstrapping）进行稳健性检验。结果：在筛查的154例食管切除术中，排除22例开胸或经食管裂孔手术以及1例仅探查未切除的病例，最终纳入131例患者。重大并发症发生于39例（29.8%），吻合口漏发生于21例（16.0%）。该指数对两者均无鉴别能力：曲线下面积分别为0.556（95% CI：0.450-0.663）和0.481（95% CI：0.339-0.623）。中位随访31.0个月内共死亡39例，中位生存期为62.1个月。在生存方面，该指数的表现则不同：log-CALLY每增加一个单位，风险比为0.776（95% CI：0.643-0.936，p = 0.008）；三年生存率从最低三分位组的48.5%上升至最高三分位组的77.1%（趋势p = 0.020）。在校正分期和淋巴结状态后，该关联依然存在（0.749，95% CI：0.609-0.922，p = 0.006），并将基于分期的模型的一致性指数从0.699提高到0.741。然而，当与CRP同时纳入模型时，该指数失去显著性。结论：该指数对早期手术并发症未提供有用信息，却与生存独立相关，尽管这一信号在仅校正CRP后便不再成立。它应归入预后标志物，而非围手术期风险评分。"
+    }
+   },
+   "briefing_date": "2026-10-17"
+  },
+  "42859408": {
+   "fields": {
+    "zh.title": {
+     "source_sha256": "fea99c1ee1ea762a5a197fe329fba8e98f76ad3a5eb28e06c7cd29dc4fe72537",
+     "text": "非小细胞肺癌中细胞色素P450和谷胱甘肽S-转移酶同工酶蛋白表达的组织特异性差异"
+    },
+    "zh.abstract": {
+     "source_sha256": "ab8e17c5364b24f893b7fb077d4bcdaa44d892e40f969b7dae87f6a524639cdd",
+     "text": "早期基于组织的研究报告了非小细胞肺癌（NSCLC）中CYP和GST蛋白表达的异质性，但在配对肿瘤组织与外周正常组织中同时评估I相和II相酶的研究仍然有限，且其在NSCLC两大主要组织学亚型——腺癌（AC）和鳞状细胞癌（SCC）中的表达模式尚未得到充分表征。为填补这些空白，本回顾性研究采用免疫组化方法评估了50例NSCLC患者肿瘤组织及外周正常肺组织中CYP1A1、CYP1B1、CYP2E1、GSTM1、GSTT1和GSTP1的表达，其中27例为AC，23例为SCC。胞质染色强度评分为0至3分。组织间及亚型间比较采用Mann-Whitney U检验，与临床变量的相关性采用Spearman秩相关进行评估。在合并的NSCLC组及两个组织学亚型中，CYP2E1在肿瘤组织中的表达均显著高于正常组织（p<0.05）。CYP1A1在AC肿瘤中的表达高于正常组织及SCC肿瘤（两者均p<0.05）。GSTM1在合并NSCLC组及SCC亚组的肿瘤组织中表达较高，且SCC肿瘤中的表达也高于AC肿瘤（p<0.05）。GSTT1在AC肿瘤中的表达高于SCC肿瘤（p<0.05）。CYP1B1和GSTP1在两种组织区室中均高表达，但未显示出显著的肿瘤特异性升高。因此，CYP和GST同工酶在NSCLC中呈现组织和亚型依赖性而非均一的表达模式。CYP2E1、CYP1A1、GSTM1和GSTT1的差异表明，AC和SCC在异物代谢和细胞防御方面可能存在差异，且这些同工酶可能参与与NSCLC发病机制相关的代谢过程。"
+    }
+   },
+   "briefing_date": "2026-10-18"
   }
- }
+ },
+ "failures": {}
 }
