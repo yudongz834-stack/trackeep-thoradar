@@ -38,6 +38,11 @@ result.sha256 = {
   'sw.js': sha256(sourceWorker),
   'tests/smooth/verify-s1.mjs': sha256(await readFile(new URL(import.meta.url)))
 };
+// PI 2026-12-01: the page no longer carries the local-copy status sentence (「数据 … · 本地副本 · 已核对，与服务器一致」).
+// The worker still checks for updates; the page only registers it. The state is read from the worker below.
+check('page-carries-no-local-copy-status-sentence',
+  !/本地副本|已核对|与服务器一致|Local copy|Matches the server|shell-status|'shell\./.test(sourceHtml),
+  { indexBytes: Buffer.byteLength(sourceHtml) });
 const firstDate = /const SITE_DATA = \{"generated_at":"(\d{4}-\d\d-\d\d)([^\"]*)","briefing_date":"(\d{4}-\d\d-\d\d)"/.exec(sourceHtml);
 if (!firstDate) throw new Error('Official date fixture anchor missing');
 const dateV1 = firstDate[3];
@@ -148,15 +153,13 @@ async function evaluate(fn, ...args) {
 }
 
 const snapshot = () => evaluate(() => {
-  const banner = document.getElementById('shell-status');
-  const rect = banner.getBoundingClientRect();
   const nav = performance.getEntriesByType('navigation')[0];
   return {
     url: location.href,
     date: SITE_DATA.briefing_date,
     points: document.querySelectorAll('#blips .blip').length,
-    banner: banner.textContent,
-    bannerInViewport: !banner.hidden && rect.height > 0 && rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight,
+    banner: document.getElementById('shell-status')?.textContent ?? null,   // must stay null: the page shows no status
+    shown: [document.body.innerText, document.documentElement.lang].join('\n').match(/本地副本|已核对|与服务器一致|Local copy|Matches the server/g) ?? [],
     documentId: window.__solS1Document,
     view: document.body.dataset.protoView,
     viewport: [innerWidth, innerHeight],
@@ -184,8 +187,24 @@ const storage = () => evaluate(async () => {
   };
 });
 
-const waitForBanner = (text) => until(text, () => evaluate(text =>
-  document.getElementById('shell-status').textContent.includes(text), text));
+// What the worker remembers about this page: the page asks, the worker answers with the state of its last check.
+const shellState = () => evaluate(() => new Promise(resolve => {
+  const hub = navigator.serviceWorker;
+  const controller = hub?.controller;
+  if (!controller) return resolve('uncontrolled');
+  const timer = setTimeout(() => { hub.removeEventListener('message', on); resolve('no-reply'); }, 4000);
+  const on = event => {
+    if (event.data?.type !== 'thoradar-shell-state' || event.source !== controller) return;
+    clearTimeout(timer);
+    hub.removeEventListener('message', on);
+    resolve(event.data.status);
+  };
+  hub.addEventListener('message', on);
+  try { controller.postMessage({ type: 'thoradar-shell-status' }); }
+  catch (_) { clearTimeout(timer); hub.removeEventListener('message', on); resolve('uncontrolled'); }
+}));
+const waitForState = (...names) => until('shell state ' + names.join(' or '), async () =>
+  names.includes(await shellState()));
 
 async function navigate(origin, path) {
   const url = origin + path;
@@ -231,31 +250,31 @@ async function verify(origin, crossOrigin) {
   const refresh = result.requests.find(row => row.variant === 'v2' && row.url === '/index.html?sw=1' && row.pragma === 'no-cache');
   const pendingAtSnapshot = refresh?.finishedAtMs === null;
   const paintAtMs = second.page.timeOriginMs + second.page.firstContentfulPaintMs;
+  const stateAtSnapshot = await shellState();
   check('second-open-uses-cache-storage-before-slow-origin', second.response.serviceWorkerResponseSource === 'cache-storage' &&
-    second.page.date === dateV1 && second.page.points > 0 && second.page.bannerInViewport &&
-    second.page.banner.includes(dateV1) && second.page.banner.includes('核对更新中') &&
+    second.page.date === dateV1 && second.page.points > 0 && stateAtSnapshot === 'checking' && second.page.shown.length === 0 &&
     pendingAtSnapshot && paintAtMs < refresh.startedAtMs + delayMs,
-  { ...second, pendingAtSnapshot, paintAtMs, refresh });
+  { ...second, stateAtSnapshot, pendingAtSnapshot, paintAtMs, refresh });
   if (mutation === 'no-local-return') return;
 
   await evaluate(() => document.getElementById('proto-tab-reading').click());
-  await waitForBanner('有新版，下次打开生效');
+  await waitForState('updated');
   const still = await snapshot();
   const updatedStorage = await storage();
   check('background-update-keeps-document-and-reading-state', still.documentId === second.page.documentId &&
     still.timeOriginMs === second.page.timeOriginMs && still.view === 'reading' && still.date === dateV1 &&
-    still.banner.includes(dateV1) && updatedStorage.cachedDate === v2.date &&
+    still.shown.length === 0 && updatedStorage.cachedDate === v2.date &&
     refresh.finishedAtMs - refresh.startedAtMs >= delayMs - 5,
   { page: still, storage: updatedStorage, refresh });
 
   delayMs = 0;
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, session);
   const third = await navigate(origin, '/');
-  await waitForBanner('与服务器一致');
+  await waitForState('current');
   const mobile = await snapshot();
   const rootRequest = result.requests.find(row => row.url === '/' && row.variant === 'v2' && row.pragma === 'no-cache');
-  check('third-open-root-uses-v2-and-reports-date-on-mobile', third.response.serviceWorkerResponseSource === 'cache-storage' &&
-    mobile.date === v2.date && mobile.points > 0 && mobile.banner.includes(v2.date) && mobile.bannerInViewport &&
+  check('third-open-root-uses-v2-and-shows-no-status-on-mobile', third.response.serviceWorkerResponseSource === 'cache-storage' &&
+    mobile.date === v2.date && mobile.points > 0 && mobile.shown.length === 0 && mobile.banner === null &&
     mobile.viewport[0] === 390 && !!rootRequest, { ...third, mobile, rootRequest });
 
   const apiUrl = origin + '/api/ai-probe';
@@ -278,23 +297,27 @@ async function verify(origin, crossOrigin) {
 
   variant = 'truncated';
   const unhealthy = await navigate(origin, '/index.html');
-  await until('validation result for the truncated page', async () => {
-    const { banner } = await snapshot();
-    return banner.includes('暂未核实更新') || banner.includes('有新版');
+  const truncatedState = await until('validation result for the truncated page', async () => {
+    const state = await shellState();
+    return state === 'unavailable' || state === 'updated' ? state : false;
   });
   const protectedPage = await snapshot();
   const protection = await storage();
   const badRequest = result.requests.find(row => row.variant === 'truncated' && row.url === '/index.html');
   check('truncated-html-cannot-overwrite-healthy-shell', unhealthy.response.serviceWorkerResponseSource === 'cache-storage' &&
-    protectedPage.date === v2.date && protectedPage.banner.includes('暂未核实更新') && !!badRequest &&
+    protectedPage.date === v2.date && truncatedState === 'unavailable' && protectedPage.shown.length === 0 && !!badRequest &&
     protection.paths.join(',') === '/index.html' && protection.cachedDate === v2.date && protection.complete,
-  { ...unhealthy, page: protectedPage, storage: protection, badRequest });
+  { ...unhealthy, truncatedState, page: protectedPage, storage: protection, badRequest });
   if (mutation !== 'none') return;
 
   variant = 'v2';
   await evaluate(async () => { await caches.open('sol-s1-unrelated'); });
   const exit = await navigate(origin, '/?sw=0');
-  await waitForBanner('本地副本已停用');
+  // ?sw=0 的页面自己不报告；看浏览器的实际状态：本站的服务工作线程注销、首页副本的缓存清掉、别的缓存留着
+  await until('local copy switched off', async () => {
+    const value = await storage();
+    return value.registrations === 0 && value.names.join(',') === 'sol-s1-unrelated' && value;
+  });
   const cleared = await storage();
   const afterExit = await navigate(origin, '/');
   const finalStorage = await storage();

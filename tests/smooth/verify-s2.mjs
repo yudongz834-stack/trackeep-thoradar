@@ -161,6 +161,13 @@ async function withPage(label, run, { mobile = false, beforeDocument } = {}) {
       width: mobile ? 390 : 1440, height: mobile ? 844 : 900, deviceScaleFactor: 1, mobile
     });
     if (beforeDocument) await send('Page.addScriptToEvaluateOnNewDocument', { source: beforeDocument });
+    // The page no longer listens for the worker (the status sentence is gone). The check listens instead, from the
+    // first moment of every document, so that the one notice the retiring worker sends is not missed.
+    await send('Page.addScriptToEvaluateOnNewDocument', { source:
+      "window.__s2Retired = null; (() => { let hub; try { hub = navigator.serviceWorker; } catch (_) {} if (!hub) return; " +
+      "hub.addEventListener('message', event => { if (event.data?.type === 'thoradar-shell-retired') " +
+      "window.__s2Retired = { cleared: !!event.data.cleared, unregistered: !!event.data.unregistered, " +
+      "from: event.source?.scriptURL ?? null }; }); })();" });
     async function evaluate(fn, ...args) {
       const { result: value, exceptionDetails } = await send('Runtime.evaluate', {
         expression: `(${fn})(${args.map(arg => JSON.stringify(arg)).join(',')})`,
@@ -177,7 +184,10 @@ async function withPage(label, run, { mobile = false, beforeDocument } = {}) {
       };
       return {
         date: SITE_DATA.briefing_date, points: document.querySelectorAll('#blips .blip').length,
-        status: describe('shell-status'), warning: describe('window-hint'),
+        banner: document.getElementById('shell-status')?.textContent ?? null,   // must stay null: the page shows no status
+        shown: [document.body.innerText, document.documentElement.lang].join('\n')
+          .match(/本地副本|已核对|与服务器一致|有新版|联网打开|Local copy|Matches the server|Checking for updates|next visit|Opened over the network/g) ?? [],
+        warning: describe('window-hint'),
         view: document.body.dataset.protoView, timeOrigin: performance.timeOrigin, viewport: [innerWidth, innerHeight],
         days: state.days, papers: PAPERS.length, selected: state.selected
       };
@@ -219,9 +229,25 @@ async function withPage(label, run, { mobile = false, beforeDocument } = {}) {
       });
       return { doc, page: await snapshot() };
     }
-    const status = part => until('banner ' + part, async () => {
-      const page = await snapshot();
-      return page.status.text?.includes(part) && page;
+    // What the worker remembers about this page: the page asks, the worker answers with the state of its last check.
+    const shellState = () => evaluate(() => new Promise(resolve => {
+      const hub = navigator.serviceWorker;
+      const controller = hub?.controller;
+      if (!controller) return resolve('uncontrolled');
+      const timer = setTimeout(() => { hub.removeEventListener('message', on); resolve('no-reply'); }, 4000);
+      const on = event => {
+        if (event.data?.type !== 'thoradar-shell-state' || event.source !== controller) return;
+        clearTimeout(timer);
+        hub.removeEventListener('message', on);
+        resolve(event.data.status);
+      };
+      hub.addEventListener('message', on);
+      try { controller.postMessage({ type: 'thoradar-shell-status' }); }
+      catch (_) { clearTimeout(timer); hub.removeEventListener('message', on); resolve('uncontrolled'); }
+    }));
+    const state = name => until('shell state ' + name, async () => {
+      const current = await shellState();
+      return current === name && { ...await snapshot(), shellState: current };
     });
     const warm = async (hash = v1.hash) => {
       const first = await navigate('/index.html?sw=1');
@@ -231,7 +257,7 @@ async function withPage(label, run, { mobile = false, beforeDocument } = {}) {
       });
       return first;
     };
-    await run({ send, evaluate, snapshot, storage, navigate, status, warm });
+    await run({ send, evaluate, snapshot, storage, navigate, state, warm });
   } finally {
     if (session) sessions.delete(session);
     await cdp.send('Target.disposeBrowserContext', { browserContextId });
@@ -268,14 +294,14 @@ async function verifyMatrix() {
             });
             nav = await page.navigate('/index.html');
           }
-          const visible = await page.status('暂未核实更新');
+          const visible = await page.state('unavailable');
           const saved = await page.storage();
           const upstream = requestsSince(offset).filter(row => row.version === variant);
           const offline = variant === 'offline' ? await page.evaluate(() => !navigator.onLine) : null;
           const rejected = variant === 'offline' ? (upstream.length ? upstream.every(row => row.destroyedSocket) : offline)
             : variant === 'timeout' ? upstream.some(row => !!row.disconnectedMs || !row.finishedMs)
             : upstream.some(row => row.status === (endpoints[variant].status ?? 200));
-          return { pass: isCached(nav) && visible.date === v1.date && visible.status.visible && rejected &&
+          return { pass: isCached(nav) && visible.date === v1.date && visible.shown.length === 0 && rejected &&
             storageHealthy(saved, v1.hash), nav, visible, saved, upstream, offline, emulationNavigationError };
         } finally {
           if (variant === 'offline') await page.send('Network.emulateNetworkConditions', {
@@ -288,10 +314,10 @@ async function verifyMatrix() {
       shell = 'offline';
       const offset = result.requests.length;
       const nav = await page.navigate('/');
-      const visible = await page.status('暂未核实更新');
+      const visible = await page.state('unavailable');
       const saved = await page.storage();
       const upstream = requestsSince(offset);
-      return { pass: isCached(nav) && visible.status.visible && storageHealthy(saved, v1.hash) &&
+      return { pass: isCached(nav) && visible.shown.length === 0 && storageHealthy(saved, v1.hash) &&
         upstream.some(row => row.url === '/' && row.destroyedSocket), nav, visible, saved, upstream };
     });
   });
@@ -301,7 +327,7 @@ async function verifyInstall() {
   await withPage('install-update', async page => {
     await page.warm();
     await page.navigate('/');
-    await page.status('与服务器一致');
+    await page.state('current');
     await page.evaluate(() => document.querySelector('#proto-tab-reading').click());
     const before = await page.snapshot();
     await check('install-updates-existing-healthy-copy', async () => {
@@ -342,16 +368,16 @@ async function verifyQuota() {
   await withPage('low-quota', async page => {
     await page.warm();
     await page.navigate('/');
-    await page.status('与服务器一致');
+    await page.state('current');
     await check('low-quota-native-write-fails-but-preserves-healthy-copy', async () => {
       const probe = await quotaState(page, Buffer.byteLength(v1.html) + 65_536);
       const offset = result.requests.length;
       shell = 'v3';
       const nav = await page.navigate('/');
-      const visible = await page.status('暂未核实更新');
+      const visible = await page.state('unavailable');
       const saved = await page.storage();
       const upstream = requestsSince(offset);
-      return { pass: probe.write === 'QuotaExceededError' && isCached(nav) && visible.status.visible &&
+      return { pass: probe.write === 'QuotaExceededError' && isCached(nav) && visible.shown.length === 0 &&
         storageHealthy(saved, v1.hash) && upstream.some(row => row.version === 'v3' && row.status === 200),
       probe, nav, visible, saved, upstream };
     });
@@ -368,11 +394,11 @@ async function verifyQuota() {
       await until('cold worker finishes attempted install', async () => (await page.storage()).active === 'activated');
       const probe = await quotaState(page, 1, 1);
       const next = await page.navigate('/');
-      const visible = await page.status('本地副本不可用').catch(() => page.snapshot());
+      const visible = await page.state('fallback');
       const saved = await page.storage();
       return { pass: probe.write === 'QuotaExceededError' && probe.browserQuota.overrideActive &&
         probe.browserQuota.usage >= probe.browserQuota.quota && !first.doc.fromServiceWorker && notShellCache(first) &&
-        notShellCache(next) && visible.status.visible && visible.status.text.includes('本地副本不可用') && !saved.hash,
+        notShellCache(next) && visible.shown.length === 0 && visible.points > 0 && !saved.hash,
       probe, first, next, visible, saved };
     });
   });
@@ -423,9 +449,10 @@ async function verifyUnavailableApis() {
   await withPage('sw-unavailable', async page => {
     await check('service-worker-api-unavailable-keeps-native-site-usable', async () => {
       const first = await page.navigate('/index.html?sw=1');
-      const snapshot = await page.status('本地副本不可用');
+      const snapshot = await page.snapshot();
       const saved = await page.storage();
-      return { pass: !first.doc.fromServiceWorker && notShellCache(first) && snapshot.status.visible &&
+      return { pass: !first.doc.fromServiceWorker && notShellCache(first) && snapshot.points > 0 &&
+        snapshot.banner === null && snapshot.shown.length === 0 &&
         saved.registrations === 0 && !saved.names?.length && !result.requests.some(row => row.scenario === scenario && row.url === '/sw.js'),
       first, snapshot, saved };
     });
@@ -434,9 +461,10 @@ async function verifyUnavailableApis() {
   await withPage('cache-unavailable', async page => {
     await check('cache-storage-access-denied-keeps-native-site-usable', async () => {
       const first = await page.navigate('/index.html?sw=1');
-      const snapshot = await page.status('本地副本不可用');
+      const snapshot = await page.snapshot();
       const saved = await page.storage();
-      return { pass: !first.doc.fromServiceWorker && notShellCache(first) && snapshot.status.visible &&
+      return { pass: !first.doc.fromServiceWorker && notShellCache(first) && snapshot.points > 0 &&
+        snapshot.banner === null && snapshot.shown.length === 0 &&
         saved.registrations === 0 && saved.storageError === 'SecurityError' &&
         !result.requests.some(row => row.scenario === scenario && row.url === '/sw.js'), first, snapshot, saved };
     });
@@ -447,16 +475,16 @@ async function verifyUnavailableApis() {
       const first = await page.navigate('/index.html?sw=1');
       await until('worker without storage activates', async () => (await page.storage()).active === 'activated');
       const next = await page.navigate('/');
-      const visible = await page.status('本地副本不可用');
+      const visible = await page.state('fallback');
       const saved = await page.storage();
       return { pass: !first.doc.fromServiceWorker && notShellCache(first) && notShellCache(next) &&
-        visible.status.visible && !saved.names.length, first, next, visible, saved };
+        visible.shown.length === 0 && !saved.names.length, first, next, visible, saved };
     });
   });
   await withPage('archive-with-shell-mobile', async page => {
     await page.warm();
     await page.navigate('/');
-    await page.status('与服务器一致');
+    await page.state('current');
     await verifyArchive(page, 'archive-warning-persists-with-controlled-shell-on-mobile');
   }, { mobile: true });
 }
@@ -466,7 +494,7 @@ async function verifyRetirement() {
     staleCanonical = true;
     await page.warm();
     await page.navigate('/');
-    await page.status('与服务器一致');
+    await page.state('current');
     await page.evaluate(async () => {
       await caches.open('thoradar-shell-earlier-test-version');
       await caches.open('s2-unrelated-cache');
@@ -477,11 +505,16 @@ async function verifyRetirement() {
     await check('retirement-cleans-prefix-unregisters-and-notifies-open-reader', async () => {
       script = 'retire';
       await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
-      const after = await page.status('本地副本已停用');
+      const after = await until('the retiring worker notifies the open page', async () => {
+        const note = await page.evaluate(() => window.__s2Retired);
+        return note?.cleared && note.unregistered && /\/sw(?:-retire)?\.js$/.test(note.from ?? '') &&
+          { ...await page.snapshot(), retired: note };
+      });
       const saved = await page.storage();
       return { pass: initial.names.includes('thoradar-shell-earlier-test-version') && initial.hash === v1.hash &&
         saved.registrations === 0 && saved.names.join(',') === 's2-unrelated-cache' && before.timeOrigin === after.timeOrigin &&
-        before.selected === after.selected && before.date === after.date && after.view === 'reading', before, after, initial, saved };
+        before.selected === after.selected && before.date === after.date && after.view === 'reading' && after.shown.length === 0,
+      before, after, initial, saved };
     });
     if (mutation !== 'none') return;
     await check('post-retirement-next-open-gets-current-edition-from-origin', async () => {
@@ -491,7 +524,7 @@ async function verifyRetirement() {
       const saved = await page.storage();
       const upstream = requestsSince(offset);
       return { pass: !next.doc.fromServiceWorker && !next.doc.fromDiskCache && next.page.date === v2.date &&
-        !next.page.status.visible && !next.page.status.text && saved.registrations === 0 && !saved.controller &&
+        next.page.banner === null && next.page.shown.length === 0 && saved.registrations === 0 && !saved.controller &&
         upstream.some(row => row.url === '/' && row.version === 'v2' && row.status === 200), next, saved, upstream };
     });
     await check('reinstall-fetches-fresh-canonical-and-does-not-restore-stale-http-copy', async () => {
@@ -508,7 +541,7 @@ async function verifyRetirement() {
       const reinstall = await page.warm(v2.hash);
       const saved = await page.storage();
       const again = await page.navigate('/');
-      const verified = await page.status('与服务器一致');
+      const verified = await page.state('current');
       const upstream = requestsSince(offset);
       return { pass: prime === v1.date && stale === v1.date && staleHit && !reinstall.doc.fromServiceWorker &&
         reinstall.page.date === v2.date && isCached(again) && verified.date === v2.date &&

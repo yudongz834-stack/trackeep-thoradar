@@ -620,18 +620,18 @@ body:not([data-proto-view="reading"]) .proto-density{display:none}       /* 密�
   body[data-proto-view="reading"] .deck{max-width:1840px;grid-template-columns:minmax(0,1fr) clamp(390px,22vw,460px)}
   .proto-view-btn{min-height:34px;padding-inline:12px}
 }
-/* 首页副本状态跟随顶栏，窄屏也能看到正在阅读的数据日期。 */
-.topbar:has(> :is(.shell-status,.window-hint)){height:auto;min-height:58px}
-.shell-status,.topbar>.window-hint{grid-column:1/-1;color:var(--text-2);font-size:12px;line-height:1.4;margin:0}
+/* 顶栏按内容撑高、不低于 58px；档案拉取失败的提示跟随顶栏。 */
+.topbar{height:auto;min-height:58px}
+.topbar>.window-hint{grid-column:1/-1;color:var(--text-2);font-size:12px;line-height:1.4;margin:0}
 @media(min-width:901px){
-  .topbar:has(> :is(.shell-status,.window-hint)){grid-template-rows:46px;row-gap:0;padding-bottom:6px}
-  .topbar:has(> :is(.shell-status,.window-hint))+.deck{height:calc(100vh - var(--proto-header-h,58px) - 36px)}
+  .topbar:has(> .window-hint){grid-template-rows:46px;row-gap:0;padding-bottom:6px}
+  .topbar:has(> .window-hint)+.deck{height:calc(100vh - var(--proto-header-h,58px) - 36px)}
 }
 
 /* T1128-READABILITY: formal hierarchy and user-facing terminology; presentation only. */
 .brand-name{font-size:24px;letter-spacing:.04em}
 .brand-sub{margin-top:3px;font-size:12px;line-height:1.35;letter-spacing:.01em;color:var(--text-2)}
-.topbar:has(> :is(.shell-status,.window-hint)){grid-template-rows:56px}
+.topbar:has(> .window-hint){grid-template-rows:56px}
 .proto-view-btn{min-height:36px;padding:6px 12px;font-size:12.5px;color:var(--text-2)}
 .proto-view-btn kbd{font-size:9px;opacity:.75}
 .proto-view-btn[aria-selected="true"]{color:var(--card);border-color:var(--text);background:var(--text);box-shadow:var(--shadow-sm)}
@@ -642,7 +642,7 @@ body:not([data-proto-view="reading"]) .proto-density{display:none}       /* 密�
 .scope-head h1{font-size:22px}
 @media(max-width:1350px) and (min-width:901px){
   .brand-name{font-size:22px}.brand-sub{font-size:11px}
-  .topbar:has(> :is(.shell-status,.window-hint)){grid-template-rows:52px}
+  .topbar:has(> .window-hint){grid-template-rows:52px}
   .scope-head h1{font-size:19px}
 }
 @media(min-width:1351px) and (max-width:1400px){
@@ -653,7 +653,7 @@ body:not([data-proto-view="reading"]) .proto-density{display:none}       /* 密�
   .brand{min-width:0}.brand>div{min-width:0}.brand-sub{white-space:normal}
   .proto-view-btn{font-size:12px;padding-inline:8px}
   .proto-view-btn kbd{display:none}
-  .topbar:has(> :is(.shell-status,.window-hint)){grid-template-rows:64px}
+  .topbar:has(> .window-hint){grid-template-rows:64px}
 }
 @media(max-width:900px){
   .brand-name{font-size:22px}.brand-sub{font-size:11px;max-width:calc(100vw - 82px)}
@@ -872,16 +872,6 @@ zh:{
 'err.unexpected':'请求未能完成，请重试。',
 'deep.language':'AI 返回的深评语言与本次请求不符，请重试。',
 'roll.fail.date':'实际只显示 {d} 当日副本／历史档案不可用',
-'shell.date':'数据 {d}',
-'shell.date.unknown':'日期未知',
-'shell.network':'联网打开',
-'shell.checking':'本地副本 · 核对更新中',
-'shell.current':'本地副本 · 已核对，与服务器一致',
-'shell.updated':'有新版，下次打开生效',
-'shell.unavailable':'本地副本 · 暂未核实更新',
-'shell.fallback':'联网打开 · 本地副本不可用',
-'shell.disabled':'本地副本已停用',
-'shell.disableFailed':'未能停用本地副本',
 'doc.title':'Thoradar · 胸科文献雷达','brand.name':'Thoradar','brand.sub':'胸科医学文献 · 每日扫描与个性化追踪','lang.tip':'切换到英文界面','lang.btn':'EN',
 'scan.nogen.time':'生成时间 —','scan.date':'数据日期','scan.nodata':'暂无数据','scan.note':'出版状态已标注',
 'view.switcher.aria':'主视图切换','view.overview':'概览','view.overview.title':'概览：文献队列、雷达与锁定详情','view.reading':'阅读','view.reading.title':'阅读：完整标题、结论与证据','view.personal':'个性化','view.personal.title':'个性化：期刊合集、自定义阵地、我的主题与我的书架',
@@ -969,16 +959,6 @@ en:{
 'err.unexpected':'The request could not be completed. Please try again.',
 'deep.language':'The review was returned in a different language. Please try again.',
 'roll.fail.date':'Showing only the {d} daily copy / Historical archive unavailable',
-'shell.date':'Data {d}',
-'shell.date.unknown':'Unknown',
-'shell.network':'Opened over the network',
-'shell.checking':'Local copy · Checking for updates',
-'shell.current':'Local copy · Matches the server',
-'shell.updated':'Update available on your next visit',
-'shell.unavailable':'Local copy · Could not check for updates',
-'shell.fallback':'Opened over the network · Local copy unavailable',
-'shell.disabled':'Local copy disabled',
-'shell.disableFailed':'Could not disable the local copy',
 'doc.title':'Thoradar · Thoracic Literature Radar','brand.name':'Thoradar','brand.sub':'Thoracic Medical Literature · Daily Scanning and Personalized Tracking','lang.tip':'Switch to Chinese interface','lang.btn':'ZH',
 'scan.nogen.time':'Generated —','scan.date':'DATA DATE','scan.nodata':'NO DATA','scan.note':'Publication status annotated',
 'view.switcher.aria':'Primary views','view.overview':'Overview','view.overview.title':'Overview: literature queue, radar and selected detail','view.reading':'Reading','view.reading.title':'Reading: full titles, findings and evidence','view.personal':'Personalize','view.personal.title':'Personalize: journal collections, custom sectors, my topics and my bookshelf',
@@ -3860,7 +3840,6 @@ clsPrewarm();   // 已有 AI 分类缓存的回访用户：首帧先按内容哈
   document.body.dataset.protoReady='true';
 })();
 </script>
-<div class="shell-status" id="shell-status" role="status" hidden></div>
 <script>
 (() => {
   const { hostname, protocol, pathname, search, searchParams } = new URL(location.href);
@@ -3873,28 +3852,8 @@ clsPrewarm();   // 已有 AI 分类缓存的回访用户：首帧先按内容哈
   let storage;
   try { worker = navigator.serviceWorker; } catch (_) {}
   try { storage = window.caches; } catch (_) {}
-  const workerUrl = new URL('/sw.js', location.origin).href;
-  const retireUrl = new URL('/sw-retire.js', location.origin).href;
-  const controller = worker?.controller?.scriptURL === workerUrl ? worker.controller : null;
-  const canRegister = production || (local && optIn);
-  if (!disable && ((search && !optIn) || (!canRegister && !(local && controller)))) return;
-
-  const banner = document.getElementById('shell-status');
-  document.querySelector('.topbar').append(banner);
-  banner.hidden = false;
-  const date = SITE_DATA.briefing_date || String(SITE_DATA.generated_at || '').slice(0, 10);
-  let status = 'network';
-  function renderStatus() {
-    banner.textContent = `${tf('shell.date',{d:date||t('shell.date.unknown')})} · ${t('shell.'+status)}`;
-  }
-  function show(next) {
-    status = next;
-    renderStatus();
-  }
-  document.getElementById('lang-btn').addEventListener('click', renderStatus);
-  show('network');
-
   if (disable) {
+    // ?sw=0：退出离线副本——注销本站的服务工作线程，只清首页副本自己的缓存，别的缓存不动
     (async () => {
       if (worker) {
         const registrations = await worker.getRegistrations();
@@ -3904,39 +3863,14 @@ clsPrewarm();   // 已有 AI 分类缓存的回访用户：首帧先按内容哈
         const names = await storage.keys();
         await Promise.all(names.filter(name => name.startsWith('thoradar-shell-')).map(name => storage.delete(name)));
       }
-      show('disabled');
-    })().catch(() => show('disableFailed'));
+    })().catch(() => {});
     return;
   }
-  if (!worker || !storage) {
-    show('fallback');
-    return;
+  // 页面不显示离线副本的状态（PI 2026-12-01 定）；核对更新由服务工作线程自己在后台做
+  if ((search && !optIn) || !worker || !storage) return;
+  if (production || (local && optIn)) {
+    worker.register(new URL('/sw.js', location.origin).href, { updateViaCache: 'none' }).catch(() => {});
   }
-
-  let replyTimeout;
-  worker.addEventListener('message', event => {
-    if (event.data?.type === 'thoradar-shell-retired' &&
-        [workerUrl, retireUrl].includes(event.source?.scriptURL)) {
-      clearTimeout(replyTimeout);
-      show(event.data.unregistered && event.data.cleared ? 'disabled' : 'disableFailed');
-      return;
-    }
-    if (status === 'disabled' || status === 'disableFailed' || !controller ||
-        event.source !== controller || event.data?.type !== 'thoradar-shell-state') return;
-    const next = event.data.status;
-    if (!['network', 'checking', 'current', 'updated', 'unavailable', 'fallback'].includes(next)) return;
-    if (next !== 'checking') clearTimeout(replyTimeout);
-    show(next);
-  });
-  if (controller) {
-    show('checking');
-    replyTimeout = setTimeout(() => show('unavailable'), 12000);
-    try { controller.postMessage({ type: 'thoradar-shell-status' }); }
-    catch (_) { clearTimeout(replyTimeout); show('unavailable'); }
-  }
-  if (canRegister) worker.register(workerUrl, { updateViaCache: 'none' }).catch(() => {
-    if (!controller) show('fallback');
-  });
 })();
 </script>
 </body>
