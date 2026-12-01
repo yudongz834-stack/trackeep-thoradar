@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// T1127-UX 随仓验收探针：折叠、阅读可达性、矮屏雷达、字号、英文态、窄屏/深色与官方数据面差分。
+// T1127-UX 随仓验收探针：折叠、阅读可达性、矮屏雷达、字号、英文态、窄屏/深色与官方数据面差分；雷达摆点（T1130-I18N，F12，见 ux_radar.mjs）。
 // 用法：node tests/ux/ux_probe.mjs [--target index.html] [--base main] [--only F1,F9] [--shots 目录] [--label 名称]
 //   --base 给 F8 提供基线提交；--base-html 可传入已准备的基线 HTML；--page baseline 可把基线当负对照。
 // 零真 Key／零真 LLM／NCBI 全拦；临时件只落系统临时目录。零依赖，复用 tests/aicls/lib.mjs 的 CDP 客户端。
@@ -7,6 +7,7 @@ import {writeFileSync,mkdirSync,rmSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {ROOT,sleep,ledger,startServer,connect,Tab,wire,launch,freePort,P,gitRead} from '../aicls/lib.mjs';
+import {radarChecks} from './ux_radar.mjs';
 
 const argv=process.argv.slice(2);
 const arg=(k,d)=>{const i=argv.indexOf(k);return i>=0&&argv[i+1]&&!argv[i+1].startsWith('--')?argv[i+1]:d};
@@ -349,6 +350,8 @@ async function main(){
       }
       await dTab.close();await nTab.close();await mTab.close();
     }
+    // ================= F12 雷达摆点：可点圆互不重叠、不出扇形、先算后摆（T1130-I18N D37；判据与说明见 ux_radar.mjs） =================
+    if(ONLY('F12'))await radarChecks({h,path,fresh,size,sleep,shot,P,JUDGE,sec,check,note,L,save,HAN});
     // ================= F9 阅读视图第 13 篇起可达 =================
     if(ONLY('F9')){
       const t=await fresh(h,path);await t.eval(P.view('reading'));await sleep(450);
@@ -374,7 +377,7 @@ async function main(){
       const LS=(k,v)=>`localStorage.setItem(${JSON.stringify(k)},${JSON.stringify(JSON.stringify(v))})`;
       const SEEDS=`${LS('thoradar.collections.v1',SEED_COLL)};${LS('thoradar.sectors.v2',SEED_SECT)};localStorage.setItem('thoradar.poolview.v1','{"v":1,"mix":false}')`;
       const KEYS=`(()=>{const q=s=>{const el=document.querySelector(s);if(!el)return null;const c=el.cloneNode(true);c.querySelectorAll('#cls-progress,#deep-box,.deep-note,.deep-err,.ai-session,[data-i18n="ai.title"],#pool-mix-control,.proto-reading-more-item').forEach(n=>{const x=n.nextSibling;if(x&&x.nodeType===3&&!x.nodeValue.trim())x.remove();n.remove()});return c.innerHTML};
-        const blipSig=()=>[...document.querySelectorAll('#blips .blip')].map(e=>[e.dataset.select,e.style.left,e.style.top,[...e.classList].find(c=>c.startsWith('proto-kind-'))||'',e.style.getPropertyValue('--proto-domain')].join(':')).join('|');
+        const blipSig=()=>[...document.querySelectorAll('#blips .blip')].map(e=>[e.dataset.select,[...e.classList].find(c=>c.startsWith('proto-kind-'))||'',e.style.getPropertyValue('--proto-domain')].join(':')).join('|');   // T1130-I18N（D37）：签名不再含点的坐标——摆点已改成按容量先算后摆，坐标合不合规由 F12 在页面上直接量（可点圆互不重叠、不出扇形）；这里照旧核上盘的是哪些文献、先后、形状与颜色
         const labelSig=()=>[...document.querySelectorAll('#scope-labels .scope-label')].filter(e=>!/·\\s*0$/.test(e.textContent.trim())).map(e=>e.textContent.trim()+'@'+e.style.left+','+e.style.top).join('|');
         return {queue:q('#queue-list'),blips:blipSig(),sectors:q('#journal-sectors'),labels:labelSig(),detail:q('#detail'),jlegend:q('#journal-legend'),folds:q('#jcat-folds'),clegend:q('#jcat-legend'),dlegend:q('#design-legend'),funnel:q('#funnel'),scan:q('#scan-date')+q('#scan-time'),read:q('#read-count'),counter:q('#filter-counter'),sub:q('#scope-subtitle'),hub:q('#hub-count'),collList:q('#coll-list'),collEditor:q('#coll-editor'),topicList:q('#topic-list'),ai:q('#ai-settings')}})()`;
       const STATE=`(()=>{try{const tierEls=[...document.querySelectorAll('.tier-chip')];return JSON.stringify({sel:state.selected,journal:state.journal===undefined?null:state.journal,days:state.days,tiers:[...state.tiers],filtered:filtered().map(p=>p.id),personal:personalFiltered().map(p=>p.id),papers:PAPERS.length,counter:document.querySelector('#filter-counter').textContent,read:document.querySelector('#read-count').textContent,windowLabel:document.querySelector('#window-label').textContent,windowValue:document.querySelector('#window-value').textContent,schemeValue:document.querySelector('#scheme-select').value,schemeOptions:[...document.querySelectorAll('#scheme-select option')].map(o=>o.textContent),tierBtns:tierEls.map(b=>b.textContent.trim()+(b.classList.contains('active')?'*':'')),queueIds:[...document.querySelectorAll('#queue-list [data-select]')].map(e=>e.dataset.select),journalSel:document.querySelector('#journal-selection').textContent,quickActive:(document.querySelector('#quick-filters button.active')||{dataset:{}}).dataset.quick})}catch(e){return 'ERR '+e.message}})()`;
