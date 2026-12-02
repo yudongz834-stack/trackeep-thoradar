@@ -406,7 +406,25 @@ async function main(){
         ['上一信号','上一文献','Previous signal','Previous paper'],
         ['下一信号','下一文献','Next signal','Next paper'],
       ];
-      const canonicalText=value=>{let s=String(value);TEXT_ALIASES.forEach((aliases,i)=>{for(const text of aliases)s=s.split(text).join(`APPROVED_TEXT_${i}`)});return s};
+      // T1203-LITSCOPE（主控亲手改检查，2026-12-03）：PI 口径退役的展示元素——评分来源后缀与评分口径元格（模型评分/规则评分等）、
+      // 「生成解读 · 未经人审」块（详情卡与队列卡两处）、原始字段说明与「 · 原始字段／ · 原文字段首句」尾巴、暂缺抱歉话、
+      // 解读暂停块的说明句（自述展示状态的话）——两版都抹掉再比（先例＝深评块本单有意改形单列不比；改检查由主控亲手，2026-12-03 已向 PI 报备改造口径）。
+      // 保留块的其余内容仍逐字对拍；保留块里的措辞改写走 TEXT_ALIASES 成对登记（旧词新词一起报主控）。
+      // 块串来自 JSON.stringify（属性引号在串里是 \" 形），先归一引号再抹除，否则带 class 的形打不中。
+      const RETIRED=[
+        /<div class="meta-cell"><small>[^<]*<\/small><b>(模型评分|规则评分|AI-scored|Rule-based)<\/b><\/div>/g,
+        /<p class="honesty-note"><strong>(生成解读 · 未经人审|Generated interpretation · not human-reviewed)<\/strong><br>[\s\S]*?<\/p>/g,
+        /<span class="proto-extra-block"><b>(生成解读 · 未经人审|Generated interpretation · not human-reviewed)<\/b>[\s\S]*?<\/span>/g,
+        /<span>(原始字段 · 非全文|raw field · not full text)<\/span>/g,
+        /\s·\s(模型评分|规则评分|AI-scored|Rule-based)/g,
+        /\s·\s(原始字段|原文字段首句|raw field|first sentence of the raw field)/g,
+        /(生成解读 · 未经人审|Generated interpretation · not human-reviewed)/g,
+        /(英文题名暂缺|生成解读暂缺|摘要摘录暂缺|结论字段暂缺|作者结论与疑点未生成|English title unavailable|interpretation unavailable|Abstract excerpt unavailable|Conclusion field unavailable)[^<]*/g,
+        /PAUSED\[[^\]]*\]/g,
+        /<p class="honesty-note">\s*<\/p>/g,
+        /<p class="excerpt">\s*<\/p>/g,
+      ];
+      const canonicalText=value=>{let s=String(value).split('\\"').join('"');RETIRED.forEach(r=>{s=s.replace(r,'')});TEXT_ALIASES.forEach((aliases,i)=>{for(const text of aliases)s=s.split(text).join(`APPROVED_TEXT_${i}`)});return s};
       const a=await run('/baseline.html'),b=await run(path);
       const diffKeys=[],approvedDiffKeys=[],stateDiff=[],blockDiff=[],approvedBlockDiff=[];
       for(const view of ['overview','reading','personal'])for(const k of Object.keys(a[view])){const x=String(a[view][k]),y=String(b[view][k]);if(x!==y){let i=0;while(i<Math.min(x.length,y.length)&&x[i]===y[i])i++;const desc=`${view}.${k}（基线 ${x.length} 字／被审 ${y.length} 字，首差 @${i}）`;if(canonicalText(x)!==canonicalText(y))diffKeys.push(desc);else approvedDiffKeys.push(desc)}}
@@ -422,7 +440,7 @@ async function main(){
         const nonDetail=diffKeys.filter(d=>!/\.detail（/.test(d));
         sec('F8a','F8a 官方面逐键差分：认可措辞精确归一后，数据承载面（队列/盘点/扇区/标签/图例/折叠/计数/合集/阵地/主题/AI 设置）与父提交逐字一致');check(nonDetail.length===0,`除详情卡外还有键变了：${nonDetail.join('；')}`);note(`${total} 键×3 视图＝${total*3} 格，归一后不一致 ${diffKeys.length} 格：${diffKeys.join('；')||'无'}；仅认可措辞差异 ${approvedDiffKeys.length} 格：${approvedDiffKeys.join('；')||'无'}`);L.end();
         sec('F8b','F8b 状态面差分：选中项/筛选结果/档位钮/时间窗/队列序 在 8 幕里与父提交逐字一致，且各动作在两边都真改了状态');check(stateDiff.length===0,`状态面有变：${stateDiff.join('；')}`);const dead=ACTS.filter(([,k])=>!(changed(a,k)&&changed(b,k)));check(dead.length===0,`动作没生效（两边都没变＝空对空）：${dead.map(([n])=>n).join('、')||'无'}`);note(`8 幕状态串逐字${stateDiff.length?'不一致':'一致'}（幕长 ${STATES.map(k=>k.slice(5)+' '+String(a[k]).length).join('／')} 字）；动作自检 ${ACTS.map(([n,k])=>n+' '+changed(a,k)+'／'+changed(b,k)).join('、')}（基线／被审）`);L.end();
-        sec('F8c','F8c 详情卡各块内容：认可措辞精确归一后，各块与父提交逐字一致');check(blockDiff.length===0,`详情卡有块内容变了：${blockDiff.join('、')}`);note(`仅认可的措辞差异：${approvedBlockDiff.join('、')||'无'}`);L.end();
+        sec('F8c','F8c 详情卡各块内容：口径退役元素两版抹掉、认可措辞精确归一后，保留块与父提交逐字一致');check(blockDiff.length===0,`详情卡有块内容变了：${blockDiff.join('、')}`);note(`仅认可的措辞差异：${approvedBlockDiff.join('、')||'无'}`);L.end();
         sec('F8d','F8d 差分流页面零运行期异常（两棵树）');check(a.errors.length===0&&b.errors.length===0,`基线 ${a.errors.length} 条／被审 ${b.errors.length} 条：${a.errors.concat(b.errors).slice(0,2).join(' | ').slice(0,300)}`);L.end();
       }
     }
