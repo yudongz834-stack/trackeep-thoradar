@@ -38,8 +38,6 @@ export function fixtureFor(html, bilingual = true) {
       zh.zone = 'JCR Q1 · 1区';
       en.zone = 'JCR Q1 · CAS Zone 1';
     }
-    zh.score_source = record.score_source === 'llm' ? '模型评分' : '规则评分';
-    en.score_source = record.score_source === 'llm' ? 'AI-scored' : 'Rule-based';
     // 副标同夜里的程序：记录上有几条，译文里才有几条；记录上没有，译文里也不该有
     if (record.jsub.length) {
       zh.jsub = record.jsub;
@@ -49,12 +47,8 @@ export function fixtureFor(html, bilingual = true) {
       zh.status_note = '状态说明见出版方通告。';
       en.status_note = 'The publisher issued a status notice.';
     }
-    if (record.publish_state === 'full' && (record.status.kind === 'ok' || record.status.impact_known)) {
-      zh.authors_conclusion = `双语作者结论 ${n}。作者补充了研究限制。`;
-      en.authors_conclusion = `The authors report a bilingual conclusion ${n}. The limitations are discussed separately.`;
-      zh.ai_note = `双语站方解读 ${n}。`;
-      en.ai_note = `This is the bilingual interpretation ${n}.`;
-    }
+    Object.assign(zh,{pico_p:'研究比较两组的随访结果。',pico_ic:'研究采用队列设计。',results:'两组的随访结果相近。',authors_conclusion:'两组观察值相近。'});
+    Object.assign(en,{pico_p:'The study compares follow-up outcomes between two groups.',pico_ic:'The authors used a cohort design.',results:'Follow-up outcomes were similar.',authors_conclusion:'The groups had similar observed outcomes.'});
     record.i18n = { zh, en };
     return record;
   }

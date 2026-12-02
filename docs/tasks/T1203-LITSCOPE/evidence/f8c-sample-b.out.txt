@@ -1,4 +1,4 @@
-ux probe | Chrome/158.0.8127.88 | page=/index.html（受测件 D:\claude-tmp\T1203-LITSCOPE\f8c-evidence\sample-b-broken.html）| judge=true | label=f8c-b2
+ux probe | Chrome/158.0.8127.88 | page=/index.html（受测件 D:\claude-tmp\T1203-LITSCOPE\f8c-evidence\sample-b-broken.html）| judge=true | label=f8c-b5
 页面概况：{"ready":"true","papers":65,"anchor":"2026-12-01","lang":"zh","site":"2026-12-01","degraded":47,"hasToggle":true}
   [官方面逐键差分·19 键×3 视图] 归一认可措辞后不一致：overview.detail（基线 3454 字／被审 3367 字，首差 @413）；reading.detail（基线 3454 字／被审 3367 字，首差 @413）；personal.detail（基线 3454 字／被审 3367 字，首差 @413）｜仅认可的措辞差异：reading.queue（基线 2374 字／被审 2306 字，首差 @1353）
   [详情卡各块内容（不管先后/折叠包裹/刊源行 IF 尾巴）] 归一后仍不一致：blocksOv｜仅认可的措辞差异：无
@@ -13,6 +13,6 @@ FAIL F8c F8c 详情卡各块内容：口径退役元素两版抹掉、认可措�
      ✗ 详情卡有块内容变了：blocksOv
 PASS F8d F8d 差分流页面零运行期异常（两棵树）
 
-==== UX PROBE [f8c-b2] SUMMARY 3 PASS / 1 FAIL：F8a ✓  F8b ✓  F8c ✗  F8d ✓ ====
-     cleanup | browser pid=59968 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=59968,16056,13848,42028,38428,59504,39692,46224,54732,28188,47692 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
-     cleanup | 临时目录 D:\claude-tmp\T1127-ux-probe\ux-harness-f8c-b2 已清
+==== UX PROBE [f8c-b5] SUMMARY 3 PASS / 1 FAIL：F8a ✓  F8b ✓  F8c ✗  F8d ✓ ====
+     cleanup | browser pid=5712 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=5712,60328,60588,57156,45484,27120,58248,54388,43588,47212,50104 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+     cleanup | 临时目录 D:\claude-tmp\T1127-ux-probe\ux-harness-f8c-b5 已清

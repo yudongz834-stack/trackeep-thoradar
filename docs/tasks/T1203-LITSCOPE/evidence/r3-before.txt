@@ -1,0 +1,237 @@
+$ python -m pytest -p no:cacheprovider -q -s --tb=line docs/tasks/T1203-LITSCOPE/tools/r3_cases.py
+[02:57:53] 胸科雷达流水线启动 · 模式=LLM
+[02:57:53] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[02:57:53] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[02:57:53] EFetch 解析成功 1 篇
+[02:57:53] 跨天去重：排除近 2 天已收录 0 篇
+[02:57:53] 期刊索引阶段留存 1 篇
+[02:57:53] 预筛通过 1 篇
+[02:57:53] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[02:57:53] 文献双语 PMID 78：status_note 没有登记英文说法 '新增关注声明的说法'，两种语言沿用原值
+[02:57:53] 文献双语 PMID 78：status_note 没有登记英文说法 '新增关注声明的说法'，两种语言沿用原值
+[02:57:53] 文献双语 PMID 78：status_note 没有登记英文说法 '新增关注声明的说法'，两种语言沿用原值
+[02:57:53] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[02:57:53] 收录 1 篇（降级 1 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[02:57:53] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[02:57:53] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[02:57:53] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+F[02:57:53] 胸科雷达流水线启动 · 模式=LLM
+[02:57:53] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[02:57:53] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[02:57:53] EFetch 解析成功 1 篇
+[02:57:53] 跨天去重：排除近 2 天已收录 0 篇
+[02:57:53] 期刊索引阶段留存 1 篇
+[02:57:53] 预筛通过 1 篇
+[02:57:53] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[02:57:53] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[02:57:53] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[02:57:53] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[02:57:53] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[02:57:53] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+F[02:57:53] 胸科雷达流水线启动 · 模式=LLM
+[02:57:53] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[02:57:53] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[02:57:53] EFetch 解析成功 1 篇
+[02:57:53] 跨天去重：排除近 2 天已收录 0 篇
+[02:57:53] 期刊索引阶段留存 1 篇
+[02:57:53] 预筛通过 1 篇
+[02:57:53] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[02:57:53] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[02:57:53] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[02:57:53] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[02:57:53] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[02:57:53] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+F[02:57:53] 胸科雷达流水线启动 · 模式=LLM
+[02:57:53] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[02:57:53] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[02:57:53] EFetch 解析成功 1 篇
+[02:57:53] 跨天去重：排除近 2 天已收录 0 篇
+[02:57:53] 期刊索引阶段留存 1 篇
+[02:57:53] 预筛通过 1 篇
+[02:57:53] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[02:57:53] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[02:57:53] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[02:57:53] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[02:57:53] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[02:57:53] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+[02:57:53] 文献双语 PMID 822：status_note 没有登记英文说法 '新增撤稿说明'，两种语言沿用原值
+[02:57:53] 文献双语 PMID 822：status_note 没有登记英文说法 '新增撤稿说明'，两种语言沿用原值
+[02:57:53] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+F[02:57:53] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[02:57:53] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[02:57:53] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+F[02:57:53] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[02:57:53] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[02:57:53] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+F[02:57:53] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[02:57:53] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[02:57:53] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+F[02:57:53] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[02:57:53] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[02:57:53] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+F[02:57:53] 胸科雷达流水线启动 · 模式=LLM
+[02:57:53] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[02:57:53] 采集：目录路 2 ＋ 检索式路 0 → 合并 2 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[02:57:53] EFetch 解析成功 2 篇
+[02:57:53] 跨天去重：排除近 2 天已收录 0 篇
+[02:57:53] 期刊索引阶段留存 2 篇
+[02:57:53] 预筛通过 2 篇
+[02:57:53] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[02:57:53] 文献双语 PMID 7：第 1 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:53] 文献双语 PMID 7：第 2 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:53] 文献双语 PMID 7：第 3 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:53] 文献双语 PMID 8：第 1 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:53] 文献双语 PMID 8：第 2 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:53] 文献双语 PMID 8：第 3 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:53] 文献双语 PMID 7：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮
+[02:57:53] 文献双语 PMID 8：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮
+[02:57:53] 文献翻译调用 6 次，累计 0.00 秒，最长 0.00 秒
+[02:57:54] 当天进入翻译 2 篇，全部未齐，保留现有网站、日档与简报
+[02:57:54] 胸科雷达流水线启动 · 模式=LLM
+[02:57:54] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[02:57:54] 采集：目录路 2 ＋ 检索式路 0 → 合并 2 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[02:57:54] EFetch 解析成功 2 篇
+[02:57:54] 跨天去重：排除近 2 天已收录 0 篇
+[02:57:54] 期刊索引阶段留存 2 篇
+[02:57:54] 预筛通过 2 篇
+[02:57:54] 拒件落盘：0 条 → prescreen_rejected/2026-12-01.json（滚动窗 90 天）
+[02:57:54] 文献双语 PMID 7：第 1 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 7：第 2 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 7：第 3 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 8：第 1 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 8：第 2 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 8：第 3 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 7：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 6 次、未齐 2 轮
+[02:57:54] 文献双语 PMID 8：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 6 次、未齐 2 轮
+[02:57:54] 文献翻译调用 6 次，累计 0.00 秒，最长 0.00 秒
+[02:57:54] 当天进入翻译 2 篇，全部未齐，保留现有网站、日档与简报
+[02:57:54] 胸科雷达流水线启动 · 模式=LLM
+[02:57:54] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[02:57:54] 采集：目录路 0 ＋ 检索式路 0 → 合并 0 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[02:57:54] EFetch 解析成功 0 篇
+[02:57:54] 【efetch 硬校验】有单零解析（200 空信封形状）——判采集层故障，转双源回退
+F[02:57:54] 胸科雷达流水线启动 · 模式=LLM
+[02:57:54] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[02:57:54] 采集：目录路 2 ＋ 检索式路 0 → 合并 2 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[02:57:54] EFetch 解析成功 2 篇
+[02:57:54] 跨天去重：排除近 2 天已收录 0 篇
+[02:57:54] 期刊索引阶段留存 2 篇
+[02:57:54] 预筛通过 2 篇
+[02:57:54] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[02:57:54] 文献双语 PMID 7：第 1 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 7：第 2 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 7：第 3 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 8：第 1 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 8：第 2 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 8：第 3 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 7：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮
+[02:57:54] 文献双语 PMID 8：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮
+[02:57:54] 文献翻译调用 6 次，累计 0.00 秒，最长 0.00 秒
+[02:57:54] 当天进入翻译 2 篇，全部未齐，保留现有网站、日档与简报
+[02:57:54] 胸科雷达流水线启动 · 模式=LLM
+[02:57:54] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[02:57:54] 采集：目录路 2 ＋ 检索式路 0 → 合并 2 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[02:57:54] EFetch 解析成功 2 篇
+[02:57:54] 跨天去重：排除近 2 天已收录 0 篇
+[02:57:54] 期刊索引阶段留存 2 篇
+[02:57:54] 预筛通过 2 篇
+[02:57:54] 拒件落盘：0 条 → prescreen_rejected/2026-12-01.json（滚动窗 90 天）
+[02:57:54] 文献双语 PMID 7：第 1 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 7：第 2 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 7：第 3 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 8：第 1 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 8：第 2 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 8：第 3 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[02:57:54] 文献双语 PMID 7：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 6 次、未齐 2 轮
+[02:57:54] 文献双语 PMID 8：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 6 次、未齐 2 轮
+[02:57:54] 文献翻译调用 6 次，累计 0.00 秒，最长 0.00 秒
+[02:57:54] 当天进入翻译 2 篇，全部未齐，保留现有网站、日档与简报
+[02:57:54] 胸科雷达流水线启动 · 模式=LLM
+[02:57:54] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[02:57:54] 采集：目录路 0 ＋ 检索式路 0 → 合并 0 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[02:57:54] EFetch 解析成功 0 篇
+[02:57:54] 【efetch 硬校验】有单零解析（200 空信封形状）——判采集层故障，转双源回退
+[dualsource] 【双源】patch：NCBI 清单 2 篇 → EPMC 补取 0 篇
+[dualsource] 【双源】EPMC 零产出——判双源齐断，维持 CI 重试
+[02:57:54] 【efetch 硬校验】双源齐断——非零退出交 CI 重试
+F[02:57:54] 胸科雷达流水线启动 · 模式=LLM
+[02:57:54] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[02:57:54] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[02:57:54] EFetch 解析成功 1 篇
+[02:57:54] 跨天去重：排除近 2 天已收录 0 篇
+[02:57:54] 期刊索引阶段留存 1 篇
+[02:57:54] 预筛通过 1 篇
+[02:57:54] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[02:57:54] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[02:57:54] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[02:57:54] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[02:57:54] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[02:57:54] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+unique candidate; rc 0 88.9% on surfaces ['index.html', 'radar_latest.json', 'daily_briefing_2026-11-30.md']
+Fparent 1 days 12 old ai_note 12 new ai_note keys 12
+F
+================================== FAILURES ===================================
+E   assert not True
+     +  where True = any(<generator object test_pause_and_resume.<locals>.<genexpr> at 0x000002BB0495A180>)
+.\docs\tasks\T1203-LITSCOPE\tools\r3_cases.py:62: assert not True
+E   assert not True
+     +  where True = any(<generator object test_pause_and_resume.<locals>.<genexpr> at 0x000002BB0495AA40>)
+.\docs\tasks\T1203-LITSCOPE\tools\r3_cases.py:62: assert not True
+E   assert not True
+     +  where True = any(<generator object test_pause_and_resume.<locals>.<genexpr> at 0x000002BB038CBD80>)
+.\docs\tasks\T1203-LITSCOPE\tools\r3_cases.py:62: assert not True
+E   AssertionError: (4, 4)
+    assert (4, 4) == (0, 0)
+      
+      At index 0 diff: 4 != 0
+      Use -v to get more diff
+.\docs\tasks\T1203-LITSCOPE\tools\r3_cases.py:32: AssertionError: (4, 4)
+E   AssertionError: (4, 4)
+    assert (4, 4) == (0, 0)
+      
+      At index 0 diff: 4 != 0
+      Use -v to get more diff
+.\docs\tasks\T1203-LITSCOPE\tools\r3_cases.py:32: AssertionError: (4, 4)
+E   AssertionError: (4, 4)
+    assert (4, 4) == (0, 0)
+      
+      At index 0 diff: 4 != 0
+      Use -v to get more diff
+.\docs\tasks\T1203-LITSCOPE\tools\r3_cases.py:32: AssertionError: (4, 4)
+E   AssertionError: (4, 4)
+    assert (4, 4) == (0, 0)
+      
+      At index 0 diff: 4 != 0
+      Use -v to get more diff
+.\docs\tasks\T1203-LITSCOPE\tools\r3_cases.py:32: AssertionError: (4, 4)
+E   AssertionError: (4, 4)
+    assert (4, 4) == (0, 0)
+      
+      At index 0 diff: 4 != 0
+      Use -v to get more diff
+.\docs\tasks\T1203-LITSCOPE\tools\r3_cases.py:32: AssertionError: (4, 4)
+E   TypeError: breaker 必须是 CircuitBreaker
+.\dualsource.py:279: TypeError: breaker 必须是 CircuitBreaker
+E   assert (2 == 0)
+.\docs\tasks\T1203-LITSCOPE\tools\r3_cases.py:130: assert (2 == 0)
+E   AssertionError: (['index.html', 'radar_latest.json', 'daily_briefing_2026-11-30.md'], 0)
+    assert (not ['index.html', 'radar_latest.json', 'daily_briefing_2026-11-30.md'])
+.\docs\tasks\T1203-LITSCOPE\tools\r3_cases.py:158: AssertionError: (['index.html', 'radar_latest.json', 'daily_briefing_2026-11-30.md'], 0)
+E   assert (not 12)
+.\docs\tasks\T1203-LITSCOPE\tools\r3_cases.py:186: assert (not 12)
+=========================== short test summary info ===========================
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_pause_and_resume[78-initial0-None]
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_pause_and_resume[820-initial1-override1]
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_pause_and_resume[821-initial2-override2]
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_pause_and_resume[822-initial3-override3]
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_resumed_history[0-daily-args0]
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_resumed_history[0-mesh-args1]
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_resumed_history[50-daily-args0]
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_resumed_history[50-mesh-args1]
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_unretried[None] - Ty...
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_unretried[CircuitBreaker]
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_bad_result_on_the_wire
+FAILED docs/tasks/T1203-LITSCOPE/tools/r3_cases.py::test_subscription - asser...
+12 failed in 1.43s
+
+EXIT=1

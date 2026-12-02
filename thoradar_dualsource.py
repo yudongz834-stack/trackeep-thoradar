@@ -134,6 +134,20 @@ def record_to_article(rec: Dict[str, Any]) -> Dict[str, Any]:
 # 3. 三级降级装配
 # ============================================================================
 
+def fetch_retry_pmids(pmids: List[str]) -> List[Dict[str, Any]]:
+    """Retry individual records even when the discovery window has moved on."""
+    try:
+        from epmc_adapter import EpmcError, epmc_fetch_pmids
+    except ImportError:
+        return []
+    try:
+        records = epmc_fetch_pmids(pmids)
+    except EpmcError:
+        log("待重试 PMID 本轮 EPMC 补取失败，保留失败记录")
+        return []
+    return [record_to_article(r) for r in records if r["pmid"] in pmids and r.get("abstract")]
+
+
 def load_breaker() -> Optional[Any]:
     try:
         from dualsource import CircuitBreaker  # type: ignore

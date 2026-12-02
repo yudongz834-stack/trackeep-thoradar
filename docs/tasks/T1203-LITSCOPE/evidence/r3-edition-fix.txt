@@ -1,0 +1,24 @@
+$ python docs/tasks/T1203-LITSCOPE/tools/r3_editions.py --apply
+cold 2021 pending 1747 effective status Counter({'ok': 1973, None: 43, 'corrected': 5})
+index.html papers 65 changed 0 section rows 0
+[03:01:10] PMID 42900167：旧段 authors_conclusion 数字无题摘依据 ['2030']，待补
+[03:01:10] PMID 42932256：旧段 authors_conclusion 数字无题摘依据 ['1.8']，待补
+[03:01:10] PMID 42952506：旧段 authors_conclusion 数字无题摘依据 ['150000']，待补
+[03:01:10] PMID 42959496：旧段 authors_conclusion 数字无题摘依据 ['8']，待补
+[03:01:10] PMID 42985324：旧段 authors_conclusion 数字无题摘依据 ['9']，待补
+[03:01:10] PMID 42996946：旧段 authors_conclusion 数字无题摘依据 ['6', '8']，待补
+[03:01:10] PMID 43020361：旧段 authors_conclusion 数字无题摘依据 ['6', '6']，待补
+[03:01:10] PMID 43072247：旧段 authors_conclusion 数字无题摘依据 ['1.5', '1.5']，待补
+radar_latest.json papers 1956 changed 13 section rows 13
+daily.json papers 12 changed 12 section rows 0
+[03:01:11] PMID 42959496：旧段 authors_conclusion 数字无题摘依据 ['8']，待补
+[03:01:11] PMID 42985324：旧段 authors_conclusion 数字无题摘依据 ['9']，待补
+[03:01:11] PMID 42996946：旧段 authors_conclusion 数字无题摘依据 ['6', '8']，待补
+[03:01:11] PMID 43020361：旧段 authors_conclusion 数字无题摘依据 ['6', '6']，待补
+[03:01:11] PMID 43072247：旧段 authors_conclusion 数字无题摘依据 ['1.5', '1.5']，待补
+monthly.json papers 1206 changed 1206 section rows 5
+[03:01:11] PMID 43072247：旧段 authors_conclusion 数字无题摘依据 ['1.5', '1.5']，待补
+weekly.json papers 268 changed 268 section rows 1
+affected PMID ['42852084', '42857111', '42900167', '42900736', '42907568', '42932256', '42949746', '42952506', '42959496', '42985324', '42996946', '43020361', '43072247'] pending translation ['42900167', '42932256', '42952506', '42959496', '42985324', '42996946', '43072247'] complete or paused ['42852084', '42857111', '42900736', '42907568', '42949746', '43020361']
+
+EXIT=0

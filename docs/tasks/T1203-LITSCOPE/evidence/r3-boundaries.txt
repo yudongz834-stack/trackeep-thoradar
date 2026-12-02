@@ -1,0 +1,8 @@
+$paths = Get-ChildItem -File -Recurse tests,.github/workflows
+$raw = ($paths | Sort-Object FullName | Get-FileHash | ForEach-Object { $_.Hash }) -join ''
+[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($raw)))
+Before product edits:
+4E6E8B0C73AFC6F30C25927F3CA985C2A6FC08FAA5282493C616C987940BB695
+After product edits:
+4E6E8B0C73AFC6F30C25927F3CA985C2A6FC08FAA5282493C616C987940BB695
+EXIT=0

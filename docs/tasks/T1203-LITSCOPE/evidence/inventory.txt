@@ -1,0 +1,14 @@
+$ python docs/tasks/T1203-LITSCOPE/tools/inventory.py
+Protected JS matches checkout byte for byte: const INJECTED_PAPERS= 111 e3ac4b2f5d33b4d1235165f212ba240c2c576ccb5141a997d06fa9095275ca78
+Protected JS matches checkout byte for byte: function inWindow(p){ 833 c0f2328e53ff592cc25dd2b81d981bddf297abfbf8774fd881316d40c57ad467
+Cold records: every original property except the recalculated total matches: 2021
+index.html matching records, originals, status and total: 65
+data/radar_latest.json matching records, originals, status and total: 1956
+api/v1/daily.json matching records, originals, status and total: 12
+api/v1/weekly.json matching records, originals, status and total: 268
+api/v1/monthly.json matching records, originals, status and total: 1206
+Staging: complete 280 pending 1741 missing per field {'zh.results': 1153, 'en.results': 1153, 'zh.pico_p': 1276, 'en.pico_p': 1276, 'zh.pico_ic': 1403, 'en.pico_ic': 1404, 'zh.authors_conclusion': 925, 'en.authors_conclusion': 925}
+Sample 20 bilingual sections 80 language-specific paragraphs 160
+PMID: 42802416 42826363 42857111 42898494 42908730 42919316 42950173 42960165 42984627 42996979 42999650 43008835 43019881 43026535 43040303 43055350 43065562 43079619 43096889 43104774
+
+EXIT=0

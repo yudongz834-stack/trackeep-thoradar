@@ -1,49 +1,233 @@
-口径五条收齐。已复现删除评分来源与 F8c 的冲突，并对历史分数做了只读试算。  
-PI 可打开 [探针原始输出](evidence/preflight.txt)，查看两行 SUMMARY 中的 F8c 从 ✓ 变为 ✗。  
-施工已按第六节停在验收冲突处。主控需亲自调整 F8 对详情内容的判据，产品与历史数据尚未改写。
+三单修完。出版状态暂停时收起双语四段，无依据数字进入重试，空目录能结账，旧热档通过订阅口也不会带出历史疑点。<br>
+PI 可打开[详情卡实测](evidence/r3-detail.txt)。中、英两行中，78、820、821、822 后的段数均为 0，解除暂停的 resumed 为 4。<br>
+按本次数字判据，2,021 篇中仍有 1,747 篇待补。失败后的跨 runner 持久化待 PI 定，线上未验。[第三单交卷](#第三单)
 
-## 遗留风险
+### 前两单原卷
 
-起始提交为 `bdaeeec`。部署链用父提交的页面外壳搭配当前数据作基线。旧外壳把评分来源写进详情卡，F8c 要求卡片各块与基线逐字相同。即使只删掉分数旁的来源后缀、保留其余页面和全部数据，也会触发 F8c。主控需让这项检查认可新口径规定的详情改动，并保留对其他内容的比对。全量改造后的其他 F 项尚未实测。
-
-## 地图影响
-
-产品地图无影响。本次只新增任务复现脚本、证据和这份阻塞报告。工作树的引擎、首页、数据、测试及工作流均保持起始版本。
-
-### 证据痕迹
-
-在工作树根目录运行下列命令。脚本在一次性副本中移除一个 45 字节的模板后缀，使用同一份数据、同一基线和原有浏览器探针运行两次。
-
-```powershell
-python -X utf8 docs/tasks/T1203-LITSCOPE/tools/preflight.py
-```
-
-```text
-archive rows=1956 unique_pmids=1956 scorable=1956 incomplete=0
-removed suffix:  · ${esc(show(paperText(p,'score_source')))}
-removed bytes: 45
-==== UX PROBE [parent] SUMMARY 4 PASS / 0 FAIL：F8a ✓  F8b ✓  F8c ✓  F8d ✓ ====
-EXIT=0
-  [详情卡各块内容（不管先后/折叠包裹/刊源行 IF 尾巴）] 归一后仍不一致：blocksOv｜仅认可的措辞差异：无
-==== UX PROBE [without-score-source] SUMMARY 3 PASS / 1 FAIL：F8a ✓  F8b ✓  F8c ✗  F8d ✓ ====
-EXIT=1
-```
-
-两轮浏览器 PID 复查、完整分差分布和两条探针命令见[原始输出](evidence/preflight.txt)。复现使用[随卷脚本](tools/preflight.py)。
+口径五条收齐。已从总分移除胸科契合，按存档分项重算 2,021 篇，并接入四段双语的生成、逐字段续补和发布前检查。<br>
+PI 可打开[20 篇双语抽样](evidence/sample-20.md)，在首篇 PMID 42802416 下依次看到研究问题、设计、主要发现、结论，每段均有中英文。<br>
+本单未达到发布条件。1,741 篇仍缺四段字段，F5a、F8a、F8c 与 pytest 尚未全绿。已按续单闸停下产品施工，待主控复核。
 
 ## 验证状态
 
-| 项目 | 验证结果 |
+| 验收项 | 实测结果 |
 | --- | --- |
-| 评分来源与 F8c | 已复现。原件 4/4 通过，删除一个后缀后仅 F8c 失败，定位到概览详情块 `blocksOv`。 |
-| 历史总分试算 | 逐 PMID 读取 `data/archive`，以 `score_breakdown.clinical + methodology + journal` 计算。1956 篇分项齐全，无法计算 0 篇。新总分比旧总分低 1 至 20 分，其中 663 篇低 10 分。 |
-| 正式评分、数据回写及重注入 | 未施工，未验。 |
-| 四段双语、缺段续补、两道齐全检查、20 篇抽样 | 未施工，未验。 |
-| 全站禁词、订阅件、当日简报、出版状态回归 | 未验。 |
-| 引擎自测、pytest、verify-source/deploy/s1/s2/s3、UX 全节及 F12 七检、语言检查 | 未验，本次仅运行 UX 的 F8 节。 |
+| 历史总分 | 90 天档案 1,956 篇，另有首页保留的 65 篇，全部取得三个原分项。2,020 篇总分下降、1 篇原值相等，无法计算 0 篇。下表列出分差分布。[重算输出](evidence/rescore.txt) |
+| 数据一致性 | 按 PMID 核过 2,021 篇冷档。除总分外，逐字段与相应来源版本相等。核对首页 65 条、滚动档 1,956 条及日／周／月 API 各 12／268／1,206 条的英文原题、摘要、出版状态和顺序。RSS 50 条已同步。既有简报 3,146 条按 PMID、原题及旧分与当期历史快照匹配，未匹配 0 条。[核对记录](evidence/inventory.txt) · [简报记录](evidence/briefings.txt) |
+| 四段双语 | 原 1,956 篇中 271 篇四段齐。补回的首页 65 篇中 9 篇齐，总计 280 篇齐、1,741 篇待补。只复用了已有中文摘要与原文中能逐段对应的句子。再次运行新增 0 条，既有进度可读。实测三轮均按约返回 3。[档案轮](evidence/cached-round.txt) · [首页轮](evidence/cached-window.txt) · [续跑](evidence/resume.txt) |
+| 抽样 | 从已齐 280 篇按 PMID 等距取 20 篇，附 80 对、160 段原样文字。每种语言均有四段并通过句数检查。阅读质量仍有具体局限，下见「遗留风险」。[抽样清单与全文](evidence/sample-20.md) |
+| 引擎与失败路径 | 自测 9/9。专项测试 6/6。覆盖坏字段保留合格兄弟字段、三次失败累计、只补缺段、非文献内容不阻发、缺 51 篇停、补后仍缺停、分项不齐保留旧值、页面外壳／数据禁词负例、次夜从失败 PMID 重取。三处检查分别在副本删除后变红，复制备份恢复后转绿。[自测](evidence/self-test.txt) · [专项测试](evidence/scope.txt) · [变异与恢复](evidence/mutations.txt) |
+| 禁词 | 首页外壳及内嵌数据块逐字扫描均 0 命中。另扫滚动档，8 处字面匹配均来自论文自身的研究术语，其中 7 处在官方英文题名或摘要、1 处在复用了摘要措辞的结论里。已逐条列字段和 PMID，制作过程话术 0 处。全档字面命中数为 8。[完整词表及命中行](evidence/copy-scan.txt) |
+| 浏览器语言检查 | 186 幕，中文 94、英文 92。界面中文／英文／静态异常均 0。全量数据普查仍有 15,124 个不同的 PMID × 语言 × 字段不满足要求，退出 1。当前首页和滚动档沿用已存在的内容版本，仅同步分数及退役字段清理。没有把这 280 篇局部覆盖进正式页面。[语言输出](evidence/i18n.txt) |
+| 发布前检查 | `verify-source --ci` 在包含全部产品修改的干净本地验证提交上 5/5，在施工树直接运行 4/5，失败项为旧写域白名单对未提交文件的检查。部署模拟 32/32，S1、S2、S3 分别 10/10、24/24、9/9。[干净副本](evidence/ci-snapshot.txt) · [施工树](evidence/source.txt) · [部署](evidence/deploy.txt) · [S1](evidence/s1.txt) · [S2](evidence/s2.txt) · [S3](evidence/s3.txt) |
+| UX 全节 | 50 过、3 败。F12a–g 七检全绿。F5a 要求有 11 个元数据格，页面实际 10 格。F8a 在阅读队列、F8c 在概览详情块失败。F8b 八幕状态一致，F8d 两版均无运行异常。[全节原始输出](evidence/ux.txt) |
+| pytest | 最终运行 304 过、29 败，另有 3 个子测试通过。两条任务书列明的旧失败仍在。另一个带固定日期的断路器用例在未改的起始提交上也复现失败。其余失败中有断言要求保留评分来源、AI 疑点、旧翻译键集，或要求未知期刊副标挡住发布。未将其余失败计作豁免。每条名称和断言均已留档。[完整 pytest 输出](evidence/pytest-final.txt) · [基线复现](evidence/ci-snapshot.txt) |
+| 发布与独立复核 | 本席只做本地施工及自证。未触发工作流、未推送、未发布；远端次夜重试及独立复核未验。 |
+
+### 历史分数变化
+
+分差为新总分减旧总分。首页 65 篇在第二次日更后只剩热数据；从同一分支祖先 `7b2cf8e` 找回第一次日更的冷档，以 PMID、英文原题、英文摘要和旧分全等为恢复条件。恢复为独立的历史快照，保留原有空日档及其漏斗统计。
+
+| 分差 | 90 天档案篇数 | 首页补回篇数 |
+| ---: | ---: | ---: |
+| -20 | 6 | 0 |
+| -19 | 27 | 1 |
+| -18 | 111 | 5 |
+| -17 | 113 | 7 |
+| -16 | 98 | 6 |
+| -15 | 90 | 3 |
+| -14 | 79 | 0 |
+| -13 | 55 | 3 |
+| -12 | 81 | 3 |
+| -11 | 103 | 0 |
+| -10 | 663 | 3 |
+| -9 | 102 | 3 |
+| -8 | 90 | 3 |
+| -7 | 106 | 6 |
+| -6 | 93 | 5 |
+| -5 | 75 | 6 |
+| -4 | 35 | 4 |
+| -3 | 26 | 4 |
+| -2 | 2 | 2 |
+| -1 | 1 | 0 |
+| 0 | 0 | 1 |
 
 ## 改动清单
 
-- 新增 `tools/preflight.py`。复用仓内 F8 探针复现详情冲突，同时只读计算每篇分差。
-- 新增 `evidence/preflight.txt`，保存试算、原件对照、变异样件及进程复查的输出。
-- 新增本报告。跨产品边界改动为零，本次按停手条款上报，等待主控裁决。
+- 引擎与摘要提取。评分保留临床、方法学、期刊三个分项。题摘提示词改为四段；结构不合格的单段进入续补。既有中文译摘要可与英文原文的同名小节对齐时，经语言、句数和数字检查后收下。缺少可靠对应的字段进入同一补历史通道。现有付费模型通道在本单未调用。
+- 夜间和离线入口。标题、摘要及四段的双语决定能否出站。研究类型、分类与出版状态仍用于页面。次夜从本地失败记录重新取 PMID，并可复用先前评分稿。
+- 网页。评分框、元数据、阅读卡及详情卡移除评分来源、AI 疑点和相应回退表达式。详情卡读取当前语言的四段。个人按需阅读笔记改用题摘和四个小标题。出版状态继续取原记录。受保护的两段脚本分别 111 和 833 字节，逐字节核对一致。评分迁移只替换注入标记内 JSON，前后页面外壳字节相等。
+- 必要同步。冷档、热档、首页数据块、既有 RSS/API 和简报同步评分；公开投影去掉退役字段。订阅件生成器及技能说明更新评分口径。语言探针核对新内容集，保留浏览器场景检查。真实资料、单次迁移脚本、负例与原始输出均在本树。
+- 因历史批次不一致补入 `data/archive/2026-12-01-home.json`。其 65 篇在两次日更之间曾显示于首页。只用 11 月 30 日滚动档重建会漏掉它们。F 系列检查与工作流文件没有差异。
+
+## 措辞改写登记
+
+下列词条按起始版本与当前页面的中英词表生成。空白回退、评分来源元格及解读块的删除属于结构变化，另列其实际 DOM 差异。
+
+| 词条 | 原句 → 新句 |
+| --- | --- |
+| `finding.label` | 一句话结论 · 原文字段首句 → 一句话结论<br>One-line finding · first sentence of the source field → One-line finding |
+| `extra.abs` | 摘要导读 · 原始字段 → 摘要导读<br>Abstract digest · raw field → Abstract digest |
+| `meta.if` | 影响因子 · 源值 → 影响因子<br>Impact factor · source value → Impact factor |
+| `meta.zone` | 分区 · 源值 → 分区<br>Quartile · source value → Quartile |
+| `curated.no` | 未入选 · 不凑数 → 未入选<br>Not curated · no padding → Not curated |
+| `interp.paused.b` | 当前仅展示题录与原始摘要，不展示生成解读。 → 参阅文献摘要。<br>Only the record and the raw abstract are shown; no generated interpretation. → See the abstract. |
+| `honest.concl` | 作者结论 → 结论<br>Authors' conclusion → Conclusion |
+| `deep.off.b` | 点一下才调用你自己的 AI 解读这一篇（消耗你的额度）；不点不调用。结果只保存在本浏览器。 → 使用个人服务额度，笔记保存在此浏览器。 |
+| `deep.label` | 深评 · 你自带的 AI 生成 · 未经人审 → 个人阅读笔记<br>Deep review · generated by your own AI · not human-reviewed → Personal reading notes |
+| `phase.ai` | AI 判读中… → 筛选中…<br>AI judging… → Screening… |
+| `poolup.toggle.tip` | 只混排已缓存的池外题录；不自动拉取，不写官方数据 → 按日期混排已缓存的池外题录<br>Mix cached off-pool records only; no automatic fetch and no writes to official data → Include cached off-pool records in date order |
+
+页面简介中的「每天自动扫描 197 本医学期刊」改为「追踪 197 本医学期刊的胸外科、肺部及食管肿瘤文献，按研究类型、主题和分数浏览中英文摘要」。历史研究类型「研究类型待评定（启发式模式）／RCT（启发式判定）／队列研究（启发式判定）」对应「其他研究／随机对照试验／队列研究」，英文去掉 `(rule-based)` 后缀。
+
+F8a 阅读队列的实测差异包括暂停说明句、退役解读块和摘要标签后缀。F8c 另含「影响因子」「分区」「未入选」标签改写。用父版外壳读取**相同的清理后数据**时，旧模板把已删分项渲染为「评分 · —」和「评分口径／—」元格；候选版删除模板调用。现有 RETIRED 表只匹配旧来源文字，两处占位不匹配。故 F8c 存在结构差异，不能仅凭措辞登记复绿。[阅读队列实测](evidence/queue-diff.txt) · [详情块逐处差异](evidence/f8-components.json)
+
+### F8 全节输出
+
+```text
+$ node tests/ux/ux_probe.mjs --target index.html --base-html {base} --only F8 --label scope-f8
+ux probe | Chrome/158.0.8127.88 | page=/index.html（受测件 .\index.html）| judge=true | label=scope-f8
+页面概况：{"ready":"true","papers":65,"anchor":"2026-12-01","lang":"zh","site":"2026-12-01","degraded":47,"hasToggle":true}
+  [官方面逐键差分·19 键×3 视图] 归一认可措辞后不一致：overview.detail（基线 3448 字／被审 3335 字，首差 @413）；reading.queue（基线 2374 字／被审 2292 字，首差 @1241）；reading.detail（基线 3448 字／被审 3335 字，首差 @413）；personal.detail（基线 3448 字／被审 3335 字，首差 @413）｜仅认可的措辞差异：无
+  [详情卡各块内容（不管先后/折叠包裹/刊源行 IF 尾巴）] 归一后仍不一致：blocksOv｜仅认可的措辞差异：无
+  [状态面 8 幕（概览/阅读/个性化/点快筛/快筛复原/点扇区/点档位/拉时间窗）] 逐字一致｜动作自检（该幕较上一幕有变＝动作生效；基线／被审）：点快筛 true／true，点扇区 true／true，点档位 true／true，拉时间窗 true／true｜快筛「RCT」／「RCT」 扇区=1／1 清除钮可点 true／true 档位钮 5／5 个
+  [状态样例·被审件·时间窗幕后 160 字] …heme"],"tierBtns":["S · 2","A · 15*","B · 67*","C · 110*","D · 96*"],"queueIds":[],"journalSel":"刊源：全部 · 阵地：胸外科与胸部肿瘤 · 合集：probe collection","quickActive":"all"}
+FAIL F8a F8a 官方面逐键差分：认可措辞精确归一后，数据承载面（队列/盘点/扇区/标签/图例/折叠/计数/合集/阵地/主题/AI 设置）与父提交逐字一致
+     · 19 键×3 视图＝57 格，归一后不一致 4 格：overview.detail（基线 3448 字／被审 3335 字，首差 @413）；reading.queue（基线 2374 字／被审 2292 字，首差 @1241）；reading.detail（基线 3448 字／被审 3335 字，首差 @413）；personal.detail（基线 3448 字／被审 3335 字，首差 @413）；仅认可措辞差异 0 格：无
+     ✗ 除详情卡外还有键变了：reading.queue（基线 2374 字／被审 2292 字，首差 @1241）
+PASS F8b F8b 状态面差分：选中项/筛选结果/档位钮/时间窗/队列序 在 8 幕里与父提交逐字一致，且各动作在两边都真改了状态
+     · 8 幕状态串逐字一致（幕长 Ov 455／Rd 455／Pn 455／Quick 410／QuickAll 455／Sec 424／Tier 419／Win 427 字）；动作自检 点快筛 true／true、点扇区 true／true、点档位 true／true、拉时间窗 true／true（基线／被审）
+FAIL F8c F8c 详情卡各块内容：口径退役元素两版抹掉、认可措辞精确归一后，保留块与父提交逐字一致
+     · 仅认可的措辞差异：无
+     ✗ 详情卡有块内容变了：blocksOv
+PASS F8d F8d 差分流页面零运行期异常（两棵树）
+
+==== UX PROBE [scope-f8] SUMMARY 2 PASS / 2 FAIL：F8a ✗  F8b ✓  F8c ✗  F8d ✓ ====
+     cleanup | browser pid=53648 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=53648,47732,17192,53584,59784,21640,56928,24228,54380,47800,32588 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+     cleanup | 临时目录 <scratch>\ux-harness-scope-f8 已清
+
+EXIT=1
+```
+
+## 遗留风险
+
+1. 受控离线补历史已用尽可对齐的缓存。还缺原滚动窗 1,685 篇及首页补回批次 56 篇。两道发布检查都保留，真实模型对稀疏题摘的概括质量未验，正式全窗重注入被拒绝。抽样中 PMID 42950173 的「研究问题」摘到了标准治疗背景，PMID 42857111 的「主要发现」只覆盖复发模式。字段齐全不能作为临床编辑质量的逐篇验收。
+2. 失败记录在同一数据目录可跨轮恢复，专项测试也复现了次夜目录检索不含该 PMID 时的定向补取。日更使用新 runner。若运行与同夜重试都失败，后续数据提交步骤不会执行，下一夜能否获得本轮新进度无法保证。补历史工作流另有逐轮提交逻辑。需主控裁决日更失败时的持久化方式，本席未改工作流。
+3. F5a、F8a、F8c、全量语言数据和 pytest 未达到收卷条件。按委任状已停在结构差异处。冻结的是产品施工；后续验证使用临时副本与本地浏览器。当前变更留在指定工作树，未推送，不能据此发布。
+
+## 地图影响
+
+产品数据流中的评分、日档、翻译进度、两道齐全检查、页面投影和订阅件均有影响。任务地图由派遣方维护，本席提供的回填状态为「评分已验，四段历史部分完成，展示判据待裁决」。没有更改雷达几何布局、工作流定义、账号设置或主控的 F 系列判据。
+
+### 证据痕迹
+
+从工作树根目录可复核下列输出。使用 `tools/check.py` 的离线检查仅继承操作系统运行所需环境，原始输出中的本机私有路径及地址已替换为占位。上轮预检、主控正负样件和本轮正式验收分别保留。
+
+```powershell
+python docs/tasks/T1203-LITSCOPE/tools/inventory.py
+python docs/tasks/T1203-LITSCOPE/tools/scan_copy.py
+python -m pytest -q docs/tasks/T1203-LITSCOPE/tools/scope_cases.py
+python docs/tasks/T1203-LITSCOPE/tools/check.py mutations python docs/tasks/T1203-LITSCOPE/tools/mutations.py
+```
+
+```text
+Cold records: every original property except the recalculated total matches: 2021
+Sample 20 bilingual sections 80 language-specific paragraphs 160
+[01:45:38] 补历史：本轮补齐 0 篇，剩余 1741 篇，失败 0 篇，新存译文 0 条
+SUMMARY {"hits":{"zh":0,"en":0,"static":0},"scenes":186,"missingI18n":0,"badFields":15124,"missingFailed":false,"elapsedMs":53862}
+29 failed, 304 passed, 3 subtests passed in 105.08s (0:01:45)
+6 passed in 0.76s
+```
+
+## 第三单
+
+三单修完。以下记录对应 `feat/t1203-litscope` 工作树上的离线候选。父版真实滚动档取自 `9058a0f`。三项反例均已在动产品代码前复现。未知出版状态的唯一候选携带无依据数字时，当天三份文件保留原字节，次夜从失败记录只补两项。保留的旧热档和三份订阅件也已逐篇复查。[改前原始输出](evidence/r3-before.txt) · [改后原始输出](evidence/r3-special.txt)
+
+## 验证状态
+
+### 乙堆九条
+
+从树根运行下列命令。表中编号沿用独立复核顺序。专项走真实日更、MeSH、补历史和再生命令入口，采集和模型离线。命令同时运行两种断路器形状、陈旧缓存、订阅及跨 runner 样件。浏览器另在实际详情卡注入带标记的旧缓存，检查两种语言的 DOM、按钮文字与悬浮提示。
+
+```powershell
+python -X utf8 docs/tasks/T1203-LITSCOPE/tools/check.py r3-special python -m pytest -p no:cacheprovider -q -s --tb=line docs/tasks/T1203-LITSCOPE/tools/r3_cases.py
+python -X utf8 docs/tasks/T1203-LITSCOPE/tools/check.py r3-detail node docs/tasks/T1203-LITSCOPE/tools/r3_detail.mjs
+```
+
+| 乙堆 | 样件和动作 | 复测输出与实际检查 |
+| --- | --- | --- |
+| 1 | 78，关注声明带未登记说明 | `paused zh/en=0/0; resumed=4/4`。暂停时原说明在两语保留，仅请求题摘，首页、滚动档和简报均无四段。 |
+| 2 | 7、8 连败两夜，第三夜目录为空，两源无返回 | `NoneType rc 0 ledger bytes identical`、`CircuitBreaker rc 0 ledger bytes identical`。两个 PMID 在两种形状下均逐篇打印「本轮未重试，上次 2026-12-01，累计翻译调用 6 次、未齐 2 轮」。采集计数为 0。 |
+| 3 | 820，内嵌正常，热覆盖为影响未明更正 | `paused zh/en=0/0; resumed=4/4; new translation calls=1; cold unchanged`。同时核对覆盖后的状态及中英文说明。 |
+| 4 | 821，影响已知更正更新为影响未明更正 | `paused zh/en=0/0; resumed=4/4; new translation calls=1; cold unchanged`。同类更正的影响标志按最新覆盖生效。 |
+| 5 | 822，先生成并缓存双语八段，再覆盖撤稿、离线再生、解除 | `paused zh/en=0/0; resumed=4/4; new translation calls=0; cold unchanged`。撤稿再生前后侧车字节相同，首页与热档的嵌套和顶层字段均未带出。 |
+| 6 | 历史 PMID 10 暂停后恢复，日更，上限 50 | `daily limit 50 rc 0`，实际日志「当夜就地补译旧文：本轮补齐 1 篇，失败 0 篇」。旧篇仅要八个恢复字段，当日新篇照发。 |
+| 7 | 同篇恢复，MeSH，上限 50 | `mesh limit 50 rc 0`，同一补齐日志，热档恢复四段双语。 |
+| 8 | 同篇恢复，日更，上限设为 0 | `daily limit 0 rc 1`，「窗口旧文 1 篇缺译，超过当夜补译上限 0 篇，停止发布」。最新状态留存，旧首页、热档和原日档逐字节保留。 |
+| 9 | 同篇恢复，MeSH，上限设为 0 | `mesh limit 0 rc 1`，出现同一停发日志，旧文件逐字节保留。原上限 50 另用 51 篇样件复测。 |
+
+上表四态在浏览器中都用带完整旧段落的样件重测。暂停后中英均为 0 段，卡片内缓存标记消失，暂停提示可见。恢复后和影响已知更正、未知状态样件均显示 4 段。未知状态样件在日更日志单列 1 篇，数字核验仍挡住虚构结果。真实 2,021 篇的有效状态有正常 1,973 篇、更正 5 篇、缺状态 43 篇。[详情卡逐态实测](evidence/r3-detail.txt) · [日更与历史用例](evidence/r3-special.txt) · [全窗盘点](evidence/r3-edition-audit.txt)
+
+### 三项实质问题
+
+| 入口 | 改前与改后 |
+| --- | --- |
+| 数字进入当天发布 | 唯一候选的双语结果均写入题摘没有的 `88.9%`。改前退出 0，三个文件全部命中。改后重取三次仍失败，记录注明字段和数字，退出 1，首页、滚动档、既有简报逐字节保留，没有创建当日日档。次夜目录为空时定向取回 810，只请求 `en.results` 和 `zh.results`，发布后清账。另一件在旧侧车注入源指纹匹配的坏段，离线再生拒写，补回七个缺段后恢复；只在题名出现的 37 获准通过。 |
+| 两夜进度跨 runner | 同一工作目录内，两夜保留 8 个字段、6 次调用、2 轮失败。模拟空检出，次夜抓取清单为空且首页保持上一版。恢复原侧车再跑，定向抓取 810，仅补 `en.results`，发布成功。本地反例成立，工作流改法见下节。 |
+| 旧热档进入订阅 | 父版真实滚动档喂给日生成器，改前 12/12 带原疑点，改后 0/12。周、月共用投影分别核对 268、1,206 条，原来有非空疑点的 246、1,072 条均已裁去。逐条对照原疑点文本、PMID 顺序和英文原文。稀疏样件 42 保留，顶层、嵌套对象、列表中的哨兵零命中，缺的栏目为空字符串、缺分数为 JSON null。 |
+
+### 下游检查
+
+| 检查 | 实测 |
+| --- | --- |
+| 引擎与专项 | 引擎自测 9/9，前单专项 6/6，第三单专项 15/15。7 项变异分别在独立副本删掉或替回目标逻辑，各见退出 1，复制备份恢复后均退出 0。[自测](evidence/r3-self.txt) · [前单专项](evidence/r3-prior.txt) · [本单专项](evidence/r3-special.txt) · [变异原始输出](evidence/r3-mutants.txt) |
+| 展示与禁词 | UX 全节 53/53，含 F5、F8、F12。中英按钮实显「生成阅读笔记」／“Generate reading notes”，悬浮提示「笔记仅保存在此浏览器。」／“Notes are saved only in this browser.”。原禁词扫描外壳、首页内嵌和热档的制作话术均 0。滚动档另有 8 次论文研究术语字面匹配，每一处均已与本篇英文原文核回。[全节](evidence/r3-ux-final.txt) · [中英文对照](evidence/r3-detail.txt) · [完整禁词扫描](evidence/r3-scan.txt) |
+| 语言全量 | 186 幕中英界面和静态文案异常均为 0。沿用的正式数据版本仍有 15,124 个 PMID × 语言 × 字段缺项，全量检查退出 1。[语言报告](evidence/r3-i18n-final.txt) |
+| 源码、部署模拟与 S 系列 | 干净本地候选的 `verify-source --ci` 为 5/5。在当前未提交工作树直接跑为 4/5，旧写域白名单拒绝树内产品与任务文件。部署模拟 32/32，S1、S2、S3 分别 10/10、24/24、9/9。[干净候选](evidence/r3-ci.txt) · [施工树](evidence/r3-source.txt) · [部署模拟](evidence/r3-deploy.txt) · [S1](evidence/r3-s1.txt) · [S2](evidence/r3-s2.txt) · [S3](evidence/r3-s3.txt) |
+| 原文与数据语义 | 按原 PMID 顺序逐篇核对首页 65、滚动 1,956、三订阅 12／268／1,206 及冷档 2,021 篇。英文原题和原摘要逐字相等。两段受保护代码分别 111、833 字节，与父版实际检出字节一致。施工前后整棵 `tests/` 和 `.github/workflows/` 的文件内容合并摘要相同。[字节核对](evidence/r3-integrity.txt) · [只读目录核对](evidence/r3-boundaries.txt) |
+| 主控维护的 pytest | 另原样运行乙堆九条及订阅字段检查。乙堆原断言 4 过、5 红，红项仍要求旧 `ai_note` 或旧补译键集。订阅另 2 条要求稀疏输入逐字典相等，会拒绝本单要求的显式空字段。两组合计 7 failed、5 passed、3 subtests passed。全库 pytest 本单未重跑。[旧断言逐项输出](evidence/r3-old-assertions.txt) |
+
+## 改动清单
+
+- `thoradar_engine.py` 在取译、读缓存和公开输出时使用有效出版状态。原题摘核验覆盖精评草稿、翻译回复、匹配源指纹的老缓存、双语摘要复用及公开投影。失败沿用逐字段三试和原失败账本。只把当天实际发现的 PMID 计入采集数。
+- `thoradar_dualsource.py` 增加按失败 PMID 定向补取的入口，供 NCBI 漏取及断路器已打开时使用。独立日程仍按原路走发现层故障判定。真正有新清单却两源零解析，实测两种断路器形状均退出 2。
+- `tools/subscribe_build.py` 为日、周、月共用公开字段表，同时裁剪嵌套值。稀疏记录保留，有题摘即可输出；核心缺文用空串，缺分数用 null。缺日期的旧记录随输入批次读出，其原日期字段留空。
+- `index.html` 同步详情卡的暂停显示、解除后的四段显示及中英文深评文案。旧缓存仍带段落时，出版暂停也遮住四段。
+- 为兑现已生成文件的公开行为，同步清理滚动档和已存的日／周／月订阅文件。滚动档有 5 篇暂停记录的段落键被裁去，其中 1 篇原有非空内容，另有 8 篇旧结论未通过数字核验。首页 65 篇的数据块无需改动。复跑五份静态件均显示 `changed 0`。旧版本的题摘与文献顺序均已核回。[首次修正逐篇记录](evidence/r3-edition-fix.txt) · [复跑](evidence/r3-edition-audit.txt)
+
+## 遗留风险
+
+1. 全窗按当前出版状态和数字核验重新盘点，1,747 篇待补。既有语言全量门仍红。线上真实模型重译、部署、跨夜运行和主控独立收卷均未验。
+2. 失败侧车的跨 runner 恢复仍依赖 PI 裁决。现有脚本同夜重试可以复用本地文件，连续失败时新的 runner 只能看到最近一次成功提交。
+3. 现有数字核验沿用 `FourTupleVerifier` 的数字归一、边界及豁免规则。正文出现同一个数用于另一个人群或终点，单凭数值存在性无法作临床归属判断。
+
+### 建议改法
+
+现有 `.github/workflows/daily_thoradar.yml` 先 checkout，在 “Self-test then run pipeline” 内同夜重试；两次都失败时，后续 “Commit and push updated data” 跳过。因此新侧车即使原子写成功，也只在当轮 runner 磁盘上。
+
+建议 PI 审定后，将日更执行步赋予独立 step id。最终失败而且 `data/paper_i18n.json` 发生有效变化时，紧接该步仅保存这个侧车为可跨运行读取的制品，附原 checkout 侧车摘要、分支、运行序号和内容校验值。下一次在 checkout 之后、日更之前，从同分支最近的有效失败运行恢复；校验摘要、JSON 结构及计数，并确认 checkout 中的侧车仍与该失败链的起始版本一致，防止覆盖期间已成功提交的补历史进度。建议验收复用本卷的 810 样件，以次夜只取一个缺段并清账为准。该方案未改工作流定义，远端持久化未验。
+
+## 地图影响
+
+主控可将产品图中的「最新状态 → 题摘续补 → 公开投影」补上暂停和逐字段数字核验，将采集图的「目录发现」与「失败 PMID 定向补取」分别记数。订阅图的三种周期共用同一公开字段表。雷达摆点、热区及两段数据语义沿原实现；任务地图由主控回填。
+
+### 证据痕迹
+
+两个专项入口的命令见乙堆表上方。以下摘录来自上述命令和原始日志，完整记录含退出码、浏览器 PID 与收尾复查结果。
+
+```text
+88.9% blocked; three editions unchanged; attempts=3; next night ['en.results', 'zh.results']
+parent 1 days 12 old ai_note 12 new ai_note keys 0
+parent 7 days 268 old ai_note 246 new ai_note keys 0
+parent 31 days 1206 old ai_note 1072 new ai_note keys 0
+new-runner simulation: empty checkout fetched=[]; restored sidecar fields=8 attempts=6 rounds=2, fetched=[810], missing=[en.results], published=1
+15 passed in 2.80s
+EXIT=0
+```
+
+```powershell
+python -X utf8 docs/tasks/T1203-LITSCOPE/tools/check.py r3-mutants python docs/tasks/T1203-LITSCOPE/tools/r3_mutations.py
+python -X utf8 docs/tasks/T1203-LITSCOPE/tools/check.py r3-scan python docs/tasks/T1203-LITSCOPE/tools/scan_copy.py
+python -X utf8 docs/tasks/T1203-LITSCOPE/tools/check.py r3-integrity python docs/tasks/T1203-LITSCOPE/tools/r3_integrity.py
+python -X utf8 docs/tasks/T1203-LITSCOPE/tools/check.py r3-edition-audit python docs/tasks/T1203-LITSCOPE/tools/r3_editions.py
+```

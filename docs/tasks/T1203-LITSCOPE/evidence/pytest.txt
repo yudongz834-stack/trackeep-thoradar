@@ -1,0 +1,333 @@
+$ python -m pytest -q --tb=line
+...........................F.......................................... [ 21%]
+...............................................................F........ [ 42%]
+.........FFFFFF..........FF...FFFFFFFF.................................. [ 64%]
+FF.......................FFFF.....................F.........F........... [ 86%]
+.............................................                         [100%]
+================================== FAILURES ===================================
+E   TypeError: object of type 'NoneType' has no len()
+---------------------------- Captured stdout call -----------------------------
+[dualsource] 【双源】patch：NCBI 清单 1 篇 → EPMC 补取 1 篇
+[dualsource] 【双源】合并后零带摘要记录——判双源齐断，维持 CI 重试
+.\test_dualsource_integration.py:110: TypeError: object of type 'NoneType' has no len()
+E   AssertionError: '数值未经四元组核验' not found in ''
+E:\Python\Lib\unittest\case.py:732: AssertionError: '数值未经四元组核验' not found in ''
+E   AssertionError: '数值未经四元组核验' not found in ''
+E:\Python\Lib\unittest\case.py:732: AssertionError: '数值未经四元组核验' not found in ''
+E   AssertionError: 1 != 0 : 现册对拍应零漂移：[FAIL] 书码对拍失配 1 条——fail-closed 保旧册停更（意志书四.6）：
+      ✗ 硬数字: 席定钉正本不可达 D:\workbench\thoradar-journal-class\classify.py——书码对拍失眼即停（四.6）
+E:\Python\Lib\unittest\case.py:900: AssertionError: 1 != 0 : 现册对拍应零漂移：[FAIL] 书码对拍失配 1 条——fail-closed 保旧册停更（意志书四.6）：
+E   Failed: DID NOT RAISE PaperI18nError
+.\tests\test_i18n_lookups.py:59: Failed: DID NOT RAISE PaperI18nError
+E   Failed: DID NOT RAISE PaperI18nError
+.\tests\test_i18n_lookups.py:59: Failed: DID NOT RAISE PaperI18nError
+E   Failed: DID NOT RAISE PaperI18nError
+.\tests\test_i18n_lookups.py:59: Failed: DID NOT RAISE PaperI18nError
+E   AssertionError: assert ('文献双语 PMID 78：status_note 没有登记英文说法' in '[01:44:01] 文献双语 PMID 78：出版状态说明沿用原文\n')
+.\tests\test_i18n_lookups.py:73: AssertionError: assert ('文献双语 PMID 78：status_note 没有登记英文说法' in '[01:44:01] 文献双语 PMID 78：出版状态说明沿用原文\n')
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = run_daily(*[])
+     +    where run_daily = <test_paper_i18n.workspace.<locals>.Workspace object at 0x0000017F3721F4D0>.run_daily
+---------------------------- Captured stdout call -----------------------------
+[01:44:01] 胸科雷达流水线启动 · 模式=LLM
+[01:44:01] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[01:44:01] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[01:44:01] EFetch 解析成功 1 篇
+[01:44:01] 跨天去重：排除近 2 天已收录 0 篇
+[01:44:01] 期刊索引阶段留存 1 篇
+[01:44:01] 预筛通过 1 篇
+[01:44:01] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[01:44:01] 当夜就地补译旧文：本轮补齐 2 篇，失败 0 篇
+[01:44:01] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[01:44:01] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（5 次调用）
+[01:44:01] 滚动窗档案：3 篇去重 → 近 90 天 3 篇 → radar_latest.json
+[01:44:01] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[01:44:01] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+.\tests\test_i18n_lookups.py:89: AssertionError: []
+E   AssertionError: assert 0 == 3
+     +  where 0 = <function main at 0x0000017F370A4860>(['--backfill-i18n'])
+     +    where <function main at 0x0000017F370A4860> = eng.main
+---------------------------- Captured stdout call -----------------------------
+[01:44:01] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[01:44:01] 补历史：本轮补齐 3 篇，剩余 0 篇，失败 0 篇，新存译文 27 条
+.\tests\test_i18n_lookups.py:102: AssertionError: assert 0 == 3
+E   KeyError: 'ai_note'
+---------------------------- Captured stdout call -----------------------------
+[01:44:01] 胸科雷达流水线启动 · 模式=LLM
+[01:44:01] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[01:44:01] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[01:44:01] EFetch 解析成功 1 篇
+[01:44:01] 跨天去重：排除近 2 天已收录 0 篇
+[01:44:01] 期刊索引阶段留存 1 篇
+[01:44:01] 预筛通过 1 篇
+[01:44:01] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[01:44:01] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:01] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[01:44:01] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[01:44:01] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[01:44:01] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+.\tests\test_paper_i18n.py:194: KeyError: 'ai_note'
+E   AssertionError: assert 'Cohort study' == 'Cohort study (rule-based)'
+      
+      - Cohort study (rule-based)
+      + Cohort study
+---------------------------- Captured stdout call -----------------------------
+[01:44:01] 胸科雷达流水线启动 · 模式=LLM
+[01:44:01] 目录路：逐刊扫描中…（检查点 0 刊｜降档 1 刊仅周六扫）
+[01:44:01] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[01:44:01] EFetch 解析成功 1 篇
+[01:44:01] 跨天去重：排除近 2 天已收录 0 篇
+[01:44:01] 期刊索引阶段留存 1 篇
+[01:44:01] 降档刊规则快筛 1 篇（不送全量 LLM；MeSH 月扫兜底）
+[01:44:01] 预筛通过 1 篇
+[01:44:01] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[01:44:01] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:01] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（1 次调用）
+[01:44:02] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[01:44:02] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[01:44:02] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+.\tests\test_paper_i18n.py:224: AssertionError: assert 'Cohort study' == 'Cohort study (rule-based)'
+E   KeyError: 'ai_note'
+---------------------------- Captured stdout call -----------------------------
+[01:44:02] 胸科雷达流水线启动 · 模式=LLM
+[01:44:02] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[01:44:02] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[01:44:02] EFetch 解析成功 1 篇
+[01:44:02] 跨天去重：排除近 2 天已收录 0 篇
+[01:44:02] 期刊索引阶段留存 1 篇
+[01:44:02] 预筛通过 1 篇
+[01:44:02] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[01:44:02] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:02] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[01:44:02] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[01:44:02] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[01:44:02] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+.\tests\test_paper_i18n.py:302: KeyError: 'ai_note'
+E   KeyError: 'ai_note'
+---------------------------- Captured stdout call -----------------------------
+[01:44:02] 胸科雷达流水线启动 · 模式=LLM
+[01:44:02] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[01:44:02] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[01:44:02] EFetch 解析成功 1 篇
+[01:44:02] 跨天去重：排除近 2 天已收录 0 篇
+[01:44:02] 期刊索引阶段留存 1 篇
+[01:44:02] 预筛通过 1 篇
+[01:44:02] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[01:44:02] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:02] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[01:44:02] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[01:44:02] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[01:44:02] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+.\tests\test_paper_i18n.py:302: KeyError: 'ai_note'
+E   AssertionError: assert {'ai_note', 'authors_conclusion'} <= dict_keys(['study_type', 'zone', 'jsub', 'pico_p', 'pico_ic', 'results', 'authors_conclusion'])
+     +  where dict_keys(['study_type', 'zone', 'jsub', 'pico_p', 'pico_ic', 'results', 'authors_conclusion']) = <built-in method keys of dict object at 0x0000017F37CD0140>()
+     +    where <built-in method keys of dict object at 0x0000017F37CD0140> = {'study_type': 'Other study', 'zone': 'JCR Q1 · CAS Zone 1', 'jsub': ['Review'], 'pico_p': 'English translation.', ...}.keys
+---------------------------- Captured stdout call -----------------------------
+[01:44:02] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:02] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[01:44:02] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+.\tests\test_paper_i18n.py:317: AssertionError: assert {'ai_note', 'authors_conclusion'} <= dict_keys(['study_type', 'zone', 'jsub', 'pico_p', 'pico_ic', 'results', 'authors_conclusion'])
+E   assert False
+     +  where False = all(<generator object test_historical_interpretation_that_resumes_backfills_at_night.<locals>.<genexpr> at 0x0000017F370EEA80>)
+---------------------------- Captured stdout call -----------------------------
+[01:44:02] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:02] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[01:44:02] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+.\tests\test_paper_i18n.py:336: assert False
+E   assert False
+     +  where False = all(<generator object test_historical_interpretation_that_resumes_backfills_at_night.<locals>.<genexpr> at 0x0000017F370EFED0>)
+---------------------------- Captured stdout call -----------------------------
+[01:44:03] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:03] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[01:44:03] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+.\tests\test_paper_i18n.py:336: assert False
+E   assert False
+     +  where False = all(<generator object test_historical_interpretation_that_resumes_backfills_at_night.<locals>.<genexpr> at 0x0000017F37D55BE0>)
+---------------------------- Captured stdout call -----------------------------
+[01:44:03] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:03] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[01:44:03] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+.\tests\test_paper_i18n.py:336: assert False
+E   assert False
+     +  where False = all(<generator object test_historical_interpretation_that_resumes_backfills_at_night.<locals>.<genexpr> at 0x0000017F370ECD40>)
+---------------------------- Captured stdout call -----------------------------
+[01:44:03] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:03] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[01:44:03] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+.\tests\test_paper_i18n.py:336: assert False
+E   assert False
+     +  where False = all(<generator object test_legacy_labels_and_status_notes_are_bilingual_without_extra_calls.<locals>.<genexpr> at 0x0000017F370EF5E0>)
+---------------------------- Captured stdout call -----------------------------
+[01:44:03] 文献翻译调用 14 次，累计 0.01 秒，最长 0.00 秒
+[01:44:03] 补历史：本轮补齐 14 篇，剩余 0 篇，失败 0 篇，新存译文 126 条
+[01:44:03] 滚动窗档案：14 篇去重 → 近 90 天 14 篇 → radar_latest.json
+.\tests\test_paper_i18n.py:400: assert False
+E   AssertionError: assert [{'zh.abstrac...ract.'}, ...}] == [{'zh.abstrac...h abstract.'}]
+      
+      At index 0 diff: {'zh.abstract': 'Revised English abstract.', 'zh.pico_p': {'title': 'Lung cancer study 42', 'abstract': 'Revised English abstract.'}, 'en.pico_p': {'title': 'Lung cancer study 42', 'abstract': 'Revised English abstract.'}, 'zh.pico_ic': {'title': 'Lung cancer study 42', 'abstract': 'Revised English abstract.'}, 'en.pico_ic': {'title': 'Lung cancer study 42', 'abstract': 'Revised English abstract.'}, 'zh.results': {'title': 'Lung cancer study 42', 'abstract': 'Revised English abstract.'}, 'en.results': {'title': 'Lung cancer study 42', 'abstract': 'Revis...
+      
+      ...Full output truncated (2 lines hidden), use '-vv' to show
+---------------------------- Captured stdout call -----------------------------
+[01:44:10] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:10] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[01:44:10] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:10] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[01:44:10] 发布前双语检查未通过：1 篇未齐，PMID 42 (zh.abstract,zh.pico_p,en.pico_p,zh.pico_ic,en.pico_ic,zh.results,en.results,zh.authors_conclusion,en.authors_conclusion)
+[01:44:10] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[01:44:10] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 0 条
+.\tests\test_paper_i18n.py:908: AssertionError: assert [{'zh.abstrac...ract.'}, ...}] == [{'zh.abstrac...h abstract.'}]
+E   AssertionError: assert '2026-12-01' == '2026-11-30'
+      
+      - 2026-11-30
+      + 2026-12-01
+---------------------------- Captured stdout call -----------------------------
+[01:44:12] 补历史进度：本轮已补 50 篇、失败 0 篇、剩余 1971 篇
+[01:44:12] 补历史进度：本轮已补 100 篇、失败 0 篇、剩余 1921 篇
+[01:44:13] 补历史进度：本轮已补 150 篇、失败 0 篇、剩余 1871 篇
+[01:44:13] 补历史进度：本轮已补 200 篇、失败 0 篇、剩余 1821 篇
+[01:44:13] 补历史进度：本轮已补 250 篇、失败 0 篇、剩余 1771 篇
+[01:44:14] 补历史进度：本轮已补 300 篇、失败 0 篇、剩余 1721 篇
+[01:44:14] 补历史进度：本轮已补 350 篇、失败 0 篇、剩余 1671 篇
+[01:44:15] 补历史进度：本轮已补 400 篇、失败 0 篇、剩余 1621 篇
+[01:44:15] 补历史进度：本轮已补 450 篇、失败 0 篇、剩余 1571 篇
+[01:44:16] 补历史进度：本轮已补 500 篇、失败 0 篇、剩余 1521 篇
+[01:44:16] 补历史进度：本轮已补 550 篇、失败 0 篇、剩余 1471 篇
+[01:44:17] 补历史进度：本轮已补 600 篇、失败 0 篇、剩余 1421 篇
+[01:44:17] 补历史进度：本轮已补 650 篇、失败 0 篇、剩余 1371 篇
+[01:44:18] 补历史进度：本轮已补 700 篇、失败 0 篇、剩余 1321 篇
+[01:44:19] 补历史进度：本轮已补 750 篇、失败 0 篇、剩余 1271 篇
+[01:44:19] 补历史进度：本轮已补 800 篇、失败 0 篇、剩余 1221 篇
+[01:44:20] 补历史进度：本轮已补 850 篇、失败 0 篇、剩余 1171 篇
+[01:44:21] 补历史进度：本轮已补 900 篇、失败 0 篇、剩余 1121 篇
+[01:44:22] 补历史进度：本轮已补 950 篇、失败 0 篇、剩余 1071 篇
+[01:44:23] 补历史进度：本轮已补 1000 篇、失败 0 篇、剩余 1021 篇
+[01:44:23] 补历史进度：本轮已补 1050 篇、失败 0 篇、剩余 971 篇
+[01:44:24] 补历史进度：本轮已补 1100 篇、失败 0 篇、剩余 921 篇
+[01:44:25] 补历史进度：本轮已补 1150 篇、失败 0 篇、剩余 871 篇
+[01:44:26] 补历史进度：本轮已补 1200 篇、失败 0 篇、剩余 821 篇
+[01:44:27] 补历史进度：本轮已补 1250 篇、失败 0 篇、剩余 771 篇
+[01:44:28] 补历史进度：本轮已补 1300 篇、失败 0 篇、剩余 721 篇
+[01:44:30] 补历史进度：本轮已补 1350 篇、失败 0 篇、剩余 671 篇
+[01:44:31] 补历史进度：本轮已补 1400 篇、失败 0 篇、剩余 621 篇
+[01:44:32] 补历史进度：本轮已补 1450 篇、失败 0 篇、剩余 571 篇
+[01:44:33] 补历史进度：本轮已补 1500 篇、失败 0 篇、剩余 521 篇
+[01:44:34] 补历史进度：本轮已补 1550 篇、失败 0 篇、剩余 471 篇
+[01:44:35] 补历史进度：本轮已补 1600 篇、失败 0 篇、剩余 421 篇
+[01:44:37] 补历史进度：本轮已补 1650 篇、失败 0 篇、剩余 371 篇
+[01:44:38] 补历史进度：本轮已补 1700 篇、失败 0 篇、剩余 321 篇
+[01:44:39] 补历史进度：本轮已补 1750 篇、失败 0 篇、剩余 271 篇
+[01:44:41] 补历史进度：本轮已补 1800 篇、失败 0 篇、剩余 221 篇
+[01:44:42] 补历史进度：本轮已补 1850 篇、失败 0 篇、剩余 171 篇
+[01:44:44] 补历史进度：本轮已补 1900 篇、失败 0 篇、剩余 121 篇
+[01:44:45] 补历史进度：本轮已补 1950 篇、失败 0 篇、剩余 71 篇
+[01:44:47] 补历史进度：本轮已补 2000 篇、失败 0 篇、剩余 21 篇
+[01:44:48] 文献翻译调用 2021 次，累计 11.36 秒，最长 0.03 秒
+[01:44:48] 补历史：本轮补齐 2021 篇，剩余 0 篇，失败 0 篇，新存译文 18784 条
+[01:44:49] 滚动窗档案：2021 篇去重 → 近 90 天 2021 篇 → radar_latest.json
+.\tests\test_paper_i18n.py:931: AssertionError: assert '2026-12-01' == '2026-11-30'
+E   assert (False)
+     +  where False = all(<generator object test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest.<locals>.<genexpr> at 0x0000017F3B2B3920>)
+---------------------------- Captured stdout call -----------------------------
+[01:44:49] 文献双语 PMID 62：第 1 次回复后还缺 zh.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=True｜译文键 ['en.authors_conclusion', 'en.pico_ic', 'en.pico_p', 'en.results', 'zh.abstract', 'zh.pico_ic', 'zh.pico_p', 'zh.results']｜回复 288 字，开头「{"translations": {"zh.abstract": "完整中文摘要", "zh.pico_p": "中文译」，结尾「hors_conclusion": "English translation."}, "complete": true}」｜缺 ['zh.authors_conclusion']
+[01:44:49] 文献双语 PMID 62：第 2 次回复后还缺 zh.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[01:44:49] 文献双语 PMID 62：第 3 次回复后还缺 zh.authors_conclusion（模型输出不是完整 JSON）｜回复 8 字，开头「not json」，结尾「not json」
+[01:44:49] 文献双语 PMID 62：本轮未齐（模型输出不是完整 JSON），累计翻译调用 3 次、未齐 1 轮
+[01:44:49] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[01:44:49] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 8 条
+.\tests\test_paper_i18n_partial.py:178: assert (False)
+E   assert '本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 2 条' in "[01:44:49] 文献双语 PMID 65：第 1 次回复后还缺 zh.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=Tru...齐或格式错误），累计翻译调用 3 次、未齐 1 轮\n[01:44:49] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒\n[01:44:49] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 8 条\n"
+     +  where "[01:44:49] 文献双语 PMID 65：第 1 次回复后还缺 zh.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=Tru...齐或格式错误），累计翻译调用 3 次、未齐 1 轮\n[01:44:49] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒\n[01:44:49] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 8 条\n" = CaptureResult(out='[01:44:49] 文献双语 PMID 65：第 1 次回复后还缺 zh.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 [\'complete\', \'transl...计翻译调用 3 次、未齐 1 轮\n[01:44:49] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒\n[01:44:49] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 8 条\n', err='').out
+     +    where CaptureResult(out='[01:44:49] 文献双语 PMID 65：第 1 次回复后还缺 zh.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 [\'complete\', \'transl...计翻译调用 3 次、未齐 1 轮\n[01:44:49] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒\n[01:44:49] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 8 条\n', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x0000017F3D953050>.readouterr
+.\tests\test_paper_i18n_partial.py:200: assert '本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 2 条' in "[01:44:49] 文献双语 PMID 65：第 1 次回复后还缺 zh.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=Tru...齐或格式错误），累计翻译调用 3 次、未齐 1 轮\n[01:44:49] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒\n[01:44:49] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 8 条\n"
+E   AssertionError: assert ['en.authors_...clusion', ...] == ['en.ai_note'...s_conclusion']
+      
+      At index 0 diff: 'en.authors_conclusion' != 'en.ai_note'
+      Left contains 5 more items, first extra item: 'zh.abstract'
+      Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+[01:44:49] 文献双语 PMID 64：第 1 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[01:44:49] 文献双语 PMID 64：第 2 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[01:44:49] 文献双语 PMID 64：第 3 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[01:44:49] 文献双语 PMID 64：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮
+[01:44:49] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[01:44:49] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 0 条
+[01:44:49] 文献双语 PMID 64：第 1 次回复后还缺 zh.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=True｜译文键 ['en.authors_conclusion', 'en.pico_ic', 'en.pico_p', 'en.results', 'zh.abstract', 'zh.pico_ic', 'zh.pico_p', 'zh.results']｜回复 288 字，开头「{"translations": {"zh.abstract": "完整中文摘要", "zh.pico_p": "中文译」，结尾「hors_conclusion": "English translation."}, "complete": true}」｜缺 ['zh.authors_conclusion']
+[01:44:50] 文献翻译调用 2 次，累计 0.60 秒，最长 0.60 秒
+[01:44:50] 补历史：本轮补齐 0 篇，剩余 1 篇，失败 0 篇，新存译文 8 条
+.\tests\test_paper_i18n_partial.py:231: AssertionError: assert ['en.authors_...clusion', ...] == ['en.ai_note'...s_conclusion']
+E   AssertionError: assert {'en.authors_...pico_ic', ...} == {'en.study_ty...'zh.abstract'}
+      
+      Extra items in the left set:
+      'en.pico_p'
+      'zh.pico_ic'
+      'en.results'
+      'zh.pico_p'
+      'en.pico_ic'...
+      
+      ...Full output truncated (5 lines hidden), use '-vv' to show
+---------------------------- Captured stdout call -----------------------------
+[01:44:50] 胸科雷达流水线启动 · 模式=LLM
+[01:44:50] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[01:44:50] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[01:44:50] EFetch 解析成功 1 篇
+[01:44:50] 跨天去重：排除近 2 天已收录 0 篇
+[01:44:50] 期刊索引阶段留存 1 篇
+[01:44:50] 预筛通过 1 篇
+[01:44:50] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[01:44:50] 文献双语 PMID 63：第 1 次回复后还缺 zh.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=True｜译文键 ['en.authors_conclusion', 'en.pico_ic', 'en.pico_p', 'en.results', 'zh.abstract', 'zh.pico_ic', 'zh.pico_p', 'zh.results']｜回复 288 字，开头「{"translations": {"zh.abstract": "完整中文摘要", "zh.pico_p": "中文译」，结尾「hors_conclusion": "English translation."}, "complete": true}」｜缺 ['zh.authors_conclusion']
+[01:44:50] 文献双语 PMID 63：第 2 次回复后还缺 zh.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[01:44:50] 文献双语 PMID 63：第 3 次回复后还缺 zh.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[01:44:50] 文献双语 PMID 63：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮
+[01:44:50] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[01:44:50] 当天进入翻译 1 篇，全部未齐，保留现有网站、日档与简报
+.\tests\test_paper_i18n_partial.py:249: AssertionError: assert {'en.authors_...pico_ic', ...} == {'en.study_ty...'zh.abstract'}
+E   AssertionError: assert (set() == {'71', '72', '73'}
+      
+      Extra items in the right set:
+      '72'
+      '73'
+      '71'
+      Use -v to get more diff)
+---------------------------- Captured stdout call -----------------------------
+[01:44:50] 文献双语 PMID 71：本轮未齐（模型接口调用失败（KeyError）），累计翻译调用 1 次、未齐 1 轮
+[01:44:50] 文献双语 PMID 72：本轮未齐（模型接口调用失败（KeyError）），累计翻译调用 1 次、未齐 1 轮
+[01:44:50] 文献双语 PMID 73：本轮未齐（模型接口调用失败（KeyError）），累计翻译调用 1 次、未齐 1 轮
+[01:44:50] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[01:44:50] 补历史：本轮补齐 0 篇，剩余 3 篇，失败 3 篇，新存译文 0 条
+.\tests\test_paper_i18n_undeclared.py:170: AssertionError: assert (set() == {'71', '72', '73'}
+E   AssertionError: 席定钉正本不可达：D:\workbench\thoradar-journal-class\classify.py 不存在——书码对拍失眼即停（四.6 fail-closed）
+E:\Python\Lib\unittest\case.py:732: AssertionError: 席定钉正本不可达：D:\workbench\thoradar-journal-class\classify.py 不存在——书码对拍失眼即停（四.6 fail-closed）
+=========================== short test summary info ===========================
+FAILED test_dualsource_integration.py::TestFullEpmcMode::test_open_breaker_routes_full_epmc_even_with_pmids
+SUBFAILED(label='results') test_grok_fix1_1108.py::TestUnverifiedNumericClaim::test_llm_numeric_claim_empty_tuples_not_full
+SUBFAILED(label='conclusion') test_grok_fix1_1108.py::TestUnverifiedNumericClaim::test_llm_numeric_claim_empty_tuples_not_full
+FAILED tests/test_gate_files.py::ExportReconcileTests::test_reconcile_current_zero_drift
+FAILED tests/test_i18n_lookups.py::test_unregistered_value_names_the_paper_and_the_field[change0-jsub]
+FAILED tests/test_i18n_lookups.py::test_unregistered_value_names_the_paper_and_the_field[change1-score_source]
+FAILED tests/test_i18n_lookups.py::test_unregistered_value_names_the_paper_and_the_field[change2-zone]
+FAILED tests/test_i18n_lookups.py::test_unregistered_status_note_is_shown_in_its_original_words_in_both_languages
+FAILED tests/test_i18n_lookups.py::test_unregistered_value_blocks_every_publication_entry_and_keeps_the_files
+FAILED tests/test_i18n_lookups.py::test_backfill_goes_on_and_records_why_one_paper_cannot_be_translated
+FAILED tests/test_paper_i18n.py::test_daily_publishes_both_languages_and_keeps_cold_fields
+FAILED tests/test_paper_i18n.py::test_downgraded_journal_still_translates_title_and_abstract
+FAILED tests/test_paper_i18n.py::test_live_overlay_pauses_a_full_paper_before_translation[embedded0]
+FAILED tests/test_paper_i18n.py::test_live_overlay_pauses_a_full_paper_before_translation[embedded1]
+FAILED tests/test_paper_i18n.py::test_later_overlay_hides_already_cached_interpretation_offline
+FAILED tests/test_paper_i18n.py::test_historical_interpretation_that_resumes_backfills_at_night[within_limit-daily]
+FAILED tests/test_paper_i18n.py::test_historical_interpretation_that_resumes_backfills_at_night[within_limit-mesh]
+FAILED tests/test_paper_i18n.py::test_historical_interpretation_that_resumes_backfills_at_night[over_limit-daily]
+FAILED tests/test_paper_i18n.py::test_historical_interpretation_that_resumes_backfills_at_night[over_limit-mesh]
+FAILED tests/test_paper_i18n.py::test_legacy_labels_and_status_notes_are_bilingual_without_extra_calls
+FAILED tests/test_paper_i18n.py::test_changed_source_needs_new_translation_and_sidecar_rolls_with_the_window
+FAILED tests/test_paper_i18n.py::test_real_daily_archive_copy_backfills_all_and_preserves_original_bytes
+FAILED tests/test_paper_i18n_partial.py::test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest
+FAILED tests/test_paper_i18n_partial.py::test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done
+FAILED tests/test_paper_i18n_partial.py::test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ended
+FAILED tests/test_paper_i18n_partial.py::test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles
+FAILED tests/test_paper_i18n_undeclared.py::test_backfill_takes_such_replies_and_still_refuses_one_that_is_too_short
+FAILED tests/test_pin_guard.py::PinGuardTests::test_judgment_pins_42_in_classify_py
+28 failed, 305 passed, 3 subtests passed in 76.89s (0:01:16)
+
+EXIT=1

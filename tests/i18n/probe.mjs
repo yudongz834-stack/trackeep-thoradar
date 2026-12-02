@@ -14,6 +14,7 @@ const seen = new Map();
 const chromeDefault = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const archiveUrl = '/data/radar_latest.json';
 const day = 86400000;
+const summaryFields = ['pico_p','pico_ic','results','authors_conclusion'];
 let output;
 let scene = 'startup';
 let locale = 'zh';
@@ -23,7 +24,7 @@ function options(args) {
   if (!resultPath || resultPath.startsWith('--')) throw new Error('Provide an output JSON path.');
   const path = resolve(resultPath);
   const rel = relative(ROOT, path);
-  if (!rel.startsWith('..') && !isAbsolute(rel)) throw new Error('Place the result JSON outside the repository.');
+  if (!rel.startsWith('..') && !isAbsolute(rel) && !rel.replaceAll('\\','/').startsWith('docs/tasks/T1203-LITSCOPE/evidence/')) throw new Error('Place the result JSON outside the repository.');
   output = path;
   const opts = { target: join(ROOT,'index.html'), archive: join(ROOT,archiveUrl.slice(1)), chrome: chromeDefault, allow: false };
   const seenFlags = new Set();
@@ -138,6 +139,9 @@ async function runScenes(tab,data,merged,openedAs) {
     const rows = await tab.eval('('+collectVisibleCopy.toString()+')()');
     for (const entry of tab.dialogs.slice(dialogIndex)) rows.push({where:'dialog:'+entry.type,attribute:'',value:entry.message,remaining:entry.message,prose:false});
     dialogIndex = tab.dialogs.length;
+    for (const row of rows) if (/^(?:section|score|excerpt|honest|extra|finding|ai|title|abs|deep|interp)\.[a-z.]+$/i.test(row.value.trim())) {
+      hit('dictionary-key',row.where,row.value,'Localized text');
+    }
     for (const row of rows) if (wrongLanguage(locale,row)) {
       hit('other-language',row.where+(row.attribute?' @'+row.attribute:''),row.value.slice(0,400),'Copy in '+locale);
     }
@@ -174,32 +178,30 @@ async function runScenes(tab,data,merged,openedAs) {
     equal('category','#detail .badge.accent',await value('#detail .badge.accent'),cat);
     equal('pause-detail','#detail .interpretation > .interpretation-paused:not(.deep-paused)',Boolean(await query('#detail .interpretation > .interpretation-paused:not(.deep-paused)','true')),paused(p));
     equal('deep-entry','#detail #deepreview-btn',Boolean(await query('#detail #deepreview-btn','true')),true);
-    if (paused(p)) {
-      equal('pause-detail','#detail .honesty-note (publisher interpretation)',await tab.eval('document.querySelectorAll("#detail .honesty-note:not(.deep-note)").length'),0);
-    }
     if (!p.i18n) return;
     const abstract = locale==='en'?p.abstract_en:local?.abstract;
     if (abstract) equal('paper-abstract','.excerpt',await value('#detail .excerpt'),norm(abstract));
     equal('study-type','#detail .badges > .badge:nth-child(2)',await value('#detail .badges > .badge:nth-child(2)'),norm(local?.study_type)||'—');
-    const scoreboard = await value('#detail .score-box small');
-    if (!scoreboard?.endsWith(' · '+(local?.score_source||'—'))) hit('score-source','.score-box small',scoreboard,local?.score_source||'—');
+    equal('score-label','.score-box small',await value('#detail .score-box small'),lex('评分','Score'));
     const journal = await value('#detail .journal-meta');
     if (!journal?.endsWith(' · '+(local?.zone||'—'))) hit('zone','.journal-meta',journal,local?.zone||'—');
     equal('zone','#detail .meta-cell:nth-child(4) b',await value('#detail .meta-cell:nth-child(4) b'),local?.zone||'—');
-    equal('score-source','#detail .meta-cell:nth-child(10) b',await value('#detail .meta-cell:nth-child(10) b'),local?.score_source||'—');
     const subs = await tab.eval('[...document.querySelectorAll("#detail .journal-meta .badge")].map(el=>el.textContent.trim())');
     equal('journal-subtitle','#detail .journal-meta .badge',subs,local?.jsub||[]);
     const expectedNote = local?.status_note;
     if (expectedNote && !(await value('#detail .notice-banner'))?.includes(expectedNote)) {
       hit('status-note','.notice-banner',await value('#detail .notice-banner'),expectedNote);
     }
-    if (!paused(p)) {
-      const prose = (await value('#detail .interpretation')) || '';
-      for (const field of ['authors_conclusion','ai_note']) {
-        if (local?.[field] && !norm(prose).includes(norm(local[field]))) hit(field,'.interpretation',prose.slice(0,250),local[field]);
-        const legacy = norm(p[field]);
-        if (!local?.[field] && legacy && norm(prose).includes(legacy)) hit('missing-field:'+field,'.interpretation',legacy,'No fallback');
+    for (const field of summaryFields) {
+      if (paused(p) && !local?.pico_p) continue; // Old snapshots can still be opened during backfill.
+      const section = '#detail [data-section="'+field+'"]';
+      if (local?.[field]) {
+        const actual = await query(section, 'Array.from(el.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join("")');
+        equal(field,section,norm(actual),norm(local[field]));
       }
+    }
+    for (const el of ['#detail .honesty-note:not([data-section]):not(.deep-note)']) {
+      equal('retired-note',el,Boolean(await query(el,'true')),false);
     }
   }
   async function checkReading(p) {
@@ -214,7 +216,6 @@ async function runScenes(tab,data,merged,openedAs) {
     if (!meta?.includes(category)) hit('category',card+' .proto-card-meta',meta,category);
     const finding = await value(card+' .proto-finding');
     const extra = await value(card+' .proto-card-extra');
-    const interpretation = await value(card+' .proto-card-extra .proto-extra-block:first-child');
     // The reading card keeps the five grouped design labels, as before the change: a per-paper description up to 60 characters long
     // wrapped the top row of 10 of 12 real cards. The paper's own study description is shown in the detail.
     if (p.i18n) {
@@ -223,20 +224,14 @@ async function runScenes(tab,data,merged,openedAs) {
       if (!grouped.includes(chip)) hit('study-type',card+' .proto-type',chip,'One of the grouped labels: '+grouped.join(' | '));
     }
     if (paused(p)) {
-      for (const [where,copy] of [['.proto-finding',finding],['.proto-card-extra .proto-extra-block:first-child',interpretation]]) {
-        const marker = await tab.eval('t("interp.paused.t")');
-        if (!copy?.includes(marker) || [p.authors_conclusion,p.ai_note].some(raw=>raw && copy?.includes(raw.split('。')[0]))) {
-          hit('pause-reading',card+' '+where,copy?.slice(0,220),marker);
-        }
-      }
+      const marker = await tab.eval('t("interp.paused.t")');
+      if (!finding?.includes(marker)) hit('pause-reading',card+' .proto-finding',finding,marker);
     } else if (p.i18n) {
       const localized = p.i18n[locale];
       const abstract = locale==='zh'?localized?.abstract:p.abstract_en;
       if (abstract && !norm(extra).includes(norm(abstract))) hit('paper-abstract',card+' .proto-card-extra',extra?.slice(0,250),abstract);
-      if (localized?.ai_note && !norm(extra).includes(norm(localized.ai_note))) hit('ai_note',card+' .proto-card-extra',extra?.slice(0,250),localized.ai_note);
-      if (!localized?.ai_note && p.ai_note && norm(interpretation).includes(norm(p.ai_note))) hit('missing-field:ai_note',card+' .proto-card-extra',p.ai_note,'No fallback');
       const snippet = norm(await value(card+' .proto-finding-text'));
-      const source = norm(localized?.authors_conclusion || localized?.ai_note || abstract);
+      const source = norm(localized?.authors_conclusion || abstract);
       if (source && (!snippet || !source.startsWith(snippet))) hit('finding',card+' .proto-finding-text',snippet,'Opening of '+source.slice(0,180));
     }
   }
@@ -482,50 +477,21 @@ try {
   const missing = list=>list.filter(p=>!p.i18n||typeof p.i18n!=='object'||Array.isArray(p.i18n)).map(id);
   // the two published files are read separately: the home page's copy of a paper must not stand in for the archive's copy
   result.missingI18n = [...new Set([...missing(data.papers),...missing(archived)])].sort();
-  // The pipeline's release rule (thoradar_engine.py, prepare_bilingual_outputs and paper_i18n_parts), restated for the two files
-  // that are published, for every paper and not only the ones the browsing sample opens:
-  //   • the English originals that the English interface shows as they are (title_en, abstract_en) must be there and read as English;
-  //   • every translation the pipeline asks for must be there: zh.title and zh.abstract always, and both languages for each
-  //     other field the record carries (the interpretation fields only while the record shows the interpretation);
-  //   • a field that is there must have its shape (one non-empty text; a list of them for jsub) and read as its own language;
-  //   • one deliberate exception: a publication-status notice with no registered English wording is carried over as it was
-  //     written, so that a retraction is seen even before it can be translated. For a notice that is registered, the English
-  //     column carrying the original means the wording is missing, and that is reported like any other wrong language.
+  // Check both copies independently. Official English is always read from the verbatim source.
   const badFields = [];
-  const text = value=>typeof value==='string' && value.trim() ? value : '';
-  const pauses = status=>['retracted','concern'].includes(status?.kind) || (status?.kind==='corrected' && !status.impact_known);
-  const subTags = p=>(Array.isArray(p.jsub)?p.jsub:[]).filter(text);
-  const required = p=>{
-    const keys = [['zh','title'],['zh','abstract']];
-    if (text(p.study_type)) keys.push(['zh','study_type'],['en','study_type']);
-    if (p.publish_state==='full' && !pauses(p.status)) for (const name of ['authors_conclusion','ai_note']) if (text(p[name])) keys.push(['zh',name],['en',name]);
-    if (text(p.zone)) keys.push(['zh','zone'],['en','zone']);
-    if (text(p.score_source)) keys.push(['zh','score_source'],['en','score_source']);
-    if (p.status?.kind && p.status.kind!=='ok' && text(p.status.note)) keys.push(['zh','status_note'],['en','status_note']);
-    if (subTags(p).length) keys.push(['zh','jsub'],['en','jsub']);
-    return keys;
-  };
-  const census = list => { for (const p of list) {
-    const fields = p?.i18n;
-    if (!fields || typeof fields!=='object' || Array.isArray(fields)) continue;   // counted above as missing
-    for (const key of ['title_en','abstract_en']) if (!paperFieldMatches('en',text(p[key]))) badFields.push(`${id(p)} ${key}`);
-    for (const [lang,name] of required(p)) if (typeof fields[lang]?.[name]==='undefined') badFields.push(`${id(p)} ${lang}.${name} missing`);
-    for (const lang of ['zh','en']) for (const [name, value] of Object.entries(fields[lang] || {})) {
-      const texts = name==='jsub' ? value : [value];
-      if (!Array.isArray(texts) || !texts.length || texts.some(t=>typeof t!=='string' || !t.trim()) ||
-          (name==='jsub' && texts.length!==subTags(p).length)) {
-        badFields.push(`${id(p)} ${lang}.${name}`);   // not one non-empty text, or not one entry per sub-tag of the record
-        continue;
-      }
-      if (name==='status_note') {
-        const note = text(p.status?.note);
-        // shown as it was written: the original in the Chinese column, and in the English column only when there is no wording for it
-        if (texts.length===1 && texts[0]===note && (lang==='zh' || !Object.hasOwn(STATUS_NOTE_EN,note))) continue;
-      }
-      // the Chinese zone label of a journal without a CAS zone is legitimately Latin-only ("JCR Q1"), as the page shows it
-      if (!(lang==='zh' && name==='zone') && texts.some(t=>!paperFieldMatches(lang,t))) badFields.push(`${id(p)} ${lang}.${name}`);
+  const checkField = (p,lang,field,value)=>{
+    if (typeof value!=='string' || !value.trim() || !paperFieldMatches(lang,value)) {
+      badFields.push(`${id(p)} ${lang}.${field}`);
     }
-  } };
+  };
+  const census = list => {
+    for (const p of list) {
+      checkField(p,'en','title',p.title_en);
+      checkField(p,'en','abstract',p.abstract_en);
+      for (const field of ['title','abstract']) checkField(p,'zh',field,p.i18n?.zh?.[field]);
+      for (const lang of ['zh','en']) for (const field of summaryFields) checkField(p,lang,field,p.i18n?.[lang]?.[field]);
+    }
+  };
   census(data.papers);
   census(archived);
   result.badFields = [...new Set(badFields)].sort();

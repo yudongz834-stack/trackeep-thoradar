@@ -1,0 +1,22 @@
+$ node tests/ux/ux_probe.mjs --target index.html --base-html {base} --only F8 --label scope-f8
+ux probe | Chrome/158.0.8127.88 | page=/index.html（受测件 .\index.html）| judge=true | label=scope-f8
+页面概况：{"ready":"true","papers":65,"anchor":"2026-12-01","lang":"zh","site":"2026-12-01","degraded":47,"hasToggle":true}
+  [官方面逐键差分·19 键×3 视图] 归一认可措辞后不一致：overview.detail（基线 3448 字／被审 3335 字，首差 @413）；reading.queue（基线 2374 字／被审 2292 字，首差 @1241）；reading.detail（基线 3448 字／被审 3335 字，首差 @413）；personal.detail（基线 3448 字／被审 3335 字，首差 @413）｜仅认可的措辞差异：无
+  [详情卡各块内容（不管先后/折叠包裹/刊源行 IF 尾巴）] 归一后仍不一致：blocksOv｜仅认可的措辞差异：无
+  [状态面 8 幕（概览/阅读/个性化/点快筛/快筛复原/点扇区/点档位/拉时间窗）] 逐字一致｜动作自检（该幕较上一幕有变＝动作生效；基线／被审）：点快筛 true／true，点扇区 true／true，点档位 true／true，拉时间窗 true／true｜快筛「RCT」／「RCT」 扇区=1／1 清除钮可点 true／true 档位钮 5／5 个
+  [状态样例·被审件·时间窗幕后 160 字] …heme"],"tierBtns":["S · 2","A · 15*","B · 67*","C · 110*","D · 96*"],"queueIds":[],"journalSel":"刊源：全部 · 阵地：胸外科与胸部肿瘤 · 合集：probe collection","quickActive":"all"}
+FAIL F8a F8a 官方面逐键差分：认可措辞精确归一后，数据承载面（队列/盘点/扇区/标签/图例/折叠/计数/合集/阵地/主题/AI 设置）与父提交逐字一致
+     · 19 键×3 视图＝57 格，归一后不一致 4 格：overview.detail（基线 3448 字／被审 3335 字，首差 @413）；reading.queue（基线 2374 字／被审 2292 字，首差 @1241）；reading.detail（基线 3448 字／被审 3335 字，首差 @413）；personal.detail（基线 3448 字／被审 3335 字，首差 @413）；仅认可措辞差异 0 格：无
+     ✗ 除详情卡外还有键变了：reading.queue（基线 2374 字／被审 2292 字，首差 @1241）
+PASS F8b F8b 状态面差分：选中项/筛选结果/档位钮/时间窗/队列序 在 8 幕里与父提交逐字一致，且各动作在两边都真改了状态
+     · 8 幕状态串逐字一致（幕长 Ov 455／Rd 455／Pn 455／Quick 410／QuickAll 455／Sec 424／Tier 419／Win 427 字）；动作自检 点快筛 true／true、点扇区 true／true、点档位 true／true、拉时间窗 true／true（基线／被审）
+FAIL F8c F8c 详情卡各块内容：口径退役元素两版抹掉、认可措辞精确归一后，保留块与父提交逐字一致
+     · 仅认可的措辞差异：无
+     ✗ 详情卡有块内容变了：blocksOv
+PASS F8d F8d 差分流页面零运行期异常（两棵树）
+
+==== UX PROBE [scope-f8] SUMMARY 2 PASS / 2 FAIL：F8a ✗  F8b ✓  F8c ✗  F8d ✓ ====
+     cleanup | browser pid=53648 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=53648,47732,17192,53584,59784,21640,56928,24228,54380,47800,32588 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+     cleanup | 临时目录 <scratch>\ux-harness-scope-f8 已清
+
+EXIT=1

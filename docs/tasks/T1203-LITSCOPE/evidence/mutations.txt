@@ -1,0 +1,18 @@
+$ python docs/tasks/T1203-LITSCOPE/tools/mutations.py
+Removed: if len(pending) > I18N_AUTO_BACKFILL_LIMIT:
+test_nightly_more_than_fifty_and_postfill_gate EXIT=1
+1 failed in 0.42s
+test_nightly_more_than_fifty_and_postfill_gate EXIT=0
+1 passed in 0.22s
+Removed: if missing:
+test_nightly_more_than_fifty_and_postfill_gate EXIT=1
+1 failed in 0.26s
+test_nightly_more_than_fifty_and_postfill_gate EXIT=0
+1 passed in 0.25s
+Removed: or SUMMARY_PLACEHOLDER.search(value)
+test_only_summary_and_originals_gate EXIT=1
+1 failed in 0.17s
+test_only_summary_and_originals_gate EXIT=0
+1 passed in 0.17s
+
+EXIT=0
