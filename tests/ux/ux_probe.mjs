@@ -233,12 +233,12 @@ async function main(){
       console.log(`  [详情] 元数据折叠 open=${a.detail.metaFold&&a.detail.metaFold.open} 格 ${a.detail.metaFold&&a.detail.metaFold.cells}（可见 ${a.detail.metaFold&&a.detail.metaFold.cellsVisible}）→点开 open=${b.detail.metaFold&&b.detail.metaFold.open} 可见 ${b.detail.metaFold&&b.detail.metaFold.cellsVisible}｜刊源图例 open=${a.jl&&a.jl.open} 胶囊 ${a.jl&&a.jl.pills}→点开 open=${c.jl&&c.jl.open} 图例高 ${c.jl&&c.jl.legend.h}｜漏斗 display=${a.funnel.display}｜说明书 display=${a.hint.display}｜混排开关 title ${a.mixLabelTitle?'有':'无'}`);
       console.log(`  [详情·解读暂停篇 ${paused?paused.pmid+' clicked='+paused.clicked:'（窗内没找到）'}] 暂停块「${d.detail.paused&&d.detail.paused.txt}」 title=${JSON.stringify(d.detail.pausedTitle)}｜深评块「${d.detail.deep&&d.detail.deep.txt}」 title ${d.detail.deepTitle?'有('+d.detail.deepTitle.length+'字)':'无'}｜深评钮 ${d.detail.deepBtn} 可点=${d.detail.deepBtnVisible}｜刊源图例展开时盘盖住：${covList(c)}`);
       save('f5-detail.json',{a:{detail:{...a.detail,cover:undefined},texts:a.texts,jl:a.jl,funnel:a.funnel,hint:a.hint,mixLabelTitle:a.mixLabelTitle,fs:a.fs},b:{metaFold:b.detail.metaFold},c:{jl:c.jl,covered:c.covered,stageH:c.stage.h},d:{detail:{...d.detail,cover:undefined},fs:d.fs},paused});
-      if(JUDGE&&!a.detail.metaFold){sec('F5a','F5a 元数据折叠：缺省收起、点开见 11 格、内容没丢');check(false,'页面没有元数据折叠结构（功能不存在＝负对照应红）');L.end()}
+      if(JUDGE&&!a.detail.metaFold){sec('F5a','F5a 元数据折叠：缺省收起、点开见 10 格、内容没丢');check(false,'页面没有元数据折叠结构（功能不存在＝负对照应红）');L.end()}
       if(JUDGE&&!a.jl){sec('F5b','F5b 刊源图例折叠：缺省收起、点开见胶囊');check(false,'页面没有刊源图例折叠结构（功能不存在＝负对照应红）');L.end()}
       if(JUDGE){
         const mf=a.detail.metaFold||{open:null,cells:0,cellsVisible:0,w:0,h:0};
         if(a.detail.metaFold){
-        sec('F5a','F5a 元数据折叠：缺省收起、点开见 11 格、内容没丢');check(mf&&!mf.open&&mf.cells===11&&mf.cellsVisible===0,`缺省应收起且 11 格不可见；实得 open=${mf&&mf.open} 格=${mf&&mf.cells} 可见=${mf&&mf.cellsVisible}`);check(b.detail.metaFold.open&&b.detail.metaFold.cellsVisible===11,'点开后 11 格应可见');note(`缺省 open=${mf.open}（${mf.w}×${mf.h}px，标题「${a.texts.metaSummary}」）→ 点开可见 ${b.detail.metaFold.cellsVisible}/11 格`);L.end();}
+        sec('F5a','F5a 元数据折叠：缺省收起、点开见 10 格、内容没丢');check(mf&&!mf.open&&mf.cells===10&&mf.cellsVisible===0,`缺省应收起且 10 格不可见；实得 open=${mf&&mf.open} 格=${mf&&mf.cells} 可见=${mf&&mf.cellsVisible}`);check(b.detail.metaFold.open&&b.detail.metaFold.cellsVisible===10,'点开后 10 格应可见');note(`缺省 open=${mf.open}（${mf.w}×${mf.h}px，标题「${a.texts.metaSummary}」）→ 点开可见 ${b.detail.metaFold.cellsVisible}/10 格（T1203 清扫掉评分来源元格后＝10 格，2026-12-03 主控改）`);L.end();}
         if(a.jl){
         sec('F5b','F5b 刊源图例折叠：缺省收起、点开见胶囊');check(a.jl&&!a.jl.open&&a.jl.pills>0,`缺省应收起且有胶囊；实得 open=${a.jl&&a.jl.open} 胶囊=${a.jl&&a.jl.pills}`);check(c.jl.open&&c.jl.legend.h>0&&c.jl.legend.h<=127,`点开后图例应可见且限高；实得 open=${c.jl&&c.jl.open} 高=${c.jl&&c.jl.legend.h}`);check(maxCovered(c)===0,`图例展开后雷达仍盖住控件：${covList(c)}`);note(`缺省 open=${a.jl.open}（${a.jl.w}×${a.jl.h}px，标题「${a.texts.jlSummary}」）胶囊 ${a.jl.pills} 个｜点开 图例高 ${c.jl.legend.h}px、台高 ${c.stage.h}px｜图例展开时（1440×714）盘盖住：${covList(c)}`);L.end();}
         if(a.jl===null){sec('F5b','F5b 刊源图例折叠：缺省收起、点开见胶囊');check(false,'页面没有刊源图例折叠结构（功能不存在＝负对照应红）');L.end()}
@@ -399,28 +399,37 @@ async function main(){
       const PREV={Quick:'Ov',Sec:'QuickAll',Tier:'Sec',Win:'Tier'},changed=(o,k)=>String(o['state'+k])!==String(o['state'+PREV[k]]);   // 每幕对上一幕：动作是否真改了状态（场景自检，防「两边一样坏」的空对空）
       const STATES=['stateOv','stateRd','statePn','stateQuick','stateQuickAll','stateSec','stateTier','stateWin'],ACTS=[['点快筛','Quick'],['点扇区','Sec'],['点档位','Tier'],['拉时间窗','Win']];
       // T1128-READABILITY：只把 PI 认可的旧/新措辞映射到同一记号；其余 HTML、数据与结构仍逐字对拍。
+      // T1203-LITSCOPE（2026-12-03 主控登记施工席报来的保留块措辞改写对，见 docs/tasks/T1203-LITSCOPE/report.md「措辞改写登记」）。
+      // 按 Sol 复核裁决分两类：标签缩写对（影响因子·源值／分区·源值／未入选·不凑数／作者结论→结论）＝同指改写，照登记；
+      // 暂停说明句一对＝文案决定不是等义（旧句承诺不出生成内容、新句只给阅读指向），只作「按口径改文案」登记，
+      // 暂停行为本身的断言在 F5 与 pytest 侧（本表不替行为背书）。
       const TEXT_ALIASES=[
         [' / ANCHOR',' / 数据日期',' / DATA DATE'],
         ['状态分项标注','出版状态已标注','status breakdown annotated','Publication status annotated'],
         ['点按信号锁定','点选文献查看详情','Click a signal to lock','Click a paper to select'],
         ['上一信号','上一文献','Previous signal','Previous paper'],
         ['下一信号','下一文献','Next signal','Next paper'],
+        ['当前仅展示题录与原始摘要，不展示生成解读。','参阅文献摘要。','Only the record and the raw abstract are shown; no generated interpretation.','See the abstract.'],
+        ['<small>影响因子 · 源值</small>','<small>影响因子</small>','<small>Impact factor · source value</small>','<small>Impact factor</small>'],
+        ['<small>分区 · 源值</small>','<small>分区</small>','<small>Quartile · source value</small>','<small>Quartile</small>'],
+        ['<b>未入选 · 不凑数</b>','<b>未入选</b>','<b>Not curated · no padding</b>','<b>Not curated</b>'],
+        ['<strong>作者结论</strong>','<strong>结论</strong>','<strong>Authors\' conclusion</strong>','<strong>Conclusion</strong>'],
       ];
-      // T1203-LITSCOPE（主控亲手改检查，2026-12-03）：PI 口径退役的展示元素——评分来源后缀与评分口径元格（模型评分/规则评分等）、
-      // 「生成解读 · 未经人审」块（详情卡与队列卡两处）、原始字段说明与「 · 原始字段／ · 原文字段首句」尾巴、暂缺抱歉话、
-      // 解读暂停块的说明句（自述展示状态的话）——两版都抹掉再比（先例＝深评块本单有意改形单列不比；改检查由主控亲手，2026-12-03 已向 PI 报备改造口径）。
+      // T1203-LITSCOPE（主控亲手改检查，2026-12-03；第二轮按 Sol 复核 review-r2.md「主控检查」收紧）：PI 口径退役的展示元素两版抹掉再比。
+      // 抹除只认「已知退役形」——值写全形不吞新句（复核实证：宽松值形会把「影响因子数值后多一段」的真实差异吞掉）；
+      // 评分来源尾巴只绑评分框小字节点；暂停块只抹说明句、留下 PAUSED[标题]（块的有无与标题仍对拍）。
       // 保留块的其余内容仍逐字对拍；保留块里的措辞改写走 TEXT_ALIASES 成对登记（旧词新词一起报主控）。
       // 块串来自 JSON.stringify（属性引号在串里是 \" 形），先归一引号再抹除，否则带 class 的形打不中。
       const RETIRED=[
-        /<div class="meta-cell"><small>[^<]*<\/small><b>(模型评分|规则评分|AI-scored|Rule-based)<\/b><\/div>/g,
+        /<div class="meta-cell"><small>(评分口径|Score source)<\/small><b>(模型评分|规则评分|AI-scored|Rule-based|—)<\/b><\/div>/g,
         /<p class="honesty-note"><strong>(生成解读 · 未经人审|Generated interpretation · not human-reviewed)<\/strong><br>[\s\S]*?<\/p>/g,
         /<span class="proto-extra-block"><b>(生成解读 · 未经人审|Generated interpretation · not human-reviewed)<\/b>[\s\S]*?<\/span>/g,
         /<span>(原始字段 · 非全文|raw field · not full text)<\/span>/g,
-        /\s·\s(模型评分|规则评分|AI-scored|Rule-based)/g,
-        /\s·\s(原始字段|原文字段首句|raw field|first sentence of the raw field)/g,
+        /(?<=<small>(?:评分|Score))\s·\s(?:模型评分|规则评分|AI-scored|Rule-based|—)(?=<\/small>)/g,
+        /\s·\s(原始字段|原文字段首句|raw field|first sentence of the source field)/g,
         /(生成解读 · 未经人审|Generated interpretation · not human-reviewed)/g,
-        /(英文题名暂缺|生成解读暂缺|摘要摘录暂缺|结论字段暂缺|作者结论与疑点未生成|English title unavailable|interpretation unavailable|Abstract excerpt unavailable|Conclusion field unavailable)[^<]*/g,
-        /PAUSED\[[^\]]*\]/g,
+        /(英文题名暂缺|English title unavailable|生成解读暂缺。|Generated interpretation unavailable\.|摘要摘录暂缺，请通过锁定详情查阅题录。|摘要摘录暂缺，请通过题录链接查阅原文。|Abstract excerpt unavailable — see the selected detail for the record\.|Abstract excerpt unavailable — use the record link to read the original\.|结论字段暂缺，请在锁定详情中阅读原始摘要。|Conclusion field unavailable — read the raw abstract in the selected detail\.|作者结论与疑点未生成，本版留白不硬写。评分只用于文献排序，不代表临床推荐。)/g,
+        /(?<=PAUSED\[(?:解读暂停|Interpretation paused))\|[^\]]*(?=\])/g,
         /<p class="honesty-note">\s*<\/p>/g,
         /<p class="excerpt">\s*<\/p>/g,
       ];

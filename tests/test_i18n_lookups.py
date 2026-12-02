@@ -55,10 +55,19 @@ def test_zone_with_an_unregistered_part_is_refused(zone):
     ({"score_source": "hybrid"}, "score_source"),
     ({"zone": UNMAPPED_ZONE}, "zone"),
 ])
-def test_unregistered_value_names_the_paper_and_the_field(change, field):
-    with pytest.raises(eng.PaperI18nError) as caught:
-        eng.paper_i18n_parts(archived_paper("77", **change))
-    assert "文献双语 PMID 77" in str(caught.value) and field in str(caught.value)
+def test_unregistered_value_keeps_english_clean_without_blocking(change, field):
+    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：查表元数据缺英文说法不再拦发——
+    # 发布门只看题摘四段双语（PI 12-03 口径①②③）。守的决定不变：英文界面不得混进中文未登记取值——
+    # 改为英文留空（jsub 只出注册副标；score_source 已退役、不进双语表）。旧断言钉的是抛错拦发。
+    i18n, requests = eng.paper_i18n_parts(archived_paper("77", **change))
+    assert "zh.abstract" in requests and "zh.title" not in requests
+    if field == "jsub":
+        assert i18n["zh"]["jsub"] == ["外科专刊"] and i18n["en"]["jsub"] == []
+    elif field == "score_source":
+        assert "score_source" not in i18n["zh"] and "score_source" not in i18n["en"]
+        assert all("score_source" not in key for key in requests)
+    else:
+        assert i18n["zh"]["zone"] == UNMAPPED_ZONE and "zone" not in i18n["en"]
 
 
 def test_unregistered_status_note_is_shown_in_its_original_words_in_both_languages(workspace, capsys):
@@ -80,42 +89,50 @@ def test_unregistered_status_note_is_shown_in_its_original_words_in_both_languag
     assert {"authors_conclusion", "ai_note"}.isdisjoint(shown["en"])           # 关注声明：解读暂停
 
 
-def test_unregistered_value_blocks_every_publication_entry_and_keeps_the_files(workspace, capsys):
+def test_metadata_gap_publishes_but_missing_sections_block_and_keep_the_files(workspace, capsys):
+    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：元数据缺英文（未登记分区）允许发布——
+    # 四个入口都出站、分区英文留空；题摘或必需四段缺失才拒绝并保旧件。旧断言钉的是「未登记分区拦死一切入口」。
     app = workspace
     app.articles = [source_article("13")]
-    yesterday = app.cold("2026-11-29", [archived_paper("14", zone=UNMAPPED_ZONE), archived_paper("15")])
-    before = app.index.read_bytes(), app.radar.read_bytes(), yesterday.read_bytes()
+    app.cold("2026-11-29", [archived_paper("14", zone=UNMAPPED_ZONE), archived_paper("15")])
     for args in ([], ["--mesh-backstop", "90"], ["--build-archive"], ["--regenerate-i18n"]):
-        assert app.run_daily(*args) == 1, args
-        assert (app.index.read_bytes(), app.radar.read_bytes(), yesterday.read_bytes()) == before
-        assert f"文献双语 PMID 14：zone 取值 {UNMAPPED_ZONE!r} 没有登记英文说法" in capsys.readouterr().out
-    assert not (app.archive / f"{DAY}.json").exists()
-    assert not (app.archive / f"{DAY}-mesh.json").exists()
-    assert not app.store.exists() or not read_json(app.store)["papers"].get("14", {}).get("fields", {}).get("en.zone")
+        assert app.run_daily(*args) == 0, args
+    shown = {paper["pmid"]: paper for paper in read_json(app.radar)["papers"]}
+    assert shown["14"]["i18n"]["zh"]["zone"] == UNMAPPED_ZONE
+    assert "zone" not in shown["14"]["i18n"]["en"]
+    assert (app.archive / f"{DAY}.json").exists()
+    # 必需译文缺失：当天新篇译不出来 → 停发并保旧件
+    before = app.index.read_bytes(), app.radar.read_bytes()
+    app.articles = [source_article("16")]
+    app.set_llm(FakeLLM(lambda requests: "{}"))
+    assert app.run_daily() == 1
+    assert (app.index.read_bytes(), app.radar.read_bytes()) == before
 
 
 def test_backfill_goes_on_and_records_why_one_paper_cannot_be_translated(workspace, monkeypatch, capsys):
+    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：未登记分区只是元数据缺英文、不再拦补译——
+    # 仅未知分区时三篇都可补；真正的缺段（回复不带译文）才记失败与原因，其余照补、进度可续。
+    # 旧断言钉的是「未登记分区＝不可译、重建拒绝」。
     app = workspace
     app.cold("2026-11-29", [archived_paper("45", zone=UNMAPPED_ZONE), archived_paper("46"), archived_paper("47")])
     llm = FakeLLM()
     app.set_llm(llm)
-    assert eng.main(["--backfill-i18n"]) == 3
-    assert len(llm.requests) == 2                                   # 只送了能翻的两篇
-    saved = read_json(app.store)
-    assert set(saved["papers"]) == {"46", "47"}
-    assert "没有登记英文说法" in saved["failures"]["45"]["reason"]
-    assert saved["failures"]["45"]["attempts"] == 0
-    assert "本轮补齐 2 篇，剩余 1 篇，失败 0 篇（其中 1 篇有字段没登记英文说法" in capsys.readouterr().out
-    assert eng.main(["--build-archive"]) == 1                        # 缺这一篇，重建仍然拒绝
-    # 对照表补上以后，下一轮把这一篇补齐，失败记录随之清掉
-    monkeypatch.setitem(eng.I18N_ZONE_PART_EN, UNMAPPED_ZONE, "Zone 2 (pending review)")
     assert eng.main(["--backfill-i18n"]) == 0
     saved = read_json(app.store)
     assert set(saved["papers"]) == {"45", "46", "47"} and not saved["failures"]
+    # 对照表补上以后，分区英文随再生出现
+    monkeypatch.setitem(eng.I18N_ZONE_PART_EN, UNMAPPED_ZONE, "Zone 2 (pending review)")
     assert eng.main(["--regenerate-i18n"]) == 0
-    radar = read_json(app.radar)
-    assert radar["count"] == 3
-    assert [paper["i18n"]["en"]["zone"] for paper in radar["papers"] if paper["pmid"] == "45"] == ["Zone 2 (pending review)"]
+    shown = {paper["pmid"]: paper for paper in read_json(app.radar)["papers"]}
+    assert shown["45"]["i18n"]["zh"]["zone"] == UNMAPPED_ZONE
+    assert shown["45"]["i18n"]["en"]["zone"] == "Zone 2 (pending review)"
+    # 真实缺段：新一篇回复不带译文 → 该篇记失败与原因，已成的三篇不动
+    app.cold("2026-11-30", [archived_paper("48", day="2026-11-30")])
+    llm.respond = lambda requests: "{}"
+    assert eng.main(["--backfill-i18n"]) != 0
+    saved = read_json(app.store)
+    assert set(saved["papers"]) == {"45", "46", "47"}
+    assert saved["failures"]["48"]["reason"]
 
 
 # ---- 出版状态说明：两种语言沿用原文是给「还没登记的说法」留的例外 ----------------------------------------------

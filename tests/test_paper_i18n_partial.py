@@ -170,15 +170,19 @@ def test_every_part_of_the_log_line_is_cleaned_and_cut_short(capsys, bad):
 
 
 def test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest(workspace, capsys):
+    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：补译请求收题摘＋四段 9 键（口径②③），
+    # 旧断言钉的是含 en.ai_note/en.study_type 的旧 4 键集。守的决定不变：已收字段落盘、下一轮只问余项、完成清失败。
     app = workspace
     app.cold("2026-11-29", [archived_paper("62")])
     llm = script(almost_all, lambda requests: "{}", "not json")
     app.set_llm(llm)
     assert eng.main(["--backfill-i18n"]) == 3
-    assert all(len(requests) == 4 for requests in llm.requests[:1]) and llm.requests[1:] == [
-        {"zh.authors_conclusion": " The outcome improved. "}] * 2
+    assert len(llm.requests) == 3 and len(llm.requests[0]) == 9
+    assert all(set(requests) == {"zh.authors_conclusion"} for requests in llm.requests[1:])
     saved = read_json(app.store)
-    assert set(saved["papers"]["62"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
+    assert set(saved["papers"]["62"]["fields"]) == {
+        "zh.abstract", "zh.pico_p", "zh.pico_ic", "zh.results",
+        "en.pico_p", "en.pico_ic", "en.results", "en.authors_conclusion"}
     assert {key: saved["failures"]["62"][key] for key in ("attempts", "runs", "reason")} == {
         "attempts": 3, "runs": 1, "reason": "模型输出不是完整 JSON"}
     out = capsys.readouterr().out
@@ -192,20 +196,24 @@ def test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_r
 
 
 def test_backfill_counts_on_across_rounds_while_a_paper_is_only_partly_done(workspace, capsys):
+    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：样件交付按新 9 键集计数；
+    # 守的决定不变：分轮落盘的字段数对得上、下一轮只问缺项、失败计数跨轮累积不清零。
     app = workspace
     app.cold("2026-11-29", [archived_paper("65")])
-    app.set_llm(script(lambda requests: without(requests, "zh.authors_conclusion", "en.ai_note"),
+    app.set_llm(script(lambda requests: without(requests, "zh.authors_conclusion", "en.results"),
                        lambda requests: "{}"))
     assert eng.main(["--backfill-i18n"]) == 3
-    assert "本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 2 条" in capsys.readouterr().out
+    assert "本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 7 条" in capsys.readouterr().out
     llm = script(almost_all, lambda requests: "{}")
     app.set_llm(llm)
     assert eng.main(["--backfill-i18n"]) == 3
     assert "本轮补齐 0 篇，剩余 1 篇，失败 1 篇，新存译文 1 条" in capsys.readouterr().out
     asked = [sorted(requests) for requests in llm.requests]
-    assert asked == [["en.ai_note", "zh.authors_conclusion"], ["zh.authors_conclusion"], ["zh.authors_conclusion"]]
+    assert asked == [["en.results", "zh.authors_conclusion"], ["zh.authors_conclusion"], ["zh.authors_conclusion"]]
     saved = read_json(app.store)
-    assert set(saved["papers"]["65"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
+    assert set(saved["papers"]["65"]["fields"]) == {
+        "zh.abstract", "zh.pico_p", "zh.pico_ic", "zh.results",
+        "en.pico_p", "en.pico_ic", "en.results", "en.authors_conclusion"}
     failure = saved["failures"]["65"]
     assert (failure["attempts"], failure["runs"]) == (6, 2)   # 两轮都存下过字段，累计次数没有被清零
 
@@ -228,42 +236,51 @@ def test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ende
     assert eng.main(["--backfill-i18n", "--i18n-max-minutes", "0.01"]) == 3
     # 本轮限时 0.6 秒：到点就走，不等那一次还没回来的调用（它要 4 秒才回）
     assert 0.5 < time.monotonic() - started < 2.5
-    assert asked[0] == ["en.ai_note", "en.study_type", "zh.abstract", "zh.authors_conclusion"]
+    assert asked[0] == ["en.authors_conclusion", "en.pico_ic", "en.pico_p", "en.results",
+                        "zh.abstract", "zh.authors_conclusion", "zh.pico_ic", "zh.pico_p", "zh.results"]
     saved = read_json(app.store)
-    assert set(saved["papers"]["64"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
+    assert set(saved["papers"]["64"]["fields"]) == {
+        "zh.abstract", "zh.pico_p", "zh.pico_ic", "zh.results",
+        "en.pico_p", "en.pico_ic", "en.results", "en.authors_conclusion"}
     assert (saved["failures"]["64"]["attempts"], saved["failures"]["64"]["runs"]) == (3, 1)   # 到点这一轮不记失败，也不抹掉以前的记录
     llm = FakeLLM()
     app.set_llm(llm)
     assert eng.main(["--backfill-i18n"]) == 0
-    assert llm.requests == [{"zh.authors_conclusion": " The outcome improved. "}]
+    assert len(llm.requests) == 1 and set(llm.requests[0]) == {"zh.authors_conclusion"}
     assert not read_json(app.store)["failures"]
 
 
 def test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles(workspace, capsys):
+    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：样件按新 9 键集计数；
+    # 守的决定不变：逐夜落盘的字段不丢、失败计数跨夜累积、恢复后只补缺项、旧页面字节不动、最终清账。
     app = workspace
     app.articles = [source_article("63")]
-    app.set_llm(script(lambda requests: without(requests, "zh.authors_conclusion", "en.ai_note"),
+    app.set_llm(script(lambda requests: without(requests, "zh.authors_conclusion", "en.results"),
                        lambda requests: "{}"))
     assert app.run_daily() == 1
     saved = read_json(app.store)
-    assert set(saved["papers"]["63"]["fields"]) == {"zh.abstract", "en.study_type"}
+    assert set(saved["papers"]["63"]["fields"]) == {
+        "zh.abstract", "zh.pico_p", "zh.pico_ic", "zh.results",
+        "en.pico_p", "en.pico_ic", "en.authors_conclusion"}
     assert (saved["failures"]["63"]["attempts"], saved["failures"]["63"]["runs"]) == (3, 1)
     assert app.home()["papers"] == [{"pmid": "before"}]
 
-    # 第二晚：解读的英文这次收下了，作者结论的中文还是错的——这一篇仍然没齐，累计次数要接着数
+    # 第二晚：en.results 这次收下了，zh.authors_conclusion 的中文还是错的——这一篇仍然没齐，累计次数要接着数
     app.current_date = date(2026, 12, 1)
     asked = []
 
     def record(requests):
         asked.append(sorted(requests))
-        values = {"zh.authors_conclusion": "The outcome improved.", "en.ai_note": "English translation."}
+        values = {"zh.authors_conclusion": "The outcome improved.", "en.results": "English translation."}
         return answer({key: text for key, text in values.items() if key in requests})
 
     app.set_llm(FakeLLM(record))
     assert app.run_daily() == 1
-    assert asked == [["en.ai_note", "zh.authors_conclusion"], ["zh.authors_conclusion"], ["zh.authors_conclusion"]]
+    assert asked == [["en.results", "zh.authors_conclusion"], ["zh.authors_conclusion"], ["zh.authors_conclusion"]]
     saved = read_json(app.store)
-    assert set(saved["papers"]["63"]["fields"]) == {"zh.abstract", "en.study_type", "en.ai_note"}
+    assert set(saved["papers"]["63"]["fields"]) == {
+        "zh.abstract", "zh.pico_p", "zh.pico_ic", "zh.results",
+        "en.pico_p", "en.pico_ic", "en.results", "en.authors_conclusion"}
     failure = saved["failures"]["63"]
     assert (failure["attempts"], failure["runs"], failure["reason"]) == (6, 2, "模型输出语言不符")
     assert app.home()["papers"] == [{"pmid": "before"}]
@@ -272,6 +289,6 @@ def test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_set
     llm = FakeLLM()
     app.set_llm(llm)
     assert app.run_daily() == 0
-    assert llm.requests == [{"zh.authors_conclusion": " The outcome improved. "}]
+    assert len(llm.requests) == 1 and set(llm.requests[0]) == {"zh.authors_conclusion"}
     assert [paper["pmid"] for paper in app.home()["papers"]] == ["63"]
     assert "63" not in read_json(app.store)["failures"]

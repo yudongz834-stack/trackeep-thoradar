@@ -149,8 +149,10 @@ class TestUnverifiedNumericClaim(unittest.TestCase):
                     _article("42970796"),
                     _scored("llm", results, [], conclusion),
                     None, "")
-                self.assertNotEqual(paper["publish_state"], "full")
-                self.assertIn("数值未经四元组核验", paper.get("ai_note", ""))
+                # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：旧断言钉的是疑点字段里的话术
+                # （疑点已退役不再产出）。守的决定不变——无四元组依据的数值结论不得按全文出站：改钉结构化降级。
+                self.assertEqual(paper["publish_state"], "degraded")
+                self.assertFalse(paper.get("ai_note"))
 
     def test_heuristic_numeric_empty_tuples_stays_full(self):
         paper = eng.build_paper(
