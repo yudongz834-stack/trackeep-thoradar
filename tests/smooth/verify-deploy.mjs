@@ -103,7 +103,9 @@ for (const key of ['PATH', 'SystemRoot', 'COMSPEC', 'PATHEXT', 'TEMP', 'TMP', 'T
   if (process.env[key] !== undefined) localEnv[key] = process.env[key];
 }
 const bashPath = path => windows ? path.replaceAll('\\', '/') : path;
-const git = (...args) => execFileSync('git', args, { cwd: root, env: localEnv, windowsHide: true });
+// T1203-LITSCOPE（主控改检查，2026-12-03）：只开读取缓冲上限、判据一字未动——
+// 读整份 index.html 等大件时默认 1MB 缓冲会 ENOBUFS 撑死（并入 7bf6562 实测），死因是 I/O 不是判据。
+const git = (...args) => execFileSync('git', args, { cwd: root, env: localEnv, windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
 const gitDir = bashPath(git('rev-parse', '--absolute-git-dir').toString().trim());
 const md5 = bytes => createHash('md5').update(bytes).digest('base64');
 const sources = ['index.html', 'sw.js', 'sw-retire.js'];
@@ -123,7 +125,7 @@ const publishComplete = 'Publish verified on both domains';
 
 function bashRun(args, options = {}) {
   const run = spawnSync(bash, ['--noprofile', '--norc', ...args], {
-    cwd: scratch, env: localEnv, encoding: 'utf8', windowsHide: true, timeout: 60000, ...options
+    cwd: scratch, env: localEnv, encoding: 'utf8', windowsHide: true, timeout: 60000, maxBuffer: 256 * 1024 * 1024, ...options
   });
   if (run.error) throw run.error;
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };
