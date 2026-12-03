@@ -1,0 +1,31 @@
+$ node tests/ux/ux_probe.mjs --target index.html --base-html {base} --only F5,F8 --label main-f5f8
+ux probe | Chrome/158.0.8127.88 | page=/index.html（受测件 .\index.html）| judge=true | label=main-f5f8
+页面概况：{"ready":"true","papers":65,"anchor":"2026-12-01","lang":"zh","site":"2026-12-01","degraded":47,"hasToggle":true}
+  [详情] 元数据折叠 open=false 格 10（可见 0）→点开 open=true 可见 10｜刊源图例 open=false 胶囊 32→点开 open=true 图例高 89｜漏斗 display=none｜说明书 display=none｜混排开关 title 有
+  [详情·解读暂停篇 43112883 clicked=true] 暂停块「解读暂停」 title="参阅文献摘要。"｜深评块「深评 · 默认关闭 深评 · 用我的 AI 密钥解读本篇」 title 有(19字)｜深评钮 true 可点=true｜刊源图例展开时盘盖住：无
+PASS F5a F5a 元数据折叠：缺省收起、点开见 10 格、内容没丢
+     · 缺省 open=false（342×34px，标题「更多元数据（PMID／出版状态／预警／雷达日期／卷期／阵地／口径）」）→ 点开可见 10/10 格（T1203 清扫掉评分来源元格后＝10 格，2026-12-03 主控改）
+PASS F5b F5b 刊源图例折叠：缺省收起、点开见胶囊
+     · 缺省 open=false（696×16px，标题「按刊源筛选（点击展开）」）胶囊 32 个｜点开 图例高 89px、台高 287.5px｜图例展开时（1440×714）盘盖住：无
+PASS F5c F5c 管线漏斗撤下、说明书墙收起（开关留 title）
+     · #funnel display=none（文字仍在 DOM：「445初抓326刊源匹配65简报入库0规则精选 · 空缺」）｜.ai-help[data-i18n=poolup.hint] display=none｜混排开关 title「按日期混排已缓存的池外题录」
+PASS F5d F5d 双提示框改轻行后要点还在
+     · 解读暂停块可见文字「解读暂停」·title「参阅文献摘要。」｜深评块可见文字「深评 · 默认关闭 深评 · 用我的 AI 密钥解读本篇」·title 有
+PASS F5e F5e 折叠流页面零运行期异常
+  [官方面逐键差分·19 键×3 视图] 归一认可措辞后不一致：（无）｜仅认可的措辞差异：overview.detail（基线 3448 字／被审 3335 字，首差 @413）；reading.queue（基线 2374 字／被审 2292 字，首差 @1241）；reading.detail（基线 3448 字／被审 3335 字，首差 @413）；personal.detail（基线 3448 字／被审 3335 字，首差 @413）
+  [详情卡各块内容（不管先后/折叠包裹/刊源行 IF 尾巴）] 归一认可措辞后逐字一致｜仅认可的措辞差异：blocksOv
+  [状态面 8 幕（概览/阅读/个性化/点快筛/快筛复原/点扇区/点档位/拉时间窗）] 逐字一致｜动作自检（该幕较上一幕有变＝动作生效；基线／被审）：点快筛 true／true，点扇区 true／true，点档位 true／true，拉时间窗 true／true｜快筛「RCT」／「RCT」 扇区=1／1 清除钮可点 true／true 档位钮 5／5 个
+  [状态样例·被审件·时间窗幕后 160 字] …heme"],"tierBtns":["S · 2","A · 15*","B · 67*","C · 110*","D · 96*"],"queueIds":[],"journalSel":"刊源：全部 · 阵地：胸外科与胸部肿瘤 · 合集：probe collection","quickActive":"all"}
+PASS F8a F8a 官方面逐键差分：认可措辞精确归一后，数据承载面（队列/盘点/扇区/标签/图例/折叠/计数/合集/阵地/主题/AI 设置）与父提交逐字一致
+     · 19 键×3 视图＝57 格，归一后不一致 0 格：无；仅认可措辞差异 4 格：overview.detail（基线 3448 字／被审 3335 字，首差 @413）；reading.queue（基线 2374 字／被审 2292 字，首差 @1241）；reading.detail（基线 3448 字／被审 3335 字，首差 @413）；personal.detail（基线 3448 字／被审 3335 字，首差 @413）
+PASS F8b F8b 状态面差分：选中项/筛选结果/档位钮/时间窗/队列序 在 8 幕里与父提交逐字一致，且各动作在两边都真改了状态
+     · 8 幕状态串逐字一致（幕长 Ov 455／Rd 455／Pn 455／Quick 410／QuickAll 455／Sec 424／Tier 419／Win 427 字）；动作自检 点快筛 true／true、点扇区 true／true、点档位 true／true、拉时间窗 true／true（基线／被审）
+PASS F8c F8c 详情卡各块内容：口径退役元素两版抹掉、认可措辞精确归一后，保留块与父提交逐字一致
+     · 仅认可的措辞差异：blocksOv
+PASS F8d F8d 差分流页面零运行期异常（两棵树）
+
+==== UX PROBE [main-f5f8] SUMMARY 9 PASS / 0 FAIL：F5a ✓  F5b ✓  F5c ✓  F5d ✓  F5e ✓  F8a ✓  F8b ✓  F8c ✓  F8d ✓ ====
+     cleanup | browser pid=33676 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=33676,6160,58336,55896,54768,36784,21036,25248,49476,57112,28204 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+     cleanup | 临时目录 <scratch>\ux-harness-main-f5f8 已清
+
+EXIT=0

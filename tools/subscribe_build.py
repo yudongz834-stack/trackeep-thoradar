@@ -23,6 +23,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import push_notify as pn  # noqa: E402  复用 _clip/MSG_LIMIT/send_feishu/日志
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from thoradar_engine import project_public_sections
+
 DATA = ROOT / "data"
 SITE = pn.SITE_URL
 
@@ -36,19 +39,52 @@ def _window(radar: dict, days: int) -> list:
     papers = radar.get("papers", [])
     if not papers:
         return []
-    end = max((p.get("briefing_date") or "") for p in papers)
+    end = (max((p.get("briefing_date") or "") for p in papers)
+           or radar.get("anchor_date") or (radar.get("generated_at") or "")[:10])
+    if not end:
+        return list(papers)
     end_d = date.fromisoformat(end)
     start_d = end_d - timedelta(days=days - 1)
     return [p for p in papers
-            if start_d <= date.fromisoformat(p.get("briefing_date") or "1970-01-01") <= end_d]
+            if start_d <= date.fromisoformat(p.get("briefing_date") or end) <= end_d]
 
 
-# 网站的两种语言文字（i18n）是页面用的：RSS／API／Skill 这几个订阅面保持原有字段，不随网页加字段而变大（T1130-I18N）。
-SITE_ONLY_FIELDS = ("i18n",)
+# Subscription schema. Legacy hot files can contain internal editorial and audit fields.
+API_FIELDS = (
+    "id", "pmid", "doi", "nct_id", "url", "notice_url", "trial_url", "pub_date", "briefing_date",
+    "journal_abbr", "journal_full", "tier", "tier_scheme", "jcat", "jsub", "if_val", "zone",
+    "warned", "study_type", "study_type_en", "category", "category_label", "score_total",
+    "publish_state", "status", "title_zh", "title_en", "authors", "affiliation_highlight",
+    "pico", "results", "authors_conclusion", "abstract_en", "curated",
+)
+API_NESTED = {"status": ("kind", "note", "notice_pmid", "notice_ref", "impact_known"),
+              "pico": ("p", "ic")}
+# Stable reader-facing fields also exist on sparse legacy records.
+API_CORE_TEXT = ("pmid", "title_en", "title_zh", "abstract_en", "journal_abbr", "tier",
+                 "category_label", "url", "pub_date", "briefing_date")
 
 
 def _public(papers: list) -> list:
-    return [{k: v for k, v in p.items() if k not in SITE_ONLY_FIELDS} for p in papers]
+    result = []
+    for paper in papers:
+        row = {k: paper[k] for k in API_FIELDS if k in paper}
+        # Structured legacy values must not smuggle an internal object through a public text field.
+        for k in row.keys() - API_NESTED.keys() - {"jsub"}:
+            if isinstance(row[k], (dict, list)):
+                row[k] = None
+        if "jsub" in row:
+            tags = row["jsub"] if isinstance(row["jsub"], list) else []
+            row["jsub"] = [tag for tag in tags if isinstance(tag, str)]
+        for key in API_CORE_TEXT:
+            row.setdefault(key, "")
+        row.setdefault("score_total", None)
+        for k, keys in API_NESTED.items():
+            if k in row:
+                fields = row[k] if isinstance(row[k], dict) else {}
+                row[k] = {key: fields[key] for key in keys if key in fields
+                          and not isinstance(fields[key], (dict, list))}
+        result.append(project_public_sections(row))
+    return result
 
 
 def compose_period(radar: dict, label: str, days: int) -> tuple:
@@ -68,7 +104,7 @@ def compose_period(radar: dict, label: str, days: int) -> tuple:
         lines.append(f"{i}. [{t}]({url})")
         lines.append(f"   {p.get('journal_abbr', '?')} · {p.get('tier', '')} · {p.get('score_total', 0)} 分")
     lines.append("")
-    lines.append(f"[🌐 全量看板]({SITE}) · 由胸科专科判官自动筛选 ｜ 金雷达出品")
+    lines.append(f"[🌐 全量看板]({SITE})")
     return title, pn._clip("\n".join(lines).replace("*", ""))
 
 
@@ -84,7 +120,7 @@ def build_feed(radar: dict) -> str:
             dt = datetime.combine(date.fromisoformat(p.get("briefing_date")), dtime(8, 0),
                                   tzinfo=timezone(timedelta(hours=8)))
             pub = format_datetime(dt)
-        except ValueError:
+        except (TypeError, ValueError):
             pub = ""
         items.append(f"    <item>\n      <title>{_xml(t)}</title>\n      <link>{_xml(url)}</link>\n"
                      f"      <description>{_xml(desc)}</description>\n      <pubDate>{pub}</pubDate>\n"
@@ -92,7 +128,7 @@ def build_feed(radar: dict) -> str:
     return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             "<rss version=\"2.0\"><channel>\n"
             f"  <title>胸科雷达 ThorRadar</title>\n  <link>{SITE}</link>\n"
-            "  <description>胸科医生的每日文献雷达——197 刊自动扫描、专科判官筛选</description>\n"
+            "  <description>胸科医生的每日文献雷达——197 本期刊的胸科文献</description>\n"
             + "\n".join(items) + "\n</channel></rss>\n")
 
 
@@ -102,7 +138,7 @@ def _xml(s) -> str:
 
 def build_daily_api(radar: dict) -> dict:
     rows = _window(radar, 1)
-    return {"date": rows[0].get("briefing_date") if rows else "",
+    return {"date": max((p.get("briefing_date") or "" for p in rows), default=""),
             "generated_at": radar.get("generated_at"), "count": len(rows),
             "categories": dict(Counter(p.get("category_label") or "其他" for p in rows)),
             "papers": _public(rows)}
@@ -121,7 +157,7 @@ SKILL_MD = """# 胸科雷达 ThorRadar · Agent Skill
 - 近 7 天逐篇（RSS 同源）：GET {site}/feed.xml
 
 JSON 结构：{{date, generated_at, count, categories, papers[]}}；
-papers 每条：title_zh/title_en、journal_abbr、tier(S/A/B/C/D)、score_total(0-100)、
+papers 每条：title_zh/title_en、journal_abbr、tier(S/A/B/C/D)、score_total（临床价值＋方法学严谨＋期刊加分）、
 category_label、url(PubMed)、pmid、pub_date。
 
 ## 回答规矩

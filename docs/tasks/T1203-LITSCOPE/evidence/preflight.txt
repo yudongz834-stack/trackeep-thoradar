@@ -1,0 +1,15 @@
+archive rows=1956 unique_pmids=1956 scorable=1956 incomplete=0
+dry_run score delta -> unique_pmids [(-20, 6), (-19, 27), (-18, 111), (-17, 113), (-16, 98), (-15, 90), (-14, 79), (-13, 55), (-12, 81), (-11, 103), (-10, 663), (-9, 102), (-8, 90), (-7, 106), (-6, 93), (-5, 75), (-4, 35), (-3, 26), (-2, 2), (-1, 1)]
+incomplete_pmids []
+removed suffix:  · ${esc(show(paperText(p,'score_source')))}
+removed bytes: 45
+node tests/ux/ux_probe.mjs --target index.html --base-html index.html --only F8 --label parent
+  [详情卡各块内容（不管先后/折叠包裹/刊源行 IF 尾巴）] 归一认可措辞后逐字一致｜仅认可的措辞差异：无
+==== UX PROBE [parent] SUMMARY 4 PASS / 0 FAIL：F8a ✓  F8b ✓  F8c ✓  F8d ✓ ====
+     cleanup | browser pid=56472 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=56472,16832,2520,45620,56512,56448,5764,30820,33084,56364,32084 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+EXIT=0
+node tests/ux/ux_probe.mjs --target score-only.html --base-html index.html --only F8 --label without-score-source
+  [详情卡各块内容（不管先后/折叠包裹/刊源行 IF 尾巴）] 归一后仍不一致：blocksOv｜仅认可的措辞差异：无
+==== UX PROBE [without-score-source] SUMMARY 3 PASS / 1 FAIL：F8a ✓  F8b ✓  F8c ✗  F8d ✓ ====
+     cleanup | browser pid=55044 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=55044,25980,40240,40048,8464,20828,34868,35700,56064,9080,52640 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+EXIT=1

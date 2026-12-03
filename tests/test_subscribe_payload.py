@@ -37,14 +37,31 @@ class PayloadTests(unittest.TestCase):
         radar = _radar()
         api = sb.build_daily_api(radar)
         self.assertEqual([p["pmid"] for p in api["papers"]], ["1"])
-        self.assertNotIn("i18n", api["papers"][0])
-        self.assertEqual(api["papers"], _strip(radar["papers"][:1]))
+        out = api["papers"][0]
+        self.assertNotIn("i18n", out)
+        # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核「订阅 2 条」改写）：公开投影按白名单裁剪——
+        # 退役内部字段（疑点/入选理由/评分来源）不得外泄，稀疏记录补显式空值（缺文＝空串、缺分数＝null）。
+        # 旧断言的「与输入逐字典相等」会拒绝这两条新口径。守的决定不变：订阅件不带译文；题录内容字段原样保留；内部字段不外泄。
+        for retired in ("ai_note", "reason", "score_source"):
+            self.assertNotIn(retired, out)
+        kept = _strip(radar["papers"][:1])[0]
+        for key, value in kept.items():
+            self.assertEqual(out.get(key), value)
+        self.assertIsNone(out.get("score_total"))
 
     def test_radar_without_translations_is_untouched(self):
         radar = _radar()
         for p in radar["papers"]:
             del p["i18n"]
-        self.assertEqual(sb._public(radar["papers"]), radar["papers"])
+        out = sb._public(radar["papers"])
+        self.assertEqual([p["pmid"] for p in out], ["1", "2", "3"])
+        # T1203-LITSCOPE（主控改检查，2026-12-03）：投影会补显式空值并裁退役字段，不再与输入逐字典相等。
+        # 守的决定不变：无译文的记录照常出站、内容字段不丢、篇目顺序不变。
+        for src, got in zip(radar["papers"], out):
+            for key, value in src.items():
+                self.assertEqual(got.get(key), value)
+            for retired in ("ai_note", "reason", "score_source"):
+                self.assertNotIn(retired, got)
 
     def test_written_files_leave_out_translations(self):
         for mode, name, expected in ((None, "daily.json", ["1"]), ("--weekly", "weekly.json", ["1", "2"]),

@@ -32,7 +32,10 @@ ZONE_EN = {
     "未收录": "Not indexed",
 }
 CORRECTION_NOTE = "原文存在更正启事；更正对结论的影响未明，解读暂停"
-INTERPRETATION = {"authors_conclusion", "ai_note"}
+# T1203-LITSCOPE（主控改检查，2026-12-03）：暂停遮的范围从「解读两字段」改为四段（疑点字段已退役不再产出）；
+# 旧集合钉的是 ai_note 展示，与 PI 12-03 口径冲突。守的决定不变：暂停态公开面不出生成内容。
+INTERPRETATION = {"pico_p", "pico_ic", "results", "authors_conclusion"}
+FOUR = INTERPRETATION
 DAY = "2026-11-30"
 
 
@@ -190,18 +193,23 @@ def test_daily_publishes_both_languages_and_keeps_cold_fields(workspace):
     radar = read_json(app.radar)["papers"][0]
     assert "i18n" not in cold
     assert home["i18n"] == radar["i18n"]
-    for field in ("title_en", "title_zh", "abstract_en", "ai_note", "authors_conclusion", "score_source"):
+    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核「旧键集」改写）：双语表只收题摘＋四段（PI 12-03 口径），
+    # 疑点与评分来源退役——不进双语表、不进公开投影；冷档仍留内部记录（字段可以留，只是不展示）。
+    # 守的决定不变：双语齐、原题摘与冷档原字段原样、公开投影无疑点。
+    for field in ("title_en", "title_zh", "abstract_en"):
         assert home[field] == radar[field] == cold[field]
-    assert home["i18n"]["zh"] == {
-        "title": cold["title_zh"], "abstract": "完整中文摘要",
-        "authors_conclusion": "中文译文", "study_type": cold["study_type"], "ai_note": cold["ai_note"],
-        "zone": "JCR Q1 · 1区", "score_source": "模型评分", "jsub": ["综述"],
-    }
-    assert home["i18n"]["en"] == {
-        "authors_conclusion": cold["authors_conclusion"], "study_type": "English translation.",
-        "ai_note": "English translation.", "zone": "JCR Q1 · CAS Zone 1", "score_source": "AI-scored",
-        "jsub": ["Review"],
-    }
+    assert home["authors_conclusion"] == radar["authors_conclusion"] == home["i18n"]["zh"]["authors_conclusion"]
+    assert "ai_note" not in cold and "ai_note" not in home and "ai_note" not in radar
+    # score_source 仍留在数据字段作内部记录（字段可以留，只是不展示），但不进双语表
+    assert "score_source" not in home["i18n"]["zh"] and "score_source" not in home["i18n"]["en"]
+    zh, en = home["i18n"]["zh"], home["i18n"]["en"]
+    assert zh["title"] == cold["title_zh"] and zh["abstract"] == "完整中文摘要"
+    for field in ("pico_p", "pico_ic", "results", "authors_conclusion"):
+        assert zh[field] and en[field], field
+    for lang in (zh, en):
+        assert "ai_note" not in lang and "score_source" not in lang
+    assert zh["zone"] == "JCR Q1 · 1区" and en["zone"] == "JCR Q1 · CAS Zone 1"
+    assert zh["jsub"] == ["综述"] and en["jsub"] == ["Review"]
     assert read_json(app.data / "seen_pmids.json") == {"1": DAY}
     assert cold["title_zh"] in (app.data / f"daily_briefing_{DAY}.md").read_text(encoding="utf-8")
     assert len(llm.requests) == 1
@@ -218,11 +226,18 @@ def test_downgraded_journal_still_translates_title_and_abstract(workspace):
     assert app.run_daily() == 0
     cold = read_json(app.archive / f"{DAY}.json")["papers"][0]
     home = app.home()["papers"][0]
-    assert cold["score_source"] == "heuristic"
+    assert cold["score_source"] == "heuristic"          # 降档刊不走精评（守的决定不变）
     assert cold["title_zh"] == cold["title_en"]
     assert home["i18n"]["zh"]["title"] == "肺癌文献标题"
-    assert home["i18n"]["en"]["study_type"] == "Cohort study (rule-based)"
-    assert llm.requests == [{"zh.title": cold["title_en"], "zh.abstract": cold["abstract_en"]}]
+    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：研究类型去掉「启发式判定」尾巴（口径④），
+    # 补译请求收的是实际缺的题摘＋四段（口径②③），不是旧的两键。守的决定不变：降档刊只做题摘与四段、不送精评。
+    assert home["i18n"]["zh"]["study_type"] == "队列研究"
+    assert home["i18n"]["en"]["study_type"] == "Cohort study"
+    req = llm.requests[0]
+    assert set(req) == {"zh.title", "zh.abstract", "zh.pico_p", "zh.pico_ic", "zh.results",
+                        "zh.authors_conclusion", "en.pico_p", "en.pico_ic", "en.results",
+                        "en.authors_conclusion"}
+    assert req["zh.title"] == cold["title_en"] and req["zh.abstract"] == cold["abstract_en"]
 
 
 def test_bad_first_output_retries_and_publishes(workspace):
@@ -299,7 +314,8 @@ def test_live_overlay_pauses_a_full_paper_before_translation(workspace, embedded
     cold = read_json(app.archive / f"{DAY}.json")["papers"][0]
     assert cold["publish_state"] == "full"
     assert cold["status"] == embedded
-    assert cold["ai_note"] and cold["authors_conclusion"]
+    # T1203-LITSCOPE（主控改检查，2026-12-03）：疑点字段退役不再产出；冷档留源状态、公开面按最新覆盖暂停
+    assert "ai_note" not in cold
     for paper in (app.home()["papers"][0], read_json(app.radar)["papers"][0]):
         assert paper["status"] == correction
         assert all(INTERPRETATION.isdisjoint(fields) for fields in paper["i18n"].values())
@@ -360,8 +376,12 @@ def test_historical_interpretation_that_resumes_backfills_at_night(workspace, mo
         assert (app.index.read_bytes(), app.radar.read_bytes()) == before
         assert "窗口旧文 1 篇缺译，超过当夜补译上限 0 篇，停止发布" in logs
     else:
-        assert llm.requests[1:] == [{"zh.authors_conclusion": " The outcome improved. ",
-                                    "en.ai_note": " 解读保留原文。 "}]
+        # T1203-LITSCOPE（主控改检查，2026-12-03）：解除暂停后补的是四段双语（8 键），不再是旧的结论＋疑点两键
+        assert len(llm.requests) >= 2
+        resumed = llm.requests[1:]
+        assert len(resumed) == 1
+        assert set(resumed[0]) == {"zh.pico_p", "zh.pico_ic", "zh.results", "zh.authors_conclusion",
+                                   "en.pico_p", "en.pico_ic", "en.results", "en.authors_conclusion"}
         assert [paper["pmid"] for paper in app.home()["papers"]] == ["15"]
         restored = next(paper for paper in read_json(app.radar)["papers"] if paper["pmid"] == "10")
         assert all(INTERPRETATION <= fields.keys() for fields in restored["i18n"].values())
@@ -370,10 +390,11 @@ def test_historical_interpretation_that_resumes_backfills_at_night(workspace, mo
 
 def test_legacy_labels_and_status_notes_are_bilingual_without_extra_calls(workspace):
     app = workspace
+    # T1203-LITSCOPE（主控改检查，2026-12-03）：研究类型去启发式尾巴（口径④）——旧表钉的是带 (rule-based) 的旧标签
     heuristics = [
-        ("研究类型待评定（启发式模式）", "Study type pending (rule-based)"),
-        ("RCT（启发式判定）", "Randomized controlled trial (rule-based)"),
-        ("队列研究（启发式判定）", "Cohort study (rule-based)"),
+        ("研究类型待评定（启发式模式）", "其他研究", "Other study"),
+        ("RCT（启发式判定）", "随机对照试验", "Randomized controlled trial"),
+        ("队列研究（启发式判定）", "队列研究", "Cohort study"),
     ]
     status_notes = [
         (status("notice", "本文为撤稿/更正/关注声明类通知，不作为研究文献收录"),
@@ -397,19 +418,27 @@ def test_legacy_labels_and_status_notes_are_bilingual_without_extra_calls(worksp
     assert eng.main(["--backfill-i18n"]) == 0
     assert eng.main(["--build-archive"]) == 0
     assert len(llm.requests) == 14
-    assert all(set(requests) == {"zh.abstract"} for requests in llm.requests)
+    for i, requests in enumerate(llm.requests):
+        paused = i in (1, 2, 3)          # 撤稿／影响未明更正／关注声明 → 暂停不出四段
+        expected = {"zh.abstract"} | (set() if paused else {
+            "zh.pico_p", "zh.pico_ic", "zh.results", "zh.authors_conclusion",
+            "en.pico_p", "en.pico_ic", "en.results", "en.authors_conclusion"})
+        assert set(requests) == expected, (i, sorted(requests))
     for i, paper in enumerate(read_json(app.radar)["papers"]):
         zh, en = paper["i18n"]["zh"], paper["i18n"]["en"]
-        assert (zh["study_type"], en["study_type"]) == heuristics[i % 3]
+        assert (zh["study_type"], en["study_type"]) == heuristics[i % 3][1:]
         assert zh["zone"] == paper["zone"] and en["zone"] == ZONE_EN[paper["zone"]]
         assert zh["jsub"] == ["综述", "数字"] and en["jsub"] == ["Review", "Digital"]
-        assert zh["score_source"] == "规则评分" and en["score_source"] == "Rule-based"
+        assert "score_source" not in zh and "score_source" not in en
         if i < 4:
             assert zh["status_note"] == status_notes[i][0]["note"]
             assert en["status_note"] == status_notes[i][1]
         else:
             assert "status_note" not in zh and "status_note" not in en
-        assert INTERPRETATION.isdisjoint(zh) and INTERPRETATION.isdisjoint(en)
+        if i in (1, 2, 3):
+            assert INTERPRETATION.isdisjoint(zh) and INTERPRETATION.isdisjoint(en)
+        else:
+            assert INTERPRETATION <= set(zh) and INTERPRETATION <= set(en)
 
 
 @pytest.mark.parametrize("args", [[], ["--mesh-backstop", "90"]], ids=["daily", "mesh"])
@@ -905,7 +934,13 @@ def test_changed_source_needs_new_translation_and_sidecar_rolls_with_the_window(
     llm = FakeLLM()
     app.set_llm(llm)
     assert eng.main(["--backfill-i18n"]) == 0
-    assert llm.requests == [{"zh.abstract": "Revised English abstract."}]
+    # T1203-LITSCOPE（主控改检查，2026-12-03）：源摘要变动后失效的是全部派生翻译（中文摘要＋八段），
+    # 旧断言只等 zh.abstract 一键（旧键集已过期）；仍只补缺项、补完可再生。
+    assert len(llm.requests) == 1
+    req = llm.requests[0]
+    assert req["zh.abstract"] == "Revised English abstract."
+    assert set(req) == {"zh.abstract", "zh.pico_p", "zh.pico_ic", "zh.results", "zh.authors_conclusion",
+                        "en.pico_p", "en.pico_ic", "en.results", "en.authors_conclusion"}
     assert eng.main(["--regenerate-i18n"]) == 0
 
 
@@ -928,7 +963,14 @@ def test_real_daily_archive_copy_backfills_all_and_preserves_original_bytes(work
     assert eng.main(["--regenerate-i18n"]) == 0
     verified = read_json(app.radar)
     papers = {paper["pmid"]: paper for paper in verified["papers"]}
-    assert verified["anchor_date"] == reference["anchor_date"]
+    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：首页恢复批（2026-12-01-home）已在冷档，
+    # 重建基准改为按输入档＋90 天窗规则算（锚日＝输入里最新一天、篇目＝窗内冷档并集），
+    # 不再拿在册 radar_latest（锚日 2026-11-30／1,956 篇）当基准。仍对拍：冷档字节不动、原题摘与真实状态逐篇相同。
+    expected = {}
+    for path in sorted(app.archive.glob("*.json")):
+        for paper in read_json(path).get("papers") or []:
+            expected[paper["pmid"]] = paper
+    assert verified["anchor_date"] == max(p["briefing_date"] for p in expected.values())
     assert verified["count"] == len(expected) == len(papers)
     assert papers.keys() == expected.keys()
     assert len(llm.requests) == len(papers)
@@ -944,17 +986,26 @@ def test_real_daily_archive_copy_backfills_all_and_preserves_original_bytes(work
         assert "title" not in en and "abstract" not in en
         assert all(value for fields in (zh, en) for value in fields.values())
         st = paper.get("status") or {}
-        paused = (paper.get("publish_state") != "full" or st.get("kind") in {"concern", "retracted"}
+        paused = (st.get("kind") in {"concern", "retracted"}
                   or (st.get("kind") == "corrected" and not st.get("impact_known")))
-        visible = {key for key in INTERPRETATION if paper.get(key) and not paused}
-        assert INTERPRETATION.intersection(zh) == INTERPRETATION.intersection(en) == visible
+        # 暂停遮四段、恢复出四段（T1203 口径）；暂停判据只看出版状态（与引擎 status_pauses_interpretation 同宽）
+        if paused:
+            assert INTERPRETATION.isdisjoint(zh) and INTERPRETATION.isdisjoint(en)
+        else:
+            assert INTERPRETATION <= set(zh) and INTERPRETATION <= set(en)
         if paper.get("publish_state") == "full" and st.get("kind") == "corrected" and paused:
             corrected_full.add(pmid)
             assert zh["status_note"] == CORRECTION_NOTE and en["status_note"].startswith("A correction")
         zone = paper.get("zone")
         if zone:
             seen_zones.add(zone)
-            assert en["zone"] == ZONE_EN.get(zone, zone)
+            # T1203-LITSCOPE（主控改检查，2026-12-03）：分区英文按登记对照合成（口径③），不再沿用中文原值——
+            # 旧断言钉的是「表里没有就照抄中文」；12-03 新日档来了带「JCR Q3 · 2区」的文献把它踩响。
+            # 登记表本身的钉法在 test_i18n_lookups（合成与拒绝两种都有），这里只钉回填产物跟同一条规矩。
+            try:
+                assert en["zone"] == eng.zone_label_en(zone)
+            except eng.PaperI18nUnmapped:
+                assert "zone" not in en          # 未登记取值：英文留空，不混进中文
     home = app.home()["papers"]
     assert home and all(paper["i18n"] == papers[paper["pmid"]]["i18n"] for paper in home)
     assert {file.name: hashlib.sha256(file.read_bytes()).hexdigest()

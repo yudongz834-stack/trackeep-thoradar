@@ -1,0 +1,11 @@
+$ python docs/tasks/T1203-LITSCOPE/tools/queue_diff.py {base} {scratch}
+baseline queueOv 409 queueRd 2374 detailOv 3448 blocksOv 3052
+swept queueOv 409 queueRd 2292 detailOv 3335 blocksOv 2937
+     cleanup | browser pid=54600 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=49992 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+closed
+reading.queue replace 'oto-finding-text">当前仅展示题录与原始摘要，不展示生成解读。</span>' => 'oto-finding-text">参阅文献摘要。</span></span>\n'
+reading.queue delete 'text">当前仅展示题录与原始摘要，不展示生成解读。</span></span>\n  ' => 'nding-text">参阅文献摘要。</span></span>\n  '
+reading.queue delete 'o-extra-block"><b>生成解读 · 未经人审</b>解读暂停</span><span class="proto-extra-block"><b>摘要导读 · 原始字段</b>背景：' => 'o-extra-block"><b>摘要导读</b>背景：慢性阻塞性肺疾'
+reading.queue delete 'tra-block"><b>摘要导读 · 原始字段</b>背景：慢性阻塞性肺疾病急性加' => 'tra-block"><b>摘要导读</b>背景：慢性阻塞性肺疾病急性加'
+
+EXIT=0

@@ -1,0 +1,99 @@
+$ python -m pytest -p no:cacheprovider -q --tb=line tests/test_i18n_lookups.py::test_unregistered_status_note_is_shown_in_its_original_words_in_both_languages tests/test_paper_i18n.py::test_unretried_failure_is_still_logged_after_scan_window tests/test_paper_i18n.py::test_live_overlay_pauses_a_full_paper_before_translation tests/test_paper_i18n.py::test_later_overlay_hides_already_cached_interpretation_offline tests/test_paper_i18n.py::test_historical_interpretation_that_resumes_backfills_at_night tests/test_subscribe_payload.py
+..FFFFF..FF.                                                          [100%]
+================================== FAILURES ===================================
+E   KeyError: 'ai_note'
+---------------------------- Captured stdout call -----------------------------
+[03:10:34] 胸科雷达流水线启动 · 模式=LLM
+[03:10:34] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:10:34] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:10:34] EFetch 解析成功 1 篇
+[03:10:34] 跨天去重：排除近 2 天已收录 0 篇
+[03:10:34] 期刊索引阶段留存 1 篇
+[03:10:34] 预筛通过 1 篇
+[03:10:34] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[03:10:34] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:10:34] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:10:34] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[03:10:34] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[03:10:34] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[03:10:34] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+.\tests\test_paper_i18n.py:302: KeyError: 'ai_note'
+E   KeyError: 'ai_note'
+---------------------------- Captured stdout call -----------------------------
+[03:10:34] 胸科雷达流水线启动 · 模式=LLM
+[03:10:34] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:10:34] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:10:34] EFetch 解析成功 1 篇
+[03:10:34] 跨天去重：排除近 2 天已收录 0 篇
+[03:10:34] 期刊索引阶段留存 1 篇
+[03:10:34] 预筛通过 1 篇
+[03:10:34] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[03:10:34] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:10:34] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:10:34] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[03:10:34] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[03:10:34] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[03:10:34] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+.\tests\test_paper_i18n.py:302: KeyError: 'ai_note'
+E   AssertionError: assert {'ai_note', 'authors_conclusion'} <= dict_keys(['study_type', 'zone', 'jsub', 'pico_p', 'pico_ic', 'results', 'authors_conclusion'])
+     +  where dict_keys(['study_type', 'zone', 'jsub', 'pico_p', 'pico_ic', 'results', 'authors_conclusion']) = <built-in method keys of dict object at 0x00000210A8B9E1C0>()
+     +    where <built-in method keys of dict object at 0x00000210A8B9E1C0> = {'study_type': 'Other study', 'zone': 'JCR Q1 · CAS Zone 1', 'jsub': ['Review'], 'pico_p': 'English translation.', ...}.keys
+---------------------------- Captured stdout call -----------------------------
+[03:10:34] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:10:34] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 9 条
+[03:10:34] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+.\tests\test_paper_i18n.py:317: AssertionError: assert {'ai_note', 'authors_conclusion'} <= dict_keys(['study_type', 'zone', 'jsub', 'pico_p', 'pico_ic', 'results', 'authors_conclusion'])
+E   AssertionError: assert [{'zh.pico_p'...t 10.'}, ...}] == [{'zh.authors... ' 解读保留原文。 '}]
+      
+      At index 0 diff: {'zh.pico_p': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10.'}, 'en.pico_p': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10.'}, 'zh.pico_ic': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10.'}, 'en.pico_ic': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10.'}, 'zh.results': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10.'}, 'en.results': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10....
+      
+      ...Full output truncated (2 lines hidden), use '-vv' to show
+.\tests\test_paper_i18n.py:363: AssertionError: assert [{'zh.pico_p'...t 10.'}, ...}] == [{'zh.authors... ' 解读保留原文。 '}]
+E   AssertionError: assert [{'zh.pico_p'...t 10.'}, ...}] == [{'zh.authors... ' 解读保留原文。 '}]
+      
+      At index 0 diff: {'zh.pico_p': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10.'}, 'en.pico_p': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10.'}, 'zh.pico_ic': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10.'}, 'en.pico_ic': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10.'}, 'zh.results': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10.'}, 'en.results': {'title': 'Lung cancer study 10', 'abstract': 'Original English abstract 10....
+      
+      ...Full output truncated (2 lines hidden), use '-vv' to show
+.\tests\test_paper_i18n.py:363: AssertionError: assert [{'zh.pico_p'...t 10.'}, ...}] == [{'zh.authors... ' 解读保留原文。 '}]
+E   AssertionError: Lists differ: [{'pm[105 chars]ct A', 'journal_abbr': '', 'tier': '', 'catego[58 chars]one}] != [{'pm[105 chars]ct A'}]
+    
+    First differing element 0:
+    {'pmi[104 chars]ct A', 'journal_abbr': '', 'tier': '', 'catego[57 chars]None}
+    {'pmi[104 chars]ct A'}
+    
+      [{'abstract_en': 'Abstract A',
+        'briefing_date': '2026-12-03',
+    -   'category_label': '',
+    -   'journal_abbr': '',
+        'pmid': '1',
+    -   'pub_date': '',
+    -   'score_total': None,
+    -   'tier': '',
+        'title_en': 'Today A',
+    -   'title_zh': '今日A',
+    ?                    ^
+    
+    +   'title_zh': '今日A'}]
+    ?                    ^^
+    
+    -   'url': ''}]
+E:\Python\Lib\unittest\case.py:732: AssertionError: Lists differ: [{'pm[105 chars]ct A', 'journal_abbr': '', 'tier': '', 'catego[58 chars]one}] != [{'pm[105 chars]ct A'}]
+E   AssertionError: Lists differ: [{'pm[105 chars]ct A', 'journal_abbr': '', 'tier': '', 'catego[468 chars]one}] != [{'pm[105 chars]ct A'}, {'pmid': '2', 'briefing_date': '2026-1[108 chars]内C'}]
+    
+    First differing element 0:
+    {'pmi[104 chars]ct A', 'journal_abbr': '', 'tier': '', 'catego[57 chars]None}
+    {'pmi[104 chars]ct A'}
+    
+    Diff is 969 characters long. Set self.maxDiff to None to see it.
+E:\Python\Lib\unittest\case.py:732: AssertionError: Lists differ: [{'pm[105 chars]ct A', 'journal_abbr': '', 'tier': '', 'catego[468 chars]one}] != [{'pm[105 chars]ct A'}, {'pmid': '2', 'briefing_date': '2026-1[108 chars]内C'}]
+=========================== short test summary info ===========================
+FAILED tests/test_paper_i18n.py::test_live_overlay_pauses_a_full_paper_before_translation[embedded0]
+FAILED tests/test_paper_i18n.py::test_live_overlay_pauses_a_full_paper_before_translation[embedded1]
+FAILED tests/test_paper_i18n.py::test_later_overlay_hides_already_cached_interpretation_offline
+FAILED tests/test_paper_i18n.py::test_historical_interpretation_that_resumes_backfills_at_night[within_limit-daily]
+FAILED tests/test_paper_i18n.py::test_historical_interpretation_that_resumes_backfills_at_night[within_limit-mesh]
+FAILED tests/test_subscribe_payload.py::PayloadTests::test_daily_api_leaves_out_translations_and_keeps_every_other_field
+FAILED tests/test_subscribe_payload.py::PayloadTests::test_radar_without_translations_is_untouched
+7 failed, 5 passed, 3 subtests passed in 1.00s
+
+EXIT=1

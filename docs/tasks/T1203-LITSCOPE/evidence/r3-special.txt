@@ -1,0 +1,216 @@
+$ python -m pytest -p no:cacheprovider -q -s --tb=line docs/tasks/T1203-LITSCOPE/tools/r3_cases.py
+[03:07:32] 胸科雷达流水线启动 · 模式=LLM
+[03:07:32] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:32] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:32] EFetch 解析成功 1 篇
+[03:07:32] 跨天去重：排除近 2 天已收录 0 篇
+[03:07:32] 期刊索引阶段留存 1 篇
+[03:07:32] 预筛通过 1 篇
+[03:07:32] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[03:07:32] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:07:32] 文献双语 PMID 78：status_note 没有登记英文说法 '新增关注声明的说法'，两种语言沿用原值
+[03:07:32] 文献双语 PMID 78：status_note 没有登记英文说法 '新增关注声明的说法'，两种语言沿用原值
+[03:07:32] 文献双语 PMID 78：status_note 没有登记英文说法 '新增关注声明的说法'，两种语言沿用原值
+[03:07:32] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:07:32] 收录 1 篇（降级 1 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[03:07:32] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[03:07:32] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[03:07:32] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+[03:07:32] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:07:32] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 8 条
+[03:07:32] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+PMID 78: home/radar paused zh/en=0/0; resumed=4/4; new translation calls=1; cold unchanged
+.[03:07:32] 胸科雷达流水线启动 · 模式=LLM
+[03:07:32] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:32] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:32] EFetch 解析成功 1 篇
+[03:07:32] 跨天去重：排除近 2 天已收录 0 篇
+[03:07:32] 期刊索引阶段留存 1 篇
+[03:07:32] 预筛通过 1 篇
+[03:07:32] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[03:07:32] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:07:32] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:07:32] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[03:07:33] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[03:07:33] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[03:07:33] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+[03:07:33] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:07:33] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 8 条
+[03:07:33] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+PMID 820: home/radar paused zh/en=0/0; resumed=4/4; new translation calls=1; cold unchanged
+.[03:07:33] 胸科雷达流水线启动 · 模式=LLM
+[03:07:33] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:33] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:33] EFetch 解析成功 1 篇
+[03:07:33] 跨天去重：排除近 2 天已收录 0 篇
+[03:07:33] 期刊索引阶段留存 1 篇
+[03:07:33] 预筛通过 1 篇
+[03:07:33] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[03:07:33] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:07:33] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:07:33] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[03:07:33] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[03:07:33] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[03:07:33] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+[03:07:33] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:07:33] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 8 条
+[03:07:33] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+PMID 821: home/radar paused zh/en=0/0; resumed=4/4; new translation calls=1; cold unchanged
+.[03:07:33] 胸科雷达流水线启动 · 模式=LLM
+[03:07:33] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:33] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:33] EFetch 解析成功 1 篇
+[03:07:33] 跨天去重：排除近 2 天已收录 0 篇
+[03:07:33] 期刊索引阶段留存 1 篇
+[03:07:33] 预筛通过 1 篇
+[03:07:33] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[03:07:33] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:07:33] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:07:33] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（3 次调用）
+[03:07:33] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[03:07:33] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[03:07:33] 产出完成：archive/2026-11-30.json / daily_briefing_2026-11-30.md / index.html / radar_latest.json / status.json
+[03:07:33] 文献双语 PMID 822：status_note 没有登记英文说法 '新增撤稿说明'，两种语言沿用原值
+[03:07:33] 文献双语 PMID 822：status_note 没有登记英文说法 '新增撤稿说明'，两种语言沿用原值
+[03:07:33] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[03:07:33] 补历史：本轮补齐 0 篇，剩余 0 篇，失败 0 篇，新存译文 0 条
+[03:07:33] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+PMID 822: home/radar paused zh/en=0/0; resumed=4/4; new translation calls=0; cold unchanged
+.daily limit 0 rc 1 [03:07:33] 窗口旧文 1 篇缺译，超过当夜补译上限 0 篇，停止发布
+.mesh limit 0 rc 1 [03:07:33] 窗口旧文 1 篇缺译，超过当夜补译上限 0 篇，停止发布
+.daily limit 50 rc 0 [03:07:33] 当夜就地补译旧文：本轮补齐 1 篇，失败 0 篇
+.mesh limit 50 rc 0 [03:07:33] 当夜就地补译旧文：本轮补齐 1 篇，失败 0 篇
+.NoneType rc 0 ledger bytes identical [03:07:33] 文献双语 PMID 7：本轮未重试，上次 2026-12-01，累计翻译调用 6 次、未齐 2 轮
+NoneType rc 0 ledger bytes identical [03:07:33] 文献双语 PMID 8：本轮未重试，上次 2026-12-01，累计翻译调用 6 次、未齐 2 轮
+.CircuitBreaker rc 0 ledger bytes identical [03:07:34] 文献双语 PMID 7：本轮未重试，上次 2026-12-01，累计翻译调用 6 次、未齐 2 轮
+CircuitBreaker rc 0 ledger bytes identical [03:07:34] 文献双语 PMID 8：本轮未重试，上次 2026-12-01，累计翻译调用 6 次、未齐 2 轮
+.88.9% blocked; three editions unchanged; attempts=3; next night ['en.results', 'zh.results'] [03:07:34] 未知出版状态 1 篇（按非暂停处理，四段数字照验）
+.parent 1 days 12 old ai_note 12 new ai_note keys 0
+[03:07:34] PMID 43072247：旧段 authors_conclusion 数字无题摘依据 ['1.5', '1.5']，待补
+parent 7 days 268 old ai_note 246 new ai_note keys 0
+[03:07:34] PMID 42959496：旧段 authors_conclusion 数字无题摘依据 ['8']，待补
+[03:07:34] PMID 42985324：旧段 authors_conclusion 数字无题摘依据 ['9']，待补
+[03:07:34] PMID 42996946：旧段 authors_conclusion 数字无题摘依据 ['6', '8']，待补
+[03:07:34] PMID 43020361：旧段 authors_conclusion 数字无题摘依据 ['6', '6']，待补
+[03:07:34] PMID 43072247：旧段 authors_conclusion 数字无题摘依据 ['1.5', '1.5']，待补
+parent 31 days 1206 old ai_note 1072 new ai_note keys 0
+[03:07:34] PMID 42：旧段 results 数字无题摘依据 ['88.9%']，待补
+[03:07:34] PMID 42：旧段 results 数字无题摘依据 ['88.9%']，待补
+sparse PMID 42 retained; nested/top-level sentinel hits=0
+.[03:07:34] 发布前双语检查未通过：1 篇未齐，PMID 901 (en.pico_p,zh.pico_ic,en.pico_ic,zh.results,en.results,zh.authors_conclusion,en.authors_conclusion)
+[03:07:34] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:07:34] 补历史：本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 0 条
+[03:07:34] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+PMID 901: title-only 37 accepted; bad draft/cache rejected; seven bad cached sections refilled
+.[03:07:34] 胸科雷达流水线启动 · 模式=LLM
+[03:07:34] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:34] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:34] EFetch 解析成功 1 篇
+[03:07:34] 跨天去重：排除近 2 天已收录 0 篇
+[03:07:34] 期刊索引阶段留存 1 篇
+[03:07:34] 预筛通过 1 篇
+[03:07:34] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[03:07:34] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:07:34] 文献双语 PMID 810：第 1 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[03:07:34] 文献双语 PMID 810：第 2 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[03:07:34] 文献双语 PMID 810：第 3 次回复后还缺 zh.abstract、zh.pico_p、en.pico_p、zh.pico_ic、en.pico_ic、zh.results、en.results、zh.authors_conclusion、en.authors_conclusion（模型输出字段不齐或格式错误）｜顶层键 []｜complete=None｜译文键 NoneType｜回复 2 字，开头「{}」，结尾「{}」
+[03:07:34] 文献双语 PMID 810：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮
+[03:07:34] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[03:07:34] 当天进入翻译 1 篇，全部未齐，保留现有网站、日档与简报
+[03:07:34] 胸科雷达流水线启动 · 模式=LLM
+[03:07:34] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:34] 采集：目录路 0 ＋ 检索式路 0 → 合并 0 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:34] EFetch 解析成功 0 篇
+[03:07:34] 【双源】采集清单为零（esearch 层疑似故障）——转 full_epmc 窗口检索
+[dualsource] 【双源】full_epmc：窗口检索 0 篇 → 见过账本去重后 0 篇
+[dualsource] 【双源】EPMC 零产出——判双源齐断，维持 CI 重试
+[03:07:34] 待重试 PMID 本轮 NCBI 补取失败，保留失败记录
+[03:07:34] 跨天去重：排除近 2 天已收录 0 篇
+[03:07:34] 期刊索引阶段留存 1 篇
+[03:07:34] 预筛通过 1 篇
+[03:07:34] 拒件落盘：0 条 → prescreen_rejected/2026-12-01.json（滚动窗 90 天）
+[03:07:34] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:07:34] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:07:34] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（2 次调用）
+[03:07:34] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[03:07:34] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 0 条（滚动 365 天）
+[03:07:34] 产出完成：archive/2026-12-01.json / daily_briefing_2026-12-01.md / index.html / radar_latest.json / status.json
+[03:07:34] 胸科雷达流水线启动 · 模式=LLM
+[03:07:34] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:34] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:34] EFetch 解析成功 0 篇
+[03:07:34] 【efetch 硬校验】有单零解析（200 空信封形状）——判采集层故障，转双源回退
+[dualsource] 【双源】patch：NCBI 清单 1 篇 → EPMC 补取 0 篇
+[dualsource] 【双源】EPMC 零产出——判双源齐断，维持 CI 重试
+[03:07:34] 【efetch 硬校验】双源齐断——非零退出交 CI 重试
+[03:07:34] 胸科雷达流水线启动 · 模式=LLM
+[03:07:34] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:34] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:34] EFetch 解析成功 0 篇
+[03:07:34] 【efetch 硬校验】有单零解析（200 空信封形状）——判采集层故障，转双源回退
+[03:07:34] 【efetch 硬校验】双源齐断——非零退出交 CI 重试
+targeted EPMC rescued 810, fetched=0; genuine fresh list with zero parsed rc=2 for both breakers
+.[03:07:34] 胸科雷达流水线启动 · 模式=LLM
+[03:07:34] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:34] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:34] EFetch 解析成功 1 篇
+[03:07:34] 跨天去重：排除近 2 天已收录 0 篇
+[03:07:34] 期刊索引阶段留存 1 篇
+[03:07:34] 预筛通过 1 篇
+[03:07:34] 拒件落盘：0 条 → prescreen_rejected/2026-11-30.json（滚动窗 90 天）
+[03:07:34] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:07:34] 文献双语 PMID 810：第 1 次回复后还缺 en.results（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=True｜译文键 ['en.authors_conclusion', 'en.pico_ic', 'en.pico_p', 'zh.abstract', 'zh.authors_conclusion', 'zh.pico_ic', 'zh.pico_p', 'zh.results']｜回复 393 字，开头「{"translations": {"zh.abstract": "\u5b8c\u6574\u4e2d\u6587\u」，结尾「hors_conclusion": "English translation."}, "complete": true}」｜缺 ['en.results']
+[03:07:34] 文献双语 PMID 810：第 2 次回复后还缺 en.results（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=True｜译文键 []｜回复 38 字，开头「{"translations": {}, "complete": true}」，结尾「{"translations": {}, "complete": true}」｜缺 ['en.results']
+[03:07:34] 文献双语 PMID 810：第 3 次回复后还缺 en.results（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=True｜译文键 []｜回复 38 字，开头「{"translations": {}, "complete": true}」，结尾「{"translations": {}, "complete": true}」｜缺 ['en.results']
+[03:07:34] 文献双语 PMID 810：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 3 次、未齐 1 轮
+[03:07:34] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[03:07:34] 当天进入翻译 1 篇，全部未齐，保留现有网站、日档与简报
+[03:07:35] 胸科雷达流水线启动 · 模式=LLM
+[03:07:35] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:35] 采集：目录路 1 ＋ 检索式路 0 → 合并 1 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:35] EFetch 解析成功 1 篇
+[03:07:35] 跨天去重：排除近 2 天已收录 0 篇
+[03:07:35] 期刊索引阶段留存 1 篇
+[03:07:35] 预筛通过 1 篇
+[03:07:35] 拒件落盘：0 条 → prescreen_rejected/2026-12-01.json（滚动窗 90 天）
+[03:07:35] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:07:35] 文献双语 PMID 810：第 1 次回复后还缺 en.results（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=True｜译文键 []｜回复 38 字，开头「{"translations": {}, "complete": true}」，结尾「{"translations": {}, "complete": true}」｜缺 ['en.results']
+[03:07:35] 文献双语 PMID 810：第 2 次回复后还缺 en.results（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=True｜译文键 []｜回复 38 字，开头「{"translations": {}, "complete": true}」，结尾「{"translations": {}, "complete": true}」｜缺 ['en.results']
+[03:07:35] 文献双语 PMID 810：第 3 次回复后还缺 en.results（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'translations']｜complete=True｜译文键 []｜回复 38 字，开头「{"translations": {}, "complete": true}」，结尾「{"translations": {}, "complete": true}」｜缺 ['en.results']
+[03:07:35] 文献双语 PMID 810：本轮未齐（模型输出字段不齐或格式错误），累计翻译调用 6 次、未齐 2 轮
+[03:07:35] 文献翻译调用 3 次，累计 0.00 秒，最长 0.00 秒
+[03:07:35] 当天进入翻译 1 篇，全部未齐，保留现有网站、日档与简报
+[03:07:35] 胸科雷达流水线启动 · 模式=LLM
+[03:07:35] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:35] 采集：目录路 0 ＋ 检索式路 0 → 合并 0 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:35] EFetch 解析成功 0 篇
+[03:07:35] 跨天去重：排除近 2 天已收录 0 篇
+[03:07:35] 期刊索引阶段留存 0 篇
+[03:07:35] 预筛通过 0 篇
+[03:07:35] 拒件落盘：0 条 → prescreen_rejected/2026-12-02.json（滚动窗 90 天）
+[03:07:35] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:07:35] 【空数据守卫】本次产出 0 篇而线上现有非空数据（fetched=0 journal_matched=0），拒绝注入覆盖；待下次正常产出再注入
+[03:07:35] 文献翻译调用 0 次，累计 0.00 秒，最长 0.00 秒
+[03:07:35] 收录 0 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（0 次调用）
+[03:07:35] 滚动窗：无任何日档，跳过生成
+[03:07:35] 见过账本：累计 0 条（滚动 90 天）· DOI 账本 0 条（滚动 365 天）
+[03:07:35] 产出完成：archive/2026-12-02.json / daily_briefing_2026-12-02.md / index.html / radar_latest.json / status.json
+[03:07:35] 胸科雷达流水线启动 · 模式=LLM
+[03:07:35] 目录路：逐刊扫描中…（检查点 0 刊｜降档 0 刊仅周六扫）
+[03:07:35] 采集：目录路 0 ＋ 检索式路 0 → 合并 0 篇（crdt 近 3 天｜目录健康 红0/黄0）
+[03:07:35] EFetch 解析成功 0 篇
+[03:07:35] 跨天去重：排除近 2 天已收录 0 篇
+[03:07:35] 期刊索引阶段留存 1 篇
+[03:07:35] 预筛通过 1 篇
+[03:07:35] 拒件落盘：0 条 → prescreen_rejected/2026-12-02.json（滚动窗 90 天）
+[03:07:35] 未知出版状态 0 篇（按非暂停处理，四段数字照验）
+[03:07:35] 文献翻译调用 1 次，累计 0.00 秒，最长 0.00 秒
+[03:07:35] 收录 1 篇（降级 0 篇 · 规则精选 0 篇） · LLM 成本 $0.000（2 次调用）
+[03:07:35] 滚动窗档案：1 篇去重 → 近 90 天 1 篇 → radar_latest.json
+[03:07:35] 见过账本：累计 1 条（滚动 90 天）· DOI 账本 1 条（滚动 365 天）
+[03:07:35] 产出完成：archive/2026-12-02.json / daily_briefing_2026-12-02.md / index.html / radar_latest.json / status.json
+new-runner simulation: empty checkout fetched=[]; restored sidecar fields=8 attempts=6 rounds=2, fetched=[810], missing=[en.results], published=1
+.
+15 passed in 2.80s
+
+EXIT=0

@@ -1,0 +1,15 @@
+$ python docs/tasks/T1203-LITSCOPE/tools/scan_copy.py
+Patterns: ["机器(?:评价|评分|生成|翻译)", "未经(?:人审|人工审[核阅])", "无人工审核", "(?:模型|规则)评分", "AI\\s*(?:疑点|生成)", "自动翻译", "仅供参考", "启发式(?:模式|判定)", "未接入语言模型", "生成解读", "原(?:始|文)字段", "\\bAI[- ]scored\\b", "\\brule[- ]based\\b", "\\bAI[- ]generated\\b", "not human[- ]reviewed", "(?:automatically|machine)[- ]translated", "generated (?:interpretation|by (?:your own )?AI)", "for reference only", "raw field", "first sentence of the source field"]
+radar_latest | 1 | 42964354 | .papers.abstract_en | rule-based | research term
+radar_latest | 1 | 42964354 | .papers.abstract_en | rule-based | research term
+radar_latest | 1 | 42964354 | .papers.abstract_en | rule-based | research term
+radar_latest | 1 | 42964354 | .papers.abstract_en | rule-based | research term
+radar_latest | 1 | 42964354 | .papers.i18n.en.authors_conclusion | rule-based | research term
+radar_latest | 1 | 42972341 | .papers.title_en | AI-generated | research term
+radar_latest | 1 | 43011893 | .papers.abstract_en | rule-based | research term
+radar_latest | 1 | 43100947 | .papers.abstract_en | rule-based | research term
+shell literal hits 0 editorial hits 0
+embedded literal hits 0 editorial hits 0
+radar_latest literal hits 8 editorial hits 0
+
+EXIT=0

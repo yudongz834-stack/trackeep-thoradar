@@ -11,7 +11,7 @@
 - 近 7 天逐篇（RSS 同源）：GET https://thoradar.online/feed.xml
 
 JSON 结构：{date, generated_at, count, categories, papers[]}；
-papers 每条：title_zh/title_en、journal_abbr、tier(S/A/B/C/D)、score_total(0-100)、
+papers 每条：title_zh/title_en、journal_abbr、tier(S/A/B/C/D)、score_total（临床价值＋方法学严谨＋期刊加分）、
 category_label、url(PubMed)、pmid、pub_date。
 
 ## 回答规矩

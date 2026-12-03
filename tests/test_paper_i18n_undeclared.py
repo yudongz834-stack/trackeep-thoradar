@@ -155,33 +155,46 @@ def test_words_after_the_object_are_not_read_as_the_flag(capsys, raw):
 
 
 def test_backfill_takes_such_replies_and_still_refuses_one_that_is_too_short(workspace, capsys):
+    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：回复样件按新 9 键集重造（旧 FOUR 键已退役）；
+    # 守的决定不变：没声明的合格回复照收、写在外面的声明照读、太短的那篇留失败且保住其余段、下一轮只问缺的。
     app = workspace
     app.cold("2026-11-29", [archived_paper("71"), archived_paper("72"), archived_paper("73")])
+    zh_text = "本段以一两句话总结该研究的问题、设计、主要发现与结论。"
+    en_text = ("This section summarises the research question, the design, "
+               "the main findings and the conclusion of the study.")
 
     def respond(requests):
         # 每篇文献的请求里带着它自己的编号（archived_paper 的摘要以编号结尾）
         pmid = requests.get("zh.title", requests["zh.abstract"]).rstrip(".").rsplit(" ", 1)[1]
-        values = {key: ("短" if pmid == "73" and key == "zh.abstract" else FOUR[key]) for key in requests}
+        values = {}
+        for key in requests:
+            if pmid == "73" and key == "zh.abstract":
+                values[key] = "短"
+            elif key.startswith("zh."):
+                values[key] = zh_text
+            else:
+                values[key] = en_text
         return no_flag(values) + (' , "complete": true}' if pmid == "72" else "")   # 71 没有声明；72 声明写在对象外面
 
     app.set_llm(FakeLLM(respond))
     assert eng.main(["--backfill-i18n"]) == 3                     # 73 三次都没齐，退出码仍是 3
     saved = read_json(app.store)
     assert set(saved["papers"]) == {"71", "72", "73"} and set(saved["failures"]) == {"73"}
-    assert all(len(saved["papers"][pmid]["fields"]) == 4 for pmid in ("71", "72"))
-    assert set(saved["papers"]["73"]["fields"]) == {"en.study_type", "zh.authors_conclusion", "en.ai_note"}
+    assert all(len(saved["papers"][pmid]["fields"]) == 9 for pmid in ("71", "72"))
+    assert set(saved["papers"]["73"]["fields"]) == {
+        "zh.pico_p", "zh.pico_ic", "zh.results", "zh.authors_conclusion",
+        "en.pico_p", "en.pico_ic", "en.results", "en.authors_conclusion"}
     assert {key: saved["failures"]["73"][key] for key in ("attempts", "runs", "reason")} == {
         "attempts": 3, "runs": 1, "reason": TOO_SHORT}
     out = capsys.readouterr().out
-    assert "文献双语 PMID 71：第 1 次回复没有声明 complete，长度与数字对得上原文，收下 zh.abstract、en.study_type、" \
-        "zh.authors_conclusion、en.ai_note" in out
+    assert "文献双语 PMID 71：第 1 次回复没有声明 complete，长度与数字对得上原文，收下 zh.abstract" in out
     assert "PMID 72：第 1 次回复没有声明 complete" not in out and "PMID 73：第 3 次回复后还缺 zh.abstract" in out
 
     good = FakeLLM()
     app.set_llm(good)
     assert eng.main(["--backfill-i18n"]) == 0
     assert good.requests == [{"zh.abstract": "Original English abstract 73."}]
-    assert not read_json(app.store)["failures"] and len(read_json(app.store)["papers"]["73"]["fields"]) == 4
+    assert not read_json(app.store)["failures"] and len(read_json(app.store)["papers"]["73"]["fields"]) == 9
 
 
 def outside(values):

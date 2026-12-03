@@ -1,0 +1,68 @@
+$ node tests/i18n/probe.mjs {json}
+     cleanup | browser pid=44096 exitCode=null signalCode=SIGTERM | 带 profile 标记的进程：收尾前=44096,63028,22672,57252,1384,61460,51776,44432 | 主进程结束后残留=无 | 逐 PID 结束=无 | 复查仍存活=无
+BADFIELD 42802193 en.authors_conclusion
+BADFIELD 42802193 en.pico_ic
+BADFIELD 42802193 en.pico_p
+BADFIELD 42802193 en.results
+BADFIELD 42802193 zh.authors_conclusion
+BADFIELD 42802193 zh.pico_ic
+BADFIELD 42802193 zh.pico_p
+BADFIELD 42802193 zh.results
+BADFIELD 42802302 en.authors_conclusion
+BADFIELD 42802302 en.pico_ic
+BADFIELD 42802302 en.pico_p
+BADFIELD 42802302 en.results
+BADFIELD 42802302 zh.authors_conclusion
+BADFIELD 42802302 zh.pico_ic
+BADFIELD 42802302 zh.pico_p
+BADFIELD 42802302 zh.results
+BADFIELD 42802416 en.authors_conclusion
+BADFIELD 42802416 en.pico_ic
+BADFIELD 42802416 en.pico_p
+BADFIELD 42802416 en.results
+BADFIELD 42802416 zh.authors_conclusion
+BADFIELD 42802416 zh.pico_ic
+BADFIELD 42802416 zh.pico_p
+BADFIELD 42802416 zh.results
+BADFIELD 42802965 en.pico_ic
+BADFIELD 42802965 en.pico_p
+BADFIELD 42802965 en.results
+BADFIELD 42802965 zh.pico_ic
+BADFIELD 42802965 zh.pico_p
+BADFIELD 42802965 zh.results
+BADFIELD 42803119 en.authors_conclusion
+BADFIELD 42803119 en.pico_ic
+BADFIELD 42803119 en.pico_p
+BADFIELD 42803119 en.results
+BADFIELD 42803119 zh.authors_conclusion
+BADFIELD 42803119 zh.pico_ic
+BADFIELD 42803119 zh.pico_p
+BADFIELD 42803119 zh.results
+BADFIELD 42803128 en.pico_ic
+BADFIELD 42803128 en.pico_p
+BADFIELD 42803128 en.results
+BADFIELD 42803128 zh.pico_ic
+BADFIELD 42803128 zh.pico_p
+BADFIELD 42803128 zh.results
+BADFIELD 42803438 en.pico_ic
+BADFIELD 42803438 en.pico_p
+BADFIELD 42803438 en.results
+BADFIELD 42803438 zh.pico_ic
+BADFIELD 42803438 zh.pico_p
+BADFIELD 42803438 zh.results
+BADFIELD 42803834 en.authors_conclusion
+BADFIELD 42803834 en.pico_ic
+BADFIELD 42803834 en.pico_p
+BADFIELD 42803834 en.results
+BADFIELD 42803834 zh.authors_conclusion
+BADFIELD 42803834 zh.pico_ic
+BADFIELD 42803834 zh.pico_p
+BADFIELD 42803834 zh.results
+BADFIELD 42804730 en.authors_conclusion
+BADFIELD 42804730 en.pico_ic
+BADFIELD ... 15124 fields in total
+PERSONAL AI {"topic":[{"lang":"zh","calls":1,"verdicts":["related","unrelated"],"reasonCount":2},{"lang":"en","calls":1,"verdicts":["related","unrelated"],"reasonCount":2}],"deep":[{"lang":"zh","calls":1,"textLength":19},{"lang":"en","calls":1,"textLength":68}],"cachedReopenRequests":0}
+COVERAGE {"zh":94,"en":92}
+SUMMARY {"hits":{"zh":0,"en":0,"static":0},"scenes":186,"missingI18n":0,"badFields":15124,"missingFailed":false,"elapsedMs":67369}
+
+EXIT=1
