@@ -36142,6 +36142,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "de737ba59a798fab2698e8a5630e7cf837d9f71e0f1c43bc7e3ed955a3ad3d69",
      "text": "TP53改变在纵向监测过程中大体稳定。"
+    },
+    "zh.results": {
+     "source_sha256": "de737ba59a798fab2698e8a5630e7cf837d9f71e0f1c43bc7e3ed955a3ad3d69",
+     "text": "在948例接受至少两次组织NGS检测（间隔≥120天）的非小细胞肺癌患者中，824例（86.9%）TP53状态保持稳定，124例（13.1%）出现表观获得（75例）或丢失（49例）；经分子谱系裁定与逐步可信度验证后，共确认92个高可信度事件（64例获得、28例丢失），其驱动基因谱无富集（EGFR 65.2% vs 队列65.4%，P>0.99），MET扩增在各轨迹间亦无差异（高可信度获得 vs 持续阴性：8.9% vs 6.3%，P=0.52）。结论指出多数表观翻转反映异时性多原发肿瘤或接近检测限的噪声，可通过简易的逐步验证框架识别；校正伪影后TP53动态无EGFR偏好，既往提示的MET关联在统一确认条件下未获证实。"
+    },
+    "en.results": {
+     "source_sha256": "de737ba59a798fab2698e8a5630e7cf837d9f71e0f1c43bc7e3ed955a3ad3d69",
+     "text": "Among 948 non-small cell lung cancer patients who underwent at least two tissue-based NGS tests (≥120 days apart), TP53 status remained stable in 824 (86.9%), while 124 (13.1%) showed apparent gain (n=75) or loss (n=49); after molecular lineage adjudication and sequential credibility verification, 92 high-confidence events (64 acquisitions, 28 losses) were identified, showing no driver enrichment (EGFR 65.2% vs 65.4% in the cohort; P>0.99) and no difference in MET amplification across trajectories (high-confidence acquired vs persistent negative: 8.9% vs 6.3%; P=0.52). The authors conclude that most apparent flips reflect metachronous multiple primaries or near-detection-limit noise identifiable by a simple sequential framework, and that after artifact control TP53 dynamics show no EGFR preference, with previously suggested MET associations not confirmed under uniform ascertainment."
     }
    },
    "briefing_date": "2026-11-09"
@@ -36400,6 +36408,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "35d974703d7c187c8e7f2e3741c5668ae275ade46717fc34df7ee81edcde841e",
      "text": "在排除孤立性T790M和单纯20外显子插入突变后，携带罕见EGFR突变的完全切除I期LUAD显示出良好的长期结局。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "35d974703d7c187c8e7f2e3741c5668ae275ade46717fc34df7ee81edcde841e",
+     "text": "该真实世界回顾性研究纳入2011至2024年在华西医院接受R0切除并接受术后EGFR检测的病理I期肺腺癌患者，在预先排除孤立T790M、仅20外显子插入及主要驱动基因共改变后，形成176例罕见EGFR突变队列，评估其突变谱、临床病理特征、术后复发模式及无复发生存与总生存。采用Cox回归分析预后因素，并通过1:2倾向性评分匹配与经典EGFR突变患者比较结局。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "35d974703d7c187c8e7f2e3741c5668ae275ade46717fc34df7ee81edcde841e",
+     "text": "This retrospective real-world study included 176 pathological stage I lung adenocarcinoma patients with rare EGFR mutations (defined after predefined exclusion of isolated T790M, exon 20 insertion-only disease, and major driver co-alterations) who underwent R0 resection with postoperative EGFR testing at West China Hospital between 2011 and 2024, evaluating the mutation spectrum, clinicopathological correlates, recurrence patterns, and recurrence-free and overall survival. Prognostic factors were analyzed using Cox regression, and outcomes were compared with classical EGFR mutations using 1:2 propensity score matching."
     }
    },
    "briefing_date": "2026-11-09"
@@ -36634,6 +36650,30 @@
     "zh.results": {
      "source_sha256": "a47748a827eca0610e175bc45578014c25bd04a8a46934795de6c10c8986896f",
      "text": "生存曲线呈现出明确的三阶段轨迹：前3年为高风险阶段，约占全部事件的一半；第3至10年为减速下降阶段；10年以后进入稳定平台期，10年与14年的OS率均约为35%。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "a47748a827eca0610e175bc45578014c25bd04a8a46934795de6c10c8986896f",
+     "text": "在接受根治性放化疗的不可切除局部晚期鳞状细胞肺癌（SqCLC）患者中，其10年以上长期生存模式与生存动力学特征如何，哪些因素可作为独立预后标志物用于风险分层与个体化管理？"
+    },
+    "en.pico_p": {
+     "source_sha256": "a47748a827eca0610e175bc45578014c25bd04a8a46934795de6c10c8986896f",
+     "text": "In patients with unresectable locally advanced squamous cell lung cancer (SqCLC) treated with definitive chemoradiotherapy, what are the long-term (beyond 10 years) survival patterns and survival kinetics, and which factors serve as independent prognostic markers for risk stratification and personalized management?"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "a47748a827eca0610e175bc45578014c25bd04a8a46934795de6c10c8986896f",
+     "text": "该研究为单中心回顾性真实世界队列，纳入2012—2019年间接受根治性放化疗的260例IIIA—IIIC期不可切除SqCLC患者，随访最长超过14年；采用Kaplan-Meier曲线与log-rank检验评估总生存（OS）、首次无进展生存（PFS1）及挽救治疗后第二次无进展生存（PFS2），并以多因素Cox比例风险回归筛选独立预后因素、按12个月PFS1截点进行风险分层。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "a47748a827eca0610e175bc45578014c25bd04a8a46934795de6c10c8986896f",
+     "text": "This was a retrospective single-center real-world cohort of 260 patients with stage IIIA–IIIC unresectable SqCLC who received definitive chemoradiotherapy between 2012 and 2019, with follow-up exceeding 14 years; Kaplan-Meier curves and log-rank tests estimated overall survival (OS), first progression-free survival (PFS1), and post-salvage second progression-free survival (PFS2), while multivariable Cox proportional-hazards regression identified independent prognostic factors and a 12-month PFS1 cutoff was used for risk stratification."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "a47748a827eca0610e175bc45578014c25bd04a8a46934795de6c10c8986896f",
+     "text": "根治性放化疗后，局部晚期不可切除SqCLC患者可实现35%的10年生存率，且超过10年节点后复发与全因死亡风险显著降低；PFS1≥12个月可作为简单而稳健的长期生存预后标志物，对寡转移病灶的积极局部挽救治疗能够实现持久疾病控制，监测日程与巩固治疗策略可依据患者12个月时的无进展状态进行个体化制定。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "a47748a827eca0610e175bc45578014c25bd04a8a46934795de6c10c8986896f",
+     "text": "A 10-year survival rate of 35% is achievable in patients with locally advanced unresectable SqCLC after definitive chemoradiotherapy, with substantially reduced risks of recurrence and all-cause mortality beyond the 10-year landmark; PFS1 ≥12 months serves as a simple and robust prognostic biomarker for long-term survival, and active local salvage of oligometastatic lesions enables durable disease control, so surveillance schedules and consolidation strategies may be tailored according to patients' progression-free status at 12 months."
     }
    },
    "briefing_date": "2026-11-09"
@@ -36671,6 +36711,10 @@
     "zh.authors_conclusion": {
      "source_sha256": "0ee19abf9ab01334ef51e383773c56531c323d5a5bd940d687a97571df77bd14",
      "text": "基线Clinical-Intra-Peri CT模型在预测实性肺癌生长异质性方面显示出潜力。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "0ee19abf9ab01334ef51e383773c56531c323d5a5bd940d687a97571df77bd14",
+     "text": "This was a retrospective cohort study with prospective temporal validation: 585 surgically resected solid lung nodules collected from March 2011 to December 2025 were randomly split 7:3 into training and internal test cohorts, with 42 nodules prospectively enrolled from January to June 2026 used for time validation. Baseline CT clinical, morphological, and intratumoral/peritumoral radiomics features were selected by LASSO logistic regression to build predictive models, with whole transcriptome sequencing performed in 54 lung adenocarcinoma nodules for exploratory annotation."
     }
    },
    "briefing_date": "2026-11-09"
@@ -36700,6 +36744,18 @@
     "zh.authors_conclusion": {
      "source_sha256": "59cdeaf1678421427b7c3f91edf42eee8e384221ed9a75cf27deea1715d2845e",
      "text": "本研究为中国治疗格局变革的免疫治疗早期阶段IB-IIIC期NSCLC的真实世界治疗模式提供了参考。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "59cdeaf1678421427b7c3f91edf42eee8e384221ed9a75cf27deea1715d2845e",
+     "text": "该研究旨在描述中国IB–IIIC期非小细胞肺癌患者的真实世界治疗模式，并识别治疗实践中的差距。"
+    },
+    "en.pico_p": {
+     "source_sha256": "59cdeaf1678421427b7c3f91edf42eee8e384221ed9a75cf27deea1715d2845e",
+     "text": "The study aimed to characterize real-world treatment patterns and identify practice gaps among Chinese patients with stage IB–IIIC non-small cell lung cancer."
+    },
+    "en.pico_ic": {
+     "source_sha256": "59cdeaf1678421427b7c3f91edf42eee8e384221ed9a75cf27deea1715d2845e",
+     "text": "This was a retrospective observational study at 10 sites in China including 1,000 adults newly diagnosed with stage IB–IIIC NSCLC between January 2019 and December 2021, with follow-up to June 30, 2023, describing treatment patterns by initial treatment modality."
     }
    },
    "briefing_date": "2026-11-09"
@@ -36737,6 +36793,10 @@
     "zh.authors_conclusion": {
      "source_sha256": "8a1f8a2ff6fb8ef891f55bc90676656cebabf7acc180f39107aabb5b4bab14a6",
      "text": "淋巴结受累情况因肿瘤部位而异。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "8a1f8a2ff6fb8ef891f55bc90676656cebabf7acc180f39107aabb5b4bab14a6",
+     "text": "This was a single-center retrospective cohort study of 909 patients with esophageal squamous cell carcinoma who underwent McKeown esophagectomy (including totally minimally invasive and hybrid procedures) between December 2011 and July 2019, examining lymph node metastasis patterns and factors associated with overall survival using Kaplan-Meier methods and Cox models, with analysis-specific exclusions for missing data."
     }
    },
    "briefing_date": "2026-11-09"
@@ -36811,6 +36871,22 @@
     "zh.authors_conclusion": {
      "source_sha256": "07f220cca1981dd12b06a37689a5e06a16b7a522407e16591a6b89b3dcdffd01",
      "text": "综上，PP再挑战具有良好的结局，对于铂类敏感的PM患者仍是可行的选择；而纳武利尤单抗联合伊匹木单抗可用于各类TFI分层的患者，尤其是铂类耐药的疾病——在该人群中PP再挑战获益有限。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "07f220cca1981dd12b06a37689a5e06a16b7a522407e16591a6b89b3dcdffd01",
+     "text": "在接受过一线铂类联合培美曲塞治疗的胸膜间皮瘤患者中，二线采用铂类联合培美曲塞（PP）再次挑战能否改善生存结局，其获益是否取决于铂类无治疗间期（PFI），并与纳武利尤单抗联合伊匹木单抗的疗效进行比较。"
+    },
+    "en.pico_p": {
+     "source_sha256": "07f220cca1981dd12b06a37689a5e06a16b7a522407e16591a6b89b3dcdffd01",
+     "text": "In pleural mesothelioma patients previously treated with first-line platinum plus pemetrexed, does second-line platinum plus pemetrexed rechallenge improve survival outcomes, and does the benefit depend on the platinum-free interval, compared with nivolumab plus ipilimumab?"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "07f220cca1981dd12b06a37689a5e06a16b7a522407e16591a6b89b3dcdffd01",
+     "text": "一项回顾性、多中心真实世界队列研究，纳入2010至2023年间12家中心的612例胸膜间皮瘤患者，比较不同二线治疗方案（重点为PP再挑战）的结局，并以铂类无治疗间期≥6个月（铂敏感）与<6个月（铂耐药）的两级分类作为选择标准。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "07f220cca1981dd12b06a37689a5e06a16b7a522407e16591a6b89b3dcdffd01",
+     "text": "A retrospective multicenter real-world cohort study of 612 pleural mesothelioma patients treated at 12 centers between 2010 and 2023, analyzing outcomes across second-line regimens with a focus on platinum plus pemetrexed rechallenge, using a two-tier platinum-free interval classification (platinum-sensitive ≥6 months vs platinum-resistant <6 months) as a selection criterion."
     }
    },
    "briefing_date": "2026-11-09"
@@ -36848,6 +36924,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "1ff2ac9a2f363820224c5a63b344a0172613cc985063d95ec35c2f4163cdf0b3",
      "text": "在这一经选择的既往接受过贝伐珠单抗治疗的非鳞状NSCLC患者回顾性队列中，安罗替尼显示出临床活性。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "1ff2ac9a2f363820224c5a63b344a0172613cc985063d95ec35c2f4163cdf0b3",
+     "text": "一项多中心回顾性队列研究，纳入2018年1月至2024年5月六家医院的746例非鳞状非小细胞肺癌患者，按贝伐珠单抗预处理史及后续治疗（安罗替尼单药、安罗替尼联合治疗或其他治疗）分组，并设贝伐珠单抗初治的安罗替尼单药对照组。肿瘤反应按RECIST 1.1评估，以无进展生存为主要终点，不良事件按CTCAE 5.0评估，并使用倾向性评分匹配平衡基线差异。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "1ff2ac9a2f363820224c5a63b344a0172613cc985063d95ec35c2f4163cdf0b3",
+     "text": "This multicenter retrospective cohort study enrolled 746 patients with non-squamous NSCLC from six hospitals between January 2018 and May 2024, grouping them by prior bevacizumab exposure and subsequent treatment (anlotinib monotherapy, anlotinib-based combination therapy, or other therapies), with bevacizumab-naïve patients receiving anlotinib monotherapy as a comparator. Tumor response was assessed per RECIST 1.1, progression-free survival was the primary endpoint, adverse events were graded per CTCAE 5.0, and propensity score matching was used to balance baseline differences."
     }
    },
    "briefing_date": "2026-11-09"
@@ -36885,6 +36969,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "9d7989690025a1797b67bbd38392deb8e036e554b9c2ad751705dd7a3a1a4b56",
      "text": "所报告的 BIP 发生率差异很大，主要归因于诊断定义的不同。"
+    },
+    "zh.results": {
+     "source_sha256": "9d7989690025a1797b67bbd38392deb8e036e554b9c2ad751705dd7a3a1a4b56",
+     "text": "本系统综述与荟萃分析纳入65项研究、共7601例接受静脉博来霉素治疗的患者，博来霉素诱导的肺毒性（BIP）的合并发生率为18%（95% CI 15–21%），研究间异质性显著（I²=87.3%）。报告的发生率差异主要由诊断定义不同所致（基于影像学的研究高达42%，基于症状的复合定义为16%），且未发现其与年龄、性别、博来霉素累积剂量、粒细胞集落刺激因子使用、吸烟史或肺转移存在显著的研究层面关联。"
+    },
+    "en.results": {
+     "source_sha256": "9d7989690025a1797b67bbd38392deb8e036e554b9c2ad751705dd7a3a1a4b56",
+     "text": "This systematic review and meta-analysis of 65 studies including 7601 patients treated with intravenous bleomycin found a pooled incidence of bleomycin-induced pulmonary toxicity (BIP) of 18% (95% CI 15-21%), with substantial between-study heterogeneity (I2 = 87.3%). Reported incidence varied mainly by diagnostic definition, ranging from 42% in imaging-based studies to 16% in studies using symptom-based composite definitions, while no significant study-level associations were found with age, sex, publication year, cumulative bleomycin dose, granulocyte colony-stimulating factor use, smoking history, or lung metastases."
     }
    },
    "briefing_date": "2026-11-09"
@@ -36922,6 +37014,10 @@
     "zh.authors_conclusion": {
      "source_sha256": "74ff59d43a33af04e1b0b3c28b4f0bfb509e55892e250a7e18606a144dfd8c44",
      "text": "本研究建立了包含年龄、FEV1%预计值、新辅助化疗、手术时长、使用的钉仓数量及胸膜粘连程度的六变量列线图，用于预测VATS楔形切除术后未达到早期胸管拔除标准的情况。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "74ff59d43a33af04e1b0b3c28b4f0bfb509e55892e250a7e18606a144dfd8c44",
+     "text": "Single-center retrospective cohort study: 680 patients undergoing video-assisted thoracoscopic surgery (VATS) pulmonary wedge resection between January 2023 and December 2025 were randomly split 70%/30% into training and internal validation sets, with univariate and multivariate logistic regression used to identify independent predictors and a nomogram developed and internally validated via 500 bootstrap resamples, assessed by discrimination, calibration, and decision curve analysis."
     }
    },
    "briefing_date": "2026-11-09"
@@ -36959,6 +37055,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "c1a1cb9e9eb5c5960cd5817dcfdb4c896a78fb9b0f104b1514f375c9f9d3de48",
      "text": "在SEER队列中，记录的首次疗程放疗与OS相关，且与年龄的交互作用无统计学显著性。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "c1a1cb9e9eb5c5960cd5817dcfdb4c896a78fb9b0f104b1514f375c9f9d3de48",
+     "text": "在广泛期小细胞肺癌中，年龄是否会改变放疗（SEER 中记录的首次程放疗与四川队列中的巩固性胸部放疗）与一线化学免疫治疗后总生存的关联？研究还在两个放疗暴露定义不同的观察性队列中检验了这种年龄与放疗的交互作用。"
+    },
+    "en.pico_p": {
+     "source_sha256": "c1a1cb9e9eb5c5960cd5817dcfdb4c896a78fb9b0f104b1514f375c9f9d3de48",
+     "text": "In extensive-stage small-cell lung cancer, does age modify the association between radiotherapy (recorded first-course radiotherapy in SEER and consolidative thoracic radiotherapy in a Sichuan cohort) and overall survival after first-line chemoimmunotherapy? The study also tested this age-by-radiotherapy interaction across two observational cohorts that defined radiotherapy exposure differently."
     }
    },
    "briefing_date": "2026-11-09"
@@ -36996,6 +37100,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "962b5fbe4db05f79be1306337b7105c0e138e53d50fdbe5d5967c3fe517e3a77",
      "text": "BM与KRAS突变NSCLC患者的不良预后相关。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "962b5fbe4db05f79be1306337b7105c0e138e53d50fdbe5d5967c3fe517e3a77",
+     "text": "单中心回顾性研究，筛选2017年1月至2024年12月间住院的4021例晚期非小细胞肺癌患者，对其中301例KRAS突变患者分析脑转移发生率，并采用Kaplan-Meier法及单因素、多因素Cox回归评估总生存期及相关预后因素。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "962b5fbe4db05f79be1306337b7105c0e138e53d50fdbe5d5967c3fe517e3a77",
+     "text": "A single-center retrospective study screening 4,021 patients with advanced NSCLC hospitalized between January 2017 and December 2024, among whom 301 had KRAS mutations; brain metastasis incidence was characterized and overall survival and prognostic factors were assessed using Kaplan-Meier estimates and univariable and multivariable Cox proportional hazards regression."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37033,6 +37145,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "89149566995acd9cbc812fd3bf92ddebc986d8a79f3b00e94af1ec774817d21e",
      "text": "基于常规可获得的围手术期变量的机器学习模型能够实现肺癌手术后POP的早期个体化预测。"
+    },
+    "zh.results": {
+     "source_sha256": "89149566995acd9cbc812fd3bf92ddebc986d8a79f3b00e94af1ec774817d21e",
+     "text": "在200例肺癌手术患者中，术后肺炎（POP）发生率为23.5%（47例），无POP相关死亡。基于常规围手术期变量的机器学习模型中，逻辑回归预测性能最佳（AUROC 0.701±0.070），其主要预测因素包括高龄、C反应蛋白浓度的围手术期变化、术前CRP升高、手术时间延长及术后第1天胸片异常，但研究仅完成内部验证，仍需外部验证。"
+    },
+    "en.results": {
+     "source_sha256": "89149566995acd9cbc812fd3bf92ddebc986d8a79f3b00e94af1ec774817d21e",
+     "text": "Among 200 lung cancer surgery patients, postoperative pneumonia (POP) occurred in 23.5% (47 cases) with no POP-related mortality. Of the machine learning models built on routinely available perioperative variables, logistic regression performed best (AUROC 0.701±0.070), with the most influential predictors being older age, perioperative changes in C-reactive protein, elevated preoperative CRP, prolonged operative time, and abnormal postoperative day 1 chest radiographs; only internal validation was performed and external validation is still needed."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37054,6 +37174,26 @@
     "zh.authors_conclusion": {
      "source_sha256": "fbad0ddb6f12a7c5c822afa5b656ad1471787297129c7c312ee337f6f97d160e",
      "text": "基于CT的多模态2.5D深度学习模型能够有效整合临床指标、影像组学特征和深度学习表征，显著提升HIV/AIDS患者中TSM与PTB的鉴别能力。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "fbad0ddb6f12a7c5c822afa5b656ad1471787297129c7c312ee337f6f97d160e",
+     "text": "本研究旨在评估基于CT的多模态2.5D深度学习模型在HIV/AIDS患者中鉴别马尔尼菲蓝状菌（TSM）肺部感染与肺结核（PTB）的诊断价值。"
+    },
+    "en.pico_p": {
+     "source_sha256": "fbad0ddb6f12a7c5c822afa5b656ad1471787297129c7c312ee337f6f97d160e",
+     "text": "This study aimed to evaluate the diagnostic value of a CT-based multimodal 2.5D deep learning model for differentiating pulmonary Talaromyces marneffei (TSM) infection from pulmonary tuberculosis (PTB) in patients with HIV/AIDS."
+    },
+    "en.pico_ic": {
+     "source_sha256": "fbad0ddb6f12a7c5c822afa5b656ad1471787297129c7c312ee337f6f97d160e",
+     "text": "A retrospective cohort of 380 HIV/AIDS patients with pulmonary infections admitted to the Fourth People's Hospital of Nanning between January 2018 and August 2025 (203 with PTB, 177 with TSM) was randomly split 7:3 into training and test sets; separate clinical, radiomics, and 2.5D deep learning models were built, along with a multimodal combined model integrating all three feature types."
+    },
+    "zh.results": {
+     "source_sha256": "fbad0ddb6f12a7c5c822afa5b656ad1471787297129c7c312ee337f6f97d160e",
+     "text": "多模态联合模型在测试集上取得最高AUC 0.931及特异度0.981，显著优于临床模型（P=0.020）和影像组学模型（P=0.008），但较2.5D深度学习模型（患者级SVM，AUC 0.885）的提升无统计学意义（ΔAUC=0.046；P=0.116），且其高特异度需结合敏感度0.717及所选决策阈值解读。"
+    },
+    "en.results": {
+     "source_sha256": "fbad0ddb6f12a7c5c822afa5b656ad1471787297129c7c312ee337f6f97d160e",
+     "text": "The multimodal combined model achieved the highest test-set AUC of 0.931 with a specificity of 0.981, significantly outperforming the clinical model (P = 0.020) and the radiomics model (P = 0.008), though the improvement over the 2.5D deep learning model (patient-level SVM, AUC 0.885) was not statistically significant (ΔAUC = 0.046; P = 0.116), and its high specificity should be interpreted alongside a sensitivity of 0.717 and the chosen decision threshold."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37128,6 +37268,10 @@
     "zh.authors_conclusion": {
      "source_sha256": "8113293fa4ff45bcd992184fbb1889a398ae0ac4948d424afb0a497ad17bad34",
      "text": "无管胸腔镜手术在胸外科肺叶切除术中安全可行，可取得良好的短期结局，减少肌松药的使用，并加速术后康复。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "8113293fa4ff45bcd992184fbb1889a398ae0ac4948d424afb0a497ad17bad34",
+     "text": "This was a retrospective comparative cohort study of patients undergoing lobectomy for lung tumors between January 2012 and September 2017, divided into mechanical ventilation VATS (MV-VATS) and spontaneous ventilation VATS (SV-VATS, the tubeless technique) groups, with 1:1 propensity score matching."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37210,6 +37354,10 @@
     "zh.authors_conclusion": {
      "source_sha256": "1295e78b9aac880aadb339552447a86363e9f3e587ea90d33ccd646ce566c749",
      "text": "利用常规临床变量和CT衍生身体组成特征的机器学习模型在预测食管切除术后住院时间延长方面表现出中等的能力。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "1295e78b9aac880aadb339552447a86363e9f3e587ea90d33ccd646ce566c749",
+     "text": "This was a retrospective prediction-model development and internal-validation study of 299 patients who underwent esophagectomy between December 2020 and June 2025, using routine clinical variables and CT-derived body-composition features to develop machine-learning models (logistic regression, LASSO, random forest, XGBoost) for predicting prolonged postoperative length of stay (>15 days). Internal validation used 1,000 bootstrap resampling iterations with out-of-bag evaluation, and model performance was assessed by discrimination, calibration, decision-curve analysis, and SHAP-based interpretation of individual predictions."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37239,6 +37387,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "1d320e264d5120b19251400103f61248ec69860277b8cbf09e81ee04ab2dc9bc",
      "text": "透视引导下基于导管的治疗在技术上可行，并在这一选择性队列中（包括需要机械通气的患者）实现了80.6%的完全愈合。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "1d320e264d5120b19251400103f61248ec69860277b8cbf09e81ee04ab2dc9bc",
+     "text": "This was a single-center retrospective cohort study of 72 patients with foreign body-induced esophageal perforation complicated by mediastinal abscess treated with fluoroscopy-guided tube-based management between June 2015 and December 2025, combining nasojejunal feeding and gastrointestinal decompression with transnasal or percutaneous abscess drainage when indicated; six patients with small fistulous openings, abscess cavities under 2 cm and favorable general condition received a modified two-tube regimen without direct abscess drainage. Technical success, fistula healing, healing time, mortality, persistent fistula and treatment-related complications were evaluated, with exploratory discrimination of delayed healing assessed by receiver operating characteristic analysis using 1,000 bootstrap resamples."
+    },
+    "en.results": {
+     "source_sha256": "1d320e264d5120b19251400103f61248ec69860277b8cbf09e81ee04ab2dc9bc",
+     "text": "The planned tube configuration was successfully placed in all 72 patients; at a median follow-up of 9 months, 58 patients (80.6%) achieved complete fistula healing and resumed oral intake with a mean healing time of 98.16±43.56 days, while five died of severe infection, one of massive hemorrhage, eight developed persistent fistulas requiring long-term tube management, and 41 experienced abscess-drainage tube suction failure requiring fluoroscopic adjustment or replacement. Referral time (bootstrap-corrected AUC 0.718; cutoff >5.50 days) and fistula size (corrected AUC 0.705; cutoff >1.15 cm) showed exploratory discriminatory ability for delayed healing."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37268,6 +37424,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "833fafcf6bd80ee3e63f545d9ef6352bf9aca965f795963ec3ee5e4577ac42ac",
      "text": "在这一高度选择的队列中，选择性RET抑制剂治疗后行挽救性手术是可行的，并与良好的病理缓解及短期结局相关。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "833fafcf6bd80ee3e63f545d9ef6352bf9aca965f795963ec3ee5e4577ac42ac",
+     "text": "本研究为回顾性病例系列，纳入四川大学华西医院接受选择性RET抑制剂诱导治疗后行挽救性切除的晚期RET融合阳性非小细胞肺癌患者，系统复习临床病理特征，并采用Kaplan-Meier法估计无进展生存期（PFS）和总生存期（OS）。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "833fafcf6bd80ee3e63f545d9ef6352bf9aca965f795963ec3ee5e4577ac42ac",
+     "text": "This was a retrospective case series of patients with advanced RET fusion-positive non-small cell lung cancer who underwent salvage resection after induction therapy with selective RET inhibitors at West China Hospital, Sichuan University, with systematic review of clinicopathological characteristics and Kaplan-Meier estimation of progression-free survival (PFS) and overall survival (OS)."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37281,6 +37445,38 @@
     "en.study_type": {
      "source_sha256": "a3541130bdd9971190a6fb5280963b1db8993962fc71048e2df3bff258638e90",
      "text": "Narrative review synthesizing 6 published phase III trials and early data on emerging targets to discuss safety and surgical decision-making"
+    },
+    "zh.pico_p": {
+     "source_sha256": "dfb2c488666d6fddf55a8a35a7bd760f20079b142626c4646035e9a5ff4d8771",
+     "text": "边界可切除III期非小细胞肺癌（NSCLC）尚无共识定义；本综述以国际多学科调查中37个亚组里11个未能达成可切除性一致的TNM亚组为工作定义，探讨涵盖PD-1/PD-L1阻断、新兴检查点与免疫代谢靶点、抗体药物偶联物及双特异性抗体的当前与新兴新辅助免疫调节及联合策略的安全性特征如何影响此类患者中的手术决策。"
+    },
+    "en.pico_p": {
+     "source_sha256": "dfb2c488666d6fddf55a8a35a7bd760f20079b142626c4646035e9a5ff4d8771",
+     "text": "Borderline resectable stage III non-small cell lung cancer (NSCLC) has no consensus definition; this review adopts the 11 of 37 TNM subsets for which no agreement on resectability was reached in an international multidisciplinary survey as its working definition and asks how the safety profiles of current and emerging neoadjuvant immune-modulatory and combination strategies—spanning PD-1 and PD-L1 blockade, emerging checkpoint and immune-metabolic targets, antibody-drug conjugates and bispecific antibodies—bear on surgical decision-making within them."
+    },
+    "en.pico_ic": {
+     "source_sha256": "dfb2c488666d6fddf55a8a35a7bd760f20079b142626c4646035e9a5ff4d8771",
+     "text": "This is a narrative review that uses the non-consensus TNM subsets as the working definition of borderline resectability, synthesising evidence from six phase 3 trials supporting neoadjuvant or perioperative PD-1 or PD-L1 blockade with platinum doublet chemotherapy in resectable disease as well as data on emerging targets, to assess how safety profiles bear on surgical feasibility in patients already marginal for resection."
+    },
+    "zh.results": {
+     "source_sha256": "dfb2c488666d6fddf55a8a35a7bd760f20079b142626c4646035e9a5ff4d8771",
+     "text": "六项III期试验显示病理完全缓解率为17.2%–40.7%、无事件生存风险比为0.40–0.68；≥3级治疗相关不良事件为32.5%–73.0%，免疫相关不良事件为25.3%–42.1%，而报告该数据的试验中因治疗取消手术的比例均低于2%，多数未达手术的患者并非因毒性所致。新兴靶点方面，单特异性TIGIT阻断在三项随机研究中失败，最领先的TIM-3项目基于公司报告的数据被终止，而NKG2A、CD73和TROP2导向联合方案在不足80例的单臂平台队列中显示出新辅助病理缓解信号且未丧失手术可行性；一种PD-1/VEGF双特异性抗体在晚期疾病中有阳性III期数据但无新辅助数据。"
+    },
+    "en.results": {
+     "source_sha256": "dfb2c488666d6fddf55a8a35a7bd760f20079b142626c4646035e9a5ff4d8771",
+     "text": "Six phase 3 trials showed pathological complete response rates of 17.2%–40.7% and event-free survival hazard ratios of 0.40–0.68, with grade 3 or higher treatment-related adverse events of 32.5%–73.0%, immune-mediated adverse events of 25.3%–42.1%, and treatment-related cancellation of surgery below 2% in every trial reporting it—most patients who never reached resection did so for reasons other than toxicity. Among emerging targets, monospecific TIGIT blockade failed in three randomised settings and the most advanced TIM-3 programme was discontinued on company-reported evidence, while NKG2A-, CD73- and TROP2-directed combinations produced neoadjuvant pathological response signals without loss of surgical feasibility in single-arm cohorts of fewer than 80 patients; one PD-1/VEGF bispecific antibody has positive phase 3 data in advanced disease but no neoadjuvant data."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "dfb2c488666d6fddf55a8a35a7bd760f20079b142626c4646035e9a5ff4d8771",
+     "text": "边界可切除疾病中的关键问题并非缓解率是否提高，而是毒性、手术延迟和功能下降是否会改变本已处于可切除边缘的患者的风险-获益平衡；回答这一问题需要在治疗前即界定边界可切除状态的前瞻性队列，MDT-BRIDGE和NEOINSPIRE是其中的首批研究。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "dfb2c488666d6fddf55a8a35a7bd760f20079b142626c4646035e9a5ff4d8771",
+     "text": "The operative question in borderline resectable disease is not whether response rates rise but whether toxicity, surgical delay and functional decline shift the risk–benefit balance in patients already marginal for resection; answering it requires prospective cohorts in which borderline status is defined before treatment, of which MDT-BRIDGE and NEOINSPIRE are the first."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "dfb2c488666d6fddf55a8a35a7bd760f20079b142626c4646035e9a5ff4d8771",
+     "text": "本文为叙述性综述，以一项国际多学科调查中37个III期TNM亚集里未能就可切除性达成共识的11个亚集作为“交界可切除”的工作定义。综述综合评估了当前及新兴的新辅助免疫调节与联合策略（涵盖PD-1/PD-L1阻断、新兴检查点与免疫代谢靶点、抗体药物偶联物及双特异性抗体）的安全性特征，及其对外科决策的影响。"
     }
    },
    "briefing_date": "2026-11-09"
@@ -37294,6 +37490,38 @@
     "en.study_type": {
      "source_sha256": "a572791b8d3dd2a6e0fc64c3ae141ef7e4936e448ee557ccbefa13f2300fba3e",
      "text": "Single-center retrospective quality-control case series · 12 years (2013–2025)"
+    },
+    "zh.pico_p": {
+     "source_sha256": "e752b995b316f85bc09a6c873339e7187939f687cc6eda791e87ef8cb8b9da4c",
+     "text": "本研究基于单中心质量控制数据，探讨胸外科与整形外科跨学科协作下的胸壁重建临床实践，旨在评估广泛胸廓切除后胸壁重建的安全性与有效性并总结手术策略。"
+    },
+    "en.pico_p": {
+     "source_sha256": "e752b995b316f85bc09a6c873339e7187939f687cc6eda791e87ef8cb8b9da4c",
+     "text": "Using single-center quality control data, this study examines the interdisciplinary thoraco-plastic approach to chest wall reconstruction, aiming to assess the safety and effectiveness of chest wall reconstruction after extensive thoracic resection and to summarize surgical strategies."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "e752b995b316f85bc09a6c873339e7187939f687cc6eda791e87ef8cb8b9da4c",
+     "text": "采用回顾性单中心研究设计，纳入2013年1月至2025年1月在巴塞尔大学医院接受胸壁切除及随后重建的全部89例患者（胸壁、肺、胸膜及乳腺病变）。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "e752b995b316f85bc09a6c873339e7187939f687cc6eda791e87ef8cb8b9da4c",
+     "text": "A retrospective single-center design was used, including all patients who underwent chest wall resection and subsequent reconstruction at University Hospital Basel between January 2013 and January 2025 (89 patients with chest, lung, pleural and breast pathologies)."
+    },
+    "zh.results": {
+     "source_sha256": "e752b995b316f85bc09a6c873339e7187939f687cc6eda791e87ef8cb8b9da4c",
+     "text": "12年间共89例患者接受胸壁重建，肿瘤性诊断占17%（n=15），男性63例（71%）、女性26例（29%），平均年龄64±13岁；皮瓣应用包括胸大肌皮瓣34例、背阔肌皮瓣25例（其中2例加用胸大肌皮瓣、3例联合VRAM皮瓣）、单独VRAM皮瓣4例、TRAM皮瓣1例、前锯肌2例，以及股外侧肌皮瓣和腹外斜肌皮瓣各1例，另有16例以局部皮旋转修复缺损。"
+    },
+    "en.results": {
+     "source_sha256": "e752b995b316f85bc09a6c873339e7187939f687cc6eda791e87ef8cb8b9da4c",
+     "text": "Over the 12-year period, 89 patients underwent chest wall reconstruction, of whom 17% (n=15) had an oncological diagnosis; there were 63 men (71%) and 26 women (29%) with a mean age of 64±13 years. Flap use included pectoralis major flaps in 34 patients, latissimus dorsi flaps in 25 (with additional pectoralis major flaps in 2 and combined pectoralis/VRAM flaps in 3), isolated VRAM in 4, TRAM in 1, serratus anterior in 2, and vastus lateralis and obliquus externus flaps in 1 each, while 16 defects were covered by local skin rotation."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "e752b995b316f85bc09a6c873339e7187939f687cc6eda791e87ef8cb8b9da4c",
+     "text": "作者认为，在结构化、分步骤方案和密切跨学科合作的指导下，广泛胸廓切除后的胸壁重建是安全且有效的。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "e752b995b316f85bc09a6c873339e7187939f687cc6eda791e87ef8cb8b9da4c",
+     "text": "The authors conclude that chest wall reconstruction following extensive thoracic resection is safe and effective when guided by a structured, stepwise approach and close interdisciplinary collaboration."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37323,6 +37551,22 @@
     "zh.authors_conclusion": {
      "source_sha256": "168be003028d609f6cadf9cdbc98dd90a5ffeba8b8a2dab88ee8d61bcb826a7b",
      "text": "这项小型单中心研究表明，\"精益\"DRATS方法在经过选择的患者群体中行解剖性肺切除是可行的。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "168be003028d609f6cadf9cdbc98dd90a5ffeba8b8a2dab88ee8d61bcb826a7b",
+     "text": "一项单中心回顾性比较队列研究（2024年6月–2026年4月），将26例接受精益双通道机器人辅助胸外科手术（DRATS）的患者与43例接受常规4–5孔RATS解剖性肺切除的患者进行比较，分组依据指定固定手术团队的每日可用性，以减少选择偏倚。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "168be003028d609f6cadf9cdbc98dd90a5ffeba8b8a2dab88ee8d61bcb826a7b",
+     "text": "A single-center retrospective comparative cohort study (June 2024–April 2026) of 26 consecutive patients undergoing lean dual-portal robotic-assisted thoracic surgery (DRATS) versus 43 patients undergoing conventional 4–5 port RATS for anatomical lung resection, with group allocation determined by the daily availability of a designated fixed surgical team to minimize selection bias."
+    },
+    "zh.results": {
+     "source_sha256": "168be003028d609f6cadf9cdbc98dd90a5ffeba8b8a2dab88ee8d61bcb826a7b",
+     "text": "精益DRATS与常规RATS在手术时间、控制台时间、出血量及≥3级主要并发症发生率方面均无显著差异，且两组均无中转开胸或再入院；精益DRATS组住院时间显著缩短[5（3–17）比6（4–66）天，P<0.001]，每例成本降低约118,000日元（762美元）。"
+    },
+    "en.results": {
+     "source_sha256": "168be003028d609f6cadf9cdbc98dd90a5ffeba8b8a2dab88ee8d61bcb826a7b",
+     "text": "Lean DRATS and conventional RATS showed no significant differences in operative time, console time, blood loss, or grade ≥3 major complications, with no conversions to thoracotomy or readmissions in either group; lean DRATS had a significantly shorter median hospital stay [5 (3–17) vs. 6 (4–66) days, P<0.001] and reduced costs by approximately 118,000 JPY ($762 USD) per case."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37401,6 +37645,18 @@
     "en.authors_conclusion": {
      "source_sha256": "b9cd1ac5db32b4b841d4c0ddfc8a8a6305a7ed6445cef734176cab43e499c98a",
      "text": "ADCs should be positioned as a complement rather than a replacement for perioperative chemoimmunotherapy."
+    },
+    "en.pico_ic": {
+     "source_sha256": "b9cd1ac5db32b4b841d4c0ddfc8a8a6305a7ed6445cef734176cab43e499c98a",
+     "text": "This narrative review searched PubMed, Embase, Web of Science, ClinicalTrials.gov and major oncology congress abstract books (ASCO, WCLC, ESMO) for English-language publications from January 1, 2018 to September 14, 2026 on antibody-drug conjugates (ADCs) in the perioperative treatment of resectable non-small cell lung cancer, including clinical trials, case reports, conference abstracts, guidelines and authoritative reviews, screened independently by two authors."
+    },
+    "zh.results": {
+     "source_sha256": "b9cd1ac5db32b4b841d4c0ddfc8a8a6305a7ed6445cef734176cab43e499c98a",
+     "text": "综述覆盖了TROP2靶向药物（datopotamab deruxtecan、sacituzumab govitecan）、HER2导向的trastuzumab deruxtecan及双特异性EGFR-HER3 ADC在新辅助、辅助和围手术期策略中的应用（包括NeoCOAST-2等平台试验），按与免疫检查点抑制剂联用、与靶向药物联用或在分子选择人群中的单药治疗分组，并指出即使围手术期化疗联合免疫治疗后病理完全缓解率仍低于30%。同时总结了基于TROP2/HER2表达及ctDNA微小残留病的患者选择、围手术期毒性管理和ADC耐药机制，认为ADC应作为围手术期化学免疫治疗的补充而非替代。"
+    },
+    "en.results": {
+     "source_sha256": "b9cd1ac5db32b4b841d4c0ddfc8a8a6305a7ed6445cef734176cab43e499c98a",
+     "text": "The review covers TROP2-targeted agents (datopotamab deruxtecan, sacituzumab govitecan), HER2-directed trastuzumab deruxtecan and bispecific EGFR-HER3 ADCs across neoadjuvant, adjuvant and perioperative strategies (including the practice-changing platform trial NeoCOAST-2), grouped by use with immune checkpoint inhibitors, with targeted agents, or as single agents in molecularly selected populations, noting that pathological complete response rates remain below 30% even after perioperative chemotherapy plus immunotherapy. It also addresses biomarker-guided patient selection (TROP2/HER2 expression and ctDNA-based MRD), perioperative toxicity management and emerging resistance mechanisms, concluding that ADCs should complement rather than replace perioperative chemoimmunotherapy."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37438,6 +37694,10 @@
     "zh.authors_conclusion": {
      "source_sha256": "60c6620ef114c61fca43a2fa7b804d3064924e1df8613bda6a70742a377b365d",
      "text": "以社区为基础、基于系统的干预能够显著改善农村地区的肺癌筛查。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "60c6620ef114c61fca43a2fa7b804d3064924e1df8613bda6a70742a377b365d",
+     "text": "This is a multiple-methods quality improvement study conducted from October 2023 through June 2025 in a 10-county rural Appalachian focus area, strengthening guideline-concordant lung cancer screening through workflow redesign, provider and patient education, and community engagement. Baseline versus intervention screening volumes and diagnostic yield were tracked at two sites (Pikeville Medical Center and Buchanan General Hospital in partnership with the University of Virginia), with provider and patient feedback analyzed qualitatively to identify barriers and facilitators."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37467,6 +37727,22 @@
     "zh.authors_conclusion": {
      "source_sha256": "4c605af73f728586a28d2d6fd4c25bcb74068b628b97db03a46b9c6f5f1362da",
      "text": "SU-VATS 是微创胸外科医师工具箱中的有意义补充，观察性比较提示其在镇痛和双侧可操作性方面具有优势。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "4c605af73f728586a28d2d6fd4c25bcb74068b628b97db03a46b9c6f5f1362da",
+     "text": "Design: This was a scoping review. PubMed was searched from January 2010 through 6 June 2026 (primary search), with the search strategy refined and re-executed on 6 September 2026, using combinations of \"subxiphoid\", \"infrasternal\", \"uniport*\", \"single-port\", \"single-incision\", \"VATS\", and \"thoracoscopic\" terms supplemented by backward citation searching; two authors independently screened records and charted the data, and 71 studies were included to map the technical evolution, clinical applications and outcomes, and future innovations and evidence gaps of subxiphoid uniportal video-assisted thoracoscopic surgery (SU-VATS)."
+    },
+    "zh.pico_p": {
+     "source_sha256": "4c605af73f728586a28d2d6fd4c25bcb74068b628b97db03a46b9c6f5f1362da",
+     "text": "本范围综述旨在梳理剑突下单孔电视胸腔镜手术（SU-VATS）的技术演进、其已应用的胸外科术式及结局，以及将塑造其未来的创新与证据空白。"
+    },
+    "en.pico_p": {
+     "source_sha256": "4c605af73f728586a28d2d6fd4c25bcb74068b628b97db03a46b9c6f5f1362da",
+     "text": "This scoping review aims to map how subxiphoid uniportal video-assisted thoracoscopic surgery (SU-VATS) has evolved, the thoracic procedures it has been applied to with what outcomes, and the innovations and evidence gaps that will shape its future."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "4c605af73f728586a28d2d6fd4c25bcb74068b628b97db03a46b9c6f5f1362da",
+     "text": "设计为范围综述：检索PubMed 2010年1月至2026年6月的文献并辅以引文追溯，由两名作者独立筛选与提取数据，最终纳入71项研究，其比较多为观察性且未设盲。"
     }
    },
    "briefing_date": "2026-11-09"
@@ -37549,6 +37825,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "68abbc6a016109dcb4deea3b78b6fe08ca17d6c966c9bfb1838517fb0290b311",
      "text": "斑点灌注显示出与胸腔交感神经阻断相关的、可测量的皮肤微循环灌注围术期变化，支持其作为交感神经切断术血管反应客观生理学标志物的潜力。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "68abbc6a016109dcb4deea3b78b6fe08ca17d6c966c9bfb1838517fb0290b311",
+     "text": "一项对117例接受胸腔交感神经切断术患者进行的回顾性队列研究，在术前、触发前及术后多个时间点测量斑点灌注，以评估其作为交感神经阻断客观标志物的价值及其与代偿性出汗的关联。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "68abbc6a016109dcb4deea3b78b6fe08ca17d6c966c9bfb1838517fb0290b311",
+     "text": "A retrospective cohort study of 117 patients undergoing thoracic sympathectomy, with speckle perfusion measured at preoperative, pre-trigger, and postoperative time points to evaluate it as an objective marker of sympathetic interruption and its association with compensatory sweating."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37607,6 +37891,30 @@
     "zh.authors_conclusion": {
      "source_sha256": "b936f1048c583a36ebb7bd7ad866a556d76ac756e591e2d3c00fd003e992185a",
      "text": "CT引导下标记物置入是一种可靠的定位方法。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "b936f1048c583a36ebb7bd7ad866a556d76ac756e591e2d3c00fd003e992185a",
+     "text": "对于需要行非解剖性楔形切除的小肺结节，术前CT引导金属标志物置入联合术中透视能否实现较高的切除成功率且并发症少？"
+    },
+    "en.pico_p": {
+     "source_sha256": "b936f1048c583a36ebb7bd7ad866a556d76ac756e591e2d3c00fd003e992185a",
+     "text": "For small lung nodules requiring non-anatomic wedge resection, can preoperative CT-guided metal fiducial placement combined with intraoperative fluoroscopy achieve a high resection success rate with few complications?"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "b936f1048c583a36ebb7bd7ad866a556d76ac756e591e2d3c00fd003e992185a",
+     "text": "单中心回顾性研究，纳入2022年12月至2025年2月期间接受肺结节切除且术前行CT引导标志物置入的连续患者，共38例。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "b936f1048c583a36ebb7bd7ad866a556d76ac756e591e2d3c00fd003e992185a",
+     "text": "A single-center retrospective review of 38 consecutive patients who underwent lung nodule resection preceded by CT-guided fiducial placement between December 2022 and February 2025."
+    },
+    "zh.results": {
+     "source_sha256": "b936f1048c583a36ebb7bd7ad866a556d76ac756e591e2d3c00fd003e992185a",
+     "text": "38例患者标志物置入均获成功，术中所有标志物均被识别；并发症包括出血3例（8%，可自行缓解）和气胸7例（18%），其中3例（8%）需猪尾导管引流。最终病理显示29例（76%）为腺癌，所有肿瘤标本切缘均为阴性（最近切缘中位距离1.4 cm），肺结节中位大小为1.2 cm；3例（8%）手术方案发生改变。"
+    },
+    "en.results": {
+     "source_sha256": "b936f1048c583a36ebb7bd7ad866a556d76ac756e591e2d3c00fd003e992185a",
+     "text": "Fiducial placement succeeded in all 38 patients and all fiducials were identified intraoperatively; complications included hemorrhage in 3 (8%, self-limited) and pneumothorax in 7 (18%), of which 3 (8%) required pigtail catheter drainage. Final pathology showed adenocarcinoma in 29 patients (76%), with negative margins in all cancer specimens (median closest cut margin 1.4 cm) and a median nodule size of 1.2 cm; operative plans changed in 3 cases (8%)."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37620,6 +37928,26 @@
     "en.study_type": {
      "source_sha256": "a4e360e9732477517c0aae60da2e5b1331a6c7013472550573f4ec00fae4af0e",
      "text": "Prospective user study (two-arm controlled experiment: a 12-case transparency-cue experiment plus an 8-pair prior-current report archive-assisted experiment), alongside a report-quality benchmark on 2000 chest radiographs"
+    },
+    "zh.pico_p": {
+     "source_sha256": "16578fe13aec8f4266855bc68138c106a20e3caffbb890ea5e610c6ee96eee4e",
+     "text": "本研究探讨多模态多智能体工作流TRACER在胸片（CXR）报告审阅与会诊准备中引入透明性要素（结构化发现、Grad-CAM线索和执行轨迹）后，能否改善非放射科使用者的会诊准备质量、差异识别表现及使用体验。"
+    },
+    "en.pico_p": {
+     "source_sha256": "16578fe13aec8f4266855bc68138c106a20e3caffbb890ea5e610c6ee96eee4e",
+     "text": "This study asked whether a multimodal multi-agent workflow (TRACER) that adds transparency features—structured findings, Grad-CAM cues, and execution trajectories—to chest X-ray report review and consultation preparation improves non-radiologists' performance and experience compared with text-only support."
+    },
+    "en.results": {
+     "source_sha256": "16578fe13aec8f4266855bc68138c106a20e3caffbb890ea5e610c6ee96eee4e",
+     "text": "Transparency support increased Consultation Preparation Quality from 2.133 ± 1.302 to 3.142 ± 1.154 (odds ratio 6.76, 95% CI 3.92–11.67; P < 0.001) and produced higher usability ratings with lower perceived workload, while archive assistance improved difference identification from 0.642 ± 0.338 to 0.833 ± 0.285 (odds ratio 4.16, 95% CI 2.33–7.42; P < 0.001) and reduced mean completion time from 108.825 to 74.225 s; the full report pipeline achieved the best values on six of eight automatic metrics."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "16578fe13aec8f4266855bc68138c106a20e3caffbb890ea5e610c6ee96eee4e",
+     "text": "作者认为这些发现支持TRACER作为可检查的胸片报告审阅、以验证为导向的会诊准备及既往-当前比较工作流，但其临床有用性仍需在患者和临床医生中进行评估。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "16578fe13aec8f4266855bc68138c106a20e3caffbb890ea5e610c6ee96eee4e",
+     "text": "The authors conclude that these findings support TRACER as an inspectable workflow for CXR report review, verification-oriented consultation preparation, and prior-current comparison, while clinical usefulness still requires evaluation with patients and clinicians."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37792,6 +38120,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "e631a4231cc94dc5a9dae1c7c45df5d2dab073a0191e06afd1268b8203934339",
      "text": "男性与BLT术后胸骨裂开独立相关，而围手术期气管切开与较低的发生率相关；鉴于本研究的观察性设计，这些结果应视为假设生成性质。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "e631a4231cc94dc5a9dae1c7c45df5d2dab073a0191e06afd1268b8203934339",
+     "text": "一项对2007至2024年间经蛤壳式切口行双肺移植的129例成人患者进行的回顾性研究，采用Firth惩罚似然logistic回归分析识别胸骨裂开的危险因素，并比较有无胸骨裂开患者术后1年及末次随访时的肺功能。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "e631a4231cc94dc5a9dae1c7c45df5d2dab073a0191e06afd1268b8203934339",
+     "text": "A retrospective analysis of 129 adults who underwent bilateral lung transplantation via clamshell incision between 2007 and 2024, using Firth's penalized likelihood logistic regression to identify risk factors for sternal dehiscence and comparing pulmonary function between patients with and without dehiscence at 1 year postoperatively and at last follow-up."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37829,6 +38165,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "95ca5c9cc8483cf46c00a836dfbbc263097c51e9d922e912c6b24216a809f0a1",
      "text": "在TET患者中观察到相当高的自身免疫性和恶性疾病负担，其中以重症肌无力为主。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "95ca5c9cc8483cf46c00a836dfbbc263097c51e9d922e912c6b24216a809f0a1",
+     "text": "胸腺上皮肿瘤患者在TET诊断前后发生自身免疫病、免疫缺陷和胸腺外恶性肿瘤的时间分布如何，既往副肿瘤性疾病是否与总生存相关？这项基于丹麦全国TET数据库、纳入282例患者的研究描述了疾病发生的时间顺序及其与生存的关系。"
+    },
+    "en.pico_p": {
+     "source_sha256": "95ca5c9cc8483cf46c00a836dfbbc263097c51e9d922e912c6b24216a809f0a1",
+     "text": "In patients with thymic epithelial tumours, how are autoimmune diseases, immunodeficiencies and extrathymic malignancies timed relative to TET diagnosis, and are pre-existing paraneoplastic diseases associated with overall survival? This nationwide Danish database study of 282 patients characterised the chronology of these conditions and their relation to survival."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37866,6 +38210,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "09a986026e6b19147cb346ad72f29f6438afa07a7ed3fdfb7fb1fb3f636447aa",
      "text": "AI在促进临床决策的同时提高放疗工作流程的效率和准确性方面显示出巨大潜力。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "09a986026e6b19147cb346ad72f29f6438afa07a7ed3fdfb7fb1fb3f636447aa",
+     "text": "本文为文献综述，检索PubMed、Embase和Web of Science数据库，纳入2020年1月1日至2026年5月26日期间发表的105项研究，覆盖食管癌放疗工作流的初始治疗决策、治疗计划与准备、治疗实施及治疗后随访等各阶段。多数研究聚焦于初始治疗决策（通过预测治疗结局和毒副反应进行获益-风险分层）以及治疗计划与准备（尤其是自动分割和治疗计划），且多为回顾性研究，研究设计、方法和报告存在较大异质性。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "09a986026e6b19147cb346ad72f29f6438afa07a7ed3fdfb7fb1fb3f636447aa",
+     "text": "This literature review searched PubMed, Embase, and Web of Science for English-language articles published between January 1, 2020 and May 26, 2026, including 105 studies spanning the esophageal cancer radiotherapy workflow from initial treatment decision-making through planning, delivery, and follow-up. Most studies focused on initial treatment decision-making via predictive modeling of treatment outcomes and toxicities and on treatment planning and preparation, particularly automated segmentation, while few addressed plan approval, quality assurance, or treatment delivery, and most were retrospective with substantial heterogeneity."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37895,6 +38247,18 @@
     "zh.authors_conclusion": {
      "source_sha256": "bc962aa98158e82f37d1d7838aa87de97241d2dd45ad16cac280a66a9a16cabe",
      "text": "本研究纳入的IPF-SCLC患者主要为吸烟指数高的老年男性，多数诊断为晚期SCLC。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "bc962aa98158e82f37d1d7838aa87de97241d2dd45ad16cac280a66a9a16cabe",
+     "text": "一项回顾性研究，纳入2014年1月至2023年12月在北京协和医院住院、符合2022年ATS/ERS/JRS/ALAT诊断标准的特发性肺纤维化（IPF）合并病理确诊小细胞肺癌（SCLC）患者，详细收集其临床表现、胸部CT影像、实验室检查、治疗及结局数据，随访至2024年6月30日，以总结IPF-SCLC患者的临床与预后特征。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "bc962aa98158e82f37d1d7838aa87de97241d2dd45ad16cac280a66a9a16cabe",
+     "text": "A retrospective study that enrolled patients hospitalized at Peking Union Medical College Hospital from January 2014 to December 2023 with idiopathic pulmonary fibrosis (IPF) diagnosed by the 2022 ATS/ERS/JRS/ALAT criteria and pathologically confirmed small cell lung cancer (SCLC), with clinical manifestations, chest CT imaging, laboratory tests, treatment and outcome data collected in detail through June 30, 2024, to summarize the clinical and prognostic characteristics of IPF-SCLC patients."
+    },
+    "en.results": {
+     "source_sha256": "bc962aa98158e82f37d1d7838aa87de97241d2dd45ad16cac280a66a9a16cabe",
+     "text": "Forty patients with IPF-SCLC were included (mean age 68.2±6.3 years, 92.5% male), most of whom had a smoking history and were diagnosed with late-stage SCLC; antifibrotic medications were rarely prescribed, while intravenous chemotherapy (92.5%) was the main cancer treatment. During a median follow-up of 12.0 months, 29 patients (72.5%) died, mainly from acute exacerbation of IPF (13 patients, 44.8%) and SCLC progression (12 patients, 41.4%)."
     }
    },
    "briefing_date": "2026-11-09"
@@ -37969,6 +38333,22 @@
     "zh.authors_conclusion": {
      "source_sha256": "a5ce95e6dc9a4fba1ded31881ed1596a3ce16c2de4a70a0bfaf5b359e86d1ac2",
      "text": "本研究未观察到CWP患者与非职业性ILD患者在生存或术后并发症方面存在统计学显著差异。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "a5ce95e6dc9a4fba1ded31881ed1596a3ce16c2de4a70a0bfaf5b359e86d1ac2",
+     "text": "比较煤工尘肺（CWP）患者与非职业性间质性肺疾病（ILD）患者肺移植后的结局。同时考察本机构CWP的区域疾病负担及其移植结局。"
+    },
+    "en.pico_p": {
+     "source_sha256": "a5ce95e6dc9a4fba1ded31881ed1596a3ce16c2de4a70a0bfaf5b359e86d1ac2",
+     "text": "To compare lung transplant outcomes in patients with coal workers' pneumoconiosis (CWP) versus those with non-occupational interstitial lung disease (ILD). The study also examines the regional disease burden of CWP and its lung transplant outcomes at the institution."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "a5ce95e6dc9a4fba1ded31881ed1596a3ce16c2de4a70a0bfaf5b359e86d1ac2",
+     "text": "一项单中心回顾性队列研究，评估肯塔基大学2017年至2025年间患有CWP、自身免疫性ILD和非自身免疫性ILD的肺移植受者。按ILD病因分组，采用单因素方差分析或Kruskal-Wallis检验、Pearson卡方检验或Fisher精确检验及Kaplan-Meier分析比较人口学、临床和移植后结局数据。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "a5ce95e6dc9a4fba1ded31881ed1596a3ce16c2de4a70a0bfaf5b359e86d1ac2",
+     "text": "A single-center retrospective cohort study evaluating lung transplant recipients with CWP, autoimmune-ILD, and nonautoimmune-ILD at the University of Kentucky from 2017 to 2025. Patients were categorized by ILD etiology, with continuous variables analyzed using one-way ANOVA or the Kruskal-Wallis test, categorical variables compared by Pearson's chi-squared or Fisher's exact test, and survival assessed by Kaplan-Meier analysis."
     }
    },
    "briefing_date": "2026-11-09"
@@ -38006,6 +38386,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "333d9fd35c50fb25113ee7c0b427fc57232eba64fef0256270f149c620c6f8e8",
      "text": "BMAX 评分与 ILA 的纤维化特征及严重程度指标相关，提示其在识别 ILA 患者高风险纤维化影像学特征方面具有潜在应用价值。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "333d9fd35c50fb25113ee7c0b427fc57232eba64fef0256270f149c620c6f8e8",
+     "text": "本研究为观察性横断面研究，纳入362例在健康筛查中发现的间质性肺异常（ILA）患者，按BMAX评分分为高分组（≥0.3，n=286）与低分组（<0.3，n=76），比较两组的CT影像表现与临床参数。同时评估BMAX评分与相关生物标志物、呼吸功能及影像学特征之间的相关性。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "333d9fd35c50fb25113ee7c0b427fc57232eba64fef0256270f149c620c6f8e8",
+     "text": "This observational cross-sectional study enrolled 362 patients with interstitial lung abnormalities (ILAs) detected during health screening, classified into high (≥0.3, n=286) and low (<0.3, n=76) BMAX groups, comparing CT findings and clinical parameters between groups. It also evaluated correlations between BMAX scores, relevant biomarkers, respiratory function, and imaging features."
     }
    },
    "briefing_date": "2026-11-09"
@@ -38035,6 +38423,22 @@
     "zh.authors_conclusion": {
      "source_sha256": "4de603a1c264145b63a89fc2304d0269853c07e976f741b090279510d4076432",
      "text": "在这项初步的、单中心、无对照的经验中，NIV 具有可行性，并与胸膜手术后已确诊 NEL 患者影像学上肺逐步复张相关，且不良事件少见。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "4de603a1c264145b63a89fc2304d0269853c07e976f741b090279510d4076432",
+     "text": "这是一项单中心回顾性观察研究，纳入2022年5月至2026年2月间因胸膜术后非膨胀性肺（NEL）接受无创通气（NIV）的52例患者。主要结局为NIV后肺复张情况，通过胸片在第1天、第3天及出院后4周评估，次要结局包括胸管引流时间、住院时间、并发症及NIV相关不良事件等。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "4de603a1c264145b63a89fc2304d0269853c07e976f741b090279510d4076432",
+     "text": "This was a single-center retrospective observational study including 52 patients who received noninvasive ventilation (NIV) for non-expandable lung (NEL) after pleural surgery between May 2022 and February 2026. The primary outcome was lung re-expansion assessed by chest radiography on days 1 and 3 and at 4 weeks after discharge, with secondary outcomes covering chest tube drainage duration, hospital stay, complications, and NIV-related adverse events."
+    },
+    "zh.results": {
+     "source_sha256": "4de603a1c264145b63a89fc2304d0269853c07e976f741b090279510d4076432",
+     "text": "完全复张率由第1天的42.3%逐步升至第3天的73.1%和出院后4周的86.6%，失败率相应由13.5%降至3.8%。NIV耐受良好，依从性达94.2%，肺部并发症3.8%、胸腔积液复发5.8%，无30天死亡，32.7%的患者带家用NIV出院。"
+    },
+    "en.results": {
+     "source_sha256": "4de603a1c264145b63a89fc2304d0269853c07e976f741b090279510d4076432",
+     "text": "Complete lung re-expansion rose progressively from 42.3% on day 1 to 73.1% on day 3 and 86.6% at 4 weeks after discharge, while the failure rate fell from 13.5% to 3.8%. NIV was well tolerated with 94.2% adherence, 3.8% pulmonary complications, 5.8% pleural effusion recurrence, no 30-day mortality, and 32.7% of patients discharged on home NIV."
     }
    },
    "briefing_date": "2026-11-09"
@@ -38048,6 +38452,38 @@
     "en.study_type": {
      "source_sha256": "631a26b94ff8b87e730bdaa503e6df1d5cf9d33338b7fad0263e38a1db6993d6",
      "text": "Retrospective single-center pilot study · comparison of four nnU-Net v2 segmentation configurations on the same internal test set"
+    },
+    "zh.pico_p": {
+     "source_sha256": "66c8d845a2dd9ea9b724ca9ed8570db1feb680b97951e197288f455ebd62d9cc",
+     "text": "该单中心试点研究旨在比较基于nnU-Net v2的四种分割配置（单阶段全数据训练、仅主动学习、仅级联分割，以及主动学习与级联分割结合）对胸部CT中肺叶、支气管、肺血管和肺结节等多结构的分割效果。"
+    },
+    "en.pico_p": {
+     "source_sha256": "66c8d845a2dd9ea9b724ca9ed8570db1feb680b97951e197288f455ebd62d9cc",
+     "text": "This single-center pilot study aimed to compare four nnU-Net v2-based segmentation configurations (single-stage full-data training, active learning alone, cascaded segmentation alone, and active learning combined with cascaded segmentation) for multi-structure segmentation of lung lobes, bronchi, pulmonary vessels, and nodules on thoracic CT."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "66c8d845a2dd9ea9b724ca9ed8570db1feb680b97951e197288f455ebd62d9cc",
+     "text": "一项回顾性单中心队列研究，纳入85例患者的胸部CT扫描；级联配置先分割肺叶以提供全局解剖背景，再在限定区域内细化支气管、肺血管和结节，所有配置均在同一固定的30例患者内部测试集上以DSC和HD95进行评估。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "66c8d845a2dd9ea9b724ca9ed8570db1feb680b97951e197288f455ebd62d9cc",
+     "text": "A retrospective single-center cohort study included chest CT scans from 85 patients; in the cascaded configurations, pulmonary lobes were segmented first to provide global anatomical context before refining bronchi, pulmonary vessels, and nodules within the constrained region, and all configurations were evaluated on the same fixed 30-patient internal test set using DSC and HD95."
+    },
+    "zh.results": {
+     "source_sha256": "66c8d845a2dd9ea9b724ca9ed8570db1feb680b97951e197288f455ebd62d9cc",
+     "text": "全数据基线的五个肺叶DSC为0.92-0.93，而支气管、肺血管和肺结节分别为0.82、0.67和0.78；主动学习联合级联配置将肺叶DSC提高至0.94-0.96，并使上述三者DSC分别升至0.90、0.77和0.86（均p<0.05），肺血管和肺结节的HD95分别从5.4降至2.5 mm、从4.8降至2.1 mm。"
+    },
+    "en.results": {
+     "source_sha256": "66c8d845a2dd9ea9b724ca9ed8570db1feb680b97951e197288f455ebd62d9cc",
+     "text": "The full-data baseline achieved DSCs of 0.92-0.93 for the five pulmonary lobes but lower values for bronchi (0.82), pulmonary vessels (0.67), and nodules (0.78); the combined active learning and cascaded configuration raised lobar DSCs to 0.94-0.96 and increased DSCs for bronchi, vessels, and nodules to 0.90, 0.77, and 0.86, respectively (all p<0.05), while HD95 fell from 5.4 to 2.5 mm for vessels and from 4.8 to 2.1 mm for nodules."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "66c8d845a2dd9ea9b724ca9ed8570db1feb680b97951e197288f455ebd62d9cc",
+     "text": "在该单中心队列中，级联分割策略改善了小型胸部结构的内部测试性能，支持在更大的多中心队列中进一步评估。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "66c8d845a2dd9ea9b724ca9ed8570db1feb680b97951e197288f455ebd62d9cc",
+     "text": "In this single-center cohort, cascaded segmentation strategies improved internal test performance for small thoracic structures, supporting further evaluation in larger multicenter cohorts."
     }
    },
    "briefing_date": "2026-11-09"
@@ -38077,6 +38513,22 @@
     "zh.authors_conclusion": {
      "source_sha256": "30d0147134294c4d1a9167525a75fe1f44d9fa76043ba74b95e81cf6dd11d3b6",
      "text": "在这项真实世界研究中，COPD治疗全程均存在未满足的需求，其证据为吸入维持治疗的使用率较低，包括在有急性加重史的患者中。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "30d0147134294c4d1a9167525a75fe1f44d9fa76043ba74b95e81cf6dd11d3b6",
+     "text": "本研究旨在描述美国慢性阻塞性肺疾病（COPD）患者在真实世界中吸入维持治疗（LABA、LAMA、ICS单用或联合）的当代使用模式及治疗进展（治疗线数），重点关注基线期有急性加重史的高风险患者。"
+    },
+    "en.pico_p": {
+     "source_sha256": "30d0147134294c4d1a9167525a75fe1f44d9fa76043ba74b95e81cf6dd11d3b6",
+     "text": "This study aimed to describe contemporary real-world patterns of inhaled maintenance therapy use (LABA, LAMA, and ICS, alone or in combination) and treatment progression (lines of therapy) among COPD patients in the USA, with particular attention to at-risk patients with a history of exacerbations."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "30d0147134294c4d1a9167525a75fe1f44d9fa76043ba74b95e81cf6dd11d3b6",
+     "text": "采用Komodo研究数据库（2016年1月1日至2024年6月30日）的回顾性理赔数据，纳入年龄≥40岁的COPD患者，索引日期为2022年1月1日（新发患者为首次观察到的COPD诊断日期），要求索引前≥12个月连续参保及索引后≥6个月随访（死亡者除外）。通过基于理赔的算法识别吸入维持治疗的治疗线数，并在随访期间于总体及包括高风险患者（基线期≥1次重度或≥2次中度急性加重）在内的亚组中描述治疗模式。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "30d0147134294c4d1a9167525a75fe1f44d9fa76043ba74b95e81cf6dd11d3b6",
+     "text": "A retrospective claims-based cohort study using Komodo Research Data (01/01/2016-06/30/2024) in patients aged >= 40 years with COPD, with an index date of January 1, 2022 (or the first observed COPD diagnosis for incident patients), requiring >= 12 months of continuous insurance enrollment pre-index and >= 6 months post-index unless death occurred. A claims-based algorithm identified lines of inhaled maintenance therapy, and treatment patterns were described during follow-up overall and in subgroups of interest, including at-risk patients with >= 1 severe or >= 2 moderate exacerbations during baseline."
     }
    },
    "briefing_date": "2026-11-09"
@@ -38092,12 +38544,40 @@
      "text": "Discovery study combining single-cell transcriptomics with exploratory whole-exome sequencing, supplemented by an external dataset, tissue immunofluorescence, and in vitro/in vivo functional validation (translational/mechanistic study)"
     },
     "zh.authors_conclusion": {
-     "source_sha256": "badd6f8561ca614fa00c71637a1528d986bcd7d330b5f6ab9e122f89700d35e7",
-     "text": "这些发现表明，CAF来源的IGF1通过旁分泌的基质-肿瘤通讯促进LUAD进展及骨转移重塑，凸显了IGF1/IGF1R轴作为部分LUAD患者中基质导向治疗靶点的潜力。"
+     "source_sha256": "a7715d5980c6dde9acf8a67f36ed9a115a29326e4602e82cd318522c3f3bef4c",
+     "text": "成纤维细胞来源的IGF1通过旁分泌基质-肿瘤通讯促进肺腺癌进展和骨转移重塑，IGF1/IGF1R轴可作为部分肺腺癌患者基质靶向治疗的潜在靶点。"
     },
     "en.ai_note": {
      "source_sha256": "ea1569869c5402dd1b45636ee62b83db5a102efeacfbccc78893a62f58932767",
      "text": "Insufficient information: the discovery end derives only from single-cell + exome sequencing of one patient with rapid progression, so the discovery strength with n=1 is limited; the abstract contains no effect sizes, sample sizes, CIs, or P values whatsoever, and the functional and in vivo experiments are described only qualitatively (enhanced/reduced, reduced metastatic burden), making it impossible to assess effect magnitude and statistical significance; the external dataset is only said to be corroborated, with no validation cohort size or quantitative results given; the immunofluorescence validation in LUAD tissues with or without bone metastasis lacks sample sizes and quantitative statistics; the population definition of \"selected LUAD patients\" in the conclusion is undefined, creating a risk of loosely specified population; the druggability of IGF1/IGF1R as a therapeutic target and its incremental benefit over existing therapies were not evaluated in this study."
+    },
+    "zh.pico_p": {
+     "source_sha256": "a7715d5980c6dde9acf8a67f36ed9a115a29326e4602e82cd318522c3f3bef4c",
+     "text": "在快速进展的肺腺癌中，基质细胞（尤其是癌症相关成纤维细胞）驱动疾病进展的机制是什么？本研究旨在鉴定肿瘤微环境中介导肺腺癌进展的基质因子，重点考察成纤维细胞来源的胰岛素样生长因子1（IGF1）的作用。"
+    },
+    "en.pico_p": {
+     "source_sha256": "a7715d5980c6dde9acf8a67f36ed9a115a29326e4602e82cd318522c3f3bef4c",
+     "text": "What stromal mechanisms, particularly those involving cancer-associated fibroblasts, drive rapid disease progression in lung adenocarcinoma? This study aimed to identify stromal mediators of LUAD progression in the tumor microenvironment, focusing on fibroblast-derived insulin-like growth factor 1 (IGF1)."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "a7715d5980c6dde9acf8a67f36ed9a115a29326e4602e82cd318522c3f3bef4c",
+     "text": "研究整合了单细胞RNA测序与探索性全外显子组测序，并结合受体-配体分析、免疫荧光验证、重组蛋白处理及共培养和体内敲低等功能实验。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "a7715d5980c6dde9acf8a67f36ed9a115a29326e4602e82cd318522c3f3bef4c",
+     "text": "The study integrated single-cell RNA sequencing with exploratory whole-exome sequencing, complemented by receptor-ligand analyses, immunfluorescence validation, recombinant protein treatment, and functional co-culture and in vivo knockdown experiments."
+    },
+    "zh.results": {
+     "source_sha256": "a7715d5980c6dde9acf8a67f36ed9a115a29326e4602e82cd318522c3f3bef4c",
+     "text": "单细胞与全外显子组分析显示肿瘤组织基质显著富集，并鉴定出成纤维细胞来源的IGF1为潜在基质介质，该模式经外部数据集和免疫荧光验证；重组IGF1促进肺腺癌细胞增殖、迁移和侵袭，而CAF样细胞中敲低IGF1则减弱这些恶性表型并降低体内远处转移负荷。"
+    },
+    "en.results": {
+     "source_sha256": "a7715d5980c6dde9acf8a67f36ed9a115a29326e4602e82cd318522c3f3bef4c",
+     "text": "Single-cell and whole-exome analyses revealed marked stromal enrichment and identified fibroblast-derived IGF1 as a candidate stromal mediator, corroborated by an external dataset and immunofluorescence; recombinant IGF1 enhanced LUAD cell proliferation, migration, and invasion, whereas IGF1 knockdown in CAF-like cells attenuated these phenotypes and reduced in vivo distant metastatic burden."
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "a7715d5980c6dde9acf8a67f36ed9a115a29326e4602e82cd318522c3f3bef4c",
+     "text": "Fibroblast-derived IGF1 contributes to LUAD progression and bone metastatic remodeling through paracrine stromal-tumor communication, highlighting the IGF1/IGF1R axis as a potential stromal-directed therapeutic target in selected LUAD patients."
     }
    },
    "briefing_date": "2026-11-09"
@@ -41118,6 +41598,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "b22420d70b0402b82974081f4efb2275bc94c1173db26ec475cdd612da802a57",
      "text": "该可解释的机器学习模型能够预测I期纯实性LADC的新型IASLC分级及预后。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "b22420d70b0402b82974081f4efb2275bc94c1173db26ec475cdd612da802a57",
+     "text": "本研究为回顾性研究，纳入温州医科大学附属第一医院的I期纯实性浸润性肺腺癌患者，按7:3随机分为训练集（207例）和测试集（89例），从瘤体及瘤周3、6、9mm区域提取影像组学特征，并结合SUVmax和临床独立预测因子构建可解释的机器学习模型，用于术前预测IASLC新分级并通过Kaplan-Meier法和Cox比例风险模型分析无复发生存（RFS）及独立预后因素。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "b22420d70b0402b82974081f4efb2275bc94c1173db26ec475cdd612da802a57",
+     "text": "This retrospective study included patients with stage I pure-solid invasive lung adenocarcinoma from The First Affiliated Hospital of Wenzhou Medical University, randomly split 7:3 into a training set (n=207) and a testing set (n=89). Radiomics features were extracted from the gross tumor volume and tumor volumes incorporating peritumoral 3, 6, and 9 mm regions, and a combined model integrating an individual radiomics signature, SUVmax, and clinical independent predictors was built to preoperatively predict the novel IASLC grading, with recurrence-free survival analyzed by Kaplan-Meier methods and independent prognostic factors identified via Cox proportional hazards models."
     }
    },
    "briefing_date": "2026-11-09"
@@ -41155,6 +41643,10 @@
     "zh.authors_conclusion": {
      "source_sha256": "bca65505453c8f9fa66795299b914bc2a6e6545f324b4eba487bd277d12a5562",
      "text": "在本队列中，术前睡眠质量、术中液体量和POD2咳嗽诱发疼痛与PSD独立相关。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "bca65505453c8f9fa66795299b914bc2a6e6545f324b4eba487bd277d12a5562",
+     "text": "A retrospective cohort study of 62 patients who underwent thoracoscopic radical resection for lung cancer at Tangdu Hospital (June 2023–October 2024), using univariable and multivariable logistic regression to identify factors independently associated with postoperative sleep disturbance, defined as a Richards-Campbell Sleep Questionnaire score below 60 on postoperative day 2."
     }
    },
    "briefing_date": "2026-11-09"
@@ -46320,6 +46812,22 @@
     "zh.authors_conclusion": {
      "source_sha256": "b98302691f6fc2d57e1a7c99a39d1b689a7a7da7341d7685eac72d179bf50821",
      "text": "U-VATS复杂肺段切除术治疗原发性肺癌的术后并发症率及中转率与其他胸腔镜入路报道的结果一致。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "b98302691f6fc2d57e1a7c99a39d1b689a7a7da7341d7685eac72d179bf50821",
+     "text": "评价单孔电视胸腔镜手术（U-VATS）复杂肺段切除术治疗原发性肺癌的围手术期及早期肿瘤学结局。"
+    },
+    "en.pico_p": {
+     "source_sha256": "b98302691f6fc2d57e1a7c99a39d1b689a7a7da7341d7685eac72d179bf50821",
+     "text": "To evaluate the perioperative and early oncologic outcomes of uniportal video-assisted thoracic surgery (U-VATS) complex segmentectomy for primary lung cancer."
+    },
+    "en.pico_ic": {
+     "source_sha256": "b98302691f6fc2d57e1a7c99a39d1b689a7a7da7341d7685eac72d179bf50821",
+     "text": "A retrospective review of patients who underwent U-VATS complex segmentectomy for primary lung cancer at the authors' institution between December 2021 and November 2025, evaluating patient characteristics, perioperative outcomes, and oncologic outcomes."
+    },
+    "en.results": {
+     "source_sha256": "b98302691f6fc2d57e1a7c99a39d1b689a7a7da7341d7685eac72d179bf50821",
+     "text": "Eighty-two patients were included (median age 72 years), with a median operative time of 152 minutes and median estimated blood loss of 6 mL; 3 patients (3.7%) required controlled conversion, 4 (4.9%) had postoperative complications, there were no 30- or 90-day mortalities or 30-day readmissions, and all achieved R0 resection. Over a median follow-up of 10 months, no local recurrence was observed and 4 patients (4.9%) developed distant recurrence."
     }
    },
    "briefing_date": "2026-11-09"
@@ -83645,1212 +84153,1188 @@
   "42814447": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42814868": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43099677": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "42786590": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "42697395": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43099238": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43112034": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43079340": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42753056": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43109414": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43098172": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出不是完整 JSON"
   },
   "43091679": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出不是完整 JSON"
   },
   "43099436": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "43112089": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43086825": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "42839159": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42752783": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43117650": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
+   "reason": "模型输出语言不符"
   },
   "43082426": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43097016": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "42791493": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出不是完整 JSON"
   },
   "43077577": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43075790": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8'], 'zh.results': ['021', '431'], 'en.results': ['021', '431']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8'], 'zh.results': ['0.021', '0.431'], 'en.results': ['021', '431']}"
   },
   "43075711": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '7']}"
   },
   "43120958": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43119422": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['11', '12']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43104405": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43112020": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42708503": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43098881": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '6']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43115041": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['229'], 'en.pico_ic': ['229'], 'zh.results': ['284', '01', '226'], 'en.results': ['284', '01', '226']}"
   },
   "43120959": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43106340": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43114015": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43114283": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43119359": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '11', '9']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43118963": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.results': ['9']}"
   },
   "43113821": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 87,
-   "runs": 29,
+   "attempts": 90,
+   "runs": 30,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43118703": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43111630": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43110575": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43108746": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43111827": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
    "reason": "模型输出不是完整 JSON"
   },
   "43111824": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43111989": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43108212": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43111825": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43110604": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8', '10'], 'zh.results': ['8', '8']}"
   },
   "43112380": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43103642": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43105226": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43098157": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43099536": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12'], 'zh.results': ['8']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43099584": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43099703": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43101819": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43099405": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43085574": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43094316": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43086767": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43087143": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['70'], 'en.results': ['70']}"
+   "reason": "模型输出语言不符"
   },
   "43086266": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9'], 'zh.results': ['13']}"
   },
   "43085472": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43096769": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7'], 'en.pico_ic': ['7']}"
+   "reason": "模型输出未完整结束"
   },
   "43080409": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43078308": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.results': ['0.29'], 'en.results': ['0.29']}"
   },
   "43080668": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 78,
-   "runs": 26,
+   "attempts": 81,
+   "runs": 27,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43079439": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 78,
-   "runs": 26,
+   "attempts": 81,
+   "runs": 27,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "43080273": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 78,
-   "runs": 26,
+   "attempts": 81,
+   "runs": 27,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43076366": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 78,
-   "runs": 26,
+   "attempts": 81,
+   "runs": 27,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43074993": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 78,
-   "runs": 26,
+   "attempts": 81,
+   "runs": 27,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43076356": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 78,
-   "runs": 26,
+   "attempts": 81,
+   "runs": 27,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43075135": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 78,
-   "runs": 26,
+   "attempts": 81,
+   "runs": 27,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43073666": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 78,
-   "runs": 26,
+   "attempts": 81,
+   "runs": 27,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43071371": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 78,
-   "runs": 26,
+   "attempts": 81,
+   "runs": 27,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43070134": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 78,
-   "runs": 26,
+   "attempts": 81,
+   "runs": 27,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['82'], 'en.pico_ic': ['82']}"
   },
   "43071151": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 75,
-   "runs": 25,
+   "attempts": 78,
+   "runs": 26,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43072160": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 75,
-   "runs": 25,
+   "attempts": 78,
+   "runs": 26,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43072247": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 75,
-   "runs": 25,
+   "attempts": 78,
+   "runs": 26,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43068934": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 75,
-   "runs": 25,
+   "attempts": 78,
+   "runs": 26,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43067256": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 75,
-   "runs": 25,
+   "attempts": 78,
+   "runs": 26,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43068172": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 72,
-   "runs": 24,
+   "attempts": 75,
+   "runs": 25,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43064321": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 72,
-   "runs": 24,
+   "attempts": 75,
+   "runs": 25,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.results': ['16', '13']}"
   },
   "43064319": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 72,
-   "runs": 24,
+   "attempts": 75,
+   "runs": 25,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43064961": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 72,
-   "runs": 24,
+   "attempts": 75,
+   "runs": 25,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43058127": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 72,
-   "runs": 24,
+   "attempts": 75,
+   "runs": 25,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43051950": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 72,
-   "runs": 24,
+   "attempts": 75,
+   "runs": 25,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43057225": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 72,
-   "runs": 24,
+   "attempts": 75,
+   "runs": 25,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43058567": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 72,
-   "runs": 24,
+   "attempts": 75,
+   "runs": 25,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43057959": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 69,
-   "runs": 23,
+   "attempts": 72,
+   "runs": 24,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43057952": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 69,
-   "runs": 23,
+   "attempts": 72,
+   "runs": 24,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['72'], 'en.pico_ic': ['72']}"
   },
   "43056125": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 69,
-   "runs": 23,
+   "attempts": 72,
+   "runs": 24,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43056109": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 69,
-   "runs": 23,
+   "attempts": 72,
+   "runs": 24,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43055942": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 69,
-   "runs": 23,
+   "attempts": 72,
+   "runs": 24,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43052894": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 69,
-   "runs": 23,
+   "attempts": 72,
+   "runs": 24,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['11']}"
   },
   "43054285": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-04",
-   "attempts": 69,
-   "runs": 23,
+   "attempts": 72,
+   "runs": 24,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43056258": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43044621": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '7', '6']}"
   },
   "43047312": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43046231": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43047557": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43040169": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43043187": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43044045": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43039202": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43042826": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['45']}"
   },
   "43039200": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43043567": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 63,
-   "runs": 21,
+   "attempts": 66,
+   "runs": 22,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43044049": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 63,
-   "runs": 21,
+   "attempts": 66,
+   "runs": 22,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43040251": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 63,
-   "runs": 21,
+   "attempts": 66,
+   "runs": 22,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出不是完整 JSON"
   },
   "43040325": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 63,
-   "runs": 21,
+   "attempts": 66,
+   "runs": 22,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43040186": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 63,
-   "runs": 21,
+   "attempts": 66,
+   "runs": 22,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43035476": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 63,
-   "runs": 21,
+   "attempts": 66,
+   "runs": 22,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['8', '8'], 'en.results': ['8', '8']}"
+   "reason": "模型输出语言不符"
   },
   "43037091": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 63,
-   "runs": 21,
+   "attempts": 66,
+   "runs": 22,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43035924": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 63,
-   "runs": 21,
+   "attempts": 66,
+   "runs": 22,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43037489": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 63,
-   "runs": 21,
+   "attempts": 66,
+   "runs": 22,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43035707": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 63,
-   "runs": 21,
+   "attempts": 66,
+   "runs": 22,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43033746": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 60,
-   "runs": 20,
+   "attempts": 63,
+   "runs": 21,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43033426": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 60,
-   "runs": 20,
+   "attempts": 63,
+   "runs": 21,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43032702": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 60,
-   "runs": 20,
+   "attempts": 63,
+   "runs": 21,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43025365": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 60,
-   "runs": 20,
+   "attempts": 63,
+   "runs": 21,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43025805": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 60,
-   "runs": 20,
+   "attempts": 63,
+   "runs": 21,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43025804": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 60,
-   "runs": 20,
+   "attempts": 63,
+   "runs": 21,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '7']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43020953": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 57,
-   "runs": 19,
+   "attempts": 60,
+   "runs": 20,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['250']}"
   },
   "43022778": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 57,
-   "runs": 19,
+   "attempts": 60,
+   "runs": 20,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43020230": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 57,
-   "runs": 19,
+   "attempts": 60,
+   "runs": 20,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43021163": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 54,
-   "runs": 18,
+   "attempts": 57,
+   "runs": 19,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43020750": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 54,
-   "runs": 18,
+   "attempts": 57,
+   "runs": 19,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43020231": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 51,
-   "runs": 17,
+   "attempts": 54,
+   "runs": 18,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43019881": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 54,
-   "runs": 18,
+   "attempts": 57,
+   "runs": 19,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.results': ['9'], 'en.results': ['9']}"
   },
   "43021074": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 54,
-   "runs": 18,
+   "attempts": 57,
+   "runs": 19,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43021084": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 51,
-   "runs": 17,
+   "attempts": 54,
+   "runs": 18,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43014435": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 51,
-   "runs": 17,
+   "attempts": 54,
+   "runs": 18,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43016877": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 51,
-   "runs": 17,
+   "attempts": 54,
+   "runs": 18,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '60']}"
   },
   "43016856": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 45,
-   "runs": 15,
+   "attempts": 48,
+   "runs": 16,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43009707": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 42,
-   "runs": 14,
+   "attempts": 45,
+   "runs": 15,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['774', '353'], 'en.results': ['774', '353']}"
+   "reason": "模型输出语言不符"
   },
   "43011913": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 45,
-   "runs": 15,
+   "attempts": 48,
+   "runs": 16,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43009673": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 45,
-   "runs": 15,
+   "attempts": 48,
+   "runs": 16,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'en.results': ['52']}"
   },
   "43011041": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 42,
-   "runs": 14,
+   "attempts": 45,
+   "runs": 15,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43009935": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 36,
-   "runs": 12,
+   "attempts": 39,
+   "runs": 13,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43009354": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 36,
-   "runs": 12,
+   "attempts": 39,
+   "runs": 13,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43007614": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 33,
-   "runs": 11,
+   "attempts": 36,
+   "runs": 12,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43004403": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 27,
-   "runs": 9,
+   "attempts": 30,
+   "runs": 10,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43007377": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 27,
-   "runs": 9,
+   "attempts": 30,
+   "runs": 10,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43003045": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 27,
-   "runs": 9,
+   "attempts": 30,
+   "runs": 10,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6'], 'zh.results': ['29', '7']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43007453": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 27,
-   "runs": 9,
+   "attempts": 30,
+   "runs": 10,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43005559": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 21,
-   "runs": 7,
+   "attempts": 24,
+   "runs": 8,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43002911": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 21,
-   "runs": 7,
+   "attempts": 24,
+   "runs": 8,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43002161": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-04",
-   "attempts": 12,
-   "runs": 4,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
-  "43002265": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-04",
-   "attempts": 18,
-   "runs": 6,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
-  },
-  "42999403": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-04",
-   "attempts": 12,
-   "runs": 4,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
-  },
-  "43001138": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
    "attempts": 15,
@@ -84858,29 +85342,189 @@
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
+  "43002265": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 21,
+   "runs": 7,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10']}"
+  },
+  "42999403": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 15,
+   "runs": 5,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
+  },
+  "43001138": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 18,
+   "runs": 6,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
   "42999425": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 12,
-   "runs": 4,
+   "attempts": 15,
+   "runs": 5,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42999638": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 6,
-   "runs": 2,
+   "attempts": 9,
+   "runs": 3,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8', '21'], 'en.pico_ic': ['21']}"
   },
   "42996697": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-04",
-   "attempts": 6,
-   "runs": 2,
+   "attempts": 9,
+   "runs": 3,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
+  },
+  "42999642": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出不是完整 JSON"
+  },
+  "42999634": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42996965": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42999426": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42999415": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "42996934": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42996560": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42999433": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9'], 'zh.results': ['280'], 'en.results': ['280']}"
+  },
+  "42996661": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42996952": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "42996946": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42996974": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42999602": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '45'], 'en.pico_ic': ['45']}"
+  },
+  "42999622": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42999616": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "42999409": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '11'], 'zh.results': ['82']}"
+  },
+  "42996928": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-04",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.results': ['40']}"
   }
  }
 }
