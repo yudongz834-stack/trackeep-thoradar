@@ -36787,6 +36787,10 @@
     "en.pico_ic": {
      "source_sha256": "0ee19abf9ab01334ef51e383773c56531c323d5a5bd940d687a97571df77bd14",
      "text": "This was a retrospective cohort study with prospective temporal validation: 585 surgically resected solid lung nodules collected from March 2011 to December 2025 were randomly split 7:3 into training and internal test cohorts, with 42 nodules prospectively enrolled from January to June 2026 used for time validation. Baseline CT clinical, morphological, and intratumoral/peritumoral radiomics features were selected by LASSO logistic regression to build predictive models, with whole transcriptome sequencing performed in 54 lung adenocarcinoma nodules for exploratory annotation."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "0ee19abf9ab01334ef51e383773c56531c323d5a5bd940d687a97571df77bd14",
+     "text": "本研究为回顾性队列研究并辅以前瞻性时间验证：纳入585例手术切除的实性肺结节按7:3随机分为训练集与内部测试集，另以42例前瞻性入组结节进行时间验证。从基线CT提取临床、CT形态及瘤内与瘤周影像组学特征，采用LASSO逻辑回归筛选特征并构建7个预测模型，以首末次体积倍增时间400天为阈值划分快、慢生长，并在质控合格的54例肺腺癌结节中进行全转录组测序。"
     }
    },
    "briefing_date": "2026-11-09"
@@ -47581,6 +47585,10 @@
     "zh.authors_conclusion": {
      "source_sha256": "ac077cdc43f9df97de4ee66f953b171292b8ca7dc24a99bda68f3773725bb6ea",
      "text": "基于LC-WGS的CIN分析可为EUS-FNA病理结果不明确的实性胰腺病变提供互补的分子信息。"
+    },
+    "zh.results": {
+     "source_sha256": "ac077cdc43f9df97de4ee66f953b171292b8ca7dc24a99bda68f3773725bb6ea",
+     "text": "LC-WGS-based Chromosomal Instability Analysis of EUS-FNA Specimens for Diagnosing Solid Pancreatic Lesions. 对51例接受EUS-FNA的胰腺实性病变患者的前瞻研究表明，常规病理的敏感度仅为55.3%、准确度66.7%，而基于低深度全基因组测序的染色体不稳定性（CIN）分析敏感度达81.6%、特异度92.3%、准确度84.3%（阳性预测值96.9%，阴性预测值63.2%）；在12例初步病理不确定或无诊断结论的补救组中，CIN正确识别出9例恶性，与病理联合后敏感度升至86.8%、准确度升至88.2%。结论认为，LC-WGS-based CIN分析可为EUS-FNA病理不明确的胰腺实性病变提供互补的分子信息。"
     }
    },
    "briefing_date": "2026-11-04"
@@ -49242,6 +49250,14 @@
     "en.authors_conclusion": {
      "source_sha256": "8c2727f40d328d021a5d93cb01b5ea7728b6ec34c6d9aa3c4475323b475feaec",
      "text": "This study demonstrates the participation of an HBO1-H3K9la-CHI3L1–IL-13Rα2-STAT3 axis in tumor glycolysis-established Breg polarization and CD8+ T dysfunction."
+    },
+    "zh.pico_p": {
+     "source_sha256": "8c2727f40d328d021a5d93cb01b5ea7728b6ec34c6d9aa3c4475323b475feaec",
+     "text": "本研究探讨肿瘤糖酵解产生的乳酸如何经HBO1催化的H3K9乳酸化上调CHI3L1、驱动调节性B细胞极化并导致CD8+ T细胞功能障碍，从而促进肺腺癌进展；其核心问题是表观遗传靶向HBO1-H3K9la-CHI3L1轴能否减轻Breg介导的CD8+ T细胞功能障碍并增强肺腺癌中PD-1阻断的疗效。"
+    },
+    "en.pico_p": {
+     "source_sha256": "8c2727f40d328d021a5d93cb01b5ea7728b6ec34c6d9aa3c4475323b475feaec",
+     "text": "This study examines how tumor glycolysis-derived lactate upregulates CHI3L1 via HBO1-catalyzed H3K9 lactylation, driving regulatory B cell polarization and CD8+ T cell dysfunction to promote lung adenocarcinoma progression; its central question is whether epigenetic targeting of the HBO1-H3K9la-CHI3L1 axis can reduce Breg-mediated CD8+ T cell dysfunction and enhance the efficacy of PD-1 blockade in lung adenocarcinoma."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49279,6 +49295,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "67fc2118496f405d7d7910f67cfea47c7f2ea30d172a469a95b7cfa3f81877a4",
      "text": "在接受EBUS-TBNA活检的淋巴结中，基于CT的HU测量在预测恶性方面比PET-CT SUVmax具有更高的诊断价值。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "67fc2118496f405d7d7910f67cfea47c7f2ea30d172a469a95b7cfa3f81877a4",
+     "text": "回顾性分析2021至2024年间接受EBUS-TBNA的168例患者，采用逻辑回归与受试者工作特征（ROC）分析，比较CT亨氏单位（HU）值与PET-CT SUVmax在鉴别良恶性淋巴结中的诊断效能。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "67fc2118496f405d7d7910f67cfea47c7f2ea30d172a469a95b7cfa3f81877a4",
+     "text": "This retrospective study included 168 patients who underwent EBUS-TBNA between 2021 and 2024, using logistic regression and receiver operating characteristic (ROC) analysis to compare the diagnostic performance of Hounsfield unit (HU) values and PET-CT SUVmax in distinguishing malignant from benign lymph nodes."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49294,12 +49318,40 @@
      "text": "Preclinical mechanistic study in a mouse lung tumor model (Treg-specific Nat10 knockout/pharmacological inhibition ± anti-PD-1 combination)"
     },
     "zh.authors_conclusion": {
-     "source_sha256": "8b83d657d8a6032b9534e23b37722ba3f8f48c00b63665b8a5542edeaa3f699d",
-     "text": "我们的研究结果表明，NAT10是肿瘤浸润Treg脆弱性与功能的关键调节因子，抑制NAT10可能增强免疫检查点阻断的治疗效能。"
+     "source_sha256": "0f9db090ce0290e093c07bc29c95778b9fdc21e64d7f1bb8a007114b55e838d4",
+     "text": "作者认为NAT10是肿瘤浸润Treg稳定性和功能的关键调控因子，抑制NAT10可增强免疫检查点阻断治疗的疗效。"
     },
     "en.ai_note": {
      "source_sha256": "59d9264b5f3f70f579092f1094b3267b2fd277fef16e3b1880566ecd90f9d413",
      "text": "Purely preclinical mouse study; no patient-level evidence, and translation to human efficacy and safety remains inferential. The abstract contains no quantitative data whatsoever (no tumor volume, survival, ratios, sample sizes, CIs, or P values), reporting only qualitative wording such as 'significantly reduced,' which is insufficient to verify statistics or effect sizes. The specific compound, dose, and dosing regimen of the NAT10 inhibitor, as well as the control design of the Treg-specific knockout, are all unspecified. The human NSCLC data consist solely of an observational description of NAT10-modified RNA enrichment in NAT10+FOXP3+ Tregs, with no association to clinical outcomes."
+    },
+    "zh.pico_p": {
+     "source_sha256": "0f9db090ce0290e093c07bc29c95778b9fdc21e64d7f1bb8a007114b55e838d4",
+     "text": "研究探讨靶向N-乙酰转移酶10（NAT10）能否重塑肿瘤浸润性调节性T细胞（Treg）功能，从而增强小鼠肺肿瘤对抗PD-1免疫治疗的敏感性，并阐明维持肿瘤微环境中Treg抑制功能的机制。"
+    },
+    "en.pico_p": {
+     "source_sha256": "0f9db090ce0290e093c07bc29c95778b9fdc21e64d7f1bb8a007114b55e838d4",
+     "text": "The study asked whether targeting N-acetyltransferase 10 (NAT10) reprograms tumor-infiltrating regulatory T cell (Treg) function to enhance sensitivity to anti-PD-1 immunotherapy in murine lung tumors, and sought to elucidate mechanisms sustaining Treg suppressive function in the tumor microenvironment."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "0f9db090ce0290e093c07bc29c95778b9fdc21e64d7f1bb8a007114b55e838d4",
+     "text": "研究结合人非小细胞肺癌样本与小鼠肺肿瘤模型，通过在肿瘤浸润Treg中敲除Nat10或药理学抑制NAT10，并将其与抗PD-1抗体单用或联合给药进行比较。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "0f9db090ce0290e093c07bc29c95778b9fdc21e64d7f1bb8a007114b55e838d4",
+     "text": "The design combined human non-small cell lung cancer samples with murine lung tumor models, comparing genetic Nat10 ablation or pharmacological inhibition of NAT10 in tumor-infiltrating Tregs, administered alone or combined with anti-PD-1 antibodies."
+    },
+    "zh.results": {
+     "source_sha256": "0f9db090ce0290e093c07bc29c95778b9fdc21e64d7f1bb8a007114b55e838d4",
+     "text": "在人非小细胞肺癌中观察到NAT10修饰RNA在NAT10+FOXP3+ Treg中富集；敲除或抑制NAT10显著降低PD-1+ Treg/CD8+ T细胞比值，增加IFN-γ+ Treg，减弱Treg免疫抑制活性并抑制肿瘤进展，其机制在于NAT10不依赖RNA修饰功能、通过直接与FOXP3和染色质相互作用调节局部三维染色质接触来促进Treg浸润与活化；抗PD-1与NAT10抑制剂联用进一步削弱Treg介导的免疫抑制并增强肿瘤控制。"
+    },
+    "en.results": {
+     "source_sha256": "0f9db090ce0290e093c07bc29c95778b9fdc21e64d7f1bb8a007114b55e838d4",
+     "text": "NAT10-modified RNA accumulated, particularly in NAT10+FOXP3+ Tregs, in human non-small cell lung cancer; genetic or pharmacological inhibition of NAT10 significantly reduced the PD-1+ Treg/CD8+ T cell ratio, increased IFN-γ+ Tregs, diminished Treg suppressive activity and inhibited tumor progression, acting independently of its RNA-modifying function by directly interacting with FOXP3 and chromatin to modulate local 3D chromatin contacts, and combined anti-PD-1 plus a NAT10 inhibitor further impaired Treg-mediated immunosuppression and enhanced tumor control."
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "0f9db090ce0290e093c07bc29c95778b9fdc21e64d7f1bb8a007114b55e838d4",
+     "text": "The authors conclude that NAT10 is a key regulator of tumor-infiltrating Treg fragility and function, and that its inhibition may enhance the therapeutic efficacy of immune checkpoint blockade."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49313,6 +49365,34 @@
     "en.study_type": {
      "source_sha256": "3f4b79c1d8bd08245befccfba66be1a02e074a160188937720e04c7fe6017e5d",
      "text": "Single-center retrospective cohort study · 18-month all-cause mortality prediction (logistic/ROC/Cox)"
+    },
+    "zh.pico_p": {
+     "source_sha256": "f59f9c06258bf66f0a81e8f598c02696931e5cfdf6efde85d89b27d75422a9e3",
+     "text": "本研究探讨红细胞沉降率（ESR）对特发性肺纤维化（IPF）患者全因死亡风险的预测价值。"
+    },
+    "en.pico_p": {
+     "source_sha256": "f59f9c06258bf66f0a81e8f598c02696931e5cfdf6efde85d89b27d75422a9e3",
+     "text": "This study investigated the prognostic value of the erythrocyte sedimentation rate (ESR) for predicting all-cause mortality in patients with idiopathic pulmonary fibrosis (IPF)."
+    },
+    "en.pico_ic": {
+     "source_sha256": "f59f9c06258bf66f0a81e8f598c02696931e5cfdf6efde85d89b27d75422a9e3",
+     "text": "This retrospective cohort study enrolled 510 patients hospitalized with IPF between January 1st, 2015 and May 31st, 2023, with all-cause mortality data collected over an 18-month follow-up period."
+    },
+    "zh.results": {
+     "source_sha256": "f59f9c06258bf66f0a81e8f598c02696931e5cfdf6efde85d89b27d75422a9e3",
+     "text": "随访期间510例IPF患者中131例（25.7%）死亡，死亡者年龄更大、白细胞、乳酸脱氢酶、纤维蛋白原及ESR更高，肺功能更差；Logistic回归显示ESR是独立危险因素（OR=1.024，95% CI 1.002-1.048），ROC曲线下面积为0.645，最佳截断值为21.5 mm/h，ESR≥21.5 mm/h者全因死亡风险显著升高（HR=5.406，95% CI 1.177-24.825，P<0.05）。"
+    },
+    "en.results": {
+     "source_sha256": "f59f9c06258bf66f0a81e8f598c02696931e5cfdf6efde85d89b27d75422a9e3",
+     "text": "Among 510 IPF patients, 131 (25.7%) died during follow-up; decedents were older and had higher white blood cell counts, lactate dehydrogenase, fibrinogen and ESR with worse lung function. Logistic regression identified ESR as an independent risk factor (OR=1.024, 95% CI 1.002-1.048), the ROC area under the curve was 0.645 with an optimal cut-off of 21.5 mm/h, and patients with ESR ≥ 21.5 mm/h had significantly higher all-cause mortality (HR=5.406, 95% CI 1.177-24.825, P<0.05)."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "f59f9c06258bf66f0a81e8f598c02696931e5cfdf6efde85d89b27d75422a9e3",
+     "text": "作者认为ESR是预测IPF患者全因死亡的有前景的生物标志物。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "f59f9c06258bf66f0a81e8f598c02696931e5cfdf6efde85d89b27d75422a9e3",
+     "text": "The authors conclude that ESR is a promising biomarker for predicting all-cause mortality in patients with IPF."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49350,6 +49430,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "96808d1c10afc4b3c9e9f4eecd0adf5a2ce1f5052238847983ffa521eed4ad1a",
      "text": "WGS显示临床分离株与流行病学相关环境分离株之间高度一致，可为大多数军团病调查中的来源归属提供支持。"
+    },
+    "zh.results": {
+     "source_sha256": "96808d1c10afc4b3c9e9f4eecd0adf5a2ce1f5052238847983ffa521eed4ad1a",
+     "text": "全基因组测序显示，22株临床分离株与65株流行病学相关环境分离株中，30例病例里有28例（93%）临床与环境分离株cgMLST密切相关，25例（83%）至少有一株环境分离株与患者分离株cgMLST完全一致。热水系统分离株与患者株匹配的比例（85%）显著高于冷水系统（44%，p = 0.001），而相关分离株间常见的1-2个等位基因差异反映的是系统内有限的微多样性，而非来源归属的矛盾证据。"
+    },
+    "en.results": {
+     "source_sha256": "96808d1c10afc4b3c9e9f4eecd0adf5a2ce1f5052238847983ffa521eed4ad1a",
+     "text": "Whole-genome sequencing showed that clinical and epidemiologically linked environmental isolates were closely related in 28 of 30 cases (93%), with at least one environmental isolate cgMLST-identical to the patient isolate in 25 cases (83%). Hot-water isolates matched patient isolates significantly more often than cold-water isolates (85% vs 44%, p = 0.001), while the common minor allelic differences (typically 1-2 alleles) reflected limited within-system microdiversity rather than conflicting source-attribution evidence."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49363,6 +49451,38 @@
     "en.study_type": {
      "source_sha256": "719271e8860c125b64e55b05d5e08715151b37d8f5cc1906896b27ef9fb55e15",
      "text": "Single-center retrospective study on detection model development and internal benchmark comparison (repeated across 10 random seeds)"
+    },
+    "zh.pico_p": {
+     "source_sha256": "8b5961020e92180d8eb83e42a68d9aae6b1024b44313edf41d1e2b615b923a73",
+     "text": "通过无创钡餐影像自动检测食管癌时，能否利用边缘感知与小波增强的检测框架（EWE-DETR）克服病灶边界弱、纹理细微和背景噪声高的问题，从而降低浅表病灶的漏检率并提高边界定位精度？"
+    },
+    "en.pico_p": {
+     "source_sha256": "8b5961020e92180d8eb83e42a68d9aae6b1024b44313edf41d1e2b615b923a73",
+     "text": "Can an edge-aware and wavelet-enhanced detection framework (EWE-DETR) overcome weak lesion boundaries, subtle textures, and high background noise in non-invasive barium meal imaging to reduce miss rates for superficial lesions and improve boundary localization?"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "8b5961020e92180d8eb83e42a68d9aae6b1024b44313edf41d1e2b615b923a73",
+     "text": "在EC-BSID数据集上使用10个匹配随机种子进行的单中心回顾性研究，将所提出的EWE-DETR检测框架（含边缘感知部分注意力主干EAP和小波增强边缘-语义特征金字塔网络WES-FPN）与其他检测方法（如JS-DETR）进行比较。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "8b5961020e92180d8eb83e42a68d9aae6b1024b44313edf41d1e2b615b923a73",
+     "text": "A single-center retrospective study on the EC-BSID dataset using 10 matched random seeds, comparing the proposed EWE-DETR framework—featuring an edge-aware partial-attention backbone (EAP) and a wavelet-enhanced edge-semantic feature pyramid network (WES-FPN)—against other detection methods such as JS-DETR."
+    },
+    "zh.results": {
+     "source_sha256": "8b5961020e92180d8eb83e42a68d9aae6b1024b44313edf41d1e2b615b923a73",
+     "text": "在EC-BSID数据集的10个匹配随机种子上，EWE-DETR的mAP50为86.06%±0.19%，F1为83.20%±0.60%；与mAP50最接近的比较方法JS-DETR相比，其所有核心检测指标的点估计值均更高，其中精确率提高7.04个百分点。"
+    },
+    "en.results": {
+     "source_sha256": "8b5961020e92180d8eb83e42a68d9aae6b1024b44313edf41d1e2b615b923a73",
+     "text": "Across 10 matched random seeds on the EC-BSID dataset, EWE-DETR achieved an mAP50 of 86.06% ± 0.19% and an F1 score of 83.20% ± 0.60%, yielding higher point estimates than JS-DETR—the closest comparator—on all core detection metrics, including a 7.04-percentage-point improvement in precision."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "8b5961020e92180d8eb83e42a68d9aae6b1024b44313edf41d1e2b615b923a73",
+     "text": "研究结果支持将EWE-DETR作为候选计算机辅助筛查工具进一步评估；但由于本研究为单中心回顾性设计，尚不能证明其在基层医院或不同成像设备间的直接可部署性。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "8b5961020e92180d8eb83e42a68d9aae6b1024b44313edf41d1e2b615b923a73",
+     "text": "The findings support further evaluation of EWE-DETR as a candidate computer-aided screening tool; however, given the single-center retrospective design, they do not establish its direct deployability in primary-care hospitals or across different imaging devices."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49378,12 +49498,40 @@
      "text": "Deep learning methodology study · Development of a chest X-ray report generation framework incorporating explicit causal modeling into the encoder-decoder architecture, with validation on two datasets"
     },
     "zh.authors_conclusion": {
-     "source_sha256": "243aaf82cbd09b1c91a8b274f9f23dd31e56b2076cbaa3846be8f143556d71bf",
-     "text": "在IU-XRay和MIMIC-CXR数据集上的实验展现了具有竞争力的性能，并验证了所提组件在抑制混杂效应、对齐视觉证据与诊断语义以及动态纠正生成错误方面的有效性。"
+     "source_sha256": "8d03d922117af243bcef9361028b59c34fd93d45b59bf402ddd7e4b4389d9940",
+     "text": "作者认为，所提出的C3E-RRG混杂感知因果去偏框架能够有效抑制数据偏倚诱发的伪关联、减少高频报告模板造成的语义漂移，并在长序列生成中逐步提升图像与文本的一致性。"
     },
     "en.ai_note": {
      "source_sha256": "61871b180002a0c08b1e3f3a39199d957cdc23d2a1f50f9ac60b230e31275995",
      "text": "The abstract only qualitatively claims competitive performance and component effectiveness, and reports no quantitative metrics (e.g., BLEU, ROUGE, CheXbert F1, clinical accuracy) or statistical tests; the information is insufficient to determine the magnitude of improvement or its clinical significance. It does not specify which baseline models were compared. There is no external validation or radiologist evaluation. 'Validate the effectiveness' is the authors' self-assessed claim, lacking independent replication evidence."
+    },
+    "zh.pico_p": {
+     "source_sha256": "8d03d922117af243bcef9361028b59c34fd93d45b59bf402ddd7e4b4389d9940",
+     "text": "本研究针对胸部X线报告生成中关联驱动模型利用报告模板和疾病共现模式、产生无依据发现与语义漂移的问题，旨在通过在编码器-解码器流程中引入显式因果建模的混杂感知去偏方法，生成以影像证据为依据的诊断描述。"
+    },
+    "en.pico_p": {
+     "source_sha256": "8d03d922117af243bcef9361028b59c34fd93d45b59bf402ddd7e4b4389d9940",
+     "text": "This study asks how confounder-aware causal debiasing built into the encoder-decoder pipeline can curb unsupported findings and semantic drift that arise when report generation exploits reporting templates and disease co-occurrence patterns, so that diagnostic descriptions stay grounded in imaging evidence."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "8d03d922117af243bcef9361028b59c34fd93d45b59bf402ddd7e4b4389d9940",
+     "text": "研究设计为在IU-XRay和MIMIC-CXR数据集上，将基于逐点互信息语言先验与疾病共现统计构建的混杂变量、证据一致性跨模态耦合模块以及动态双向因果演化机制整合到编码器-解码器框架中，并通过实验验证各组件的作用。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "8d03d922117af243bcef9361028b59c34fd93d45b59bf402ddd7e4b4389d9940",
+     "text": "The design integrates confounder variables built from pointwise mutual information language priors combined with disease co-occurrence statistics, an evidence-consistent cross-modal coupling module, and a dynamic bidirectional causal evolution mechanism into an encoder-decoder framework, evaluated on the IU-XRay and MIMIC-CXR datasets."
+    },
+    "zh.results": {
+     "source_sha256": "8d03d922117af243bcef9361028b59c34fd93d45b59bf402ddd7e4b4389d9940",
+     "text": "在IU-XRay和MIMIC-CXR数据集上的实验取得了有竞争力的性能，并验证了所提组件在抑制混杂效应、对齐视觉证据与诊断语义以及动态纠正生成错误方面的有效性。"
+    },
+    "en.results": {
+     "source_sha256": "8d03d922117af243bcef9361028b59c34fd93d45b59bf402ddd7e4b4389d9940",
+     "text": "Experiments on the IU-XRay and MIMIC-CXR datasets showed competitive performance and validated that the proposed components suppress confounding effects, align visual evidence with diagnostic semantics, and dynamically correct generation errors."
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "8d03d922117af243bcef9361028b59c34fd93d45b59bf402ddd7e4b4389d9940",
+     "text": "The authors conclude that the proposed C3E-RRG confounder-aware causal debiasing framework effectively suppresses spurious associations induced by data bias, reduces semantic drift from high-frequency reporting templates, and progressively improves image-text consistency during long-sequence generation."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49436,12 +49584,40 @@
      "text": "Stakeholder consensus framework paper based on a policy roundtable (non-experimental, no comparison group)"
     },
     "en.authors_conclusion": {
-     "source_sha256": "7b8b763dfd9ed4a8348cd42953d24d2e10e2fbb16076037db696765f17dfad5c",
-     "text": "This paper aims to provide a clear, consensus-based framework to advance this transition; the four key principles prioritise patient health while recognising the need to balance environmental commitments when transitioning from current inhalers to low-GWP inhalers; the framework is a call to action, and it encourages all respiratory stakeholders to use these principles as a foundation for external discussions with policymakers and regulators."
+     "source_sha256": "e0a400cd47c1a3cd2049589802872ebb092be984438df40fc0de00748ec1bf06",
+     "text": "The authors present the framework as a call to action that prioritises patient health while balancing environmental commitments in the shift from current to low-GWP inhalers. They encourage all respiratory stakeholders to use these principles as a foundation for external discussions with policymakers and regulators."
     },
     "en.ai_note": {
      "source_sha256": "32bf984a77c599896c00975c3fc19ae0fd2fdc670061b3f4a6150d12d6f17abd",
      "text": "Insufficient information: the full text is consensus/policy advocacy in nature and provides no empirical data on intervention effects, safety, or patient outcomes; the development of the four principles is mentioned only in connection with a single policy roundtable, with no reporting of participant composition, consensus-building methods, or evaluation metrics; the statements in the abstract that 'the 100-year GWP of HFA-134a is 1530 times that of CO2' and 'HFC-containing pMDIs will be phased out within the next five years' are legislative and background facts rather than results of this study."
+    },
+    "zh.pico_p": {
+     "source_sha256": "e0a400cd47c1a3cd2049589802872ebb092be984438df40fc0de00748ec1bf06",
+     "text": "在减少高全球变暖潜势（GWP）推进剂使用的法规压力下，如何安全、无缝地将压力量化吸入器（pMDI）过渡到低碳足迹的低GWP推进剂，同时不危害患者健康？本研究旨在为这一以患者为中心的转型提供基于共识的指导框架。"
+    },
+    "en.pico_p": {
+     "source_sha256": "e0a400cd47c1a3cd2049589802872ebb092be984438df40fc0de00748ec1bf06",
+     "text": "How can pressurised metered-dose inhalers (pMDIs) be transitioned to low-global-warming-potential, lower-carbon-footprint propellants without compromising patient health as regulations phase down high-GWP propellants? This work aims to provide a clear, consensus-based framework to deliver this patient-centred transition."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "e0a400cd47c1a3cd2049589802872ebb092be984438df40fc0de00748ec1bf06",
+     "text": "本研究通过举办一场涵盖呼吸疾病领域各利益相关方的政策圆桌会议，形成基于共识的框架。设计上侧重于提出指导pMDI向低GWP推进剂转型的原则，而非比较性临床研究。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "e0a400cd47c1a3cd2049589802872ebb092be984438df40fc0de00748ec1bf06",
+     "text": "The study used a policy roundtable involving stakeholders across the respiratory community to develop a consensus-based framework. Its design focuses on outlining principles to guide the transition of pMDIs to next-generation low-GWP propellants rather than on comparative clinical evaluation."
+    },
+    "zh.results": {
+     "source_sha256": "e0a400cd47c1a3cd2049589802872ebb092be984438df40fc0de00748ec1bf06",
+     "text": "经政策圆桌会议讨论，提出四项关键原则：(1) 患者安全与无缝的用药可及性；(2) 通过呼吸领域各方的共同责任与协作保障供应；(3) 各法域监管与政策措施的协调一致；(4) 通过可信的、以临床医生为中心的沟通建立信任。这些原则在优先保障患者健康的同时，兼顾向低GWP吸入器转型所需的环境承诺。"
+    },
+    "en.results": {
+     "source_sha256": "e0a400cd47c1a3cd2049589802872ebb092be984438df40fc0de00748ec1bf06",
+     "text": "Following a policy roundtable with respiratory community stakeholders, four key principles were outlined: (1) patient safety and seamless continuity of access; (2) securing supply through shared responsibility and collaboration across the respiratory community; (3) alignment of regulatory and policy interventions across jurisdictions; and (4) building trust through credible, clinician-centred communication. These principles prioritise patient health while recognising the need to balance environmental commitments during the transition to low-GWP inhalers."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "e0a400cd47c1a3cd2049589802872ebb092be984438df40fc0de00748ec1bf06",
+     "text": "作者认为该框架是一项行动号召，主张在从现有吸入器向低GWP吸入器过渡时优先保障患者健康并平衡环境目标。他们鼓励所有呼吸领域利益相关方以这些原则为基础，与政策制定者和监管机构开展外部讨论。"
     }
    },
    "briefing_date": "2026-11-03"
@@ -49463,6 +49639,30 @@
     "zh.pico_p": {
      "source_sha256": "81f800bcdf83eca868c934dcf59cf67eb5e5ee6c437827474e31c0a11ea5d531",
      "text": "呈现一份经更正、透明审计的再分析，并量化数据提取误差与共同的季节性如何产生虚假的洪水-健康关联。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "81f800bcdf83eca868c934dcf59cf67eb5e5ee6c437827474e31c0a11ea5d531",
+     "text": "该研究是一项回顾性监测面板研究，利用2019-2024年美国CDC NNDSS逐周报告数据与NOAA风暴事件数据库的洪水暴露，采用固定效应Poisson和负二项分布滞后模型（含州和年-周固定效应、州特异线性趋势、傅里叶季节项及温度项）评估洪水与军团病报告之间的关联。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "81f800bcdf83eca868c934dcf59cf67eb5e5ee6c437827474e31c0a11ea5d531",
+     "text": "This was a retrospective surveillance panel study linking CDC NNDSS weekly reports from 2019-2024 with NOAA Storm Events Database flood exposures, using fixed-effects Poisson and negative-binomial distributed-lag models with state and year-week fixed effects, state-specific linear trends, Fourier seasonality, and temperature terms."
+    },
+    "zh.results": {
+     "source_sha256": "81f800bcdf83eca868c934dcf59cf67eb5e5ee6c437827474e31c0a11ea5d531",
+     "text": "在纠正数据提取错误后，洪水与军团病报告的关联为阴性（平均滞后0-5的IRR 1.015，95% CI 0.981-1.051；p = 0.39），而此前报告的阳性关联（IRR 1.11，95% CI 1.06-1.17）源于列读取错误导致的2023年计数虚增与季节性混杂的共同作用。"
+    },
+    "en.results": {
+     "source_sha256": "81f800bcdf83eca868c934dcf59cf67eb5e5ee6c437827474e31c0a11ea5d531",
+     "text": "After correcting the extraction errors, the flood-legionellosis association was null (average lag-0-5 IRR 1.015, 95% CI 0.981-1.051; p = 0.39), whereas the previously reported positive association (IRR 1.11, 95% CI 1.06-1.17) arose from column misreads inflating 2023 counts together with seasonal confounding."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "81f800bcdf83eca868c934dcf59cf67eb5e5ee6c437827474e31c0a11ea5d531",
+     "text": "作者认为早期提交的洪水-军团病关联是一个人为假象，基于监测数据的洪水健康研究应将提取序列与印刷总数逐周核对，并将灵活的季节性调整作为必备要求。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "81f800bcdf83eca868c934dcf59cf67eb5e5ee6c437827474e31c0a11ea5d531",
+     "text": "The authors conclude that the flood-legionellosis association in their earlier submission was an artefact, and that surveillance-based flood-health studies should reconcile extracted series against printed totals and treat flexible seasonal adjustment as mandatory."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49476,6 +49676,38 @@
     "en.study_type": {
      "source_sha256": "1cebcb3624e907650690fa7ff945ce4385fec1d599ba637be150dafd0ce84295",
      "text": "In vitro formulation study · Characterization of dry powder inhalation particles and cytological evaluation in lung cancer cell lines (no in vivo efficacy/pharmacokinetic or clinical data)"
+    },
+    "zh.pico_p": {
+     "source_sha256": "5abc172407e34f5b2af08d5f2c75a73b1cd83123b01019371b8080b2eba97b04",
+     "text": "本研究拟开发基于聚乙烯醇和壳聚糖的电喷雾干粉制剂，用于紫杉醇与卡铂的肺部递送，以评估其作为非小细胞肺癌替代给药策略的可行性。"
+    },
+    "en.pico_p": {
+     "source_sha256": "5abc172407e34f5b2af08d5f2c75a73b1cd83123b01019371b8080b2eba97b04",
+     "text": "This study aimed to develop electrosprayed dry powder particles based on polyvinyl alcohol and chitosan for pulmonary delivery of paclitaxel and carboplatin as an alternative drug delivery strategy for non-small cell lung cancer."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "5abc172407e34f5b2af08d5f2c75a73b1cd83123b01019371b8080b2eba97b04",
+     "text": "研究采用体外制剂表征与细胞实验的设计，通过电子显微镜、激光衍射和级联撞击器对颗粒进行表征，并在A549和Calu-3细胞中评价其生物学表现。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "5abc172407e34f5b2af08d5f2c75a73b1cd83123b01019371b8080b2eba97b04",
+     "text": "The design was an in vitro formulation study in which particles were characterised by electron microscopy, laser diffraction and next-generation impactor, with biological performance evaluated in A549 and Calu-3 cells."
+    },
+    "zh.results": {
+     "source_sha256": "5abc172407e34f5b2af08d5f2c75a73b1cd83123b01019371b8080b2eba97b04",
+     "text": "颗粒初生粒径虽小于1 μm，但团聚使其体积与空气动力学直径处于肺部沉积的理想范围（1–5 μm）；制剂水分含量低于3%（w/w），发射剂量超过80%，有效细颗粒分数最高达58.61 ± 0.83%，两种药物均成功包封并在前2 h快速释放70–90%，壳聚糖涂层增强了颗粒黏附与细胞相互作用，细胞活力实验证实其在72 h内对A549细胞具有细胞毒作用。"
+    },
+    "en.results": {
+     "source_sha256": "5abc172407e34f5b2af08d5f2c75a73b1cd83123b01019371b8080b2eba97b04",
+     "text": "Despite a primary particle size below 1 μm, aggregation placed the volumetric and aerodynamic diameters within the optimal 1–5 μm range for pulmonary deposition; formulations showed moisture content below 3% w/w, emitted dose above 80%, a fine particle fraction of 58.61 ± 0.83%, and 70–90% release of both encapsulated drugs within 2 h, while chitosan coating increased adhesion and confirmed cytotoxicity against A549 cells over 72 h."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "5abc172407e34f5b2af08d5f2c75a73b1cd83123b01019371b8080b2eba97b04",
+     "text": "作者认为，电喷雾PVA/壳聚糖干粉能够实现紫杉醇和卡铂的有效肺部递送并保持良好的气溶胶性能，可作为非小细胞肺癌吸入化疗的一种有潜力的给药方式。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "5abc172407e34f5b2af08d5f2c75a73b1cd83123b01019371b8080b2eba97b04",
+     "text": "The authors conclude that electrosprayed PVA/chitosan dry powders achieve efficient pulmonary delivery of paclitaxel and carboplatin with good aerosol performance, supporting their potential as an inhalable chemotherapy approach for non-small cell lung cancer."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49491,12 +49723,40 @@
      "text": "Mechanistic basic research primarily using mouse models (innate immune adaptation/macrophage reprogramming)"
     },
     "zh.authors_conclusion": {
-     "source_sha256": "5fcf9ba0721c0659d1e0b9d718b5975c908a029343661c6a3d95cfb3012b113e",
-     "text": "因此，我们的数据强调，AMs获取中性粒细胞酶是先天免疫适应的一个组成部分。"
+     "source_sha256": "158de7b7dcd0a43dca34f5d5dbdc6ac425e429e241a6df42a327383c4ffc2c96",
+     "text": "肺泡巨噬细胞获取中性粒细胞酶是先天免疫适应的一个整体组成部分，预暴露于免疫刺激可借此增强对细菌性肺炎的保护。"
     },
     "en.ai_note": {
      "source_sha256": "bed0dd868051b9ace4a5bfd6fb4386aa27227966f6fb5917032e297797d16690",
      "text": "Purely mechanistic animal study; the abstract does not report sample sizes, statistics (CI/P), or quantitative endpoint values; the specific experimental groups and control settings are not described. Insufficient information. If this mechanism holds, its direct extrapolation to clinical decision-making for pneumonia is limited."
+    },
+    "zh.pico_p": {
+     "source_sha256": "158de7b7dcd0a43dca34f5d5dbdc6ac425e429e241a6df42a327383c4ffc2c96",
+     "text": "既往暴露于免疫刺激（如低剂量非特异性免疫刺激或感染）能否以及如何增强肺泡巨噬细胞，使其获得中性粒细胞来源的抗微生物分子，从而预防耐甲氧西林金黄色葡萄球菌（MRSA）引起的细菌性肺炎。"
+    },
+    "en.pico_p": {
+     "source_sha256": "158de7b7dcd0a43dca34f5d5dbdc6ac425e429e241a6df42a327383c4ffc2c96",
+     "text": "Whether and how prior exposure to immune stimuli, such as a low dose of nonspecific stimuli or infection, augments alveolar macrophages to acquire neutrophil-derived antimicrobial molecules and thereby prevent bacterial pneumonia caused by methicillin-resistant Staphylococcus aureus (MRSA)."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "158de7b7dcd0a43dca34f5d5dbdc6ac425e429e241a6df42a327383c4ffc2c96",
+     "text": "动物实验研究：比较低剂量非特异性免疫刺激或感染预暴露与未预暴露对随后致死性MRSA攻毒的保护作用，并分析肺内自我更新产生的肺泡巨噬细胞的来源与功能机制。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "158de7b7dcd0a43dca34f5d5dbdc6ac425e429e241a6df42a327383c4ffc2c96",
+     "text": "Experimental animal study comparing pre-exposure to a low dose of nonspecific immune stimuli or infection versus no pre-exposure before lethal MRSA challenge, and analyzing the origin and functional mechanisms of alveolar macrophages arising from self-renewal in the lungs."
+    },
+    "zh.results": {
+     "source_sha256": "158de7b7dcd0a43dca34f5d5dbdc6ac425e429e241a6df42a327383c4ffc2c96",
+     "text": "预暴露于低剂量非特异性免疫刺激或感染可保护小鼠抵抗随后的致死性MRSA攻毒，这种增强的保护伴随肺内自我更新所致的肺泡巨噬细胞增多；这些细胞被编程以从细胞外空间获取中性粒细胞释放的抗微生物酶，从而清除MRSA、防止组织损伤并快速恢复肺稳态，其功能依赖于差异基因表达，包括胞葬作用受体Mer原癌基因酪氨酸激酶（MerTK）和抗凋亡调控因子Bcl-xL的表达。"
+    },
+    "en.results": {
+     "source_sha256": "158de7b7dcd0a43dca34f5d5dbdc6ac425e429e241a6df42a327383c4ffc2c96",
+     "text": "Pre-exposure to a low dose of nonspecific immune stimuli or infection protected against subsequent lethal MRSA challenge, with enhanced protection accompanied by increased alveolar macrophages arising from self-renewal in the lungs; these macrophages acquire neutrophil-released antimicrobial enzymes from the extracellular space to clear MRSA, prevent tissue damage, and rapidly restore lung homeostasis, in a manner dependent on differential gene expression including the efferocytosis receptor Mer proto-oncogene tyrosine kinase (MerTK) and the anti-apoptotic regulator Bcl-xL."
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "158de7b7dcd0a43dca34f5d5dbdc6ac425e429e241a6df42a327383c4ffc2c96",
+     "text": "The acquisition of neutrophil enzymes by alveolar macrophages is an integral component of innate immune adaptation, through which pre-exposure to immune stimuli augments protection against bacterial pneumonia."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49534,6 +49794,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "efec01103a1234a8903c6af8a1389fbd8725313b93206726041aeb69081afd6a",
      "text": "在小型集装箱式密闭空间中工作的人员表现出通气功能下降的趋势，但无明显气流阻塞，且呼吸困难与客观呼吸功能受损密切相关。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "efec01103a1234a8903c6af8a1389fbd8725313b93206726041aeb69081afd6a",
+     "text": "本研究纳入2023年2月卡赫拉曼马拉什地震后在马拉蒂亚小型集装箱式密闭空间工作的90名成年人，客观评估其过敏反应与肺功能（FEV₁、FVC、FEV₁/FVC），并考察其与体力活动、睡眠质量、握力及生活质量的关联。结果显示FEV₁%（68.9±12.4）和FVC%（64.1±11.3）相对偏低而FEV₁/FVC比值保留，呼吸困难与肺功能显著相关，疲劳为FEV₁%的独立预测因素。"
+    },
+    "en.pico_p": {
+     "source_sha256": "efec01103a1234a8903c6af8a1389fbd8725313b93206726041aeb69081afd6a",
+     "text": "This cross-sectional study assessed allergic reactions and pulmonary function (FEV₁, FVC, FEV₁/FVC), along with their associations with physical activity, sleep quality, grip strength, and quality of life, among 90 adults working in small container-like confined spaces in Malatya after the February 2023 Kahramanmaraş earthquakes. It found relatively low FEV₁% and FVC% with a preserved FEV₁/FVC ratio, a strong association between dyspnea grade and lung function, and fatigue as an independent predictor of FEV₁%."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49549,12 +49817,40 @@
      "text": "Narrative review; no original data or quantitative analysis."
     },
     "zh.authors_conclusion": {
-     "source_sha256": "bacaa7111d0a5fcaa73c50c9b495bb1a7f52747632d88f9472a0fedb7fd5fddb",
-     "text": "借助新一代基因工程、免疫治疗以及针对肿瘤生长的靶向治疗，本研究讨论了变革肺癌治疗的潜力。"
+     "source_sha256": "4dbc7364870139341f60a5e073d270302ce4f9ebc23014b96e645702afb55019",
+     "text": "作者认为，新一代基因工程、免疫治疗和靶向肿瘤生长的疗法有望变革肺癌治疗；同时强调知情同意和临床前安全性测试等伦理考量，以确保这些疗法的安全开发。"
     },
     "en.ai_note": {
      "source_sha256": "f642b3eb4f4e91d224cbd3b0616e7d8d98be02c175d0dbb668c4296470793485",
      "text": "Insufficient information: a narrative review that reports no quantitative results, search strategy, or evidence grading; the conclusion is a general outlook rather than being data-supported; the claim \"transform lung cancer treatment\" is a forward-looking assertion without specific efficacy evidence; the ethics and clinical translation passages are general statements. Not suitable for guiding specific clinical decisions."
+    },
+    "zh.pico_p": {
+     "source_sha256": "4dbc7364870139341f60a5e073d270302ce4f9ebc23014b96e645702afb55019",
+     "text": "本综述探讨将免疫治疗与直接靶向肿瘤生长相结合，以克服非小细胞肺癌（NSCLC）的适应性耐药、肿瘤异质性及免疫逃逸等多重挑战的潜力。"
+    },
+    "en.pico_p": {
+     "source_sha256": "4dbc7364870139341f60a5e073d270302ce4f9ebc23014b96e645702afb55019",
+     "text": "This review examines the potential of combining immunotherapy with direct targeting of tumor growth to address the multifaceted challenges of adaptive resistance, tumor heterogeneity, and immune evasion in non-small cell lung cancer (NSCLC)."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "4dbc7364870139341f60a5e073d270302ce4f9ebc23014b96e645702afb55019",
+     "text": "本综述研究小分子抑制剂、程序性死亡配体1（PD-L1）抑制、血管生成抑制及基于纳米技术的药物递送系统等策略，并讨论了针对特定抑制剂（如EGFR和ALK抑制剂）的多种耐药机制。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "4dbc7364870139341f60a5e073d270302ce4f9ebc23014b96e645702afb55019",
+     "text": "This is a review of strategies including small-molecule inhibitors, programmed death-ligand 1 (PD-L1) inhibition, angiogenesis inhibition, and nanotechnology-based drug delivery systems, addressing several resistance mechanisms in the context of specific inhibitors such as EGFR and ALK inhibitors."
+    },
+    "zh.results": {
+     "source_sha256": "4dbc7364870139341f60a5e073d270302ce4f9ebc23014b96e645702afb55019",
+     "text": "纳米载体系统能够实现药物的协调释放与药理学协同作用，从而有效抑制肿瘤微环境（TME）中的通路；综述还阐述了从临床前发现到临床应用的转化性见解，重点涉及血管生成抑制和个体化治疗。"
+    },
+    "en.results": {
+     "source_sha256": "4dbc7364870139341f60a5e073d270302ce4f9ebc23014b96e645702afb55019",
+     "text": "Nanocarrier systems enable coordinated drug release and pharmacological synergy, ensuring effective inhibition of pathways in the tumor microenvironment (TME), while translational insights bridge preclinical findings to clinical applications with an emphasis on angiogenesis inhibition and personalized approaches."
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "4dbc7364870139341f60a5e073d270302ce4f9ebc23014b96e645702afb55019",
+     "text": "The authors conclude that the new generation of genetic engineering, immunotherapy, and targeted therapies for tumor growth has the potential to transform lung cancer treatment, emphasizing ethical considerations such as consent and preclinical safety testing to ensure their safe development."
     }
    },
    "briefing_date": "2026-11-02"
@@ -49592,6 +49888,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "742a8566995557201a1837954b4b6e3beea0efe5e74b526a79118d0af489d6e6",
      "text": "性别影响难治性哮喘的表型，但相互对立的因素与两性相似的总体疾病严重程度相关。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "742a8566995557201a1837954b4b6e3beea0efe5e74b526a79118d0af489d6e6",
+     "text": "本研究对Wessex AsThma CoHort研究中英格兰南部500名难治性哮喘成人患者的人口学、哮喘及治疗史、过敏、合并症、影像学、生物样本、肺功能和问卷数据进行单变量分析，并进一步采用多变量回归模型评估男性与女性在难治性哮喘疾病特征上的性别差异。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "742a8566995557201a1837954b4b6e3beea0efe5e74b526a79118d0af489d6e6",
+     "text": "This design analysed demographic, asthma and treatment history, allergy, comorbidity, radiology, biological sample, lung function and questionnaire data from 500 adults with difficult-to-treat asthma in the Wessex AsThma CoHort study, using univariable analyses followed by multivariable regression models to identify sex differences in disease characteristics."
     }
    },
    "briefing_date": "2026-11-01"
@@ -49654,6 +49958,38 @@
     "en.ai_note": {
      "source_sha256": "8b90b4d47aa75806303909b0e2ca9cd38ebdd3b825ef2f0e4b57bb2d88d0b081",
      "text": "Information insufficient: the abstract is merely a pointer (referring to the Chinese translation and Supplementary Materials) and provides no evidence synthesis methods, recommendation strengths, or data, so the level of evidence and risk of bias for the commission's conclusions cannot be assessed. As a policy/guideline document, its recommendations are based on expert consensus rather than original research, and should not be treated as primary evidence when interpreting it."
+    },
+    "zh.pico_p": {
+     "source_sha256": "c826b2651e1b544003f00fa847f563821e6fa4e38c5e28fb17a54c93e611e33e",
+     "text": "中国慢性阻塞性肺疾病的预防、诊断与管理的现状与未来：《柳叶刀·呼吸医学》委员会报告。中文版摘要见补充材料部分。"
+    },
+    "en.pico_p": {
+     "source_sha256": "c826b2651e1b544003f00fa847f563821e6fa4e38c5e28fb17a54c93e611e33e",
+     "text": "The present and future of chronic obstructive pulmonary disease prevention, diagnosis, and management in China: a Lancet Respiratory Medicine Commission. For the Chinese translation of the abstract see Supplementary Materials section."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "c826b2651e1b544003f00fa847f563821e6fa4e38c5e28fb17a54c93e611e33e",
+     "text": "中国慢性阻塞性肺疾病的预防、诊断与管理的现状与未来：《柳叶刀·呼吸医学》委员会报告。中文版摘要见补充材料部分。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "c826b2651e1b544003f00fa847f563821e6fa4e38c5e28fb17a54c93e611e33e",
+     "text": "The present and future of chronic obstructive pulmonary disease prevention, diagnosis, and management in China: a Lancet Respiratory Medicine Commission. For the Chinese translation of the abstract see Supplementary Materials section."
+    },
+    "zh.results": {
+     "source_sha256": "c826b2651e1b544003f00fa847f563821e6fa4e38c5e28fb17a54c93e611e33e",
+     "text": "中国慢性阻塞性肺疾病的预防、诊断与管理的现状与未来：《柳叶刀·呼吸医学》委员会报告。中文版摘要见补充材料部分。"
+    },
+    "en.results": {
+     "source_sha256": "c826b2651e1b544003f00fa847f563821e6fa4e38c5e28fb17a54c93e611e33e",
+     "text": "The present and future of chronic obstructive pulmonary disease prevention, diagnosis, and management in China: a Lancet Respiratory Medicine Commission. For the Chinese translation of the abstract see Supplementary Materials section."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "c826b2651e1b544003f00fa847f563821e6fa4e38c5e28fb17a54c93e611e33e",
+     "text": "中国慢性阻塞性肺疾病的预防、诊断与管理的现状与未来：《柳叶刀·呼吸医学》委员会报告。中文版摘要见补充材料部分。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "c826b2651e1b544003f00fa847f563821e6fa4e38c5e28fb17a54c93e611e33e",
+     "text": "The present and future of chronic obstructive pulmonary disease prevention, diagnosis, and management in China: a Lancet Respiratory Medicine Commission. For the Chinese translation of the abstract see Supplementary Materials section."
     }
    },
    "briefing_date": "2026-11-01"
@@ -49683,6 +50019,18 @@
     "zh.authors_conclusion": {
      "source_sha256": "3eb9dbe4bd07b8ee8312d5a02752168a3f664bc9415f84b44dfd7bcde8c0cbbd",
      "text": "COVID-19 大流行使巴基斯坦的流感流行病学发生了持久改变，表现为乙型流感持续升高以及甲型亚型构成的重塑。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "3eb9dbe4bd07b8ee8312d5a02752168a3f664bc9415f84b44dfd7bcde8c0cbbd",
+     "text": "本研究旨在利用2015-2024年WHO FluNet数据，探讨COVID-19大流行前后巴基斯坦流感型别与亚型动态的时间性变化，比较A型与B型比例、A(H1N1)pdm09与A(H3)亚型分布、阳性率、流行峰值强度及流行季节持续时间。"
+    },
+    "en.pico_p": {
+     "source_sha256": "3eb9dbe4bd07b8ee8312d5a02752168a3f664bc9415f84b44dfd7bcde8c0cbbd",
+     "text": "This study aims to determine how influenza type and subtype dynamics in Pakistan shifted before, during, and after the COVID-19 pandemic using 10 years of FluNet data, comparing A versus B proportions, A(H1N1)pdm09 versus A(H3) distribution, positivity, peak intensity, and season duration."
+    },
+    "en.pico_ic": {
+     "source_sha256": "3eb9dbe4bd07b8ee8312d5a02752168a3f664bc9415f84b44dfd7bcde8c0cbbd",
+     "text": "This was a 10-year retrospective time-series analysis of weekly virological data from the WHO FluNet platform for Pakistan (January 1, 2015 to December 31, 2024), divided into pre-COVID-19 (2015-2019), COVID-19 disruption (2020-2021), and post-COVID-19 (2022-2024) phases, using chi-square testing for subtype distribution and Kruskal-Wallis testing for peak intensity."
     }
    },
    "briefing_date": "2026-11-03"
@@ -49698,12 +50046,40 @@
      "text": "Single-case inherited disease patient report + in vitro human alveolar type II cell mechanism study (case report / basic translational research)"
     },
     "zh.authors_conclusion": {
-     "source_sha256": "fbe991fbe30dedd7f65344b3a291bd62e431e56c5bc97d42737aace29023682e",
-     "text": "我们的研究确立了VAPA依赖的MCS功能障碍作为综合征性肺疾病的一种机制，并界定了表面活性物质脂质转运的通路。"
+     "source_sha256": "ff8ff082bc2c7c78c68c6fb1ac17e7bf59f88387626a30b0047d0c72bd985223",
+     "text": "作者认为，VAPA依赖的膜接触位点功能障碍是综合征性肺病的一种发病机制，并由此界定了肺表面活性物质脂质转运的通路。"
     },
     "en.ai_note": {
      "source_sha256": "cd20a41374dfdbc793e1e452649824fdcbb73ebd9e459d21169d19e7ff0a624c",
      "text": "The evidence level consists of a single patient plus cell/molecular experiments, with no control cohort, no quantitative data, and no statistical metrics; the mechanistic conclusions (VAPA-ABCA3 interaction, ER-LB contact sites) lack quantitative support in the abstract, and the information is insufficient to assess robustness; extrapolation of the conclusions to a 'human lung surfactant formation pathway' involves a loosening of population specificity. Weak association with adult chest tumor/thoracic surgery clinical practice."
+    },
+    "zh.pico_p": {
+     "source_sha256": "ff8ff082bc2c7c78c68c6fb1ac17e7bf59f88387626a30b0047d0c72bd985223",
+     "text": "本研究旨在探讨VAPA介导的内质网与板层小体（ER-LB）接触位点脂质转运是否促进人肺表面活性物质形成，以及VAPA功能障碍是否可导致综合征性肺病。"
+    },
+    "en.pico_p": {
+     "source_sha256": "ff8ff082bc2c7c78c68c6fb1ac17e7bf59f88387626a30b0047d0c72bd985223",
+     "text": "This study asked whether VAPA-mediated lipid transport at endoplasmic reticulum–lamellar body (ER-LB) contact sites promotes human lung surfactant formation, and whether VAPA dysfunction can cause syndromic lung disease."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "ff8ff082bc2c7c78c68c6fb1ac17e7bf59f88387626a30b0047d0c72bd985223",
+     "text": "研究设计为一例VAPA纯合无义变异患者的病例报告，并结合人肺泡II型细胞实验，分析替代翻译起始产生的截短蛋白、板层小体形成以及VAPA与ABCA3的相互作用。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "ff8ff082bc2c7c78c68c6fb1ac17e7bf59f88387626a30b0047d0c72bd985223",
+     "text": "The design was a case report of a patient with a homozygous nonsense VAPA variant, combined with human alveolar type 2 cell experiments examining the truncated protein from alternative translation initiation, lamellar body formation, and VAPA–ABCA3 interaction."
+    },
+    "zh.results": {
+     "source_sha256": "ff8ff082bc2c7c78c68c6fb1ac17e7bf59f88387626a30b0047d0c72bd985223",
+     "text": "患者存在VAPA p.(Glu12∗)纯合无义变异，伴重度全面发育迟缓及进行性表面活性物质功能障碍，导致胆固醇性肺炎和肺纤维化；替代翻译产生的N端截短VAPA蛋白FFAT结合能力受损，人肺泡II型细胞板层小体形成受阻。研究鉴定出表面活性物质脂质蓄积调控因子ABCA3为VAPA互作蛋白，两者互作促进此前未被描述的ER-LB接触位点脂质交换，而该功能在VAPA截短后丧失。"
+    },
+    "en.results": {
+     "source_sha256": "ff8ff082bc2c7c78c68c6fb1ac17e7bf59f88387626a30b0047d0c72bd985223",
+     "text": "The patient carried a homozygous nonsense VAPA variant (p.(Glu12∗)) with profound global developmental delay and progressive surfactant dysfunction causing cholesterol pneumonitis and pulmonary fibrosis; the N-terminally truncated VAPA protein produced by alternative translation initiation had impaired FFAT binding and disrupted lamellar body formation in human alveolar type 2 cells. The surfactant lipid regulator ABCA3 was identified as a VAPA interactor, and their interaction facilitated lipid exchange at previously uncharacterized ER-LB contact sites, a function lost upon VAPA truncation."
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "ff8ff082bc2c7c78c68c6fb1ac17e7bf59f88387626a30b0047d0c72bd985223",
+     "text": "The authors conclude that VAPA-dependent membrane contact site dysfunction constitutes a mechanism of syndromic lung disease and define a pathway for surfactant lipid trafficking."
     }
    },
    "briefing_date": "2026-11-01"
@@ -49741,6 +50117,10 @@
     "zh.authors_conclusion": {
      "source_sha256": "f6719a5b9763d25fff002640b78f545316dc72ce36c579e966d9b27326d746a0",
      "text": "全部八项指标均与住院AECOPD呈正相关，且判别能力存在性别特异性。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "f6719a5b9763d25fff002640b78f545316dc72ce36c579e966d9b27326d746a0",
+     "text": "This retrospective cross-sectional study included 968 COPD patients (529 males, 439 females) admitted to a comprehensive hospital in Western China, comparing those hospitalized for AECOPD with those hospitalized for non-exacerbation reasons across eight obesity-related indices (BMI, WHR, BRI, CI, BAI, AVI, LAP, VAI), using logistic regression and ROC analyses to assess sex-stratified associations and discriminative ability."
     }
    },
    "briefing_date": "2026-11-01"
@@ -49770,6 +50150,22 @@
     "zh.authors_conclusion": {
      "source_sha256": "dc848f98f29682be0adea9f5d5f85bfb7c87a671587f9870267d1cc102f38ecc",
      "text": "本研究形成了一条共同创建的理论 COPD 混合照护路径。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "dc848f98f29682be0adea9f5d5f85bfb7c87a671587f9870267d1cc102f38ecc",
+     "text": "这是一项两阶段的用户中心设计研究：先对照比利时一家三级医院对COPD患者和医疗专业人员进行半结构化访谈以描绘现有照护路径，再通过患者代表与医疗专业人员的互动工作坊，共同探讨将远程患者监测（RPM）的时机、时长、实施、数据监测与随访职责整合入照护路径，从而构建理论上的混合照护路径。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "dc848f98f29682be0adea9f5d5f85bfb7c87a671587f9870267d1cc102f38ecc",
+     "text": "This was a 2-phase user-centered design study: semi-structured interviews with patients and health care professionals in a Belgian tertiary hospital mapped the existing COPD care pathway, followed by interactive workshops with patient representatives and health care professionals that explored integrating remote patient monitoring (RPM) timing, duration, implementation, data monitoring, and follow-up responsibilities to co-develop a theoretical hybrid care pathway."
+    },
+    "zh.results": {
+     "source_sha256": "dc848f98f29682be0adea9f5d5f85bfb7c87a671587f9870267d1cc102f38ecc",
+     "text": "共有10名利益相关者参与访谈、6名参与工作坊；结果将现有COPD照护路径的活动归纳为支持、治疗、医疗建议、患者教育和监测5个功能领域，并提出应设立专职RPM人员负责设备安装、教育培训、数据审查、警报管理和RPM终止等工作，充当患者与医生之间的桥梁。"
+    },
+    "en.results": {
+     "source_sha256": "dc848f98f29682be0adea9f5d5f85bfb7c87a671587f9870267d1cc102f38ecc",
+     "text": "A total of 10 stakeholders participated in the interviews and 6 in the workshops; activities in the existing COPD care pathway were organized into 5 functional domains (support, treatment, medical advice, patient education, and monitoring), and participants identified the need for a dedicated RPM role responsible for device installation, education, data review, alert management, and RPM discontinuation, serving as a bridge between patients and physicians."
     }
    },
    "briefing_date": "2026-11-01"
@@ -49783,6 +50179,34 @@
     "en.study_type": {
      "source_sha256": "0e73f612dd9c5be63139e68eba66b58f784284a9220f72a4ce7be2e35357576b",
      "text": "Observational descriptive study · Mobile phone call detail records combined with an AI algorithm (BERT4Traj) to reconstruct geographic trajectories of cases during the infectious period"
+    },
+    "zh.pico_p": {
+     "source_sha256": "470e1a41b4ad866d8815bfbde9e82a0022a9590c461da528976895ceb9f2d2eb",
+     "text": "研究问题：在结核病流行的城市中，传染期内病例的流动性是否可作为暴露及后续传播的替代指标，以帮助制定减少社区内结核传播的新策略。"
+    },
+    "en.pico_p": {
+     "source_sha256": "470e1a41b4ad866d8815bfbde9e82a0022a9590c461da528976895ceb9f2d2eb",
+     "text": "Research question: In a city with endemic tuberculosis, whether mobility of a case during the infectious period can serve as a proxy measure of exposure and subsequent transmission to inform new strategies for reducing community-level transmission."
+    },
+    "en.pico_ic": {
+     "source_sha256": "470e1a41b4ad866d8815bfbde9e82a0022a9590c461da528976895ceb9f2d2eb",
+     "text": "Study design: In Kampala, Uganda (tuberculosis prevalence 750 cases per 100,000 population), cellular telephone call-detail records were collected from 191 culture-confirmed tuberculosis cases, and a novel artificial intelligence algorithm, BERT4Traj, was used to estimate each case's geographic trajectory and characterize mobility using trajectory-derived metrics."
+    },
+    "zh.results": {
+     "source_sha256": "470e1a41b4ad866d8815bfbde9e82a0022a9590c461da528976895ceb9f2d2eb",
+     "text": "主要发现：病例流动性在空间和时间上均呈异质性——部分病例跨越多个地点、扩大了接触网络，另一些病例则呈规律性移动并导致反复接触；这种异质性可部分由病例的社会人口学特征解释。"
+    },
+    "en.results": {
+     "source_sha256": "470e1a41b4ad866d8815bfbde9e82a0022a9590c461da528976895ceb9f2d2eb",
+     "text": "Main findings: Case mobility was heterogeneous both spatially and temporally, with some cases bridging various locations and expanding their contact networks while others followed regular movements leading to repeated contacts; this heterogeneity was partially explained by the cases' socio-demographic characteristics."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "470e1a41b4ad866d8815bfbde9e82a0022a9590c461da528976895ceb9f2d2eb",
+     "text": "作者结论：结核病例流动模式的异质性表明，单一的结核传播干预策略可能不够，未来的干预措施应针对社区中病例流动的多样化模式来设计。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "470e1a41b4ad866d8815bfbde9e82a0022a9590c461da528976895ceb9f2d2eb",
+     "text": "Authors' conclusion: The heterogeneity in tuberculosis case mobility suggests that a single strategy to reduce transmission may not suffice, and future interventions should address the variable patterns of case mobility in the community."
     }
    },
    "briefing_date": "2026-11-01"
@@ -49816,6 +50240,22 @@
     "zh.authors_conclusion": {
      "source_sha256": "1d7f87e37abc838dd88ff09b45e28ff0c57b96b037d3e07c2bc77c96d58c6cf1",
      "text": "该框架为睡眠微结构与自主神经动力学的整合 EEG-ECG 分析提供了一个可复现、规则化、模块化的工具。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "1d7f87e37abc838dd88ff09b45e28ff0c57b96b037d3e07c2bc77c96d58c6cf1",
+     "text": "能否开发一个开源的、时间同步的自动化 EEG-ECG 框架，将基于规则的 CAP A1 检测与心率变异性（HRV）特征提取整合到同一流程中，从而支持睡眠障碍中的脑-心脏耦合研究？该研究问题关注该框架能否在单一环境中实现睡眠微结构与自主神经调控的联合分析。"
+    },
+    "en.pico_p": {
+     "source_sha256": "1d7f87e37abc838dd88ff09b45e28ff0c57b96b037d3e07c2bc77c96d58c6cf1",
+     "text": "Can an open-source, time-synchronized automated EEG-ECG framework integrate rule-based CAP A1 detection with heart rate variability (HRV) feature extraction in a single workflow, thereby enabling brain-heart coupling studies in sleep disorders? The question addresses whether combined analysis of sleep microstructure and autonomic regulation can be performed within one environment."
+    },
+    "zh.results": {
+     "source_sha256": "1d7f87e37abc838dd88ff09b45e28ff0c57b96b037d3e07c2bc77c96d58c6cf1",
+     "text": "由于 HRV 特征通过直接调用 PhysioZoo/mhrv 工具箱计算，该流程未重新实现任何 HRV 算法并继承了其经验证的特征定义；CAP A1 检测为基于已发表标准的规则化实现，尚未与专家人工判读进行对照验证。在 OSAD+ 亚组（n = 18）中的应用示例展示了 CAP 与非 CAP 时段的流程输出，并从公开的 CAP 睡眠数据库（15 名对照，785 个 A1 时段）报告了健康睡眠 A1 事件的 HRV 参考值作为描述性的跨数据库参照。"
+    },
+    "en.results": {
+     "source_sha256": "1d7f87e37abc838dd88ff09b45e28ff0c57b96b037d3e07c2bc77c96d58c6cf1",
+     "text": "Because HRV features are computed by directly calling the PhysioZoo/mhrv toolbox, the pipeline introduces no reimplemented HRV routines and inherits that toolbox's validated feature definitions; CAP A1 detection is a rule-based implementation of published criteria that has not yet been benchmarked against expert manual scoring. A worked example in the OSAD+ subgroup (n = 18) demonstrates pipeline output across CAP and non-CAP epochs, and a healthy-sleep A1-event HRV reference is reported from the public CAP Sleep Database (15 controls, 785 A1 epochs) as a descriptive cross-database reference."
     }
    },
    "briefing_date": "2026-11-01"
@@ -49829,6 +50269,34 @@
     "en.study_type": {
      "source_sha256": "0f4bf90d3c1c4a5bf27fde5cd150aa8133685b8cbba37a7a8397e88dd5b8ac30",
      "text": "Multicenter retrospective prognostic model development and external validation study (digital pathology deep learning; mixed HCC and LUAD cohorts)"
+    },
+    "zh.pico_p": {
+     "source_sha256": "0df78b12f0bf6aacf8181717a981958d779135de85b87c12ab9c8a49ccf1f565",
+     "text": "本研究探讨可解释深度学习框架MorphX能否从全切片图像中解码多尺度形态学模式，将空间形态表型与肝细胞癌（HCC）和肺腺癌（LUAD）患者的生存联系起来，并识别可重复的形态学生物标志物。"
+    },
+    "en.pico_p": {
+     "source_sha256": "0df78b12f0bf6aacf8181717a981958d779135de85b87c12ab9c8a49ccf1f565",
+     "text": "This study asks whether an interpretable deep learning framework, MorphX, can decode multi-scale morphological patterns from whole-slide images to link spatial morphological phenotypes with survival in hepatocellular carcinoma (HCC) and lung adenocarcinoma (LUAD) patients, and to identify reproducible morphology-based biomarkers."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "0df78b12f0bf6aacf8181717a981958d779135de85b87c12ab9c8a49ccf1f565",
+     "text": "研究设计为一项多中心研究，纳入1,067例HCC和LUAD患者，在发现队列中开发并在独立队列中验证可解释的生存预测框架。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "0df78b12f0bf6aacf8181717a981958d779135de85b87c12ab9c8a49ccf1f565",
+     "text": "The design was a multi-center study spanning 1,067 patients with HCC and LUAD, developing an interpretable survival prediction framework in discovery cohorts and validating it in independent cohorts."
+    },
+    "en.results": {
+     "source_sha256": "0df78b12f0bf6aacf8181717a981958d779135de85b87c12ab9c8a49ccf1f565",
+     "text": "MorphX achieved concordance indices of 0.775–0.799 in discovery cohorts and yielded eight morphology-based biomarkers driven by necrotic-region texture heterogeneity, lymphocyte density, and nuclear shape, which showed reproducible survival associations across independent cohorts at a granularity surpassing traditional histological grading."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "0df78b12f0bf6aacf8181717a981958d779135de85b87c12ab9c8a49ccf1f565",
+     "text": "作者认为，通过将不透明的计算预测转化为经过验证的生物学洞见，MorphX能够支持可信、透明的人工智能驱动精准肿瘤学。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "0df78b12f0bf6aacf8181717a981958d779135de85b87c12ab9c8a49ccf1f565",
+     "text": "The authors conclude that by translating opaque computational predictions into validated biological insights, MorphX supports trustworthy, transparent, AI-driven precision oncology."
     }
    },
    "briefing_date": "2026-10-31"
@@ -49842,6 +50310,34 @@
     "zh.abstract": {
      "source_sha256": "24d88358f56e5ee835337b285de6de2570a6459ec4d2ce153e4f9820cb24ead7",
      "text": "背景（RATIONALE）：失眠的认知行为治疗（CBT-I）是失眠的一线标准治疗，但其在共病失眠与阻塞性睡眠呼吸暂停（COMISA）患者中的可扩展性与安全性仍不明确。临床医生指导的数字化 CBT-I（D-CBT-I）是一种潜在的治疗选择，或可解决这些局限性。目的（OBJECTIVE）：评价临床医生指导的 D-CBT-I 与睡眠卫生教育（SHE）在 COMISA 患者中的疗效。方法（METHODS）：本随机试验（n = 88）将临床医生指导的 D-CBT-I（6 次每周在线会谈：睡眠限制、睡眠卫生、刺激控制、认知重构、复发预防）与单纯 SHE 进行比较。于基线、治疗后（6 周）及 3 个月随访时进行盲法结局评估。主要结局为治疗后及 3 个月随访时的失眠严重程度指数（ISI）与匹兹堡睡眠质量指数（PSQI）评分。次要结局包括日间嗜睡、睡眠参数、OSA 严重程度、神经认知功能及不良事件。测量与主要结果（MEASUREMENTS AND MAIN RESULTS）：在 3 个月随访时，意向性治疗分析显示，与 SHE 相比，D-CBT-I 在 ISI（-9.5 比 -4.0 分；d = -1.18，P = 0.001）及 PSQI（-4.9 比 -1.8 分；d = -0.87，P = 0.001）上改善更为显著；D-CBT-I 还降低了主观嗜睡（Epworth 嗜睡量表；-3.4 比 -1.0 分；d = -0.68，P < 0.001）。在治疗后，D-CBT-I 降低了呼吸暂停低通气指数（有人值守的实验室多导睡眠监测；-6.0 比 +2.0 次/小时；d = -0.64，P = 0.019）。尽管在第 2–4 周 ESS 出现一过性升高，但未报告功能性损害或与嗜睡相关的不良事件。在元认知及执行功能方面也观察到额外获益。结论（CONCLUSION）：临床医生指导的 D-CBT-I 改善了 COMISA 患者的失眠及 OSA 严重程度，并提升了认知功能。试验注册（TRIAL REGISTRATION）：中国临床试验注册中心；编号：ChiCTR2500099854；网址：https://www.chictr.org.cn/showproj.html?proj=267457。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "e26a9e44ba4a4ab7e596802ef4951e534464da5c7f9fb27b7624c79c9931f9ea",
+     "text": "研究问题：对于共病失眠与阻塞性睡眠呼吸暂停（COMISA）的患者，临床医生指导的数字化失眠认知行为治疗（D-CBT-I）与睡眠卫生教育相比，能否更有效地改善失眠严重程度、睡眠质量、日间嗜睡及呼吸暂停严重程度？"
+    },
+    "en.pico_p": {
+     "source_sha256": "e26a9e44ba4a4ab7e596802ef4951e534464da5c7f9fb27b7624c79c9931f9ea",
+     "text": "Research question: In patients with co-morbid insomnia and obstructive sleep apnea (COMISA), is clinician-guided digital cognitive behavioral therapy for insomnia (D-CBT-I) more effective than sleep hygiene education in improving insomnia severity, sleep quality, daytime sleepiness, and apnea severity?"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "e26a9e44ba4a4ab7e596802ef4951e534464da5c7f9fb27b7624c79c9931f9ea",
+     "text": "研究设计：一项双盲随机临床试验（n=88），将6次每周在线的临床医生指导D-CBT-I（睡眠限制、睡眠卫生、刺激控制、认知重构、复发预防）与单纯睡眠卫生教育进行比较，并在基线、治疗后（6周）和3个月随访时进行盲法结局评估。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "e26a9e44ba4a4ab7e596802ef4951e534464da5c7f9fb27b7624c79c9931f9ea",
+     "text": "Study design: A double-blind randomized clinical trial (n=88) comparing six weekly online sessions of clinician-guided D-CBT-I (sleep restriction, sleep hygiene, stimulus control, cognitive restructuring, and relapse prevention) with sleep hygiene education alone, with blinded outcome assessments at baseline, posttreatment (6 weeks), and 3-month follow-up."
+    },
+    "en.results": {
+     "source_sha256": "e26a9e44ba4a4ab7e596802ef4951e534464da5c7f9fb27b7624c79c9931f9ea",
+     "text": "At 3-month follow-up, intention-to-treat analysis showed greater improvements with D-CBT-I than sleep hygiene education on the Insomnia Severity Index (-9.5 vs -4.0 points, d=-1.18, P=0.001), the Pittsburgh Sleep Quality Index (-4.9 vs -1.8 points, d=-0.87, P=0.001), and subjective sleepiness (Epworth Sleepiness Scale, P<0.001); at posttreatment D-CBT-I reduced the apnea-hypopnea index (-6.0 vs +2.0 events/h, d=-0.64, P=0.019), with no functional impairment or sleepiness-related adverse events reported and additional benefits in metacognition and executive function."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "e26a9e44ba4a4ab7e596802ef4951e534464da5c7f9fb27b7624c79c9931f9ea",
+     "text": "作者结论：临床医生指导的D-CBT-I改善了COMISA患者的失眠和阻塞性睡眠呼吸暂停严重程度，并增强了认知功能。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "e26a9e44ba4a4ab7e596802ef4951e534464da5c7f9fb27b7624c79c9931f9ea",
+     "text": "Authors' conclusion: Clinician-guided D-CBT-I improved insomnia and OSA severity and enhanced cognitive function in patients with COMISA."
     }
    },
    "briefing_date": "2026-10-31"
@@ -49863,6 +50359,26 @@
     "zh.authors_conclusion": {
      "source_sha256": "4ac800f8dd96acb5c718a7dffb84530ba92fafb681431ee9eb998858bd7a1e7f",
      "text": "每年两次给药的depemokimab耐受性良好，并在2年的SWIFT和AGILE期间显示出持续的疗效，支持其长期治疗获益和安全性特征。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "4ac800f8dd96acb5c718a7dffb84530ba92fafb681431ee9eb998858bd7a1e7f",
+     "text": "每半年（每年两次）皮下注射 depemokimab 用于治疗具有嗜酸性粒细胞表型的 2 型炎症哮喘，其长期（2 年）安全性和疗效如何？"
+    },
+    "en.pico_p": {
+     "source_sha256": "4ac800f8dd96acb5c718a7dffb84530ba92fafb681431ee9eb998858bd7a1e7f",
+     "text": "What are the long-term (2-year) safety and efficacy of twice-yearly subcutaneous depemokimab in patients with eosinophilic type 2 asthma?"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "4ac800f8dd96acb5c718a7dffb84530ba92fafb681431ee9eb998858bd7a1e7f",
+     "text": "对两项随机、双盲、安慰剂对照的 3a 期试验 SWIFT-1 和 SWIFT-2（52 周）及其 52 周单臂开放标签延长期 AGILE 进行 104 周整合事后分析；受试者为年龄 ≥12 岁、尽管接受中高剂量吸入糖皮质激素仍反复急性加重的 2 型嗜酸性粒细胞性哮喘患者，按 2:1 随机接受每 26 周一次的 depemokimab 100 mg 或安慰剂。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "4ac800f8dd96acb5c718a7dffb84530ba92fafb681431ee9eb998858bd7a1e7f",
+     "text": "A 104-week integrated post-hoc analysis of two randomised, double-blind, placebo-controlled phase 3a trials (SWIFT-1 and SWIFT-2, 52 weeks) plus the 52-week single-arm open-label extension AGILE, in patients aged ≥12 years with eosinophilic type 2 asthma who had ≥2 exacerbations in the previous 12 months despite medium- or high-dose inhaled corticosteroids, randomised 2:1 to subcutaneous depemokimab 100 mg or placebo every 26 weeks."
+    },
+    "en.results": {
+     "source_sha256": "4ac800f8dd96acb5c718a7dffb84530ba92fafb681431ee9eb998858bd7a1e7f",
+     "text": "Among 629 patients in the AGILE open-label extension, adverse events were similarly frequent in both groups (71% depemokimab-depemokimab, 70% placebo-depemokimab) and serious adverse events were infrequent (9% each) with no treatment-related or fatal events; the reduced annualised exacerbation rate was sustained over 2 years in the depemokimab-depemokimab group (0·51 then 0·56), with SGRQ, ACQ-5 and FEV1 improvements maintained, and clinical improvements were also seen in placebo patients after switching to depemokimab."
     }
    },
    "briefing_date": "2026-10-31"
@@ -49878,12 +50394,40 @@
      "text": "Research letter / commentary (the abstract contains only concluding statements; study design, samples, and endpoints are not available)"
     },
     "zh.authors_conclusion": {
-     "source_sha256": "4e5e539b072c7ea01960e55fdf06e06f18d269e01084e84788eda79392474f62",
-     "text": "胸腔积液上清液cfDNA应常规予以保存，并且已可选择性地用于非小细胞肺癌（NSCLC）的分子谱分析，而更广泛的应用仍有待前瞻性临床验证。"
+     "source_sha256": "cef0488ecde588b381689c8411f2532dbf4b71c7a5574a5f0d4200496c261c43",
+     "text": "作者认为不应丢弃胸腔积液上清，而应常规保存cfDNA以用于NSCLC的分子谱分析；其广泛应用尚需前瞻性临床验证。"
     },
     "en.ai_note": {
      "source_sha256": "312954b94b431cff92bfd25ff1b4ac07482b254973960910684fa647166f0931",
      "text": "The abstract consists of only a single concluding recommendation, providing no study type, sample size, assay platform, control samples, primary endpoints, or any verifiable numerical values; \"can already be used selectively\" is a recommendatory statement rather than a data-based conclusion, so the strength of the evidence cannot be assessed; the authors also acknowledge that broader implementation still requires prospective clinical validation, indicating that the current evidence is insufficient to support routine application."
+    },
+    "zh.pico_p": {
+     "source_sha256": "cef0488ecde588b381689c8411f2532dbf4b71c7a5574a5f0d4200496c261c43",
+     "text": "胸腔积液上清cfDNA能否用于非小细胞肺癌（NSCLC）患者的分子谱分析，以指导治疗决策？"
+    },
+    "en.pico_p": {
+     "source_sha256": "cef0488ecde588b381689c8411f2532dbf4b71c7a5574a5f0d4200496c261c43",
+     "text": "Can pleural fluid supernatant cfDNA be used for molecular profiling in patients with non-small cell lung cancer (NSCLC) to guide treatment decisions?"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "cef0488ecde588b381689c8411f2532dbf4b71c7a5574a5f0d4200496c261c43",
+     "text": "该研究关注常规保留胸腔积液上清cfDNA并将其选择性用于NSCLC分子谱分析的可行性，同时指出更广泛的应用需要前瞻性临床验证。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "cef0488ecde588b381689c8411f2532dbf4b71c7a5574a5f0d4200496c261c43",
+     "text": "The study addresses the routine preservation of pleural fluid supernatant cfDNA and its selective use for molecular profiling in NSCLC, noting that broader implementation requires prospective clinical validation."
+    },
+    "zh.results": {
+     "source_sha256": "cef0488ecde588b381689c8411f2532dbf4b71c7a5574a5f0d4200496c261c43",
+     "text": "胸腔积液上清cfDNA应常规保存，且目前已有选择性地用于NSCLC分子谱分析的证据，但更广泛的应用仍需前瞻性临床验证。"
+    },
+    "en.results": {
+     "source_sha256": "cef0488ecde588b381689c8411f2532dbf4b71c7a5574a5f0d4200496c261c43",
+     "text": "Pleural fluid supernatant cfDNA should be routinely preserved and can already be used selectively for molecular profiling in NSCLC, while broader implementation requires prospective clinical validation."
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "cef0488ecde588b381689c8411f2532dbf4b71c7a5574a5f0d4200496c261c43",
+     "text": "The authors conclude that the pleural fluid supernatant should not be discarded but routinely retained for cfDNA-based molecular profiling in NSCLC, with prospective clinical validation needed before wider adoption."
     }
    },
    "briefing_date": "2026-10-31"
@@ -49913,6 +50457,22 @@
     "zh.results": {
      "source_sha256": "bf4bd04b6166cecd558170cd1c5f49620139c0f501c4ff4cf8f5608fcab5bf66",
      "text": "未调整的体重在干预组下降 2.1 kg（标准差 6.8），在对照组下降 0.9 kg（标准差 5.9）（组间调整后差异：-1.1 kg，95%CI -2.0，-0.1；p = 0.037）。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "bf4bd04b6166cecd558170cd1c5f49620139c0f501c4ff4cf8f5608fcab5bf66",
+     "text": "这是一项务实性随机对照试验，在全国退伍军人事务部站点招募阻塞性睡眠呼吸暂停（OSA）且体重指数30–45 kg/m²的患者，将其随机分配至基于糖尿病预防计划的自我导向生活方式干预（含视频课程、阅读材料及定期教练提醒）或常规护理，比较两组从基线至随机后12个月的体重与睡眠相关生活质量（FOSQ）变化。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "bf4bd04b6166cecd558170cd1c5f49620139c0f501c4ff4cf8f5608fcab5bf66",
+     "text": "This was a pragmatic randomized trial that enrolled patients with obstructive sleep apnea (OSA) and a body mass index of 30–45 kg/m² from nationwide Veterans Affairs sites, randomizing them to a self-directed lifestyle intervention based on the Diabetes Prevention Program (with video sessions, readings, and regular coaching reminders) or usual care, with co-primary outcomes of clinical weight and Functional Outcomes of Sleep Questionnaire (FOSQ) change from baseline to 12 months post-randomization."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "bf4bd04b6166cecd558170cd1c5f49620139c0f501c4ff4cf8f5608fcab5bf66",
+     "text": "在合并肥胖的OSA参与者中，自我导向的生活方式干预并未改善减重效果，其带来的睡眠相关生活质量改善临床意义有限。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "bf4bd04b6166cecd558170cd1c5f49620139c0f501c4ff4cf8f5608fcab5bf66",
+     "text": "Among participants with OSA and obesity, a self-directed lifestyle intervention did not improve weight loss, and the improvements it produced in sleep-related quality of life were of limited clinical importance."
     }
    },
    "briefing_date": "2026-10-31"
@@ -49926,6 +50486,38 @@
     "zh.abstract": {
      "source_sha256": "c6f87069bf0a617da38c4bbcf0436854f605e32fe81204af662fd555af7031b1",
      "text": "钠-葡萄糖协同转运蛋白-2抑制剂（SGLT2i）可改善多种心脏代谢疾病的预后，但其在世界卫生组织1组肺动脉高压（PAH）中的作用仍不确定。我们对1组PAH成人患者开展了一项回顾性单中心队列研究。将处方SGLT2i的患者与未暴露患者进行比较。采用倾向性评分按1:2进行匹配，匹配变量包括年龄、性别、基线REVEAL Lite 2风险类别、糖尿病及他汀类药物使用情况。主要终点为全因死亡率，次要终点为主要不良心血管事件。使用固定暴露模型和启停（start-stop）时间变化Cox模型评估相关性。匹配队列共纳入366例患者：122例（33%）接受SGLT2i，244例（67%）为对照。大多数患者按REVEAL Lite 2被归类为高风险（分别为SGLT2i组106例（87%），对照组215例（88%））。在固定暴露分析中，SGLT2i使用与较低的死亡率相关（风险比[HR]，0.53；95% CI，0.31-0.91；P=.018），而主要不良心血管事件无显著差异（HR，1.23；95% CI，0.93-1.63；P=.14）。在时间变化分析中，SGLT2i暴露与死亡率无显著关联（HR，0.74；95% CI，0.26-2.11；P=.57）。在考虑治疗时机后，表面上的生存关联被削弱，这表明观察性PAH研究估计对暴露分类具有敏感性，并支持开展前瞻性随机试验。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "a28c69da120a7af09109b5652c7bfb34b8c2f484ef0d10d3ce6b760a9243e6d9",
+     "text": "本研究探讨在世界卫生组织第1组肺动脉高压（PAH）成人患者中，使用钠-葡萄糖协同转运蛋白2抑制剂（SGLT2i）与未暴露者相比，是否与全因死亡率和主要不良心血管事件的降低相关。"
+    },
+    "en.pico_p": {
+     "source_sha256": "a28c69da120a7af09109b5652c7bfb34b8c2f484ef0d10d3ce6b760a9243e6d9",
+     "text": "This study asked whether use of sodium-glucose cotransporter-2 inhibitors (SGLT2i), compared with no exposure, was associated with lower all-cause mortality and major adverse cardiovascular events in adults with World Health Organization group 1 pulmonary arterial hypertension (PAH)."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "a28c69da120a7af09109b5652c7bfb34b8c2f484ef0d10d3ce6b760a9243e6d9",
+     "text": "采用回顾性单中心队列研究，对第1组PAH患者按年龄、性别、基线REVEAL Lite 2风险分级、糖尿病和他汀使用情况进行1:2倾向性评分匹配，并使用固定暴露和起止式时变Cox模型评估关联。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "a28c69da120a7af09109b5652c7bfb34b8c2f484ef0d10d3ce6b760a9243e6d9",
+     "text": "The design was a retrospective single-center cohort study of adults with group 1 PAH, with 1:2 propensity-score matching on age, sex, baseline REVEAL Lite 2 risk category, diabetes mellitus, and statin use, analyzed using fixed-exposure and start-stop time-varying Cox models."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "a28c69da120a7af09109b5652c7bfb34b8c2f484ef0d10d3ce6b760a9243e6d9",
+     "text": "作者指出，在考虑治疗时间后，表面上的生存关联明显减弱，说明观察性PAH研究估计对暴露分类方式敏感，因此有必要开展前瞻性随机试验。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "a28c69da120a7af09109b5652c7bfb34b8c2f484ef0d10d3ce6b760a9243e6d9",
+     "text": "The authors conclude that the apparent survival association was attenuated after accounting for treatment timing, demonstrating the sensitivity of observational PAH estimates to exposure classification and supporting prospective randomized trials."
+    },
+    "zh.results": {
+     "source_sha256": "a28c69da120a7af09109b5652c7bfb34b8c2f484ef0d10d3ce6b760a9243e6d9",
+     "text": "在一项针对366例世界卫生组织1组肺动脉高压患者（122例SGLT2i使用者、244例对照）的回顾性单中心倾向性评分匹配队列中，固定暴露分析显示SGLT2i使用与较低的全因死亡率相关（风险比HR 0.53，95% CI 0.31-0.91），但主要不良心血管事件无显著差异（HR 1.23，95% CI 0.93-1.63）。在起止时间变化分析中，SGLT2i暴露与死亡率的关联不再显著（HR 0.74，95% CI 0.26-2.11），提示观察性PAH研究估计对暴露分类敏感，支持开展前瞻性随机试验。"
+    },
+    "en.results": {
+     "source_sha256": "a28c69da120a7af09109b5652c7bfb34b8c2f484ef0d10d3ce6b760a9243e6d9",
+     "text": "In a retrospective single-center propensity-score-matched cohort of 366 WHO group 1 PAH patients (122 SGLT2i users, 244 controls), fixed-exposure analysis linked SGLT2i use to lower all-cause mortality (HR 0.53, 95% CI 0.31-0.91) but to no significant difference in major adverse cardiovascular events (HR 1.23, 95% CI 0.93-1.63). In the start-stop time-varying analysis, the mortality association was not significant (HR 0.74, 95% CI 0.26-2.11), suggesting that observational PAH estimates are sensitive to exposure classification and supporting prospective randomized trials."
     }
    },
    "briefing_date": "2026-10-31"
@@ -49939,6 +50531,38 @@
     "en.study_type": {
      "source_sha256": "6f1ed795a03773253dc969193b1285a3659ccad5b663ef1b0349d1b6ce6bf84b",
      "text": "Narrative literature review (British Thoracic Oncology Group [BTOG] working party project) · Not a systematic review; no primary data"
+    },
+    "zh.pico_p": {
+     "source_sha256": "f32639efe6a554f95fc2e4c4551ed8237e92344248c6b11ce1ae17e65b44cc40",
+     "text": "本综述旨在探讨如何将与囊性气腔相关的肺癌（LCCA）界定为一种独特的临床-影像学实体，以明确其定义、影像与临床特征、分期难点及治疗原则，并为未来的指南制定提供依据。"
+    },
+    "en.pico_p": {
+     "source_sha256": "f32639efe6a554f95fc2e4c4551ed8237e92344248c6b11ce1ae17e65b44cc40",
+     "text": "This review asks how lung cancer associated with cystic airspaces (LCCA) should be defined and characterised as a distinct clinico-radiological entity, including its imaging presentation, staging difficulties, and treatment principles, in order to inform future guideline development."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "f32639efe6a554f95fc2e4c4551ed8237e92344248c6b11ce1ae17e65b44cc40",
+     "text": "该研究为英国胸肿瘤学组（BTOG）工作计划组成部分所开展的叙述性文献综述，系统汇总了现有证据。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "f32639efe6a554f95fc2e4c4551ed8237e92344248c6b11ce1ae17e65b44cc40",
+     "text": "The study is a narrative literature review undertaken as part of the British Thoracic Oncology Group (BTOG) work programme, synthesising the currently available evidence."
+    },
+    "zh.results": {
+     "source_sha256": "f32639efe6a554f95fc2e4c4551ed8237e92344248c6b11ce1ae17e65b44cc40",
+     "text": "LCCA约占非小细胞肺癌病例的1–4%，影像表现异质（薄壁或厚壁囊肿、单房或多房、实性成分不等），常模拟良性囊肿、肺大疱或肺气肿；在NELSON筛查试验中占漏诊或延迟诊断病例的22.7%，且常规分期与组织取样均存在困难（仅测量实性成分可能低估肿瘤范围、FDG-PET假阴性率高）。其自然史呈从薄壁囊肿到壁增厚、壁结节及侵袭性病变的逐步进展，治疗总体参照实性肺癌，根治治疗应靶向整个囊性病变而非仅实性成分。"
+    },
+    "en.results": {
+     "source_sha256": "f32639efe6a554f95fc2e4c4551ed8237e92344248c6b11ce1ae17e65b44cc40",
+     "text": "LCCA accounts for approximately 1-4% of non-small cell lung cancers and shows heterogeneous imaging features (thin- or thick-walled cysts, unilocular or multiloculated morphology, variable solid components) that frequently mimic benign cysts, bullae, or emphysema, contributing to diagnostic delay—it represented 22.7% of missed or delayed diagnoses in the NELSON screening trial. Conventional staging and tissue sampling are problematic (measuring only the solid component may underestimate tumour extent, and FDG-PET has a high false-negative rate), while the natural history follows a stepwise progression from thin-walled cyst to wall thickening, mural nodularity, and invasive disease, with treatment broadly mirroring that of solid tumours and radical therapy targeting the whole cystic lesion rather than the solid component alone."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "f32639efe6a554f95fc2e4c4551ed8237e92344248c6b11ce1ae17e65b44cc40",
+     "text": "作者认为现有实践多外推自部分实性肿瘤，需要在前瞻性登记数据支持下就术语、分类和分期达成共识，以优化患者结局并推动未来指南的制定。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "f32639efe6a554f95fc2e4c4551ed8237e92344248c6b11ce1ae17e65b44cc40",
+     "text": "The authors conclude that, since much current practice is extrapolated from part-solid tumours, consensus on terminology, classification, and staging supported by prospective registry data is required to optimise outcomes and to inform future guideline development."
     }
    },
    "briefing_date": "2026-10-31"
@@ -49952,6 +50576,38 @@
     "en.study_type": {
      "source_sha256": "cfb4f8d07355b4edd8650fcef8bb6f9f1d982348e1066c0a7c6ee97823e2f4fc",
      "text": "In vitro diagnostic sensor analytical performance development and single-center small-sample clinical BALF validation study (non-randomized, non-blinded, n=33)"
+    },
+    "zh.pico_p": {
+     "source_sha256": "c770f787ccf814bb5aa7725232edf0bb55ee713533d1e3b2b6fa2f6d808c83a1",
+     "text": "该研究旨在开发一种双模局域表面等离子体共振（LSPR）生物传感器，在无需核酸提取或扩增的情况下直接检测支气管肺泡灌洗液（BALF）中的革兰氏阳性菌和革兰氏阴性菌，以实现细菌革兰氏分型与菌种鉴定。"
+    },
+    "en.pico_p": {
+     "source_sha256": "c770f787ccf814bb5aa7725232edf0bb55ee713533d1e3b2b6fa2f6d808c83a1",
+     "text": "This study aimed to develop a dual-modal localized surface plasmon resonance (LSPR) biosensor that directly detects Gram-positive and Gram-negative bacteria in bronchoalveolar lavage fluid (BALF) without nucleic acid extraction or amplification, enabling rapid bacterial Gram-typing and species identification."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "c770f787ccf814bb5aa7725232edf0bb55ee713533d1e3b2b6fa2f6d808c83a1",
+     "text": "研究采用修饰了抗脂壁酸（LTA）或抗脂多糖（LPS）抗体的金纳米岛LSPR传感器，在人工样本（大肠杆菌）及33例临床BALF样本中进行检测，并与标准诊断方法比较。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "c770f787ccf814bb5aa7725232edf0bb55ee713533d1e3b2b6fa2f6d808c83a1",
+     "text": "The design used LSPR sensors based on gold nano-islands functionalized with antibodies against lipoteichoic acid (LTA) or lipopolysaccharide (LPS), tested in artificial samples with Escherichia coli and evaluated in 33 clinical BALF samples against standard diagnostics."
+    },
+    "zh.results": {
+     "source_sha256": "c770f787ccf814bb5aa7725232edf0bb55ee713533d1e3b2b6fa2f6d808c83a1",
+     "text": "传感器折射率分辨率达8.52 × 10-8 RIU，检测限分别为0.027 μM（纯化LTA）和0.208内毒素单位（LPS）；在33例临床样本中与标准诊断高度相关（Pearson r = 0.963），可区分感染与非感染病例，并比常规OD600法提前8小时检测出多黏菌素B敏感性。"
+    },
+    "en.results": {
+     "source_sha256": "c770f787ccf814bb5aa7725232edf0bb55ee713533d1e3b2b6fa2f6d808c83a1",
+     "text": "The sensor achieved a refractive index resolution of 8.52 × 10-8 RIU with detection limits of 0.027 μM for purified LTA and 0.208 EU for LPS; in 33 clinical BALF samples results correlated strongly with standard diagnostics (Pearson r = 0.963), distinguishing infected from noninfected cases and detecting polymyxin B susceptibility 8 hours earlier than conventional OD600 measurements."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "c770f787ccf814bb5aa7725232edf0bb55ee713533d1e3b2b6fa2f6d808c83a1",
+     "text": "该LSPR平台具有优异的重复性（RSD = 3.14%）、六次循环的可重复使用性（信号保留84.21% ± 2.03%）和四周储存稳定性（98.63% ± 5.42%），为肺炎患者的一线快速细菌筛查和加速抗生素管理提供了实用、快速的方法。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "c770f787ccf814bb5aa7725232edf0bb55ee713533d1e3b2b6fa2f6d808c83a1",
+     "text": "With excellent reproducibility (RSD = 3.14%), reusability over six cycles (84.21% ± 2.03% signal retention), and four-week storage stability (98.63% ± 5.42%), this LSPR platform offers a practical, rapid approach for frontline bacterial screening and accelerated antibiotic stewardship in pneumonia."
     }
    },
    "briefing_date": "2026-10-31"
@@ -50045,12 +50701,40 @@
      "text": "Preclinical study · High-throughput screening of an FDA-approved drug library + mechanism validation (cell lines, PDX and organoid models)"
     },
     "en.authors_conclusion": {
-     "source_sha256": "9ef4ec0958ae5e25027bf52eb0933c267b212fe112b54339fbe558c04e2601bc",
-     "text": "Fingolimod targets the nuclear pore complex to suppress DNA repair, providing a compelling rationale for its repositioning as a combination therapy to overcome cisplatin resistance in ESCC."
+     "source_sha256": "a5d8a90af10da7ad9271b1c4fb081ee8928e0570e81e247791d798f34ffdadd7",
+     "text": "The authors conclude that fingolimod targets the nuclear pore complex to suppress DNA repair and reverse cisplatin resistance, providing a compelling rationale for repurposing fingolimod as a combination therapy in ESCC."
     },
     "en.ai_note": {
      "source_sha256": "4e087862689e55e7a56d36a69b35e0dafbe169c038316e958640c044df043afb",
      "text": "The abstract contains no quantitative results whatsoever: neither drug screening hit rates/Z-scores, nor IC50, combination index, tumor inhibition rates, organoid viability, and the corresponding P values or 95% CIs, making the effect size impossible to evaluate; 'likely to directly binds to Glu266' is speculative phrasing, and evidence of direct binding (e.g., SPR/co-crystallization) is not presented in the abstract; the NUP54-SPIDR-RAD51 axis is linked through correlational experiments, with details of causal validation such as knockdown/rescue unclear; the PDX and organoid models are described only qualitatively ('restored the sensitivity'), with animal numbers, dosing regimens, and statistical methods missing."
+    },
+    "zh.pico_p": {
+     "source_sha256": "a5d8a90af10da7ad9271b1c4fb081ee8928e0570e81e247791d798f34ffdadd7",
+     "text": "本研究旨在探讨 fingolimod 能否通过靶向核孔复合体蛋白 NUP54 破坏同源重组修复，从而克服食管鳞状细胞癌（ESCC）对顺铂的耐药性。"
+    },
+    "en.pico_p": {
+     "source_sha256": "a5d8a90af10da7ad9271b1c4fb081ee8928e0570e81e247791d798f34ffdadd7",
+     "text": "This study aimed to determine whether fingolimod can overcome cisplatin resistance in esophageal squamous cell carcinoma (ESCC) by targeting NUP54 to disrupt homologous recombination repair."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "a5d8a90af10da7ad9271b1c4fb081ee8928e0570e81e247791d798f34ffdadd7",
+     "text": "研究筛选了美国 FDA 批准的药物库，并在顺铂耐药的 ESCC 细胞以及患者来源的异种移植模型和类器官模型中评估 fingolimod 单用或与顺铂联合应用的效果。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "a5d8a90af10da7ad9271b1c4fb081ee8928e0570e81e247791d798f34ffdadd7",
+     "text": "The researchers screened a U.S. FDA-approved drug library and evaluated fingolimod in cisplatin-resistant ESCC cells and in patient-derived xenograft and organoid models, both alone and combined with cisplatin."
+    },
+    "zh.results": {
+     "source_sha256": "a5d8a90af10da7ad9271b1c4fb081ee8928e0570e81e247791d798f34ffdadd7",
+     "text": "Fingolimod 疑似直接结合 NUP54 的 Glu266 并促进其蛋白酶体降解，破坏 NUP54-NUP58-NUP62 中央通道，损害 DNA 修复蛋白 SPIDR 的核输入，抑制 SPIDR-RAD51-DMC1 复合物被染色质募集，导致同源重组修复缺陷、DNA 损伤积累并逆转顺铂耐药；在患者来源异种移植和类器官模型中，fingolimod 恢复了顺铂对 ESCC 治疗的敏感性。"
+    },
+    "en.results": {
+     "source_sha256": "a5d8a90af10da7ad9271b1c4fb081ee8928e0570e81e247791d798f34ffdadd7",
+     "text": "Fingolimod appears to bind Glu266 of NUP54 directly and promote its proteasomal degradation, disrupting the NUP54-NUP58-NUP62 channel and impairing nuclear import of SPIDR, which inhibits chromatin recruitment of the SPIDR-RAD51-DMC1 complex and causes defective homologous recombination repair, DNA damage accumulation, and reversal of cisplatin resistance. Fingolimod also restored cisplatin sensitivity in patient-derived xenograft and organoid models."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "a5d8a90af10da7ad9271b1c4fb081ee8928e0570e81e247791d798f34ffdadd7",
+     "text": "Fingolimod 通过靶向核孔复合体抑制 DNA 修复、逆转顺铂耐药，为将 fingolimod 重新用于 ESCC 联合治疗以克服顺铂耐药提供了有力依据。"
     }
    },
    "briefing_date": "2026-10-31"
@@ -50066,12 +50750,40 @@
      "text": "Case report (single-case drug adverse reaction and management experience)"
     },
     "en.authors_conclusion": {
-     "source_sha256": "1f95e6a6999a2ab741556659ba4dd2bcb08c76f0c91984e2847c3de8a41e1ed9",
-     "text": "This paper reports a case of capillary leak syndrome (CLS) attributed to amivantamab that resolved after drug discontinuation and a short course of high-dose intravenous immunoglobulin administration; the anti-inflammatory, neutralizing, and antibody clearance-accelerating effects of intravenous immunoglobulin may explain its potential efficacy in treating amivantamab-induced CLS. As the use of therapeutic antibodies becomes increasingly common, CLS may occur more frequently, and understanding its pathophysiological characteristics is essential for developing effective treatment and preventive strategies and ultimately reducing its impact on patient outcomes."
+     "source_sha256": "6f35dc179918ceba55397e149ec06ee5a2c57d1249bfe32f4a855f0fe6dabec1",
+     "text": "The anti-inflammatory, neutralizing, and antibody clearance-accelerating effects of intravenous immunoglobulin may explain its potential efficacy in treating amivantamab-induced capillary leak syndrome, and a better understanding of its pathophysiology is essential to develop effective treatment and preventive strategies as therapeutic antibodies become more widely used."
     },
     "en.ai_note": {
      "source_sha256": "f37bc8052c054775004b5fcf44ca08538b47e030e79693d9bad37c63134300fb",
      "text": "Single-case report with no controls and no rechallenge confirmation; the causal attribution (amivantamab → CLS) is based only on temporal association and speculation; no vital signs, albumin levels, imaging, or laboratory values are provided, so the objective degree of resolution cannot be assessed; the statement that \"CLS has not previously been described with this treatment\" is a negative claim dependent on the literature search and is subject to publication/reporting bias; the passage on the mechanism of IVIG efficacy is speculative discussion, not validated evidence."
+    },
+    "zh.pico_p": {
+     "source_sha256": "6f35dc179918ceba55397e149ec06ee5a2c57d1249bfe32f4a855f0fe6dabec1",
+     "text": "一例转移性非小细胞肺癌患者在使用amivantamab治疗期间发生毛细血管渗漏综合征，本病例探讨停用该药并给予短疗程大剂量静脉免疫球蛋白能否使这一此前未见报道的并发症获得缓解。"
+    },
+    "en.pico_p": {
+     "source_sha256": "6f35dc179918ceba55397e149ec06ee5a2c57d1249bfe32f4a855f0fe6dabec1",
+     "text": "This case report examines whether a capillary leak syndrome occurring in a patient with metastatic non-small cell lung cancer during amivantamab treatment, a complication not previously described with this therapy, resolves after drug discontinuation and a short course of high-dose intravenous immunoglobulin."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "6f35dc179918ceba55397e149ec06ee5a2c57d1249bfe32f4a855f0fe6dabec1",
+     "text": "本研究为病例报告，报告一例归因于amivantamab的毛细血管渗漏综合征，患者在停药并接受短疗程高剂量静脉免疫球蛋白输注后病情缓解。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "6f35dc179918ceba55397e149ec06ee5a2c57d1249bfe32f4a855f0fe6dabec1",
+     "text": "This is a case report describing a patient with capillary leak syndrome attributed to amivantamab who improved after drug discontinuation and a short course of high-dose intravenous immunoglobulin administration."
+    },
+    "zh.results": {
+     "source_sha256": "6f35dc179918ceba55397e149ec06ee5a2c57d1249bfe32f4a855f0fe6dabec1",
+     "text": "该例毛细血管渗漏综合征在停用amivantamab并接受短疗程高剂量静脉免疫球蛋白输注后消退；此前尚无amivantamab相关毛细血管渗漏综合征的报道，而外周水肿此前已有报告。"
+    },
+    "en.results": {
+     "source_sha256": "6f35dc179918ceba55397e149ec06ee5a2c57d1249bfe32f4a855f0fe6dabec1",
+     "text": "The capillary leak syndrome resolved after amivantamab was discontinued and a short course of high-dose intravenous immunoglobulin was administered; peripheral edema had previously been reported with amivantamab, but capillary leak syndrome had not been described with this treatment."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "6f35dc179918ceba55397e149ec06ee5a2c57d1249bfe32f4a855f0fe6dabec1",
+     "text": "静脉免疫球蛋白的抗炎、中和及加速抗体清除作用可能解释其治疗amivantamab诱导毛细血管渗漏综合征的潜在疗效；随着治疗性抗体日益广泛应用，更好理解该病的病理生理特征对于制定有效治疗和预防策略、最终减少其对患者结局的影响至关重要。"
     }
    },
    "briefing_date": "2026-10-31"
@@ -50100,12 +50812,40 @@
      "text": "Preclinical mechanistic study · Integrated multi-omics analysis of cellular and in vivo LUAD models"
     },
     "en.authors_conclusion": {
-     "source_sha256": "f8eb0208e4f45f68e7f6c2f5a711f454d1a069e396c94c7d02624fd1fd422641",
-     "text": "DEPDC1 plays an important role in linking glycolytic metabolism with immune regulation; Fluv + NPL, by regulating DEPDC1, simultaneously inhibits glycolysis and enhances antitumor immunity, and represents a promising therapeutic strategy for LUAD."
+     "source_sha256": "e340d703429643f563633b666a0ac1ab7f0f0c0a5fa28d7a0deb58c81695a493",
+     "text": "The authors conclude that DEPDC1 links glycolytic metabolism to immune regulation and that Fluv+NPL is a promising therapeutic strategy that simultaneously suppresses glycolysis and enhances antitumor immunity, providing new insights into glycolysis-immunity-based combination therapies for LUAD."
     },
     "en.ai_note": {
      "source_sha256": "4f38913e6c8b3dadb42ba22f65d7e8633a6ea5bc1f415a92615b06c32bceb75b",
      "text": "This is a preclinical cellular/animal mechanistic study. The abstract does not report sample size, control setup, randomization/blinding, statistical methods, or effect sizes, so reproducibility and risk of bias cannot be assessed. The main evidence consists of pathway proteins and model phenotypes, and the causal chain information for DEPDC1—NF-κB—PI3K-AKT-mTOR and exosomal CCL2—M2 polarization is insufficient. There are no clinical patient data, so the findings cannot be extrapolated to clinical efficacy."
+    },
+    "zh.pico_p": {
+     "source_sha256": "e340d703429643f563633b666a0ac1ab7f0f0c0a5fa28d7a0deb58c81695a493",
+     "text": "本研究旨在探讨氟伐他汀联合整合素αVβ3靶向光动力纳米平台（Fluv+NPL）能否通过抑制DEPDC1相关糖酵解和外泌体CCL2来调节肺腺癌的免疫微环境。"
+    },
+    "en.pico_p": {
+     "source_sha256": "e340d703429643f563633b666a0ac1ab7f0f0c0a5fa28d7a0deb58c81695a493",
+     "text": "This study asked whether fluvastatin combined with an integrin αVβ3-targeted photodynamic nanoplatform (Fluv+NPL) could suppress DEPDC1-associated glycolysis and exosomal CCL2 to modulate the immune microenvironment in lung adenocarcinoma."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "e340d703429643f563633b666a0ac1ab7f0f0c0a5fa28d7a0deb58c81695a493",
+     "text": "研究采用整合多组学分析、Western blot检测、糖酵解速率（GlycoPER）测定以及体内实验，评估Fluv+NPL（氟伐他汀联合cRGD-TPA-DCR-NP光动力纳米平台）对肺腺癌的调控作用。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "e340d703429643f563633b666a0ac1ab7f0f0c0a5fa28d7a0deb58c81695a493",
+     "text": "The study used integrated multi-omics analyses, Western blotting, glycolytic rate (GlycoPER) measurements, and in vivo experiments to evaluate Fluv+NPL (fluvastatin combined with the cRGD-TPA-DCR-NP photodynamic nanoplatform) in lung adenocarcinoma."
+    },
+    "zh.results": {
+     "source_sha256": "e340d703429643f563633b666a0ac1ab7f0f0c0a5fa28d7a0deb58c81695a493",
+     "text": "Fluv+NPL抑制DEPDC1介导的NF-κB信号通路，进而抑制PI3K-AKT-mTOR通路活性、降低肺腺癌细胞糖酵解代谢，同时下调外泌体CCL2水平并抑制M2巨噬细胞极化；体内实验显示其增强M1巨噬细胞极化、增加效应T细胞浸润并减少M2巨噬细胞，从而显著抑制肺腺癌生长。"
+    },
+    "en.results": {
+     "source_sha256": "e340d703429643f563633b666a0ac1ab7f0f0c0a5fa28d7a0deb58c81695a493",
+     "text": "Fluv+NPL suppressed DEPDC1-mediated NF-κB signaling, inhibiting PI3K-AKT-mTOR activity and reducing glycolysis in LUAD cells while downregulating exosomal CCL2 and M2 macrophage polarization; in vivo it enhanced M1 polarization and effector T cell infiltration, significantly inhibiting LUAD growth."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "e340d703429643f563633b666a0ac1ab7f0f0c0a5fa28d7a0deb58c81695a493",
+     "text": "作者认为DEPDC1在连接糖酵解代谢与免疫调控中发挥重要作用，Fluv+NPL是一种通过调控DEPDC1同时抑制糖酵解并增强抗肿瘤免疫的有前景的治疗策略，为基于糖酵解-免疫的肺腺癌联合疗法提供了新见解。"
     }
    },
    "briefing_date": "2026-10-31"
@@ -51492,12 +52232,40 @@
      "text": "Preclinical mechanistic study of a click chemistry-based multivalent antiviral conjugate platform (in vitro activity comparison + efficacy evaluation in multi-subtype influenza mouse infection models)"
     },
     "en.authors_conclusion": {
-     "source_sha256": "6b70ea9370f036cac7d885faa6279fc546e80d43f08caf52be53004754db8c59",
-     "text": "Our findings define ligand valency as a determinant of antiviral mechanism (findings define ligand valency as a determinant of antiviral mechanism)."
+     "source_sha256": "41f19242e66ec4abda60166b5b47b548d1c28041bd8fcc94d38fef9d300d7d4e",
+     "text": "The authors conclude that ligand valency is a determinant of the antiviral mechanism, with cross-linking-mediated dual-stage inhibition representing a shift from neuraminidase suppression to physical immobilization of viruses."
     },
     "en.ai_note": {
      "source_sha256": "7d28949e260347e5d052c7b99c8786f78093f4bda751ac871c7e4c44c6340d6b",
      "text": "Insufficient information: the abstract contains no quantitative results whatsoever (no IC50/EC50, no half-life values, no CI/P, no viral load or survival rate data); superiority claims such as 'higher activity' and 'surpasses other AVCs, baloxavir, and CD388' are all qualitative descriptions and cannot be verified; primary/secondary endpoints and sample sizes, randomization, and blinding are not stated; in vivo efficacy spans four influenza models but no effect sizes are given, creating a risk of selectively emphasizing favorable statements while lacking negative or disadvantageous data; mechanistic conclusions (cross-linking-induced viral aggregation, dual-stage inhibition) rest mainly on descriptive observations and lack quantitative validation."
+    },
+    "zh.pico_p": {
+     "source_sha256": "41f19242e66ec4abda60166b5b47b548d1c28041bd8fcc94d38fef9d300d7d4e",
+     "text": "本研究探讨长效药物-Fc偶联物CD388一类流感抗病毒药物中，Fc偶联如何重塑小分子功能，以及配体价态如何决定抗病毒机制，重点考察多价抗病毒偶联物（AVCs）通过交联病毒颗粒增强抗流感活性的能力。"
+    },
+    "en.pico_p": {
+     "source_sha256": "41f19242e66ec4abda60166b5b47b548d1c28041bd8fcc94d38fef9d300d7d4e",
+     "text": "This study asks how Fc conjugation reshapes the function of small-molecule antivirals such as the long-acting drug-Fc conjugate CD388, and how ligand valency determines the antiviral mechanism, focusing on whether multivalent antiviral conjugates (AVCs) enhance anti-influenza activity by cross-linking virions."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "41f19242e66ec4abda60166b5b47b548d1c28041bd8fcc94d38fef9d300d7d4e",
+     "text": "研究采用点击化学建立可编程的多价AVC平台，将单价、双价及三价扎那米韦和三价帕拉米韦与Fc偶联，并在体外及H1N1、H3N2、H5N1和乙型流感感染小鼠模型中与巴洛沙韦和CD388进行比较。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "41f19242e66ec4abda60166b5b47b548d1c28041bd8fcc94d38fef9d300d7d4e",
+     "text": "The study established a programmable multivalent AVC platform via click chemistry, conjugating mono-, di-, and trivalent zanamivir and trivalent peramivir to Fc, and compared them with baloxavir and CD388 in vitro and in H1N1-, H3N2-, H5N1-, and influenza B-infected mouse models."
+    },
+    "zh.results": {
+     "source_sha256": "41f19242e66ec4abda60166b5b47b548d1c28041bd8fcc94d38fef9d300d7d4e",
+     "text": "三价扎那米韦-Fc偶联物（AVC-Z3）活性高于低价位AVCs，可诱导病毒颗粒间聚集，从而将阻断病毒进入与限制病毒释放耦合；三价帕拉米韦-Fc偶联物（AVC-P3）体外抗病毒活性强于AVC-Z3，体内半衰期显著长于AVC-Z3及携带YTE突变的CD388，其在多种流感病毒感染小鼠模型中的体内疗效优于其他AVCs、巴洛沙韦和CD388。"
+    },
+    "en.results": {
+     "source_sha256": "41f19242e66ec4abda60166b5b47b548d1c28041bd8fcc94d38fef9d300d7d4e",
+     "text": "Trivalent zanamivir-Fc conjugates (AVC-Z3) were more active than lower-valent AVCs and induced inter-virion aggregation, coupling blockade of viral entry with restriction of viral release; trivalent peramivir-Fc conjugates (AVC-P3) showed stronger in vitro activity and a much longer in vivo half-life than AVC-Z3 and CD388 carrying the YTE mutation, with superior in vivo efficacy over other AVCs, baloxavir, and CD388 in H1N1-, H3N2-, H5N1-, and influenza B-infected mouse models."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "41f19242e66ec4abda60166b5b47b548d1c28041bd8fcc94d38fef9d300d7d4e",
+     "text": "作者认为配体价态是抗病毒机制的决定因素，交联病毒介导的双重阶段抑制代表了从抑制神经氨酸酶向物理固定病毒的机制转变。"
     }
    },
    "briefing_date": "2026-11-03"
@@ -51539,6 +52307,14 @@
     "en.authors_conclusion": {
      "source_sha256": "d9e2dba3941fb7d6afe8be77a1deec07cf4f2ceab0a94fee5aa1bd3f215e4dd0",
      "text": "Our findings establish the GATA5-SDPR-CNR1 axis as a critical tumor-suppressive pathway in NSCLC."
+    },
+    "zh.pico_p": {
+     "source_sha256": "d9e2dba3941fb7d6afe8be77a1deec07cf4f2ceab0a94fee5aa1bd3f215e4dd0",
+     "text": "GATA5通过激活SDPR并抑制CNR1表达阻碍非小细胞肺癌（NSCLC）的进展。本研究旨在阐明GATA5在NSCLC中的表达、调控机制及其作为肿瘤抑制因子的作用，并评估靶向CNR1的治疗潜力。"
+    },
+    "en.pico_p": {
+     "source_sha256": "d9e2dba3941fb7d6afe8be77a1deec07cf4f2ceab0a94fee5aa1bd3f215e4dd0",
+     "text": "GATA5 impedes non-small cell lung cancer (NSCLC) progression by activating SDPR and repressing CNR1 expression. This study aims to elucidate the expression and regulatory mechanisms of GATA5 in NSCLC, its role as a tumor suppressor, and the therapeutic potential of targeting CNR1."
     }
    },
    "briefing_date": "2026-11-03"
@@ -51552,6 +52328,38 @@
     "zh.abstract": {
      "source_sha256": "0bc4993669bed698ad9198661ff69f91c312e68f5ce836dfb887af706243e6a5",
      "text": "肺泡修复与再生对于缓解肺缺血-再灌注损伤（LIRI）至关重要；然而，限制这一过程的分子机制仍不清楚。在此，我们通过 Hippo-YAP 信号通路，鉴定出 PTEN 诱导的激酶 1（PINK1）是 LIRI 中肺泡再生的关键调控因子。野生型小鼠和 Pink1-/- 小鼠，以及经腺相关病毒 6 型介导的肺泡上皮特异性敲低或过表达 PINK1 的小鼠，均接受了左肺缺血-再灌注处理。体外实验中，小鼠肺泡上皮 MLE-12 细胞接受氧糖剥夺/恢复（OGD/R）处理，并通过遗传学手段调节 PINK1。我们证明，在 LIRI 中，PINK1 缺乏显著增强而 PINK1 过表达减弱 II 型肺泡上皮细胞（AT2）增殖、YAP 核转位以及 YAP 靶基因的表达。在 PINK1 敲低条件下，YAP 的药理学抑制消除了 OGD/R 诱导的促再生表型，而 YAP 激活则增强该表型。机制上，PINK1 直接在 Ser127 位点磷酸化 YAP，促进 YAP 的胞质滞留与稳定。PINK1 缺乏降低 YAP 磷酸化，导致 YAP 核转位增加并增强再生信号。与此同时，PINK1 缺乏引起肺泡基底膜增厚和肺功能下降。总之，我们的研究结果揭示了 PINK1 是 YAP 驱动的肺泡再生的一种激酶依赖性“刹车”。然而，在小鼠 LIRI 中，PINK1 缺乏虽促进肺泡修复，却同时引发适应不良的重塑和功能恶化，提示在 LIRI 修复过程中对 PINK1-YAP 通路的平衡调控至关重要。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "83c359819bf0c0fa59355f007020fddc552490d2d1966aa77311816421429153",
+     "text": "本研究旨在探讨肺缺血再灌注损伤（LIRI）中限制肺泡修复与再生的分子机制，明确PTEN诱导的激酶1（PINK1）是否通过Hippo-YAP信号通路调控肺泡再生，以及该通路在损伤修复中的作用。"
+    },
+    "en.pico_p": {
+     "source_sha256": "83c359819bf0c0fa59355f007020fddc552490d2d1966aa77311816421429153",
+     "text": "This study aimed to investigate the molecular mechanisms restraining alveolar repair and regeneration in lung ischemia-reperfusion injury (LIRI), specifically whether PTEN-induced kinase 1 (PINK1) regulates alveolar regeneration through Hippo-YAP signaling during injury repair."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "83c359819bf0c0fa59355f007020fddc552490d2d1966aa77311816421429153",
+     "text": "采用野生型与Pink1-/-小鼠，以及经腺相关病毒6型介导的肺泡上皮特异性PINK1敲低或过表达小鼠进行左肺缺血再灌注实验；体外则以小鼠肺泡上皮MLE-12细胞行氧糖剥夺/复氧（OGD/R）处理并遗传调控PINK1表达。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "83c359819bf0c0fa59355f007020fddc552490d2d1966aa77311816421429153",
+     "text": "Wild-type and Pink1-/- mice, as well as mice with adeno-associated virus type 6-mediated alveolar epithelium-specific knockdown or overexpression of PINK1, underwent left lung ischemia-reperfusion; in vitro, murine MLE-12 alveolar epithelial cells were exposed to oxygen-glucose deprivation/recovery (OGD/R) with genetic modulation of PINK1."
+    },
+    "zh.results": {
+     "source_sha256": "83c359819bf0c0fa59355f007020fddc552490d2d1966aa77311816421429153",
+     "text": "PINK1缺陷显著增强而PINK1过表达减弱LIRI中II型肺泡上皮细胞（AT2）增殖、YAP核转位及YAP靶基因表达，YAP药理抑制可废除而YAP激活可增强PINK1敲低下的促再生表型。机制上PINK1在Ser127直接磷酸化YAP以促进其胞质滞留与稳定，PINK1缺陷降低YAP磷酸化并增强再生信号，但同时引起肺泡基底膜增厚与肺功能下降。"
+    },
+    "en.results": {
+     "source_sha256": "83c359819bf0c0fa59355f007020fddc552490d2d1966aa77311816421429153",
+     "text": "PINK1 deficiency markedly enhanced, whereas PINK1 overexpression attenuated, type II alveolar epithelial cell (AT2) proliferation, YAP nuclear translocation, and YAP target gene expression in LIRI, with pharmacologic YAP inhibition abolishing and YAP activation potentiating the pro-regenerative phenotype induced under PINK1 knockdown. Mechanistically, PINK1 directly phosphorylated YAP at Ser127 to promote its cytoplasmic retention and stability, and PINK1 deficiency reduced YAP phosphorylation to enhance regenerative signaling while inducing alveolar basement membrane thickening and lung function decline."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "83c359819bf0c0fa59355f007020fddc552490d2d1966aa77311816421429153",
+     "text": "PINK1是YAP驱动的肺泡再生的激酶依赖性抑制因子，PINK1缺陷虽促进肺泡修复，却同时导致小鼠LIRI中适应不良的重塑与功能恶化。因此，LIRI修复过程中PINK1-YAP通路的平衡调控至关重要。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "83c359819bf0c0fa59355f007020fddc552490d2d1966aa77311816421429153",
+     "text": "PINK1 acts as a kinase-dependent brake on YAP-driven alveolar regeneration, and although PINK1 deficiency facilitates alveolar repair, it simultaneously precipitates maladaptive remodeling and functional deterioration in murine LIRI, indicating that balanced regulation of the PINK1-YAP pathway is essential during LIRI repair."
     }
    },
    "briefing_date": "2026-11-03"
@@ -51612,12 +52420,40 @@
      "text": "Multi-platform integrated spatial transcriptomics observational study (discovery cohort + non-overlapping internal validation cohort), associative biomarker analysis"
     },
     "en.authors_conclusion": {
-     "source_sha256": "6e8b4ce467d7b8579b9a8a17ba4da272c997105c0aec2c0d708d98f7d13d33f5",
-     "text": "These findings provide an integrated, compartment-resolved description of tumor-intrinsic and stromal features associated with immune exclusion in NSCLC and support further evaluation of spatial immune contexture as a complementary biomarker in ICB-treated patients"
+     "source_sha256": "e0f9675a6d6f541007389de3668d7c36c705b473ba8a947aac432f075526b5a5",
+     "text": "The findings provide an integrated, compartment-resolved description of tumor-intrinsic and stromal features associated with immune exclusion in NSCLC and support further evaluation of spatial immune contexture as a complementary biomarker in ICB-treated patients."
     },
     "en.ai_note": {
      "source_sha256": "d8678a8d37d5b0020651b9d0465c005aab79286be6c27e8a8679b6c6d52c1ec4",
      "text": "The abstract reports no quantitative effect sizes (no specific ORR values, no HRs, no CI/p-values), so the strength of the associations cannot be verified; only discovery + internal validation, with no independent external cohort validation; the threshold for defining the immune-exclusion phenotype and inter-rater agreement are not stated; this is a purely associative study and causality cannot be inferred; the 'no marked increase in canonical exhaustion markers' in CD8-enriched regions coexists with reduced metabolism, leaving considerable room for mechanistic interpretation"
+    },
+    "zh.pico_p": {
+     "source_sha256": "e0f9675a6d6f541007389de3668d7c36c705b473ba8a947aac432f075526b5a5",
+     "text": "在接受免疫检查点阻断（ICB）治疗的非小细胞肺癌（NSCLC）患者中，空间性CD8+ T细胞免疫排除是否与更差的治疗反应及无进展生存相关，其背后涉及哪些肿瘤内在与间质分子程序？"
+    },
+    "en.pico_p": {
+     "source_sha256": "e0f9675a6d6f541007389de3668d7c36c705b473ba8a947aac432f075526b5a5",
+     "text": "In NSCLC patients treated with immune checkpoint blockade (ICB), is spatial CD8+ T-cell immune exclusion associated with poorer treatment response and progression-free survival, and which tumor-intrinsic and stromal molecular programs underlie this phenotype?"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "e0f9675a6d6f541007389de3668d7c36c705b473ba8a947aac432f075526b5a5",
+     "text": "研究采用ICB治疗NSCLC患者的发现队列与不重叠的内部验证队列，整合GeoMx空间转录组、批量转录组、TCR探针表达分析、多重免疫组织荧光及单细胞空间邻域分析进行评估。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "e0f9675a6d6f541007389de3668d7c36c705b473ba8a947aac432f075526b5a5",
+     "text": "The study used discovery and non-overlapping internal validation cohorts of ICB-treated NSCLC patients, integrating GeoMx spatial transcriptomics, bulk transcriptomic profiling, TCR-probe expression analysis, multiplex immunohistofluorescence, and single-cell spatial neighborhood analyses."
+    },
+    "zh.results": {
+     "source_sha256": "e0f9675a6d6f541007389de3668d7c36c705b473ba8a947aac432f075526b5a5",
+     "text": "空间性CD8+ T细胞排除与更低的客观缓解率和更短的无进展生存相关；与浸润型肿瘤相比，免疫排除型肿瘤在肿瘤区室中抗原呈递相关基因（包括HLA I类基因和TAP1）表达降低，并富集肌成纤维细胞型癌症相关成纤维细胞程序和上皮周胶原丰富结构，CD8富集区域还表现出代谢活化降低及TCR探针表达多样性下降。"
+    },
+    "en.results": {
+     "source_sha256": "e0f9675a6d6f541007389de3668d7c36c705b473ba8a947aac432f075526b5a5",
+     "text": "Spatial CD8+ T-cell exclusion was associated with lower objective response rates and shorter progression-free survival; compared with infiltrated tumors, immune-excluded tumors showed reduced expression of antigen-presentation genes (including HLA class I genes and TAP1) in the tumor compartment, enrichment of myofibroblastic cancer-associated fibroblast programs and peri-epithelial collagen-rich architecture, and CD8-enriched regions with reduced metabolic activation and lower TCR-probe expression diversity."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "e0f9675a6d6f541007389de3668d7c36c705b473ba8a947aac432f075526b5a5",
+     "text": "研究提供了对NSCLC中与免疫排除相关的肿瘤内在和间质特征的整合性、区分区室的描述，并支持进一步评估空间免疫构型作为ICB治疗患者的补充生物标志物。"
     }
    },
    "briefing_date": "2026-11-02"
@@ -51678,12 +52514,36 @@
      "text": "Narrative review (PubMed search through 14 August 2026, with review of major society guidelines)"
     },
     "en.authors_conclusion": {
-     "source_sha256": "34bf2dedcc284e24ee350ec25a754d00de4869ce984fbc70e11371004a322d50",
-     "text": "Respiratory support should be age-calibrated and phenotype-informed, with dynamic reassessment of gas exchange, respiratory effort, mechanics, hemodynamics, device performance, and clinical trajectory; physiological improvements may not translate into positive outcomes; intubation should not be delayed when noninvasive support fails; standardized interventions and prospective studies must be tailored to pediatric and neonatal populations."
+     "source_sha256": "aa674e84aa41c30901d24a3b6fbfb7abb22dd3efdf9607f731a915811efc5939",
+     "text": "The authors conclude that respiratory support should be age-calibrated, phenotype-informed, and repeatedly reassessed based on gas exchange, respiratory effort, mechanics, hemodynamics, device performance, and clinical trajectory, and that standardized interventions and prospective studies must be tailored to pediatric and neonatal populations."
     },
     "en.ai_note": {
      "source_sha256": "91f87c98a8acdc7f230726a69dfefbdc9410f3a9102ac397798033dc98726a94",
      "text": "Narrative review without systematic-review-style literature screening and quality assessment procedures, and without quantitative pooling; the strength of evidence depends on the hierarchy of the primary studies; pediatric recommendations largely rely on consensus or observational evidence, and neonatal management is mainly extrapolated from neonatal respiratory disorders, so the certainty of the conclusions is limited; the abstract emphasizes strategies supported by adult evidence while acknowledging that physiological improvements may not translate into clinical outcomes, and actual usable comparative data are lacking; insufficient information: no specific effect sizes or recommendation grades are provided for each age group."
+    },
+    "zh.pico_p": {
+     "source_sha256": "aa674e84aa41c30901d24a3b6fbfb7abb22dd3efdf9607f731a915811efc5939",
+     "text": "本叙述性综述旨在比较成人、儿童与新生儿急性呼吸窘迫综合征（ARDS）的呼吸监测与支持策略，探讨年龄相关的呼吸力学、气道解剖、肺血管生理及病因差异如何限制诊断和治疗策略的外推。研究问题聚焦于如何针对不同年龄段制定年龄特异性的ARDS呼吸支持与监测方案。"
+    },
+    "en.pico_p": {
+     "source_sha256": "aa674e84aa41c30901d24a3b6fbfb7abb22dd3efdf9607f731a915811efc5939",
+     "text": "This narrative review aimed to compare respiratory monitoring and support strategies across adult, pediatric, and neonatal ARDS, examining how age-related differences in respiratory mechanics, airway anatomy, pulmonary vascular physiology, and disease etiology limit the extrapolation of diagnostic and therapeutic strategies. It addresses how age-specific respiratory support and monitoring for ARDS should be tailored across different age groups."
+    },
+    "en.pico_ic": {
+     "source_sha256": "aa674e84aa41c30901d24a3b6fbfb7abb22dd3efdf9607f731a915811efc5939",
+     "text": "This is a narrative review that searched PubMed for English-language human studies published from database inception through 14 August 2026 and reviewed major society guidelines."
+    },
+    "zh.results": {
+     "source_sha256": "aa674e84aa41c30901d24a3b6fbfb7abb22dd3efdf9607f731a915811efc5939",
+     "text": "综述发现，成人证据支持小潮气量通气、重度ARDS延长俯卧位通气、选择性较高呼气末正压及难治性病例早期体外膜氧合；儿童ARDS建议多依赖共识或观察性研究，新生儿ARDS管理则主要外推自新生儿呼吸疾病，需考虑胎龄、表面活性物质生物学、肺动脉高压及病因。"
+    },
+    "en.results": {
+     "source_sha256": "aa674e84aa41c30901d24a3b6fbfb7abb22dd3efdf9607f731a915811efc5939",
+     "text": "The review found that adult-derived evidence supports low-tidal-volume ventilation, prolonged prone positioning for severe ARDS, selective higher positive end-expiratory pressure, and early extracorporeal membrane oxygenation for refractory disease, whereas pediatric ARDS recommendations often rely on consensus or observational evidence and neonatal ARDS management remains largely extrapolated from neonatal respiratory disorders, accounting for gestational age, surfactant biology, pulmonary hypertension, and etiology."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "aa674e84aa41c30901d24a3b6fbfb7abb22dd3efdf9607f731a915811efc5939",
+     "text": "作者认为呼吸支持应按年龄校准、依据表型制定，并根据气体交换、呼吸努力、力学、血流动力学、装置性能及临床轨迹反复评估；同时必须为儿童和新生儿人群量身定制标准化干预和前瞻性研究。"
     }
    },
    "briefing_date": "2026-11-03"
@@ -51697,6 +52557,38 @@
     "zh.abstract": {
      "source_sha256": "82fa6168ae1955eda94c0685c63f4e7631d8ceecf7472f4946075951518f2844",
      "text": "程序性死亡配体1（PD-L1）免疫组化是目前预测非小细胞肺癌对程序性死亡蛋白1/PD-L1检查点抑制剂应答的标准生物标志物，但由于肿瘤异质性和活检标本代表性有限，其预测价值仅为中等；而采用18F-BMS-986192的PD-L1 PET/CT能够对PD-L1表达及其异质性进行无创的全瘤评估，有望提高对免疫治疗应答的预测能力。方法：在这项前瞻性多中心生物标志物探索研究中，适合接受纳武利尤单抗为基础治疗的IV期非小细胞肺癌患者，在治疗开始前接受基线18F-BMS-986192 PET/CT、18F-FDG PET/CT以及用于PD-L1免疫组化的肿瘤活检。主要终点为持久临床获益，定义为无进展生存期（PFS）达到9个月或更长；次要分析评估示踪剂摄取、PD-L1表达、生存结局与基于PET的影像组学特征之间的相关性。结果：在入组的91例患者中，77例纳入18F-BMS-986192 PET/CT的最终分析。尽管PFS不足9个月与达到9个月或更长的患者之间PD-L1免疫组化结果并无差异，但PFS达到9个月或更长的患者肺部病灶的PD-L1 PET摄取显著更高（P = 0.01）。采用最佳平均SUVpeak截断值2.4，PD-L1 PET对持久临床获益显示出较高的阴性预测值（94%），且与PFS和总生存期均显著相关，在接受一线治疗的患者中尤为明显。示踪剂摄取与18F-FDG摄取无相关性。结论：18F-BMS-986192 PET/CT揭示了患者间PD-L1表达的变异性。肺部病灶的低摄取以较高的阴性预测值预测不良结局。在该队列中，18F-BMS-986192 PET/CT较基线PD-L1免疫组化表现出更强的阴性预测值。这些发现尚需前瞻性验证。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "ec7ca122d7e8de4ff3c50539d4b8c9c0ab22769f475d131f2bfeb5796c0bf980",
+     "text": "在适合纳珠单抗治疗的晚期非小细胞肺癌患者中，利用18F-BMS-986192 PET/CT无创评估全肿瘤PD-L1表达及异质性，能否预测持久临床获益（无进展生存期≥9个月），并超越PD-L1免疫组化？"
+    },
+    "en.pico_p": {
+     "source_sha256": "ec7ca122d7e8de4ff3c50539d4b8c9c0ab22769f475d131f2bfeb5796c0bf980",
+     "text": "In patients with advanced non-small cell lung cancer eligible for nivolumab-based therapy, can noninvasive whole-tumor assessment of PD-L1 expression and heterogeneity using 18F-BMS-986192 PET/CT predict durable clinical benefit (PFS of 9 months or greater) beyond PD-L1 immunohistochemistry?"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "ec7ca122d7e8de4ff3c50539d4b8c9c0ab22769f475d131f2bfeb5796c0bf980",
+     "text": "这是一项前瞻性多中心生物标志物探索研究，纳入91例适合纳珠单抗治疗的IV期非小细胞肺癌患者（77例纳入18F-BMS-986192 PET/CT最终分析），治疗开始前均接受基线18F-BMS-986192 PET/CT、18F-FDG PET/CT以及肿瘤活检行PD-L1免疫组化，主要终点为持久临床获益。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "ec7ca122d7e8de4ff3c50539d4b8c9c0ab22769f475d131f2bfeb5796c0bf980",
+     "text": "This was a prospective multicenter biomarker exploration study in which 91 patients with stage IV non-small cell lung cancer eligible for nivolumab-based therapy (77 included in the final 18F-BMS-986192 PET/CT analysis) underwent baseline 18F-BMS-986192 PET/CT, 18F-FDG PET/CT, and tumor biopsy for PD-L1 immunohistochemistry before treatment, with durable clinical benefit as the primary endpoint."
+    },
+    "zh.results": {
+     "source_sha256": "ec7ca122d7e8de4ff3c50539d4b8c9c0ab22769f475d131f2bfeb5796c0bf980",
+     "text": "尽管PD-L1免疫组化在无进展生存期（PFS）<9个月与≥9个月的患者之间没有差异，但PFS≥9个月患者的肺病灶PD-L1 PET摄取显著更高（P=0.01）；以平均SUVpeak 2.4为最佳截断值，PD-L1 PET对持久临床获益的阴性预测值达94%，与PFS及总生存显著相关（一线治疗患者尤为明显），且示踪剂摄取与18F-FDG摄取无相关性。"
+    },
+    "en.results": {
+     "source_sha256": "ec7ca122d7e8de4ff3c50539d4b8c9c0ab22769f475d131f2bfeb5796c0bf980",
+     "text": "Although PD-L1 immunohistochemistry did not differ between patients with PFS of less than 9 months versus 9 months or greater, PD-L1 PET uptake in lung lesions was significantly higher in patients with PFS of at least 9 months (P = 0.01); using an optimal mean SUVpeak cutoff of 2.4, PD-L1 PET showed a 94% negative predictive value for durable clinical benefit with significant associations for both PFS and overall survival, particularly in first-line patients, and tracer uptake correlated with neither 18F-FDG uptake nor other outcomes."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "ec7ca122d7e8de4ff3c50539d4b8c9c0ab22769f475d131f2bfeb5796c0bf980",
+     "text": "作者认为18F-BMS-986192 PET/CT可揭示患者间PD-L1表达差异，肺病灶低摄取能以高阴性预测值预测不良结局，且在该队列中的阴性预测价值强于基线PD-L1免疫组化，但这些发现仍需前瞻性验证。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "ec7ca122d7e8de4ff3c50539d4b8c9c0ab22769f475d131f2bfeb5796c0bf980",
+     "text": "The authors conclude that 18F-BMS-986192 PET/CT reveals interpatient PD-L1 variability and that low uptake in lung lesions predicts poor outcomes with high negative predictive value, demonstrating stronger negative predictive value than baseline PD-L1 immunohistochemistry in this cohort, although these findings require prospective validation."
     }
    },
    "briefing_date": "2026-10-31"
@@ -88541,1236 +89433,1236 @@
   "42814868": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['007', '007'], 'en.results': ['007', '007']}"
+   "reason": "模型输出语言不符"
   },
   "43099677": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "42786590": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
+   "reason": "模型输出不是完整 JSON"
   },
   "42697395": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43099238": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43112034": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43079340": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出不是完整 JSON"
   },
   "42753056": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43109414": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43098172": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['514', '9'], 'en.pico_ic': ['514']}"
   },
   "43091679": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43099436": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43112089": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43086825": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42839159": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42752783": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43117650": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43082426": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43097016": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "42791493": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43077577": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出不是完整 JSON"
   },
   "43075790": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8'], 'zh.results': ['021', '431'], 'en.results': ['021', '431']}"
   },
   "43075711": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出不是完整 JSON"
   },
   "43120958": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43119422": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43104405": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43112020": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42708503": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43098881": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '6']}"
   },
   "43115041": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['229'], 'en.pico_ic': ['229'], 'zh.results': ['284', '01', '226'], 'en.results': ['284', '01', '226']}"
   },
   "43120959": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['70']}"
   },
   "43106340": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43114015": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['13']}"
   },
   "43114283": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43119359": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '11', '9']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43113821": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43118703": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 132,
-   "runs": 44,
+   "attempts": 135,
+   "runs": 45,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7'], 'en.pico_ic': ['7']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43111630": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 132,
-   "runs": 44,
+   "attempts": 135,
+   "runs": 45,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43110575": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 132,
-   "runs": 44,
+   "attempts": 135,
+   "runs": 45,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43108746": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 132,
-   "runs": 44,
+   "attempts": 135,
+   "runs": 45,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43111827": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 132,
-   "runs": 44,
+   "attempts": 135,
+   "runs": 45,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43111824": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 132,
-   "runs": 44,
+   "attempts": 135,
+   "runs": 45,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43111989": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 132,
-   "runs": 44,
+   "attempts": 135,
+   "runs": 45,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.results': ['19']}"
   },
   "43108212": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 132,
-   "runs": 44,
+   "attempts": 135,
+   "runs": 45,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43111825": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 132,
-   "runs": 44,
+   "attempts": 135,
+   "runs": 45,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43110604": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 132,
-   "runs": 44,
+   "attempts": 135,
+   "runs": 45,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8'], 'zh.results': ['8', '8']}"
   },
   "43112380": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 132,
-   "runs": 44,
+   "attempts": 135,
+   "runs": 45,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['22', '17', '27', '4.264', '2.914', '2.597']}"
+   "reason": "模型输出语言不符"
   },
   "43103642": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
+   "attempts": 135,
+   "runs": 45,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
+  },
+  "43105226": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-05",
    "attempts": 132,
    "runs": 44,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
-  "43105226": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
-  },
   "43098157": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出不是完整 JSON"
   },
   "43099536": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12'], 'zh.results': ['8']}"
   },
   "43099584": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43099703": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43101819": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43099405": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43085574": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43094316": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43086266": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '9'], 'zh.results': ['13']}"
   },
   "43085472": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43096769": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7'], 'en.pico_ic': ['7']}"
   },
   "43080409": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43078308": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 129,
-   "runs": 43,
+   "attempts": 132,
+   "runs": 44,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43080668": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 126,
-   "runs": 42,
+   "attempts": 129,
+   "runs": 43,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43079439": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 126,
-   "runs": 42,
+   "attempts": 129,
+   "runs": 43,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "43080273": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 126,
-   "runs": 42,
+   "attempts": 129,
+   "runs": 43,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43076366": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 126,
-   "runs": 42,
+   "attempts": 129,
+   "runs": 43,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "43074993": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 126,
-   "runs": 42,
+   "attempts": 129,
+   "runs": 43,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43076356": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 126,
-   "runs": 42,
+   "attempts": 129,
+   "runs": 43,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43075135": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 126,
-   "runs": 42,
+   "attempts": 129,
+   "runs": 43,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.results': ['26']}"
   },
   "43073666": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 126,
-   "runs": 42,
+   "attempts": 129,
+   "runs": 43,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43071371": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 126,
-   "runs": 42,
+   "attempts": 129,
+   "runs": 43,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43070134": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 126,
-   "runs": 42,
+   "attempts": 129,
+   "runs": 43,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['82'], 'en.pico_ic': ['82']}"
   },
   "43071151": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 123,
-   "runs": 41,
+   "attempts": 126,
+   "runs": 42,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43072160": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 123,
-   "runs": 41,
+   "attempts": 126,
+   "runs": 42,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43072247": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 123,
-   "runs": 41,
+   "attempts": 126,
+   "runs": 42,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "四段数字无题摘依据 {'zh.pico_p': ['1.5', '1.5'], 'en.pico_p': ['1.5', '1.5']}"
   },
   "43068934": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 123,
-   "runs": 41,
+   "attempts": 126,
+   "runs": 42,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出不是完整 JSON"
   },
   "43067256": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 123,
-   "runs": 41,
+   "attempts": 126,
+   "runs": 42,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出不是完整 JSON"
   },
   "43068172": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 120,
-   "runs": 40,
+   "attempts": 123,
+   "runs": 41,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出不是完整 JSON"
   },
   "43064321": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 120,
-   "runs": 40,
+   "attempts": 123,
+   "runs": 41,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "模型输出语言不符"
   },
   "43064319": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 120,
-   "runs": 40,
+   "attempts": 123,
+   "runs": 41,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43064961": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 120,
-   "runs": 40,
+   "attempts": 123,
+   "runs": 41,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43058127": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 120,
-   "runs": 40,
+   "attempts": 123,
+   "runs": 41,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43051950": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 120,
-   "runs": 40,
+   "attempts": 123,
+   "runs": 41,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43057225": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 120,
-   "runs": 40,
+   "attempts": 123,
+   "runs": 41,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43058567": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 120,
-   "runs": 40,
+   "attempts": 123,
+   "runs": 41,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43057952": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 117,
-   "runs": 39,
+   "attempts": 120,
+   "runs": 40,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['72'], 'en.pico_ic': ['72']}"
+   "reason": "模型输出语言不符"
   },
   "43056109": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 117,
-   "runs": 39,
+   "attempts": 120,
+   "runs": 40,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['001', '001']}"
+   "reason": "四段数字无题摘依据 {'zh.results': ['0.001', '0.001']}"
   },
   "43055942": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 117,
-   "runs": 39,
+   "attempts": 120,
+   "runs": 40,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43052894": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-05",
-   "attempts": 117,
-   "runs": 39,
+   "attempts": 120,
+   "runs": 40,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43056258": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 114,
-   "runs": 38,
+   "attempts": 117,
+   "runs": 39,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '6']}"
+   "reason": "模型输出不是完整 JSON"
   },
   "43044621": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 114,
-   "runs": 38,
+   "attempts": 117,
+   "runs": 39,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43047312": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 114,
-   "runs": 38,
+   "attempts": 117,
+   "runs": 39,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43046231": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 114,
-   "runs": 38,
+   "attempts": 117,
+   "runs": 39,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43047557": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 114,
-   "runs": 38,
+   "attempts": 117,
+   "runs": 39,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43040169": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 114,
-   "runs": 38,
+   "attempts": 117,
+   "runs": 39,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43039202": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 114,
-   "runs": 38,
+   "attempts": 117,
+   "runs": 39,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43042826": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 114,
-   "runs": 38,
+   "attempts": 117,
+   "runs": 39,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['45']}"
   },
   "43039200": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 114,
-   "runs": 38,
+   "attempts": 117,
+   "runs": 39,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43043567": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 111,
-   "runs": 37,
+   "attempts": 114,
+   "runs": 38,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43044049": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 111,
-   "runs": 37,
+   "attempts": 114,
+   "runs": 38,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43040251": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 111,
-   "runs": 37,
+   "attempts": 114,
+   "runs": 38,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43040325": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 111,
-   "runs": 37,
+   "attempts": 114,
+   "runs": 38,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['14']}"
   },
   "43040186": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 111,
-   "runs": 37,
+   "attempts": 114,
+   "runs": 38,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43035476": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 111,
-   "runs": 37,
+   "attempts": 114,
+   "runs": 38,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43037091": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 111,
-   "runs": 37,
+   "attempts": 114,
+   "runs": 38,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43035924": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 111,
-   "runs": 37,
+   "attempts": 114,
+   "runs": 38,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43037489": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 111,
-   "runs": 37,
+   "attempts": 114,
+   "runs": 38,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43035707": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 111,
-   "runs": 37,
+   "attempts": 114,
+   "runs": 38,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43033746": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 108,
-   "runs": 36,
+   "attempts": 111,
+   "runs": 37,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "43033426": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 108,
-   "runs": 36,
+   "attempts": 111,
+   "runs": 37,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43032702": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 108,
-   "runs": 36,
+   "attempts": 111,
+   "runs": 37,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43025805": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 108,
-   "runs": 36,
+   "attempts": 111,
+   "runs": 37,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43025804": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 108,
-   "runs": 36,
+   "attempts": 111,
+   "runs": 37,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43020953": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 105,
-   "runs": 35,
+   "attempts": 108,
+   "runs": 36,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43022778": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 105,
-   "runs": 35,
+   "attempts": 108,
+   "runs": 36,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43020230": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 105,
-   "runs": 35,
+   "attempts": 108,
+   "runs": 36,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '12', '8']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43021163": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
+   "reason": "模型输出不是完整 JSON"
   },
   "43020750": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43020231": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 99,
-   "runs": 33,
+   "attempts": 102,
+   "runs": 34,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43021074": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43021084": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 99,
-   "runs": 33,
+   "attempts": 102,
+   "runs": 34,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43014435": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 99,
-   "runs": 33,
+   "attempts": 102,
+   "runs": 34,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43016877": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 99,
-   "runs": 33,
+   "attempts": 102,
+   "runs": 34,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43016856": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 93,
-   "runs": 31,
+   "attempts": 96,
+   "runs": 32,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43009707": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 90,
-   "runs": 30,
+   "attempts": 93,
+   "runs": 31,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43011913": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 93,
-   "runs": 31,
+   "attempts": 96,
+   "runs": 32,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43009673": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
+   "attempts": 96,
+   "runs": 32,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "43011041": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-05",
    "attempts": 93,
    "runs": 31,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
-  "43011041": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-05",
-   "attempts": 90,
-   "runs": 30,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
   "43009935": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43009354": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43007614": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 81,
-   "runs": 27,
+   "attempts": 84,
+   "runs": 28,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '8']}"
   },
   "43007377": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 75,
-   "runs": 25,
+   "attempts": 78,
+   "runs": 26,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43003045": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 75,
-   "runs": 25,
+   "attempts": 78,
+   "runs": 26,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6'], 'zh.results': ['29', '7']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43007453": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 75,
-   "runs": 25,
+   "attempts": 78,
+   "runs": 26,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "43005559": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 69,
-   "runs": 23,
+   "attempts": 72,
+   "runs": 24,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43002265": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 66,
-   "runs": 22,
+   "attempts": 69,
+   "runs": 23,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42999403": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 60,
-   "runs": 20,
+   "attempts": 63,
+   "runs": 21,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "43001138": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 63,
-   "runs": 21,
+   "attempts": 66,
+   "runs": 22,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "42999425": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 60,
-   "runs": 20,
+   "attempts": 63,
+   "runs": 21,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '9']}"
   },
   "42999638": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 54,
-   "runs": 18,
+   "attempts": 57,
+   "runs": 19,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42996697": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 54,
-   "runs": 18,
+   "attempts": 57,
+   "runs": 19,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42999634": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '6']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "42996965": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
-  },
-  "42999426": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '6']}"
   },
   "42996934": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "42996560": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42999433": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42996661": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "42996946": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '12', '6'], 'zh.results': ['8']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '12', '6'], 'zh.results': ['6', '8']}"
   },
   "42996974": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42999602": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "42999622": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "42999616": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42999409": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 48,
-   "runs": 16,
+   "attempts": 51,
+   "runs": 17,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42996928": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-05",
+   "attempts": 51,
+   "runs": 17,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "42996962": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
    "attempts": 48,
@@ -89778,7 +90670,23 @@
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
-  "42996962": {
+  "42999608": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-05",
+   "attempts": 45,
+   "runs": 15,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42998265": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-05",
+   "attempts": 45,
+   "runs": 15,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42999793": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
    "attempts": 45,
@@ -89786,103 +90694,87 @@
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
-  "42999608": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-05",
-   "attempts": 42,
-   "runs": 14,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
-  },
-  "42998265": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-05",
-   "attempts": 42,
-   "runs": 14,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
-  },
-  "42999793": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-05",
-   "attempts": 42,
-   "runs": 14,
-   "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
-  },
   "42996917": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 39,
-   "runs": 13,
+   "attempts": 42,
+   "runs": 14,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42996665": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 39,
-   "runs": 13,
+   "attempts": 42,
+   "runs": 14,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42996954": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 39,
-   "runs": 13,
+   "attempts": 42,
+   "runs": 14,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42995683": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 39,
-   "runs": 13,
+   "attempts": 42,
+   "runs": 14,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "42994765": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 36,
-   "runs": 12,
+   "attempts": 39,
+   "runs": 13,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42985489": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-05",
-   "attempts": 36,
-   "runs": 12,
+   "attempts": 39,
+   "runs": 13,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42986646": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 33,
-   "runs": 11,
+   "attempts": 36,
+   "runs": 12,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42982837": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 30,
-   "runs": 10,
+   "attempts": 33,
+   "runs": 11,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42983376": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
+   "attempts": 33,
+   "runs": 11,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
+  },
+  "42983497": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
    "attempts": 30,
    "runs": 10,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['32'], 'en.pico_ic': ['32'], 'zh.results': ['16', '073'], 'en.results': ['16', '073']}"
   },
-  "42983497": {
+  "42986802": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
    "attempts": 27,
@@ -89890,23 +90782,23 @@
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
-  "42986802": {
-   "first_day": "2026-12-05",
-   "last_day": "2026-12-05",
-   "attempts": 24,
-   "runs": 8,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
-  },
   "42985324": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "四段数字无题摘依据 {'zh.authors_conclusion': ['9']}"
   },
   "42978956": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 27,
+   "runs": 9,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42981486": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
    "attempts": 24,
@@ -89914,135 +90806,151 @@
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
-  "42981486": {
-   "first_day": "2026-12-05",
-   "last_day": "2026-12-05",
-   "attempts": 21,
-   "runs": 7,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
-  },
   "42977265": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 21,
-   "runs": 7,
+   "attempts": 24,
+   "runs": 8,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42980513": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 21,
-   "runs": 7,
+   "attempts": 24,
+   "runs": 8,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42980878": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 21,
-   "runs": 7,
+   "attempts": 24,
+   "runs": 8,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['0'], 'en.pico_ic': ['0']}"
   },
   "42978624": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 21,
-   "runs": 7,
+   "attempts": 24,
+   "runs": 8,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "42975305": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 15,
-   "runs": 5,
+   "attempts": 18,
+   "runs": 6,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12'], 'zh.results': ['0.001'], 'en.results': ['001']}"
   },
   "42973135": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 15,
-   "runs": 5,
+   "attempts": 18,
+   "runs": 6,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "42975303": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 15,
-   "runs": 5,
+   "attempts": 18,
+   "runs": 6,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '6'], 'zh.results': ['08', '001', '001', '001', '03'], 'en.results': ['08', '001', '001', '001', '03']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '6'], 'zh.results': ['08', '001'], 'en.results': ['08', '001']}"
   },
   "42972341": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 12,
-   "runs": 4,
+   "attempts": 15,
+   "runs": 5,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42974869": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 12,
-   "runs": 4,
+   "attempts": 15,
+   "runs": 5,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
   "42972370": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 12,
-   "runs": 4,
+   "attempts": 15,
+   "runs": 5,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "42972099": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 12,
-   "runs": 4,
+   "attempts": 15,
+   "runs": 5,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42975825": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 9,
-   "runs": 3,
+   "attempts": 12,
+   "runs": 4,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42972329": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 9,
-   "runs": 3,
+   "attempts": 12,
+   "runs": 4,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '85'], 'en.pico_ic': ['85']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['85'], 'en.pico_ic': ['85']}"
   },
   "42974034": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
-   "attempts": 9,
-   "runs": 3,
+   "attempts": 12,
+   "runs": 4,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
+  },
+  "42972189": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 12,
+   "runs": 4,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
   },
-  "42972189": {
+  "42974868": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
    "attempts": 9,
    "runs": 3,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出不是完整 JSON"
   },
-  "42974868": {
+  "42974962": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 6,
+   "runs": 2,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['24'], 'en.pico_ic': ['24']}"
+  },
+  "42970669": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 6,
+   "runs": 2,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.results': ['0.02', '0.07'], 'en.results': ['0.02', '0.07']}"
+  },
+  "42968390": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
    "attempts": 6,
@@ -90050,37 +90958,93 @@
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
-  "42974962": {
-   "first_day": "2026-12-05",
-   "last_day": "2026-12-05",
-   "attempts": 3,
-   "runs": 1,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['24'], 'en.pico_ic': ['24']}"
-  },
-  "42970669": {
-   "first_day": "2026-12-05",
-   "last_day": "2026-12-05",
-   "attempts": 3,
-   "runs": 1,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
-  "42968390": {
-   "first_day": "2026-12-05",
-   "last_day": "2026-12-05",
-   "attempts": 3,
-   "runs": 1,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
   "42968937": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 6,
+   "runs": 2,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42970421": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-05",
    "attempts": 3,
    "runs": 1,
    "mode": "backfill",
    "reason": "模型输出字段不齐或格式错误"
+  },
+  "42970368": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42969922": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "42959496": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42968498": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
+  },
+  "42962384": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42956750": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "42958645": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "42956801": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "42958246": {
+   "first_day": "2026-12-05",
+   "last_day": "2026-12-05",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
   }
  }
 }
