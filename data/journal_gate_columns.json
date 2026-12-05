@@ -1,0 +1,96 @@
+{
+ "schema": "thoradar-gate-columns/1",
+ "generated_at": "2026-12-05T09:00:09",
+ "config_version": "v4.4-precision",
+ "新刊计数": {
+  "count": 0,
+  "rows": [],
+  "口径": "活册 ∖ 封存档，且 src ∉ 历史源集（四.2 自动进册产物）"
+ },
+ "红灯立案数": {
+  "count": 0,
+  "red": [],
+  "source": "data/journal_health.json（自算 ≥100 天）"
+ },
+ "预警名单交集": {
+  "count": 0,
+  "rows": [],
+  "口径": "预警源（warned 位∪停挂台账∪红灯）∩ 活册；只挂徽不改档（四.4）"
+ },
+ "量控建议列": {
+  "高量线_量控候选": [
+   {
+    "name": "Advanced Science",
+    "tier_new": "B",
+    "vol_365": 6700,
+    "suspect": false
+   },
+   {
+    "name": "Science Advances",
+    "tier_new": "B",
+    "vol_365": 3636,
+    "suspect": false
+   },
+   {
+    "name": "PROCEEDINGS OF THE NATIONAL ACADEMY OF SCIENCES OF THE UNITED STATES OF AMERICA",
+    "tier_new": "B",
+    "vol_365": 5037,
+    "suspect": false
+   },
+   {
+    "name": "THORAX",
+    "tier_new": "B",
+    "vol_365": 1874145,
+    "suspect": true
+   },
+   {
+    "name": "ENVIRONMENTAL RESEARCH",
+    "tier_new": "C",
+    "vol_365": 3472,
+    "suspect": false
+   },
+   {
+    "name": "RESPIROLOGY",
+    "tier_new": "C",
+    "vol_365": 1874145,
+    "suspect": true
+   },
+   {
+    "name": "Frontiers in Immunology",
+    "tier_new": "C",
+    "vol_365": 9820,
+    "suspect": false
+   },
+   {
+    "name": "iScience",
+    "tier_new": "C",
+    "vol_365": 4213,
+    "suspect": false
+   },
+   {
+    "name": "PEDIATRIC PULMONOLOGY",
+    "tier_new": "C",
+    "vol_365": 1874145,
+    "suspect": true
+   },
+   {
+    "suspect_note": "带 suspect=true 行年发文超常见上界，疑周检检索键漂移，先人工核再谈量控"
+   }
+  ],
+  "低量线_降D建议列": [
+   {
+    "name": "Therapeutic Advances in Pulmonary and Critical Care Medicine",
+    "tier_new": "B",
+    "vol_365": 4
+   },
+   {
+    "name": "Interactive CardioVascular and Thoracic Surgery",
+    "tier_new": "D",
+    "vol_365": 0
+   }
+  ],
+  "口径": "B/C 档年发文≥3000 → 量控候选（改量控名单＝意志变更，唯 PI）；年发文<10 → 只出降 D 建议列；永不自动动档（四.5）",
+  "未实现": "同比涨≥50% 线：缺两年 vol 数据源，暂只跑绝对线 3,000（遗留，见交付回报）"
+ },
+ "依据": "意志书 v1.1 四.2/四.4/四.5/四.7；阈值单源 tools/thoradar_pins.py"
+}
