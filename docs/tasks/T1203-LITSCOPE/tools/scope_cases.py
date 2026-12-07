@@ -7,7 +7,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[4]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 import thoradar_engine as engine
-from test_paper_i18n import FakeLLM, archived_paper, no_network, source_article, translated_response, workspace
+from test_paper_i18n import (FakeLLM, archived_paper, no_network, read_json, source_article,
+                             translated_response, workspace)
 from rescore import total
 from scan_copy import inspect
 
@@ -46,16 +47,19 @@ def test_only_summary_and_originals_gate(workspace):
 
 
 def test_nightly_more_than_fifty_and_postfill_gate(workspace, capsys):
+    # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：旧断言钉「缺译超 50 停发／译不出保留旧站」。
+    # 新规矩：缺译再多照发（当夜只补 50 篇）、译不出来也照发（缺段空着），两条停发路径都废除。
     papers = [archived_paper(str(200+i)) for i in range(51)]
     workspace.cold("2026-11-29", papers)
-    before = workspace.index.read_bytes(), workspace.radar.read_bytes()
-    assert workspace.run_daily() == 1
-    assert "超过当夜补译上限 50 篇" in capsys.readouterr().out
-    workspace.cold("2026-11-29", papers[:1])
+    assert workspace.run_daily() == 0
+    assert "当夜只补 50 篇" in capsys.readouterr().out
+    # 第二景换全新样件：上一景当夜已把 200 号补进缓存，再用它测不出「缺段空着发」的盘点行。
+    workspace.cold("2026-11-29", [archived_paper("300")])
     workspace.set_llm(FakeLLM(lambda _: "{}"))
-    assert workspace.run_daily() == 1
-    assert "发布前双语检查未通过" in capsys.readouterr().out
-    assert (workspace.index.read_bytes(), workspace.radar.read_bytes()) == before
+    assert workspace.run_daily() == 0
+    assert "发布前双语盘点" in capsys.readouterr().out
+    row = next(p for p in read_json(workspace.radar)["papers"] if p["pmid"] == "300")
+    assert not row["i18n"]["zh"].get("pico_p")   # 缺段空着真上了滚动窗，不是只打一行日志
 
 
 def test_missing_parts_preserve_the_previous_value():
@@ -69,13 +73,23 @@ def test_next_night_refetches_failed_pmid_outside_the_toc(workspace, monkeypatch
     workspace.articles = [source_article("810")]
     workspace.set_llm(FakeLLM(lambda _: "{}"))
     before = workspace.index.read_bytes()
-    assert workspace.run_daily() == 1
-    assert workspace.index.read_bytes() == before
+    # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：译不出也照发——缺段空着上站、失败账本照记。
+    assert workspace.run_daily() == 0
+    assert workspace.index.read_bytes() != before
     assert json.loads(workspace.store.read_bytes())["failures"]["810"]["paper"]["title_en"] == workspace.articles[0]["title_en"]
     workspace.current_date += timedelta(days=1)
     monkeypatch.setattr(engine.Collector, "fetch_journal_toc", lambda self, *a, **kw: ([], {}, 0))
+    fetched = []
+    fetch = engine.Collector.efetch_articles
+
+    def spy(self, ids):
+        fetched.extend(ids)
+        return fetch(self, ids)
+
+    monkeypatch.setattr(engine.Collector, "efetch_articles", spy)
     workspace.set_llm(FakeLLM())
     assert workspace.run_daily() == 0
+    assert fetched == ["810"]          # 目录窗挪走后仍按失败账本把源补拉回来
     assert workspace.home()["papers"][0]["pmid"] == "810"
     assert not json.loads(workspace.store.read_bytes())["failures"]
 

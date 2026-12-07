@@ -61,6 +61,37 @@ def test_a_field_in_the_wrong_language_is_left_out_and_asked_again():
     assert llm.requests == [REQUESTS, {"zh.title": TITLE}]
 
 
+def test_bare_key_recognised_only_when_it_matches_one_requested_field():
+    # PI 2026-12-07「连」批（2026-12-08，主控施工）：模型把 zh.title 答成裸键 title 的键形漂移收编回
+    # 原字段（实测这类整条作废把每篇拖成三倍重试）；歧义、重复、真多出的键照旧整条作废，
+    # 收编过来的内容照常过语言门。
+    llm = script(answer({"title": GOOD["zh.title"], "abstract": GOOD["zh.abstract"]}))
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 1)
+    assert llm.requests == [REQUESTS]
+
+    # 两个同名字段都缺时裸键有歧义：不猜，整条作废
+    both = {"zh.title": TITLE, "en.title": "English title source."}
+    llm = script(answer({"title": GOOD["zh.title"]}))
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), both) == (
+        {}, "模型输出字段不齐或格式错误", 3)
+
+    # 收编过来的字段照常过语言门：中文字段答英文照样判语言不符、当条只留合格的
+    llm = script(answer({"title": "Still the English title", "abstract": GOOD["zh.abstract"]}),
+                 answer({"title": GOOD["zh.title"]}))
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
+    assert llm.requests == [REQUESTS, {"zh.title": TITLE}]
+
+    # 撞上正牌键的重复答案不算收编，照旧整条作废（正牌在前／裸键在前两个顺序都钉）
+    llm = script(answer({"zh.title": GOOD["zh.title"], "title": "另一份题名",
+                         "zh.abstract": GOOD["zh.abstract"]}))
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
+        {}, "模型输出字段不齐或格式错误", 3)
+    llm = script(answer({"title": "另一份题名", "zh.title": GOOD["zh.title"],
+                         "zh.abstract": GOOD["zh.abstract"]}))
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
+        {}, "模型输出字段不齐或格式错误", 3)
+
+
 @pytest.mark.parametrize("bad", [
     pytest.param(answer({"zh.abstract": GOOD["zh.abstract"], "extra": "额外要求"}), id="extra-key-in-translations"),
     pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="多出来的顶层键"), id="extra-top-level-key"),
@@ -251,19 +282,21 @@ def test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ende
 
 
 def test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles(workspace, capsys):
-    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：样件按新 9 键集计数；
-    # 守的决定不变：逐夜落盘的字段不丢、失败计数跨夜累积、恢复后只补缺项、旧页面字节不动、最终清账。
+    # T1203-LITSCOPE（主控改检查，2026-12-07，PI 令废除「不全不出」）：旧断言钉「不齐不上站、站面字节不动」。
+    # 守的决定不变：逐夜落盘的字段不丢、失败计数跨夜累积、恢复后只补缺项、最终清账；
+    # 新规矩：缺段照发——首页当天就见这篇，缺的字段空着，补齐后滚动窗里全。
     app = workspace
     app.articles = [source_article("63")]
     app.set_llm(script(lambda requests: without(requests, "zh.authors_conclusion", "en.results"),
                        lambda requests: "{}"))
-    assert app.run_daily() == 1
+    assert app.run_daily() == 0
     saved = read_json(app.store)
     assert set(saved["papers"]["63"]["fields"]) == {
         "zh.abstract", "zh.pico_p", "zh.pico_ic", "zh.results",
         "en.pico_p", "en.pico_ic", "en.authors_conclusion"}
     assert (saved["failures"]["63"]["attempts"], saved["failures"]["63"]["runs"]) == (3, 1)
-    assert app.home()["papers"] == [{"pmid": "before"}]
+    row = app.home()["papers"][0]
+    assert row["pmid"] == "63" and not row["i18n"]["zh"].get("authors_conclusion") and not row["i18n"]["en"].get("results")
 
     # 第二晚：en.results 这次收下了，zh.authors_conclusion 的中文还是错的——这一篇仍然没齐，累计次数要接着数
     app.current_date = date(2026, 12, 1)
@@ -275,7 +308,7 @@ def test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_set
         return answer({key: text for key, text in values.items() if key in requests})
 
     app.set_llm(FakeLLM(record))
-    assert app.run_daily() == 1
+    assert app.run_daily() == 0
     assert asked == [["en.results", "zh.authors_conclusion"], ["zh.authors_conclusion"], ["zh.authors_conclusion"]]
     saved = read_json(app.store)
     assert set(saved["papers"]["63"]["fields"]) == {
@@ -283,7 +316,7 @@ def test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_set
         "en.pico_p", "en.pico_ic", "en.results", "en.authors_conclusion"}
     failure = saved["failures"]["63"]
     assert (failure["attempts"], failure["runs"], failure["reason"]) == (6, 2, "模型输出语言不符")
-    assert app.home()["papers"] == [{"pmid": "before"}]
+    assert app.home()["papers"][0]["pmid"] == "63"
 
     app.current_date = date(2026, 12, 2)
     llm = FakeLLM()

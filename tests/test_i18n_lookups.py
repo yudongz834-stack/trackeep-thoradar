@@ -89,9 +89,10 @@ def test_unregistered_status_note_is_shown_in_its_original_words_in_both_languag
     assert {"authors_conclusion", "ai_note"}.isdisjoint(shown["en"])           # 关注声明：解读暂停
 
 
-def test_metadata_gap_publishes_but_missing_sections_block_and_keep_the_files(workspace, capsys):
-    # T1203-LITSCOPE（主控改检查，2026-12-03，按 Sol 复核改写）：元数据缺英文（未登记分区）允许发布——
-    # 四个入口都出站、分区英文留空；题摘或必需四段缺失才拒绝并保旧件。旧断言钉的是「未登记分区拦死一切入口」。
+def test_metadata_gap_publishes_and_missing_sections_publish_with_gaps(workspace, capsys):
+    # T1203-LITSCOPE（主控改检查，2026-12-07，PI 令废除「不全不出」）：元数据缺英文（未登记分区）允许发布——
+    # 四个入口都出站、分区英文留空；必需译文缺失也照发（缺段空着、盘点留账）。
+    # 旧断言钉的是「未登记分区拦死一切入口」与「译不出来＝停发并把站面冻在旧件」。
     app = workspace
     app.articles = [source_article("13")]
     app.cold("2026-11-29", [archived_paper("14", zone=UNMAPPED_ZONE), archived_paper("15")])
@@ -101,12 +102,14 @@ def test_metadata_gap_publishes_but_missing_sections_block_and_keep_the_files(wo
     assert shown["14"]["i18n"]["zh"]["zone"] == UNMAPPED_ZONE
     assert "zone" not in shown["14"]["i18n"]["en"]
     assert (app.archive / f"{DAY}.json").exists()
-    # 必需译文缺失：当天新篇译不出来 → 停发并保旧件
+    # 必需译文缺失：当天新篇译不出来也照发，缺段空着上站、盘点留账
     before = app.index.read_bytes(), app.radar.read_bytes()
     app.articles = [source_article("16")]
     app.set_llm(FakeLLM(lambda requests: "{}"))
-    assert app.run_daily() == 1
-    assert (app.index.read_bytes(), app.radar.read_bytes()) == before
+    assert app.run_daily() == 0
+    assert (app.index.read_bytes(), app.radar.read_bytes()) != before
+    gaps = {paper["pmid"]: paper for paper in read_json(app.radar)["papers"]}["16"]
+    assert not gaps["i18n"]["zh"].get("abstract") and "发布前双语盘点" in capsys.readouterr().out
 
 
 def test_backfill_goes_on_and_records_why_one_paper_cannot_be_translated(workspace, monkeypatch, capsys):

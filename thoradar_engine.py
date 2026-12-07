@@ -2003,11 +2003,18 @@ class PaperI18nStore:
                        attempts: int, reason: str) -> None:
         pmid = str(paper["pmid"])
         rec = self.failures.get(pmid, {})
+        # 路由黏性（主控改，2026-12-07，PI 令废除「不全不出」的配套）：nightly 记录带源草稿、
+        # 由当夜重试通道认领；缺段补缺通道（backfill）只追记账目，不把记录改道、不丢源草稿——
+        # 旧规矩下失败篇不上站、两通道碰不上同一条记录；废除后失败篇当天照发，补缺通道当夜
+        # 就会碰到同一条，若任其改写 mode/丢草稿，重试通道会被无声打哑。
+        channel = "nightly" if "nightly" in (mode, rec.get("mode")) else mode
         self.failures[pmid] = {"first_day": rec.get("first_day", day), "last_day": day,
                                "attempts": rec.get("attempts", 0) + attempts,
-                               "runs": rec.get("runs", 0) + 1, "mode": mode, "reason": reason}
+                               "runs": rec.get("runs", 0) + 1, "mode": channel, "reason": reason}
         if mode == "nightly":
             self.failures[pmid]["paper"] = paper
+        elif rec.get("paper") is not None:
+            self.failures[pmid]["paper"] = rec["paper"]   # 补缺通道不带源，沿用首夜草稿
         self.dirty = True
         log(f"文献双语 PMID {pmid}：本轮未齐（{reason}），累计翻译调用 {self.failures[pmid]['attempts']} 次"
             f"、未齐 {self.failures[pmid]['runs']} 轮")
@@ -2101,6 +2108,21 @@ def translation_reply(raw: str, wanted: Dict[str, str], paper: Optional[Dict[str
     if (not isinstance(values, dict) or reply.keys() - {"translations", "complete"}
             or ("complete" in reply and reply.get("complete") is not True)):
         return rejected("模型输出字段不齐或格式错误", shape(reply) + misplaced)
+    # 键形收编（PI 2026-12-07「连」批，2026-12-08，主控施工）：模型把 zh.pico_ic 答成裸键 pico_ic 的
+    # 键形漂移实测把每篇拖成三倍重试（日报 29 分钟→3 小时被掐、补历史每轮零进展）。只收「不带语言前缀、
+    # 且唯一对上本次要过的字段、且没撞上正牌键」的键；两键同名（zh./en. 都要）、对不上任何要过的键、
+    # 或重复答同一个字段＝歧义/多出，照旧整条作废。收编类与正牌键同待遇：键形不再当哨兵，拦夹带靠内容门（语言/数字/长度）——两道门都过不了的东西仍进不了站。
+    renamed: Dict[str, Any] = {}
+    for key, val in values.items():
+        if key in wanted:
+            renamed[key] = val
+            continue
+        matches = [w for w in wanted if w.split(".", 1)[1] == key]
+        if len(matches) == 1 and matches[0] not in renamed and matches[0] not in values:
+            renamed[matches[0]] = val
+        else:
+            renamed[key] = val
+    values = renamed
     if values.keys() - wanted.keys():
         return rejected("模型输出字段不齐或格式错误", shape(reply) + "｜多出没要的键" + misplaced)
     undeclared = "complete" not in reply
@@ -2572,8 +2594,10 @@ def prepare_bilingual_outputs(home: List[Dict[str, Any]], window: List[Dict[str,
 
     home, window = materialize(home), materialize(window)
     if missing:
+        # PI 2026-12-07 令废除「不全不出」：缺段只记账、缺段空着发，不再拦发布。
+        # 生成内容的质量门（数字无题摘依据等）在翻译入口把关，与本处无关。
         sample = "、".join(f"{pmid} ({fields})" for pmid, fields in list(missing.items())[:8])
-        raise PaperI18nError(f"发布前双语检查未通过：{len(missing)} 篇未齐，PMID {sample}")
+        log(f"发布前双语盘点：{len(missing)} 篇缺段，缺段空着发。样例 {sample}")
     return home, window
 
 
@@ -2758,7 +2782,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--probe-status", metavar="PMID",
                     help="对单篇真实文献做状态解析探针（验收用：喂真实撤稿/更正例）")
     ap.add_argument("--build-archive", action="store_true",
-                    help="离线重建 data/radar_latest.json，缺译则退出失败")
+                    help="离线重建 data/radar_latest.json（缺段空着出，不停发）")
     ap.add_argument("--backfill-i18n", action="store_true",
                     help="补齐 90 天窗口译文，逐篇保存（0 全齐 / 3 仍缺 / 1 运行出错）")
     ap.add_argument("--cached-abstracts-only", action="store_true",
@@ -3125,18 +3149,13 @@ def run_daily_pipeline(args: argparse.Namespace, store: PaperI18nStore,
             failed_pmids.add(pmid)
             failed_dois.add(norm_doi(paper.get("doi", "")))
             store.record_failure(paper, day, "nightly", attempts, reason)
-        else:
-            papers.append(paper)
+        # PI 2026-12-07 令废除「不全不出」：译文没齐的篇照进当天产出（缺段空着发），
+        # 不再整篇丢掉；翻译失败记录照留，下轮后台接着补。
+        papers.append(paper)
     for pmid, failure in store.failures.items():
         if failure.get("mode") == "nightly" and pmid not in attempted:
             log(f"文献双语 PMID {pmid}：本轮未重试，上次 {failure.get('last_day')}，"
                 f"累计翻译调用 {failure.get('attempts')} 次、未齐 {failure.get('runs')} 轮")
-    if attempted and not papers:
-        translator.log_stats()
-        store.save()
-        log(f"当天进入翻译 {len(attempted)} 篇，全部未齐，保留现有网站、日档与简报")
-        return 1
-
     papers.sort(key=lambda p: p["score_total"], reverse=True)
     funnel["final"] = len(papers)
     funnel["curated"] = apply_curation(papers)
@@ -3149,9 +3168,11 @@ def run_daily_pipeline(args: argparse.Namespace, store: PaperI18nStore,
         window, anchor, total = radar_window(records, I18N_WINDOW_DAYS)
         historical = [paper for paper in window if str(paper["pmid"]) not in attempted]
         pending = missing_historical_translations(historical, store, status_db)
+        # PI 2026-12-07 令废除「不全不出」：缺译再多也照发；当夜只补上限内的篇数（时间预算），
+        # 补不完留给后台批量，绝不因缺译停发。
         if len(pending) > I18N_AUTO_BACKFILL_LIMIT:
-            raise PaperI18nError(f"窗口旧文 {len(pending)} 篇缺译，超过当夜补译上限 "
-                                 f"{I18N_AUTO_BACKFILL_LIMIT} 篇，停止发布")
+            log(f"窗口旧文 {len(pending)} 篇缺译，当夜只补 {I18N_AUTO_BACKFILL_LIMIT} 篇，其余照发并留后台补")
+            pending = pending[:I18N_AUTO_BACKFILL_LIMIT]
         if pending:
             completed, failed = translate_historical_papers(pending, store, translator)
             log(f"当夜就地补译旧文：本轮补齐 {completed} 篇，失败 {failed} 篇")
@@ -3191,17 +3212,21 @@ def run_daily_pipeline(args: argparse.Namespace, store: PaperI18nStore,
     store.prune(anchor)
     store.save()
 
-    # 见过账本落盘：凡「有效检查过」的都记账；无摘要且非豁免的明天再查（摘要可能后补）
+    # 见过账本落盘：凡「有效检查过」的都记账；无摘要且非豁免的明天再查（摘要可能后补）。
+    # 失败账本开着的篇不记「见过」也不记 DOI（T1203 复核质疑①，2026-12-08，主控改）：
+    # 缺段没补齐＝补缺没做完，记了「见过」重试通道第二天就永久失声（重试单只认没记过的），
+    # 同 DOI 的兄弟篇还会被这条没译完的记录按「收一弃一」压掉；补齐清账后才进这两本账。
+    open_failures = failed_pmids | set(store.failures)
     seen_set = {a["pmid"] for a in articles if a["abstract_en"]}
     seen_set |= {a["pmid"] for a in stage_journal if not a.get("abstract_en")}
-    seen_set.difference_update(failed_pmids)
+    seen_set.difference_update(open_failures)
     today_iso = bj_today().isoformat()
     for p in seen_set:
         seen[p] = today_iso
     save_seen(seen)
     for a in articles:            # DOI 二级账本：凡拉到 DOI 的都登记（含弃件，滚动窗同 90 天）
         nd = norm_doi(a.get("doi", ""))
-        if nd and nd not in failed_dois and a["pmid"] not in failed_pmids:
+        if nd and nd not in failed_dois and a["pmid"] not in open_failures:
             seen_dois[nd] = {"pmid": a["pmid"], "date": today_iso}
     save_seen_dois(seen_dois)
     log(f"见过账本：累计 {len(seen)} 条（滚动 {SEEN_LEDGER_DAYS} 天）· DOI 账本 {len(seen_dois)} 条（滚动 {DOI_LEDGER_DAYS} 天）")

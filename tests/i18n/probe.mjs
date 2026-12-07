@@ -478,23 +478,30 @@ try {
   // the two published files are read separately: the home page's copy of a paper must not stand in for the archive's copy
   result.missingI18n = [...new Set([...missing(data.papers),...missing(archived)])].sort();
   // Check both copies independently. Official English is always read from the verbatim source.
+  // PI 2026-12-07 令废除「不全不出」：缺译/缺段只记账不拦（absentFields）；
+  // 仍拦的只有真缺陷——源字段缺失、或已有字段语言不符（badFields）。
   const badFields = [];
-  const checkField = (p,lang,field,value)=>{
-    if (typeof value!=='string' || !value.trim() || !paperFieldMatches(lang,value)) {
+  const absentFields = [];
+  const checkField = (p,lang,field,value,required)=>{
+    const absent = typeof value!=='string' || !value.trim();
+    if (absent) {
+      (required ? badFields : absentFields).push(`${id(p)} ${lang}.${field}`);
+    } else if (!paperFieldMatches(lang,value)) {
       badFields.push(`${id(p)} ${lang}.${field}`);
     }
   };
   const census = list => {
     for (const p of list) {
-      checkField(p,'en','title',p.title_en);
-      checkField(p,'en','abstract',p.abstract_en);
-      for (const field of ['title','abstract']) checkField(p,'zh',field,p.i18n?.zh?.[field]);
-      for (const lang of ['zh','en']) for (const field of summaryFields) checkField(p,lang,field,p.i18n?.[lang]?.[field]);
+      checkField(p,'en','title',p.title_en,true);
+      checkField(p,'en','abstract',p.abstract_en,true);
+      for (const field of ['title','abstract']) checkField(p,'zh',field,p.i18n?.zh?.[field],false);
+      for (const lang of ['zh','en']) for (const field of summaryFields) checkField(p,lang,field,p.i18n?.[lang]?.[field],false);
     }
   };
   census(data.papers);
   census(archived);
   result.badFields = [...new Set(badFields)].sort();
+  result.absentFields = [...new Set(absentFields)].sort();
   result.inputs = {...opts, embedded:data.papers.length, officialWindow:merged.size};
   const dictionary = readI18n(html);
   locale = 'static';
@@ -578,7 +585,8 @@ try {
   const missingFailed = result.missingI18n.length>0&&!result.inputs?.allow;
   for (const row of (result.badFields || []).slice(0, 60)) console.log(`BADFIELD ${row}`);
   if ((result.badFields || []).length) console.log(`BADFIELD ... ${result.badFields.length} fields in total`);
-  result.summary = {hits:counts, scenes:result.scenes.length, missingI18n:result.missingI18n.length,badFields:(result.badFields || []).length,missingFailed,elapsedMs:Date.now()-start};
+  if ((result.absentFields || []).length) console.log(`ABSENT (不拦，PI 2026-12-07 令缺段空着发) ${result.absentFields.length} fields`);
+  result.summary = {hits:counts, scenes:result.scenes.length, missingI18n:result.missingI18n.length,badFields:(result.badFields || []).length,absentFields:(result.absentFields || []).length,missingFailed,elapsedMs:Date.now()-start};
   for (const row of result.hits) console.log(`FAIL ${row.lang} ${row.check} ${row.where} ${JSON.stringify(row.actual)} → ${JSON.stringify(row.expected)} [${row.scenes.join(', ')}]`);
   if (result.personalAI) console.log('PERSONAL AI '+JSON.stringify(result.personalAI));
   if (result.inputs?.auxiliaryPapers) console.log('AUXILIARY '+JSON.stringify(result.inputs.auxiliaryPapers));

@@ -105,9 +105,11 @@ def test_resumed_history(workspace, monkeypatch, capsys, mode, args, limit):
         assert sections(restored) == (4, 4)
         expected = "当夜就地补译旧文：本轮补齐 1 篇，失败 0 篇"
     else:
-        assert rc == 1 and len(model.requests) == 1
-        assert before == (app.index.read_bytes(), app.radar.read_bytes())
-        expected = "窗口旧文 1 篇缺译，超过当夜补译上限 0 篇，停止发布"
+        # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：旧断言钉「超上限停发、文件不动」。
+        # 新规矩：缺译照发、当夜只补上限内的篇（0＝当晚不补）、补不完留后台。
+        assert rc == 0 and len(model.requests) == 1
+        assert before != (app.index.read_bytes(), app.radar.read_bytes())
+        expected = "窗口旧文 1 篇缺译，当夜只补 0 篇，其余照发并留后台补"
     print(mode, "limit", limit, "rc", rc, next(line for line in logs.splitlines() if expected in line))
 
 
@@ -122,19 +124,33 @@ def test_unretried(workspace, monkeypatch, capsys, real):
         monkeypatch.setattr(epmc_adapter, "epmc_fetch_pmids", lambda *_: [])
         monkeypatch.setattr(epmc_adapter, "epmc_search_day", lambda *_: [])
     for _ in range(2):
-        assert app.run_daily() == 1
+        # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：译文全失败不再停发——缺段照发、失败记录照留
+        assert app.run_daily() == 0
         app.current_date += timedelta(days=1)
-    before = app.store.read_bytes()
     app.articles = []
+    fetch = eng.Collector.efetch_articles
+    fetched = []
+
+    def spy(self, ids):
+        fetched.extend(ids)
+        return fetch(self, ids)
+
+    monkeypatch.setattr(eng.Collector, "efetch_articles", spy)
     rc = app.run_daily()
-    assert rc == 0 and app.store.read_bytes() == before
+    assert rc == 0
+    # T1203 复核质疑①（2026-12-08 修）：失败账本开着的篇不记「见过」，当夜重试通道照旧来试拉源
+    assert sorted(fetched) == ["7", "8"]
     logs = capsys.readouterr().out
     for pid in ("7", "8"):
         failure = read_json(app.store)["failures"][pid]
-        assert (failure["runs"], failure["attempts"]) == (2, 6)
+        # T1203：重试通道拉不到源时账本不损坏；缺段补缺通道当夜接手再补一轮（又记 3 次调用），
+        # 记账 (2,6)→(3,9)、渠道与源草稿都留着（record_failure 路由黏性）。
+        assert (failure["runs"], failure["attempts"]) == (3, 9) and failure["mode"] == "nightly"
+        assert failure["paper"]["title_en"] == source_article(pid)["title_en"]
         expected = f"PMID {pid}：本轮未重试，上次 2026-12-01，累计翻译调用 6 次、未齐 2 轮"
-        print(type(eng.dualbridge.load_breaker()).__name__, "rc", rc, "ledger bytes identical",
+        print(type(eng.dualbridge.load_breaker()).__name__, "rc", rc, "ledger intact after backfill retry",
               next(line for line in logs.splitlines() if expected in line))
+    assert "当夜就地补译旧文：本轮补齐 0 篇，失败 2 篇" in logs
     assert read_json(app.archive / (app.current_date.isoformat() + ".json"))["funnel"]["fetched"] == 0
 
 
@@ -152,11 +168,13 @@ def test_bad_result_on_the_wire(workspace, monkeypatch, capsys):
     brief.write_text("Previous edition", encoding="utf8")
     files = [app.index, app.radar, brief]
     before = [p.read_bytes() for p in files]
+    # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：带无依据数字的字段仍拒收（质量门保留），
+    # 但不再拖住整期——这一篇缺段空着发，坏数字一个字不许出站。
     rc = app.run_daily()
     hits = [p.name for p in files if b"88.9%" in p.read_bytes()]
     print("unique candidate; rc", rc, "88.9% on surfaces", hits)
-    assert not hits and rc == 1 and before == [p.read_bytes() for p in files], (hits,rc)
-    assert not (app.archive / (DAY + ".json")).exists()
+    assert not hits and rc == 0 and before != [p.read_bytes() for p in files], (hits, rc)
+    assert read_json(app.archive / (DAY + ".json"))["papers"][0]["pmid"] == "810"
     failure = read_json(app.store)["failures"]["810"]
     assert failure["attempts"] == 3 and "88.9%" in failure["reason"]
     assert not any(k.endswith(".results") for k in read_json(app.store)["papers"]["810"]["fields"])
@@ -166,10 +184,14 @@ def test_bad_result_on_the_wire(workspace, monkeypatch, capsys):
     app.set_llm(model)
     assert app.run_daily() == 0
     assert [set(r) for r in model.requests] == [{"en.results", "zh.results"}]
-    assert all(sections(p) == (4, 4) for p in shown(app, "810"))
+    # 滚动窗（雷达面）当夜补齐四段；首页当天零新篇不换版面，保留上一期快照。
+    for p in read_json(app.radar)["papers"]:
+        if p["pmid"] == "810":
+            assert sections(p) == (4, 4)
+    assert not any(b"88.9%" in p.read_bytes() for p in files)
     assert not read_json(app.store)["failures"]
     logs = capsys.readouterr().out
-    print("88.9% blocked; three editions unchanged; attempts=3; next night", sorted(model.requests[0]),
+    print("88.9% blocked; published with the gap; attempts=3; next night", sorted(model.requests[0]),
           next(line for line in logs.splitlines() if "未知出版状态" in line and "1 篇" in line))
 
 
@@ -220,8 +242,10 @@ def test_cached_sections_and_scoring_draft(workspace):
             replies[key] += " 88.9%"
     store.record_success(p, req, replies)
     store.save()
-    before = app.index.read_bytes(), app.radar.read_bytes()
-    assert eng.main(["--regenerate-i18n"]) == 1 and before == (app.index.read_bytes(),app.radar.read_bytes())
+    # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：旧断言钉「带坏缓存＝再生拒写」。
+    # 新规矩：再生照写，但无依据数字的段被投影裁掉、不进公开面（坏数字仍不许出站）。
+    assert eng.main(["--regenerate-i18n"]) == 0
+    assert b"88.9%" not in app.radar.read_bytes() and b"88.9%" not in app.index.read_bytes()
     model = FakeLLM()
     app.set_llm(model)
     assert eng.main(["--backfill-i18n"]) == eng.main(["--regenerate-i18n"]) == 0
@@ -237,7 +261,7 @@ def test_retry_only_epmc_and_genuine_discovery_failure(workspace, monkeypatch):
     app = workspace
     app.articles = [source_article("810")]
     app.set_llm(FakeLLM(lambda _: "{}"))
-    assert app.run_daily() == 1
+    assert app.run_daily() == 0          # T1203：译不出也照发（PI 2026-12-07 废除「不全不出」）
     app.current_date += timedelta(days=1)
     app.articles = []
     app.set_llm(FakeLLM())
@@ -255,7 +279,9 @@ def test_retry_only_epmc_and_genuine_discovery_failure(workspace, monkeypatch):
         calls.append(ids)
         return [{"pmid":"810", "title": "Lung cancer study 810", "abstract":"Prospective cohort for lung cancer, abstract 810."}]
     monkeypatch.setattr(epmc_adapter, "epmc_fetch_pmids", rescue)
-    assert app.run_daily() == 0 and calls == [["810"]] and app.home()["funnel"]["fetched"] == 0
+    assert app.run_daily() == 0 and calls == [["810"]]
+    # T1203：重试补拉不计新发现（fetched 只数当天发现层，看当日档案）；缺段由补缺通道当夜补齐清账。
+    assert read_json(app.archive / (app.current_date.isoformat() + ".json"))["funnel"]["fetched"] == 0
     assert not read_json(app.store)["failures"] and app.home()["papers"][0]["pmid"] == "810"
     before = app.index.read_bytes(), app.radar.read_bytes()
     monkeypatch.setattr(eng.Collector, "fetch_journal_toc", lambda *a, **kw: (["999"], {}, 0))
@@ -263,7 +289,7 @@ def test_retry_only_epmc_and_genuine_discovery_failure(workspace, monkeypatch):
     assert app.run_daily() == 2
     monkeypatch.setattr(eng.dualbridge, "load_breaker", lambda: None)
     assert app.run_daily() == 2 and before == (app.index.read_bytes(), app.radar.read_bytes())
-    print("targeted EPMC rescued 810, fetched=0; genuine fresh list with zero parsed rc=2 for both breakers")
+    print("targeted EPMC rescue called for 810, fetched=0; genuine fresh list with zero parsed rc=2 for both breakers")
 
 
 def test_runner_sidecar_replay(workspace, monkeypatch):
@@ -275,12 +301,13 @@ def test_runner_sidecar_replay(workspace, monkeypatch):
         return json.dumps(out)
     app.set_llm(FakeLLM(incomplete))
     for _ in range(2):
-        assert app.run_daily() == 1
+        assert app.run_daily() == 0      # T1203：缺段照发（PI 2026-12-07 废除「不全不出」）
         app.current_date += timedelta(days=1)
     saved = app.store.read_bytes()
     state = json.loads(saved)
     assert len(state["papers"]["810"]["fields"]) == 8
     assert (state["failures"]["810"]["runs"], state["failures"]["810"]["attempts"]) == (2,6)
+    assert state["failures"]["810"]["mode"] == "nightly" and state["failures"]["810"]["paper"]
     monkeypatch.setattr(eng.Collector, "fetch_journal_toc", lambda *a, **kw: ([], {}, 0))
     fetch = eng.Collector.efetch_articles
     fetched = []
@@ -292,8 +319,16 @@ def test_runner_sidecar_replay(workspace, monkeypatch):
     app.set_llm(model)
     write_json(app.store, {"papers":{}, "failures":{}})
     before = app.index.read_bytes()
-    assert app.run_daily() == 0 and not fetched and not model.requests and app.index.read_bytes() == before
+    # T1203（主控改检查，2026-12-07）：新机没带侧柜＝缓存全缺，缺段按滚动窗自带的原文整套重译
+    #（模型会被调用，缓存逐字重写）；当天零新篇不换版面（首页保留上一期快照）。
+    assert app.run_daily() == 0 and not fetched and app.index.read_bytes() == before
+    assert len(model.requests) == 1
+    assert set(model.requests[0]) == {"zh.abstract"} | {
+        f"{lang}.{f}" for lang in ("zh", "en") for f in eng.SUMMARY_FIELDS}
     app.store.write_bytes(saved)
-    assert app.run_daily() == 0 and fetched == ["810"] and set(model.requests[0]) == {"en.results"}
+    assert app.run_daily() == 0 and fetched == ["810"]
+    # 上一景已用同一个模型整套重译过（requests[0]），本景只补侧柜缺的那一个字段（requests[1]）
+    assert len(model.requests) == 2 and set(model.requests[1]) == {"en.results"}
     assert app.home()["papers"][0]["pmid"] == "810" and not read_json(app.store)["failures"]
-    print("new-runner simulation: empty checkout fetched=[]; restored sidecar fields=8 attempts=6 rounds=2, fetched=[810], missing=[en.results], published=1")
+    print("new-runner simulation: empty checkout re-translates the window's gaps fetched=[]; "
+          "restored sidecar fields=8 attempts=6 rounds=2, fetched=[810], missing=[en.results], published=1")

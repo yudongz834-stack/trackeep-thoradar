@@ -255,7 +255,10 @@ def test_bad_first_output_retries_and_publishes(workspace):
     assert app.home()["papers"][0]["pmid"] == "3"
 
 
-def test_three_failures_stay_out_of_outputs_and_both_ledgers_then_retry(workspace, capsys):
+def test_failed_translation_publishes_with_gaps_keeps_both_ledgers_then_fills(workspace, capsys):
+    # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：旧断言钉「译失败篇不进任何产出面」。
+    # 新规矩：译失败的 5 号缺段照发（题摘在、四段空着），DOI 双录的 6 号照旧收一弃一；
+    # 两本账守的决定不变：失败篇不记「见过」（次日还能补）、DOI 不给失败篇记账；次日补缺通道补齐清账。
     app = workspace
     good, failed = source_article("4"), source_article("5")
     duplicate = source_article("6", doi=failed["doi"])
@@ -267,9 +270,9 @@ def test_three_failures_stay_out_of_outputs_and_both_ledgers_then_retry(workspac
     assert len(llm.requests) == 4
     for papers in (app.home()["papers"], read_json(app.radar)["papers"],
                    read_json(app.archive / f"{DAY}.json")["papers"]):
-        assert [paper["pmid"] for paper in papers] == ["4"]
+        assert sorted(paper["pmid"] for paper in papers) == ["4", "5"]
     brief = (app.data / f"daily_briefing_{DAY}.md").read_text(encoding="utf-8")
-    assert "pubmed.ncbi.nlm.nih.gov/5/" not in brief
+    assert "pubmed.ncbi.nlm.nih.gov/5/" in brief
     assert "pubmed.ncbi.nlm.nih.gov/4/" in brief
     ledger = read_json(app.data / "seen_pmids.json")
     assert ledger.get("4") == DAY and "5" not in ledger
@@ -281,24 +284,29 @@ def test_three_failures_stay_out_of_outputs_and_both_ledgers_then_retry(workspac
     app.set_llm(FakeLLM())
     app.current_date = date(2026, 12, 1)
     assert app.run_daily() == 0
-    assert [paper["pmid"] for paper in app.home()["papers"]] == ["5"]
+    assert sorted(paper["pmid"] for paper in app.home()["papers"]) == ["4", "5"]   # 首页仍是上一期
+    healed = next(paper for paper in read_json(app.radar)["papers"] if paper["pmid"] == "5")
+    assert healed["i18n"]["zh"].get("abstract") and healed["i18n"]["en"].get("results")   # 滚动窗里已补齐
     assert read_json(app.data / "seen_pmids.json")["5"] == "2026-12-01"
     assert "5" not in read_json(app.store)["failures"]
 
 
 def test_unretried_failure_is_still_logged_after_scan_window(workspace, capsys):
+    # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：旧断言钉「停发＋记账冻结在第二晚」。
+    # 新规矩：缺段照发；扫描窗挪走后失败账本仍活着——「本轮未重试」照打（带第二晚的累计数），
+    # 当夜补缺通道又试了一轮，记账接着涨到 (3, 9)。
     app = workspace
     app.articles = [source_article("7")]
     app.set_llm(FakeLLM(lambda requests: "{}"))
-    assert app.run_daily() == 1
+    assert app.run_daily() == 0
     app.current_date = date(2026, 12, 1)
-    assert app.run_daily() == 1
+    assert app.run_daily() == 0
     app.current_date = date(2026, 12, 10)
     app.articles = []
     assert app.run_daily() == 0
     failure = read_json(app.store)["failures"]["7"]
     assert (failure["first_day"], failure["last_day"], failure["runs"], failure["attempts"]) == (
-        DAY, "2026-12-01", 2, 6)
+        DAY, "2026-12-10", 3, 9)
     assert "PMID 7：本轮未重试，上次 2026-12-01，累计翻译调用 6 次" in capsys.readouterr().out
 
 
@@ -365,7 +373,9 @@ def test_historical_interpretation_that_resumes_backfills_at_night(workspace, mo
     app.articles = [source_article("15")]
     llm = FakeLLM()
     app.set_llm(llm)
-    assert app.run_daily(*args) == (1 if over_limit else 0)
+    # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：旧断言钉的是「缺译超上限＝停发、网站文件不动」。
+    # 新规矩：缺译照发；当夜只补上限内的篇（此处上限 0＝当晚一篇不补），补不完留后台批量；停发一说废除。
+    assert app.run_daily(*args) == 0
     logs = capsys.readouterr().out
     assert "状态回查：1 篇到期" in logs
     assert read_json(app.status)["papers"]["10"]["kind"] == "ok"
@@ -373,8 +383,10 @@ def test_historical_interpretation_that_resumes_backfills_at_night(workspace, mo
     assert llm.requests[0]["zh.abstract"] == app.articles[0]["abstract_en"]
     if over_limit:
         assert len(llm.requests) == 1
-        assert (app.index.read_bytes(), app.radar.read_bytes()) == before
-        assert "窗口旧文 1 篇缺译，超过当夜补译上限 0 篇，停止发布" in logs
+        assert "窗口旧文 1 篇缺译，当夜只补 0 篇，其余照发并留后台补" in logs
+        assert [paper["pmid"] for paper in app.home()["papers"]] == ["15"]
+        still = next(paper for paper in read_json(app.radar)["papers"] if paper["pmid"] == "10")
+        assert all(INTERPRETATION.isdisjoint(fields) for fields in still["i18n"].values())
     else:
         # T1203-LITSCOPE（主控改检查，2026-12-03）：解除暂停后补的是四段双语（8 键），不再是旧的结论＋疑点两键
         assert len(llm.requests) >= 2
@@ -443,8 +455,11 @@ def test_legacy_labels_and_status_notes_are_bilingual_without_extra_calls(worksp
 
 @pytest.mark.parametrize("args", [[], ["--mesh-backstop", "90"]], ids=["daily", "mesh"])
 @pytest.mark.parametrize("existing", [False, True], ids=["fresh", "rerun"])
-def test_endpoint_outage_keeps_current_outputs_and_never_logs_exception_content(workspace, capsys,
-                                                                              args, existing):
+def test_endpoint_outage_publishes_gaps_and_never_logs_exception_content(workspace, capsys,
+                                                                        args, existing):
+    # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：旧断言钉「模型整段不可用＝全站字节不动」。
+    # 新规矩：缺段照发（两篇题摘在、四段空着）；守的决定不变——失败记账照记、失败篇不记「见过」
+    #（次日还能补）、异常内容（哨兵串）绝不进日志与账本。
     app = workspace
     app.articles = [source_article("11"), source_article("12")]
     sentinel = "FAKE_ONLY_DO_NOT_LOG"
@@ -461,10 +476,17 @@ def test_endpoint_outage_keeps_current_outputs_and_never_logs_exception_content(
         briefing.write_bytes(b"Previously published briefing\n")
     outputs = [app.index, app.radar, archive, briefing,
                app.data / "seen_pmids.json", app.data / "seen_dois.json"]
-    before = {path: path.read_bytes() if path.exists() else None for path in outputs}
-    assert app.run_daily(*args) == 1
-    assert {path: path.read_bytes() if path.exists() else None for path in outputs} == before
+    assert app.run_daily(*args) == 0
+    for papers in (app.home()["papers"], read_json(app.radar)["papers"]):
+        assert sorted(paper["pmid"] for paper in papers) == ["11", "12"]
+        assert all(not paper["i18n"]["zh"].get("abstract") and not paper["i18n"]["en"].get("results")
+                   for paper in papers)
+    assert sorted(paper["pmid"] for paper in read_json(archive)["papers"]) == ["11", "12"]
     assert set(read_json(app.store)["failures"]) == {"11", "12"}
+    seen = read_json(app.data / "seen_pmids.json")
+    dois = read_json(app.data / "seen_dois.json")
+    assert "11" not in seen and "12" not in seen
+    assert all(entry.get("pmid") not in ("11", "12") for entry in dois.values())
     out = capsys.readouterr().out
     for pmid in ("11", "12"):
         assert f"文献双语 PMID {pmid}：本轮未齐（模型接口调用失败" in out
@@ -497,7 +519,9 @@ def test_llm_error_categories_in_logs_and_failure_records(workspace, capsys, cod
             raise eng.urllib.error.HTTPError(f"https://test.invalid/{sentinel}", code, sentinel, {}, None)
 
     app.set_llm(Unavailable())
-    assert app.run_daily() == 1
+    # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：模型整段不可用也照发（缺段空着），
+    # 不再停发；失败原因与哨兵不外泄的检查照旧。
+    assert app.run_daily() == 0
     daily_log = capsys.readouterr().out
     reason = f"模型接口调用失败（{category}）"
     assert f"预筛批失败（本批全保留，{category}）" in daily_log
@@ -513,7 +537,10 @@ def test_llm_error_categories_in_logs_and_failure_records(workspace, capsys, cod
 
 
 @pytest.mark.parametrize("args", [[], ["--mesh-backstop", "90"], ["--build-archive"], ["--regenerate-i18n"]])
-def test_each_publication_entry_refuses_partial_window_and_keeps_both_files(workspace, args, capsys):
+def test_each_publication_entry_publishes_with_gaps_and_keeps_cold_files(workspace, args, capsys):
+    # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：旧断言钉「四条发布入口遇缺译一律拒发、
+    # 站面字节不动」。新规矩：缺段空着发——每条入口照常出活，缺译的历史样件 14 留账、缺段照发，
+    # 冷档字节仍不动（守的决定）。
     app = workspace
     app.articles = [source_article("13")]
     yesterday = app.cold("2026-11-29", [archived_paper("14")])
@@ -526,18 +553,25 @@ def test_each_publication_entry_refuses_partial_window_and_keeps_both_files(work
 
     llm = FakeLLM(refuse_historical_translation)
     app.set_llm(llm)
-    assert app.run_daily(*args) == 1
-    assert (app.index.read_bytes(), app.radar.read_bytes(), yesterday.read_bytes()) == before
+    assert app.run_daily(*args) == 0
+    assert yesterday.read_bytes() == before[2]
     logs = capsys.readouterr().out
-    assert "发布前双语检查未通过：1 篇未齐，PMID 14" in logs
+    assert "发布前双语盘点：1 篇缺段" in logs and "样例 14 (" in logs
     if "--build-archive" in args or "--regenerate-i18n" in args:
         assert not llm.requests
+        assert not (app.archive / f"{DAY}.json").exists() and not (app.archive / f"{DAY}-mesh.json").exists()
     else:
         assert "当夜就地补译旧文：本轮补齐 0 篇，失败 1 篇" in logs
-    assert not (app.archive / f"{DAY}.json").exists()
-    assert not (app.archive / f"{DAY}-mesh.json").exists()
+        arch = app.archive / (f"{DAY}-mesh.json" if "--mesh-backstop" in args else f"{DAY}.json")
+        assert [p["pmid"] for p in read_json(arch)["papers"]] == ["13"]
+    if "--build-archive" in args:
+        assert app.index.read_bytes() == before[0]      # 这条入口只重建滚动窗，不碰首页
+    else:
+        assert app.index.read_bytes() != before[0]      # 缺段照发：站面换新版
+    assert app.radar.read_bytes() != before[1]
     app.set_llm(FakeLLM())
     assert eng.main(["--backfill-i18n"]) == 0
+    app.current_date = date(2026, 12, 1)                # 次日再跑同一条发布入口
     assert app.run_daily(*args) == 0
     radar = read_json(app.radar)
     assert radar["count"] == (1 if "--build-archive" in args or "--regenerate-i18n" in args else 2)
@@ -930,7 +964,10 @@ def test_changed_source_needs_new_translation_and_sidecar_rolls_with_the_window(
     assert set(read_json(app.store)["papers"]) == {"42"}
     paper["abstract_en"] = "Revised English abstract."
     write_json(path, {"briefing_date": "2026-11-29", "papers": [paper]})
-    assert eng.main(["--regenerate-i18n"]) == 1
+    # T1203（主控改检查，2026-12-07，PI 令废除「不全不出」）：旧断言钉「源变了而缺译＝再生拒写」。
+    # 新规矩：缺段空着也照写——但失效的旧译不许带进产出（摘要一变整套派生译文失效，先空着待补）。
+    assert eng.main(["--regenerate-i18n"]) == 0
+    assert not read_json(app.radar)["papers"][0]["i18n"]["zh"].get("abstract")
     llm = FakeLLM()
     app.set_llm(llm)
     assert eng.main(["--backfill-i18n"]) == 0
