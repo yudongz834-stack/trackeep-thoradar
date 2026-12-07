@@ -61,8 +61,14 @@ function requireScene(ok, message) {
   if (!ok) throw new ScenarioFailure(message);
 }
 const norm = s => String(s ?? '').replace(/\s+/g,' ').trim();
-const paused = p => p.publish_state==='degraded'||['retracted','concern'].includes(p.status?.kind)||
+// 与站面 interpretationPaused() 同一条口径（T1203 12-03 修暂停态四段出口时定的，主控 2026-12-08 对齐本检查）：
+// 出版状态是撤稿／关注声明／影响未明的更正 → 暂停；否则降级且当前语言四段不齐才暂停——降级但四段齐的照常显解读
+//（r3_detail.mjs 的 resumed 样件钉的形状）。旧判据把一切降级都当暂停，四段点亮后与站面分叉、拦住发布。
+const publicationPauses = p => ['retracted','concern'].includes(p.status?.kind)||
   (p.status?.kind==='corrected'&&p.status.impact_known!==true);
+const pausedIn = (p,lang) => publicationPauses(p)||(p.publish_state==='degraded'&&
+  !summaryFields.every(field=>p.i18n?.[lang]?.[field]));
+const paused = p => pausedIn(p,locale);
 const correctedUnknown = p => p.status?.kind==='corrected'&&p.status.impact_known!==true;
 
 class AuditTab extends Tab {
@@ -193,8 +199,12 @@ async function runScenes(tab,data,merged,openedAs) {
       hit('status-note','.notice-banner',await value('#detail .notice-banner'),expectedNote);
     }
     for (const field of summaryFields) {
-      if (paused(p) && !local?.pico_p) continue; // Old snapshots can still be opened during backfill.
       const section = '#detail [data-section="'+field+'"]';
+      if (paused(p)) {
+        // 暂停时解读整块换成暂停提示，四段一条也不渲染（旧缓存留着段落也不出）——这里钉段落不出现
+        equal(field,section,Boolean(await query(section,'true')),false);
+        continue;
+      }
       if (local?.[field]) {
         const actual = await query(section, 'Array.from(el.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join("")');
         equal(field,section,norm(actual),norm(local[field]));
@@ -259,7 +269,9 @@ async function runScenes(tab,data,merged,openedAs) {
   }
 
   const normal = data.papers.find(p=>p.status?.kind==='ok'&&!paused(p)&&p.authors_conclusion)||data.papers.find(p=>!paused(p));
-  const downgraded = data.papers.find(p=>p.publish_state==='degraded');
+  // 「降级」一幕的主角优先取两语都显解读暂停的降级篇（降级＋四段不齐）：暂停形状每版发布都要有真主角
+  const downgraded = data.papers.find(p=>p.publish_state==='degraded'&&pausedIn(p,'zh')&&pausedIn(p,'en'))
+    ||data.papers.find(p=>p.publish_state==='degraded');
   requireScene(normal && downgraded,'Embedded records must cover a normal and a degraded paper');
   await wait('document.querySelectorAll("#queue-list .queue-btn").length > 0','overview queue');
   await scan('overview');
@@ -524,9 +536,15 @@ try {
     (result.inputs.auxiliaryPapers ||= []).push({pmid:paper.pmid,reason});
     return paper;
   };
-  if (!data.papers.some(p=>!paused(p))) added.push(add(mock[0],'normal detail'));
-  if (!data.papers.some(p=>p.publish_state==='degraded'&&awaitableRadar(p,data))) {
-    added.push(add(mock[2],'paused detail and radar'));
+  if (!data.papers.some(p=>!pausedIn(p,'zh')) || !data.papers.some(p=>!pausedIn(p,'en'))) {
+    added.push(add(mock[0],'normal detail'));
+  }
+  if (!data.papers.some(p=>p.publish_state==='degraded'&&pausedIn(p,'zh')&&pausedIn(p,'en'))) {
+    // 真数据里没有「降级且两语四段都不齐」的篇时，补一篇降级＋四段裁空的夹具作暂停形状的主角：
+    // mock[2] 是降级但四段齐的形状，按现行站面口径显解读、不算暂停，不能拿来当暂停样件。
+    const stripped = {...mock[2], i18n: Object.fromEntries(Object.entries(mock[2].i18n || {}).map(
+      ([lang, fields]) => [lang, Object.fromEntries(Object.entries(fields).filter(([k]) => !summaryFields.includes(k)))]))};
+    added.push(add(stripped,'paused detail and radar'));
   }
   const sample = [...past.slice(0,4),...past.filter(p=>p.status?.kind==='corrected').slice(0,8)];
   if (![...data.papers,...sample].some(correctedUnknown)) {
