@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -53,23 +53,46 @@ const verifyJob = section('\n  smooth-verify:\n', '\n  deploy-oss:\n');
 const deployJob = section('\n  deploy-oss:\n');
 const installStep = section('\n      - name: Install OSS and CDN tools\n', '\n      - name: Publish and verify site\n');
 const deployStep = section('\n      - name: Publish and verify site\n');
+const surfaceCommand = 'python -X utf8 -B tools/verify_daily_surfaces.py';
+const surfaceStep = verifyJob.split(/^      - /m).find(step => step.includes('\n        run: ' + surfaceCommand + '\n'));
 
 await test('Windows Node 24 gate runs the real checks in order before the same revision deploys', () => {
-  assert.match(verifyJob, /\n    if: github\.event_name == 'workflow_dispatch' \|\| github\.event\.workflow_run\.conclusion == 'success'\n/);
+  assert.equal(section('\nconcurrency:\n', '\njobs:\n').trim(),
+    'concurrency:\n  group: thoradar-daily\n  cancel-in-progress: false\n  queue: max');
+  const mainOnly = [
+    '    if: >-',
+    "      github.ref == 'refs/heads/main' &&",
+    "      (github.event_name == 'workflow_dispatch' ||",
+    "       (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'))"
+  ].join('\n');
+  assert.ok(verifyJob.includes('\n' + mainOnly + '\n    runs-on:'), 'release requires main and a manual or successful daily run');
   assert.match(verifyJob, /\n    runs-on: windows-latest\n/);
   assert.match(verifyJob, /\n          fetch-depth: 0\n/);
   assert.match(verifyJob, /actions\/setup-node@v4\n        with:\n          node-version: '24'/);
   assert.match(deployJob, /\n    needs: smooth-verify\n/);
   assert.doesNotMatch(deployJob, /\n    if:/);
+  assert.match(verifyJob, /\n    outputs:\n      release_sha: \$\{\{ steps\.release\.outputs\.release_sha \}\}\n/);
+  assert.match(deployJob, /uses: actions\/checkout@v4\n        with:\n          ref: \$\{\{ needs\.smooth-verify\.outputs\.release_sha \}\}\n/);
+  const confirmation = section('\n      - name: Confirm verified revision before upload\n', '\n      - name: Install OSS and CDN tools\n');
+  assert.ok(confirmation.includes('RELEASE_SHA: ${{ needs.smooth-verify.outputs.release_sha }}'));
+  assert.ok(confirmation.includes('actual=$(git rev-parse HEAD)'));
+  assert.ok(confirmation.includes('[ -z "$RELEASE_SHA" ] || [ "$actual" != "$RELEASE_SHA" ]'));
+  assert.match(confirmation, /\n            exit 1\n/);
+  assert.equal(surfaceStep?.trim(), 'name: Verify daily publication surfaces\n        run: ' + surfaceCommand);
   for (const job of [verifyJob, deployJob]) {
-    assert.match(job, /uses: actions\/checkout@v4\n        with:\n          ref: \$\{\{ github\.sha \}\}/);
+    assert.equal(job.match(/uses: actions\/checkout@/g)?.length, 1, 'one checkout per job');
     assert.doesNotMatch(job, /continue-on-error:|always\(\)|success\(\)\s*\|\|/);
   }
   let previous = -1;
   const commands = [
+    'uses: actions/checkout@v4\n        with:\n          ref: refs/heads/main',
+    ['id: release', '        shell: bash', '        run: |', '          release_sha=$(git rev-parse HEAD)',
+      '          echo "release_sha=$release_sha" >> "$GITHUB_OUTPUT"'].join('\n'),
+    "uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'",
+    'run: ' + surfaceCommand,
     ...['deploy', 'source', 's1', 's2', 's3'].map(suffix =>
       `run: node tests/smooth/verify-${suffix}.mjs "$env:RUNNER_TEMP/smooth-${suffix}.json"${suffix === 'source' ? ' --ci' : ''}`),
-    'run: node tests/smooth/prepare-ci-ux-baseline.mjs "$env:GITHUB_SHA" "$env:RUNNER_TEMP/smooth-ux-baseline.html"',
+    'run: node tests/smooth/prepare-ci-ux-baseline.mjs "${{ steps.release.outputs.release_sha }}" "$env:RUNNER_TEMP/smooth-ux-baseline.html"',
     'node tests/ux/ux_probe.mjs --target index.html --base-html "$env:RUNNER_TEMP/smooth-ux-baseline.html" --label smooth-ci'
   ];
   for (const command of commands) {
@@ -137,7 +160,7 @@ async function mockCommand(path, tool) {
   await chmod(path, 0o755);
 }
 
-async function simulate(scenario, retire = false, checkout = scratch) {
+async function simulate(scenario, retire = false, checkout = scratch, surfaceRoot) {
   const label = retire ? `${scenario}-retire` : scenario;
   const trace = join(scratch, `trace-${label}.jsonl`);
   await writeFile(trace, '');
@@ -149,7 +172,16 @@ async function simulate(scenario, retire = false, checkout = scratch) {
     SMOOTH_MOCK_NODE: bashPath(process.execPath), SMOOTH_MOCK_SCRIPT: fileURLToPath(new URL('./deploy-mock.mjs', import.meta.url)),
     SMOOTH_MOCK_TRACE: trace, SMOOTH_MOCK_BLOB_MD5: JSON.stringify(blobMd5) };
   const script = join(scratch, 'publish.sh');
-  const run = bashRun([bashPath(script)], { cwd: checkout, env });
+  let args = [bashPath(script)];
+  if (surfaceRoot) {
+    // Model the required verify step before entering the dependent publish job.
+    // A removed or tolerated check falls through to the real publish script and its mock tools.
+    const tolerate = surfaceStep && /^\s*continue-on-error: true$/m.test(surfaceStep);
+    const check = surfaceStep ? '(cd "$1" && ' + surfaceCommand + ' --root "$2")' : '';
+    args = ['-e', '-c', check + (tolerate ? ' || true' : '') + '\nexec bash "$3"',
+      'verify-and-publish', bashPath(root), bashPath(surfaceRoot), bashPath(script)];
+  }
+  const run = bashRun(args, { cwd: checkout, env });
   const calls = (await readFile(trace, 'utf8')).trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
   simulations[label] = { ...run, calls };
   return { ...run, calls, uploads: calls.filter(call => call.tool === 'ossutil' && call.args[0] === 'cp').map(call => call.args),
@@ -210,6 +242,23 @@ try {
     'sleep() { "$mock_bin/sleep" "$@"; }',
     deployScript
   ].join('\n'));
+
+  await test('a corrupt daily API fails verification before the first OSS call', async () => {
+    const fixture = join(scratch, 'broken-surfaces');
+    const api = JSON.parse(await readFile(join(root, 'api/v1/daily.json'), 'utf8'));
+    await mkdir(join(fixture, 'api/v1'), { recursive: true });
+    await mkdir(join(fixture, 'data'));
+    await cp(join(root, 'data/archive'), join(fixture, 'data/archive'), { recursive: true });
+    for (const path of ['index.html', 'data/radar_latest.json', 'data/daily_briefing_' + api.date + '.md', 'feed.xml']) {
+      await copyFile(join(root, path), join(fixture, path));
+    }
+    api.count += 1;
+    await writeFile(join(fixture, 'api/v1/daily.json'), JSON.stringify(api));
+    const run = await simulate('invalid-daily-api', false, scratch, fixture);
+    assert.deepEqual(run.calls, [], 'no OSS, CDN or HTTP calls before the gate passes');
+    assert.equal(run.status, 1, run.stderr);
+    assert.match(run.stdout, /surface=api\/v1\/daily\.json field=count /);
+  });
 
   for (const retire of [false, true]) {
     await test(`${retire ? 'retire' : 'normal'} uploads workers then index, refreshes only four main URLs and verifies both domains`, async () => {

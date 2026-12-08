@@ -12,16 +12,20 @@ permissions:
 
 concurrency:
   group: thoradar-daily
-  cancel-in-progress: true
+  cancel-in-progress: false
+  queue: max
 
 jobs:
   run-pipeline:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # T1130-I18N：每篇文献做完解读接着做两种语言，用时比以前长；60→180 分钟（平台上限 360 分钟）
     timeout-minutes: 180
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -46,6 +50,12 @@ jobs:
             exit 1
           fi
 
+      - name: Build daily subscriptions
+        run: python3 tools/subscribe_build.py
+
+      - name: Verify daily publication surfaces
+        run: python3 -B tools/verify_daily_surfaces.py
+
       - name: 推送日报（飞书通道主打·企微备用）
         env:
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
@@ -53,11 +63,10 @@ jobs:
         run: |
           python3 tools/push_notify.py || echo "::warning::推送失败（不阻断发布），回执见 data/push_log.json"
 
-      - name: 订阅件（RSS/API/Skill）＋周报月报节奏
+      - name: 周报月报节奏
         env:
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
         run: |
-          python3 tools/subscribe_build.py
           if [ "$(TZ=Asia/Shanghai date +%u)" = "1" ]; then python3 tools/subscribe_build.py --weekly; fi
           if [ "$(TZ=Asia/Shanghai date +%d)" = "01" ]; then python3 tools/subscribe_build.py --monthly; fi
 

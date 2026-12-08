@@ -1,0 +1,41 @@
+T1203-SAMEDAY 根治批（同日双跑覆盖事故）·施工与集成证据
+写于 2026-12-09 01:20（本地钟已读）
+签发依据：PI 2026-12-08 原话「全做；组队干活，并发协作和交叉审核，保质保量」；推发依据 PI 原话「推发」
+
+一、事故（定因已收口）
+同日第二次运行用整档替换语义把当天档 200 篇顶成 48 篇（replacement=(arch_name, today_archive)）。
+空数据守卫只拦 0 篇，拦不住「有数据但更少」。
+恢复件：82a7bc7（并档 216）→ fe84d55（公开面补齐，两席审单），线上五面 216 同数。
+
+二、根治批改动面（10 件）
+1. thoradar_engine.py —— 同日按 PMID 并档（同 PMID 新记录整篇优先、译文复用走 source_sha256）
+   ＋写前集合闸（旧 pmid 集 ⊆ 合并后集合，缺一＝raise 零写入）＋精选对整天并集只算一次
+   ＋--briefing-date。对外接口签名：strict_pmid_index／same_day_union。
+2. tools/verify_daily_surfaces.py（新）—— 只读五面对账（日档／首页／窗档当日／每日 API／日报 md）
+   ＋RSS 用 build_feed 算期望逐条对；exit 0/1/2。
+3. tests/test_same_day_publication.py（新）—— 正例（200+48→216、幂等、空跑、MeSH 各形）＋负对照 A/B。
+4. tests/test_daily_surfaces.py（新）—— 71 用例（掉篇／同数换号／日期计数／坏行／RSS 换序／只读／退出码）。
+5. tests/test_paper_i18n.py —— 主控亲手改既有检查两处（重跑形期望 9/11/12 都要在；
+   archived_paper 夹具补 journal_abbr／score_total／url）。缺段照发／失败账／不记见过／哨兵不进日志四条决定一字未松。
+6. tests/smooth/verify-deploy.mjs —— 旧断言「两 job 都 checkout github.sha」改为
+   「取锁后抓到 main 的 SHA → 验证与上传同一 SHA」；新增负例「corrupt daily API 在第一次 OSS 调用前拦下」。
+7-10. .github/workflows/{daily_thoradar,deploy_oss,i18n_backfill,mesh_backstop}.yml
+   —— 四写者统一并发组 thoradar-daily（cancel-in-progress: false、queue: max）；
+   提交/上传前跑 subscribe_build＋verify_daily_surfaces（fail-closed）；
+   deploy 记录 release_sha 并两处强校验；backfill 不再 blind rebase；提交白名单加 feed.xml 等三件。
+
+三、验证证据
+1. 整库测试：362 passed＋2 条既有红（test_gate_files／test_pin_guard，书码对拍正本 D:\workbench\thoradar-journal-class\classify.py 不可达）。
+2. 五面对账（产品仓现状）：【发布跨面对账通过】date=2026-12-08 archive=216 home=216 radar_today=216 api=216 md=216 rss=50（GATE_EXIT=0，2026-12-09 01:19:35）。
+3. 负对照 A（拆并档）：【同日合并拒绝】… missing_old=168 …，产出零写入（R2 盘上证据 incident-no-merge.log）。
+4. 负对照 B（拆闸）：注入退化候选被拒。
+5. 交叉审：cc-kimi／cc-deepseek 两席审单（D:/claude-tmp/T1203-SAMEDAY-CK/review-kimi.txt、CD/review-deepseek.txt）；
+   Sol 方案正本 D:/claude-tmp/T1203-SAMEDAY-SOL/plan-sol.txt。
+6. F8a 界面口径：本批改动面不含 index.html，页面外壳不受影响。
+
+四、已知未验／挂账
+1. GitHub 托管队列（queue: max）与真实 OSS/CDN 未演练——本批首次上站即真实链路，发布闸拦在上传前。
+2. verify-deploy.mjs 本地模拟被内存压力掐掉，未跑完（等 PI 说「重开」）；CI 的 smooth-verify 会整跑。
+3. R2 正式报告未写完（证据在盘，等 PI 说「重开」）。
+4. 另案挂账（不混入本批）：74 篇过预筛未精评（SCORE_HARD_CAP=200）；精选回填 4 篇；
+   语义核对器词典校准；721 篇缺段老户。

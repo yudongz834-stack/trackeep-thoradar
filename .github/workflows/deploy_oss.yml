@@ -16,19 +16,43 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: thoradar-daily
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   smooth-verify:
-    # 日报管线成功才跟发；手动触发不受限
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'))
     runs-on: windows-latest
     timeout-minutes: 25
+    outputs:
+      release_sha: ${{ steps.release.outputs.release_sha }}
     steps:
       - name: Checkout release revision with history
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Record verified checkout revision
+        id: release
+        shell: bash
+        run: |
+          release_sha=$(git rev-parse HEAD)
+          echo "release_sha=$release_sha" >> "$GITHUB_OUTPUT"
+          echo "Verifying $release_sha"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify daily publication surfaces
+        run: python -X utf8 -B tools/verify_daily_surfaces.py
 
       - uses: actions/setup-node@v4
         with:
@@ -50,7 +74,7 @@ jobs:
         run: node tests/smooth/verify-s3.mjs "$env:RUNNER_TEMP/smooth-s3.json"
 
       - name: Prepare UX baseline from the first parent
-        run: node tests/smooth/prepare-ci-ux-baseline.mjs "$env:GITHUB_SHA" "$env:RUNNER_TEMP/smooth-ux-baseline.html"
+        run: node tests/smooth/prepare-ci-ux-baseline.mjs "${{ steps.release.outputs.release_sha }}" "$env:RUNNER_TEMP/smooth-ux-baseline.html"
 
       - name: Verify UX
         run: |
@@ -64,15 +88,22 @@ jobs:
   deploy-oss:
     needs: smooth-verify
     runs-on: ubuntu-latest
-    concurrency:
-      group: thoradar-oss
-      cancel-in-progress: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ needs.smooth-verify.outputs.release_sha }}
           persist-credentials: false
+
+      - name: Confirm verified revision before upload
+        env:
+          RELEASE_SHA: ${{ needs.smooth-verify.outputs.release_sha }}
+        run: |
+          actual=$(git rev-parse HEAD)
+          if [ -z "$RELEASE_SHA" ] || [ "$actual" != "$RELEASE_SHA" ]; then
+            echo "::error::Expected verified revision '$RELEASE_SHA', checked out '$actual'"
+            exit 1
+          fi
 
       - name: Install OSS and CDN tools
         shell: bash

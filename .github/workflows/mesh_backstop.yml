@@ -10,17 +10,21 @@ permissions:
   contents: write
 
 concurrency:
-  group: thoradar-mesh
+  group: thoradar-daily
   cancel-in-progress: false
+  queue: max
 
 jobs:
   mesh-backstop:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # T1130-I18N：与日报走同一条主流程，每篇文献多做两种语言；60→180 分钟
     timeout-minutes: 180
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -44,10 +48,16 @@ jobs:
             exit 1
           fi
 
+      - name: Build daily subscriptions
+        run: python3 tools/subscribe_build.py
+
+      - name: Verify daily publication surfaces
+        run: python3 -B tools/verify_daily_surfaces.py
+
       - name: Commit and push
         run: |
           git config user.name "thoradar-bot"
           git config user.email "bot@thoradar.local"
-          git add index.html data/
+          git add index.html data/ feed.xml api/v1/daily.json thoradar-skill/README.md
           git commit -m "chore(mesh): MeSH 月度兜底回扫 $(TZ=Asia/Shanghai date +%F) [skip ci]" || echo "nothing to commit"
           git push

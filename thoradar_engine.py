@@ -2490,12 +2490,12 @@ def render_index_html(papers: List[Dict[str, Any]], funnel: Dict[str, int], day:
     # 文献文字可以包含 HTML，不能关闭装载 SITE_DATA 的 script 元素。
     script_data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     block = line_end.join((DATA_START, f"    const SITE_DATA = {script_data};", f"    {DATA_END}"))
-    new_html = re.sub(
+    new_html, replacements = re.subn(
         re.escape(DATA_START) + r".*?" + re.escape(DATA_END),
         lambda _: block, html, flags=re.S)
-    if new_html == html and SITE_DATA_MARKER_STALE.search(html):
+    if not replacements and SITE_DATA_MARKER_STALE.search(html):
         raise RuntimeError("index.html 注入未生效，拒绝假绿")
-    return new_html
+    return new_html if new_html != html else None
 
 
 def inject_index_html(papers: List[Dict[str, Any]], funnel: Dict[str, int], day: str,
@@ -2512,27 +2512,202 @@ def inject_index_html(papers: List[Dict[str, Any]], funnel: Dict[str, int], day:
 SITE_DATA_MARKER_STALE = re.compile(r"const\s+SITE_DATA\s*=")
 
 
+def _briefing_day(value: Any) -> str:
+    if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
+        raise ValueError("briefing_date 必须为 YYYY-MM-DD")
+    return value
+
+
+def _pmid_key(value: Any) -> str:
+    text = str(value).strip()
+    if not re.fullmatch(r"[0-9]+", text):
+        raise ValueError("PMID 必须为非空数字")
+    return text.lstrip("0") or "0"
+
+
+def _index_archive_papers(papers: list, day: Optional[str] = None) -> dict[str, dict]:
+    if not isinstance(papers, list):
+        raise ValueError("papers 必须为列表")
+    indexed = {}
+    for paper in papers:
+        if not isinstance(paper, dict):
+            raise ValueError("日档文献行必须为对象")
+        paper_day = _briefing_day(paper.get("briefing_date"))
+        if day is not None and paper_day != day:
+            raise ValueError("日档文献日期与目标日期不一致")
+        pmid = _pmid_key(paper.get("pmid"))
+        if pmid in indexed:
+            raise ValueError(f"日档内 PMID {pmid} 重复")
+        indexed[pmid] = paper
+    return indexed
+
+
+def strict_pmid_index(papers: list, day: str) -> dict[str, dict]:
+    """校验要写入单个日档的文献行，按规范化 PMID 建索引。"""
+    return _index_archive_papers(papers, _briefing_day(day))
+
+
+def _archive_rows(record: Any) -> list:
+    if not isinstance(record, dict) or not isinstance(record.get("papers"), list):
+        raise ValueError("日档缺少 papers 列表")
+    return record["papers"]
+
+
+def _archive_precedence(name: str, day: str) -> tuple[bool, bool, str]:
+    return name == f"{day}.json", name == f"{day}-mesh.json", name
+
+
+def _same_day_sources(records: dict, day: str) -> dict[str, tuple[str, dict]]:
+    _briefing_day(day)
+    if not isinstance(records, dict) or any(not isinstance(name, str) for name in records):
+        raise ValueError("日档索引必须为对象")
+    sources = {}
+    for name in sorted(records, key=lambda name: _archive_precedence(name, day)):
+        # 历史文件名可能与行日期不同，同日成员始终按行日期取。
+        for pmid, paper in _index_archive_papers(_archive_rows(records[name])).items():
+            if paper["briefing_date"] == day:
+                sources[pmid] = name, paper
+    return sources
+
+
+def same_day_union(records: dict, day: str) -> dict[str, dict]:
+    """按行日期组装当天并集，日报优先于 MeSH，历史来源补缺。"""
+    return {pmid: paper for pmid, (_, paper) in _same_day_sources(records, day).items()}
+
+
+def _project_historical_curation(records: dict, pmid: str, source: str, paper: dict) -> dict:
+    day = paper["briefing_date"]
+    production = f"{day}.json", f"{day}-mesh.json"
+    if source not in production:
+        for name in production:
+            overrides = records.get(name, {}).get("historical_curation")
+            if isinstance(overrides, dict) and pmid in overrides:
+                return dict(paper, curated=overrides[pmid])
+    return paper
+
+
+def _publication_index(records: dict, day: str) -> dict[str, dict]:
+    return {pmid: _project_historical_curation(records, pmid, name, paper)
+            for pmid, (name, paper) in _same_day_sources(records, day).items()}
+
+
+def _score_sorted_papers(indexed: dict[str, dict]) -> list[dict]:
+    ordered = sorted(indexed, key=lambda pmid: (-float(indexed[pmid].get("score_total") or 0),
+                                               len(pmid), pmid))
+    return [indexed[pmid] for pmid in ordered]
+
+
+def _merge_daily_papers(old: dict[str, dict], incoming: dict[str, dict]) -> list[dict]:
+    return _score_sorted_papers({**old, **incoming})
+
+
+def _target_archive_index(record: dict, name: str, day: str) -> dict[str, dict]:
+    try:
+        if record.get("briefing_date") != day:
+            raise ValueError("日档日期与目标日期不一致")
+        return strict_pmid_index(record["papers"], day)
+    except ValueError as exc:
+        raise PaperI18nError(f"【同日合并拒绝】date={day} file={name} {exc}") from None
+
+
+def _check_same_day_candidate(previous: dict, candidate: dict, name: str, day: str,
+                              old: dict[str, dict], incoming: dict[str, dict]) -> None:
+    final = _target_archive_index(candidate[name], name, day)
+    day_before = same_day_union(previous, day).keys()
+    day_after = same_day_union(candidate, day).keys()
+    missing_old = (old.keys() - final.keys()) | (day_before - day_after)
+    missing_batch = incoming.keys() - final.keys()
+    unexpected = final.keys() - (old.keys() | incoming.keys())
+    if missing_old or missing_batch or unexpected:
+        sample = ",".join(sorted(missing_old | missing_batch | unexpected)[:8])
+        raise PaperI18nError(f"【同日合并拒绝】date={day} file={name} old={len(old)} "
+                             f"batch={len(incoming)} candidate={len(final)} missing_old={len(missing_old)} "
+                             f"missing_batch={len(missing_batch)} unexpected={len(unexpected)} sample_pmids={sample}")
+    if incoming:
+        log(f"【同日合并完成】date={day} file={name} old={len(old)} batch={len(incoming)} "
+            f"overlap={len(old.keys() & incoming.keys())} new={len(incoming.keys() - old.keys())} "
+            f"candidate={len(final)}")
+    else:
+        log(f"【同日合并保留】date={day} file={name} old={len(old)} batch=0 candidate={len(final)}")
+
+
+def _curate_publication_day(records: dict, day: str, db: dict) -> set[str]:
+    sources = _same_day_sources(records, day)
+    ranked = _score_sorted_papers({pmid: dict(paper) for pmid, (_, paper) in sources.items()})
+    ranked = apply_status_overlay(ranked, db)
+    apply_curation(ranked)
+    selected = {_pmid_key(paper["pmid"]): paper for paper in ranked}
+    production = [name for name in (f"{day}.json", f"{day}-mesh.json") if name in records]
+    historical = {pmid: selected[pmid]["curated"] for pmid, (name, paper) in sources.items()
+                  if name not in production and selected[pmid]["curated"] != bool(paper.get("curated"))}
+    cleared = {"curated": False, "curation_reason": "", "curation_clinical_value": "",
+               "curation_research_value": ""}
+    written = set()
+    for name in production:
+        record = records[name]
+        rows = []
+        for paper in record["papers"]:
+            if paper["briefing_date"] == day:
+                pmid = _pmid_key(paper["pmid"])
+                if sources[pmid][0] == name:
+                    scored = selected[pmid]
+                    paper = {**paper, **{field: scored[field] for field in cleared},
+                             "curation_signals": scored["curation_signals"]}
+                else:
+                    paper = {**paper, **cleared}
+            rows.append(paper)
+        funnel = {**record.get("funnel", {}), "final": len(rows),
+                  "curated": sum(bool(paper.get("curated")) for paper in rows)}
+        updated = dict(record, papers=rows, funnel=funnel)
+        updated.pop("historical_curation", None)
+        if historical and name == production[0]:
+            # 把历史来源的精选变动记在当日档；历史源行可原样用于空跑和离线重建。
+            updated["historical_curation"] = historical
+        if updated != record:
+            written.add(name)
+        records[name] = updated
+    return written
+
+
 def read_daily_archives(archive_dir: Path, *,
                         replacement: Optional[tuple[str, Dict[str, Any]]] = None,
                         strict: bool = False) -> Dict[str, Dict[str, Any]]:
-    paths = {path.name: path for path in Path(archive_dir).glob("*.json")}
+    directory = Path(archive_dir)
+    try:
+        entries = list(directory.iterdir()) if strict else directory.glob("*.json")
+    except FileNotFoundError:
+        if directory.is_symlink():
+            raise PaperI18nError("无法读取日档目录，无法确认发布范围") from None
+        entries = []
+    except OSError:
+        raise PaperI18nError("无法读取日档目录，无法确认发布范围") from None
+    paths = {}
+    for path in entries:
+        name = os.path.normcase(path.name)
+        if not name.endswith(".json"):
+            continue
+        if strict and name in paths:
+            raise PaperI18nError(f"日档文件名 {name} 重复，无法确认发布范围")
+        paths[name] = path
     names = set(paths)
-    if replacement is not None:
-        names.add(replacement[0])
+    replacement_name = os.path.normcase(replacement[0]) if replacement is not None else None
+    if replacement_name is not None:
+        names.add(replacement_name)
     records = {}
     for name in sorted(names):
-        if replacement is not None and name == replacement[0]:
-            records[name] = replacement[1]
-            continue
         try:
-            rec = json.loads(paths[name].read_text(encoding="utf-8"))
-            if not isinstance(rec, dict) or not isinstance(rec.get("papers"), list):
-                raise ValueError
+            rec = (replacement[1] if name == replacement_name else
+                   json.loads(paths[name].read_text(encoding="utf-8")))
+            rows = _archive_rows(rec)
             if strict:
-                for paper in rec["papers"]:
-                    if not isinstance(paper, dict) or not str(paper.get("pmid") or "").strip():
-                        raise ValueError
-                    date.fromisoformat(paper.get("briefing_date", ""))
+                _index_archive_papers(rows)
+                if "briefing_date" in rec:
+                    _briefing_day(rec["briefing_date"])
+                if not isinstance(rec.get("funnel", {}), dict):
+                    raise ValueError("日档 funnel 必须为对象")
+                overrides = rec.get("historical_curation", {})
+                if not isinstance(overrides, dict) or any(type(flag) is not bool for flag in overrides.values()):
+                    raise ValueError("日档 historical_curation 必须为 PMID 到精选标记的映射")
         except (OSError, TypeError, ValueError):
             if strict:
                 raise PaperI18nError(f"日档 {name} 损坏，无法确认发布范围") from None
@@ -2543,25 +2718,40 @@ def read_daily_archives(archive_dir: Path, *,
 
 
 def radar_window(records: Dict[str, Dict[str, Any]], days: int) -> tuple[List[Dict[str, Any]], str, int]:
-    """按 PMID 去重，以最新论文的日期为锚。records 保持原来的日档文件名顺序。"""
-    by_pmid: Dict[str, Dict[str, Any]] = {}
-    for rec in records.values():
-        for p in rec["papers"]:
-            pmid = str(p.get("pmid", "")).strip()
-            if not pmid:
+    """跨日取最新行，同日按来源优先级选胜，以最新有效日期为锚。"""
+    by_pmid = {}
+    for name, record in records.items():
+        for paper in record["papers"]:
+            try:
+                pmid = _pmid_key(paper.get("pmid"))
+                paper_day = _briefing_day(paper.get("briefing_date"))
+            except (AttributeError, ValueError):
+                # 宽松的 build_radar_archive 仍可从其他历史行重建。
                 continue
-            prev = by_pmid.get(pmid)
-            if prev is None or str(p.get("briefing_date", "")) >= str(prev.get("briefing_date", "")):
-                by_pmid[pmid] = p
+            rank = (paper_day, *_archive_precedence(name, paper_day))
+            if pmid not in by_pmid or rank >= by_pmid[pmid][0]:
+                by_pmid[pmid] = rank, paper
     if not by_pmid:
         return [], "", 0
-    anchor = max(str(p.get("briefing_date", "")) for p in by_pmid.values())
+    anchor = max(rank[0] for rank, _ in by_pmid.values())
     cutoff = (date.fromisoformat(anchor) - timedelta(days=days - 1)).isoformat()
-    window = [
-        dict(p, if_val=None) if p.get("if_val") == 0.0 else p
-        for p in by_pmid.values() if str(p.get("briefing_date", "")) >= cutoff
-    ]
+    latest = {}
+    older = []
+    for pmid, (rank, paper) in by_pmid.items():
+        if cutoff <= rank[0]:
+            paper = _project_historical_curation(records, pmid, rank[-1], paper)
+            if rank[0] == anchor:
+                latest[pmid] = paper
+            else:
+                older.append(paper)
+    window = _score_sorted_papers(latest) + older
+    window = [dict(paper, if_val=None) if paper.get("if_val") == 0.0 else paper for paper in window]
     return window, anchor, len(by_pmid)
+
+
+def _radar_payload(window: list[dict], anchor: str, days: int) -> dict:
+    return {"generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"), "anchor_date": anchor,
+            "window_days": days, "count": len(window), "papers": [slim_paper(p) for p in window]}
 
 
 def write_radar_archive(window: List[Dict[str, Any]], anchor: str, days: int, total: int,
@@ -2569,8 +2759,7 @@ def write_radar_archive(window: List[Dict[str, Any]], anchor: str, days: int, to
     if not window:
         log("滚动窗：无任何日档，跳过生成")
         return {}
-    payload = {"generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"), "anchor_date": anchor,
-               "window_days": days, "count": len(window), "papers": [slim_paper(p) for p in window]}
+    payload = _radar_payload(window, anchor, days)
     atomic_write_text(out, json.dumps(payload, ensure_ascii=False))
     log(f"滚动窗档案：{total} 篇去重 → 近 {days} 天 {len(window)} 篇 → {out.name}")
     return payload
@@ -2618,19 +2807,40 @@ def render_home(papers: List[Dict[str, Any]], funnel: Dict[str, int], day: str,
     return render_index_html(papers, funnel, day, journal_category_index(cfg), journal_id_index(cfg))
 
 
-def rebuild_bilingual_outputs(store: PaperI18nStore, db: Dict[str, Any], home_too: bool) -> None:
+def _publication_funnel(records: dict, day: str, papers: list[dict]) -> dict:
+    sources = [name for name, record in records.items()
+               if any(paper["briefing_date"] == day for paper in record["papers"])]
+    name = max(sources, key=lambda name: _archive_precedence(name, day), default=f"{day}.json")
+    return {**records.get(name, {}).get("funnel", {}),
+            "final": len(papers), "curated": sum(bool(paper.get("curated")) for paper in papers)}
+
+
+def _check_publication_day(home: list[dict], window: list[dict], day: str, expected: set[str]) -> None:
+    radar_today = [paper for paper in window if paper["briefing_date"] == day]
+    try:
+        if strict_pmid_index(home, day).keys() == strict_pmid_index(radar_today, day).keys() == expected:
+            return
+    except ValueError:
+        pass
+    raise PaperI18nError(f"【同日发布拒绝】date={day} 首页、雷达当日行与日档并集不一致")
+
+
+def rebuild_bilingual_outputs(store: PaperI18nStore, db: Dict[str, Any], home_too: bool,
+                              briefing_date: Optional[str] = None) -> None:
     records = read_daily_archives(DATA_DIR / "archive", strict=True)
     window, anchor, total = radar_window(records, I18N_WINDOW_DAYS)
-    latest = next((rec for rec in reversed(records.values()) if rec["papers"]), {})
-    home, window = prepare_bilingual_outputs(latest.get("papers", []) if home_too else [],
-                                             window, store, db)
+    if briefing_date is not None and briefing_date != anchor:
+        raise PaperI18nError(f"指定发布日 {briefing_date} 与最新非空归档日 {anchor or '无'} 不一致")
+    today = _publication_index(records, anchor) if home_too and anchor else {}
+    home, window = prepare_bilingual_outputs(_score_sorted_papers(today), window, store, db)
     html = None
     if home:
-        day = latest.get("briefing_date") or max(paper["briefing_date"] for paper in home)
+        _check_publication_day(home, window, anchor, set(today))
         cfg = json.loads(JOURNALS_FILE.read_text(encoding="utf-8"))
-        html = render_home(home, latest.get("funnel", {}), day, cfg)
-    store.prune(anchor)
-    store.save()
+        html = render_home(home, _publication_funnel(records, anchor, home), anchor, cfg)
+    if not home_too:
+        store.prune(anchor)
+        store.save()
     write_radar_archive(window, anchor, I18N_WINDOW_DAYS, total, DATA_DIR / "radar_latest.json")
     if html is not None:
         atomic_write_text(INDEX_HTML, html)
@@ -2803,12 +3013,22 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="单轮补历史时限（分钟，默认 100）")
     ap.add_argument("--regenerate-i18n", action="store_true",
                     help="用日档和已存译文离线重建窗口档案及首页")
+    ap.add_argument("--briefing-date", metavar="YYYY-MM-DD",
+                    help="--regenerate-i18n 指定最新非空归档日")
     ap.add_argument("--mesh-backstop", type=int, metavar="DAYS", default=0,
                     help="MeSH 月度兜底模式：用 MeSH 词回扫近 N 天，减去见过账本后走全下游；日档写 {日}-mesh.json")
     args = ap.parse_args(argv)
 
     if args.cached_abstracts_only and not args.backfill_i18n:
         ap.error("--cached-abstracts-only 需与 --backfill-i18n 一起使用")
+    if args.briefing_date is not None:
+        if not args.regenerate_i18n or any((args.backfill_i18n, args.build_archive, args.self_test,
+                                           args.regression, args.build_regression, args.probe_status)):
+            ap.error("--briefing-date 仅用于 --regenerate-i18n")
+        try:
+            _briefing_day(args.briefing_date)
+        except ValueError:
+            ap.error("--briefing-date 必须为有效日期 YYYY-MM-DD")
     if args.self_test:
         return run_self_test()
     if args.build_regression:
@@ -2833,7 +3053,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             if args.backfill_i18n:
                 return backfill_paper_i18n(store, status_db, args.i18n_max_minutes, args.cached_abstracts_only)
             if args.build_archive or args.regenerate_i18n:
-                rebuild_bilingual_outputs(store, status_db, home_too=args.regenerate_i18n)
+                rebuild_bilingual_outputs(store, status_db, home_too=args.regenerate_i18n,
+                                          briefing_date=args.briefing_date)
                 return 0
             return run_daily_pipeline(args, store, status_db)
     except PaperI18nError as exc:
@@ -2847,6 +3068,12 @@ def main(argv: Optional[List[str]] = None) -> int:
 def run_daily_pipeline(args: argparse.Namespace, store: PaperI18nStore,
                        status_db: Dict[str, Any]) -> int:
     day = bj_today().isoformat()
+    mesh_mode = bool(args.mesh_backstop)
+    arch_name = f"{day}-mesh.json" if mesh_mode else f"{day}.json"
+    archive_dir = DATA_DIR / "archive"
+    previous = read_daily_archives(archive_dir, strict=True)
+    old = _target_archive_index(previous[arch_name], arch_name, day) if arch_name in previous else {}
+
     llm = LLMClient()
     mode = "LLM" if llm.available else "启发式（无 LLM_API_KEY）"
     log(f"胸科雷达流水线启动 · 模式={mode}")
@@ -2856,7 +3083,6 @@ def run_daily_pipeline(args: argparse.Namespace, store: PaperI18nStore,
     jm = JournalMatcher(cfg)
 
     days_back = args.days_back
-    mesh_mode = bool(args.mesh_backstop)
 
     def _collect_mesh(dback: int):
         """MeSH 兜底采集：六主题词并集（分页抓全）。去重交给下游见过账本/跨天去重。"""
@@ -3168,61 +3394,84 @@ def run_daily_pipeline(args: argparse.Namespace, store: PaperI18nStore,
         if failure.get("mode") == "nightly" and pmid not in attempted:
             log(f"文献双语 PMID {pmid}：本轮未重试，上次 {failure.get('last_day')}，"
                 f"累计翻译调用 {failure.get('attempts')} 次、未齐 {failure.get('runs')} 轮")
-    papers.sort(key=lambda p: p["score_total"], reverse=True)
-    funnel["final"] = len(papers)
-    funnel["curated"] = apply_curation(papers)
-    arch_name = f"{day}-mesh.json" if mesh_mode else f"{day}.json"
-    today_archive = {"briefing_date": day, "mode": ("mesh-" if mesh_mode else "")
-                     + ("llm" if llm.available else "heuristic"), "funnel": funnel, "papers": papers}
-    archive_dir = DATA_DIR / "archive"
     try:
-        records = read_daily_archives(archive_dir, replacement=(arch_name, today_archive), strict=True)
-        window, anchor, total = radar_window(records, I18N_WINDOW_DAYS)
-        historical = [paper for paper in window if str(paper["pmid"]) not in attempted]
-        pending = missing_historical_translations(historical, store, status_db)
-        # PI 2026-12-07 令废除「不全不出」：缺译再多也照发；当夜只补上限内的篇数（时间预算），
-        # 补不完留给后台批量，绝不因缺译停发。
-        if len(pending) > I18N_AUTO_BACKFILL_LIMIT:
-            log(f"窗口旧文 {len(pending)} 篇缺译，当夜只补 {I18N_AUTO_BACKFILL_LIMIT} 篇，其余照发并留后台补")
-            pending = pending[:I18N_AUTO_BACKFILL_LIMIT]
-        if pending:
-            completed, failed = translate_historical_papers(pending, store, translator)
-            log(f"当夜就地补译旧文：本轮补齐 {completed} 篇，失败 {failed} 篇")
-        home, window = prepare_bilingual_outputs(papers, window, store, status_db)
-        html = render_home(home, funnel, day, cfg)
-    except PaperI18nError:
-        # 保留本地回查结果，便于同一数据目录继续补译。
-        save_status_db(status_db)
-        raise
-    finally:
-        translator.log_stats()
-        store.save()
+        incoming = strict_pmid_index(papers, day)
+        records = dict(previous)
+        archive_writes = set()
+        if incoming or arch_name not in records:
+            records[arch_name] = {"briefing_date": day, "mode": ("mesh-" if mesh_mode else "")
+                                  + ("llm" if llm.available else "heuristic"),
+                                  "funnel": {**funnel, "final": 0, "curated": 0},
+                                  "papers": _merge_daily_papers(old, incoming)}
+            archive_writes.add(arch_name)
+        if incoming:
+            archive_writes.update(_curate_publication_day(records, day, status_db))
+        _check_same_day_candidate(previous, records, arch_name, day, old, incoming)
+        for name in archive_writes - {arch_name}:
+            before = _target_archive_index(previous[name], name, day)
+            after = _target_archive_index(records[name], name, day)
+            if before.keys() != after.keys():
+                raise PaperI18nError(f"【同日合并拒绝】date={day} file={name} 精选同步改变了 PMID 集合")
+    except ValueError:
+        raise PaperI18nError(f"【同日合并拒绝】date={day} file={arch_name} 无法组装有效日档") from None
 
-    log(f"收录 {len(papers)} 篇（降级 {sum(1 for p in papers if p['publish_state'] == 'degraded')} 篇 · "
-        f"规则精选 {funnel['curated']} 篇）"
+    today = _publication_index(records, day)
+    window, anchor, total = radar_window(records, I18N_WINDOW_DAYS)
+    historical = [paper for paper in window
+                  if paper["briefing_date"] < day and str(paper["pmid"]) not in attempted]
+    pending = missing_historical_translations(historical, store, status_db)
+    # 当夜只补时间预算内的窗口旧文，未补完的译文留给后台。
+    if len(pending) > I18N_AUTO_BACKFILL_LIMIT:
+        log(f"窗口旧文 {len(pending)} 篇缺译，当夜只补 {I18N_AUTO_BACKFILL_LIMIT} 篇，其余照发并留后台补")
+        pending = pending[:I18N_AUTO_BACKFILL_LIMIT]
+    if pending:
+        completed, failed = translate_historical_papers(pending, store, translator)
+        log(f"当夜就地补译旧文：本轮补齐 {completed} 篇，失败 {failed} 篇")
+
+    public_day = anchor or day
+    public_rows = today if public_day == day else _publication_index(records, public_day)
+    home, window = prepare_bilingual_outputs(_score_sorted_papers(public_rows), window, store, status_db)
+    _check_publication_day(home, window, public_day, set(public_rows))
+    home_funnel = _publication_funnel(records, public_day, home)
+    html = render_home(home, home_funnel, public_day, cfg)
+    briefing = home
+    if public_day != day:
+        briefing, _ = prepare_bilingual_outputs(_score_sorted_papers(today), [], store, status_db)
+    briefing_text = render_briefing_md(briefing, day, funnel)
+    radar_text = json.dumps(_radar_payload(window, anchor, I18N_WINDOW_DAYS), ensure_ascii=False) if window else None
+    archives = {name: json.dumps(records[name], ensure_ascii=False)
+                for name in sorted(archive_writes, key=lambda name: (name != arch_name, name))}
+
+    report = None
+    if mesh_mode:
+        final = _target_archive_index(records[arch_name], arch_name, day)
+        report = json.dumps({"briefing_date": day, "window_days": days_back,
+                             "mesh_hits": funnel["query_fetched"], "after_seen": funnel["fetched"],
+                             "journal_matched": funnel["journal_matched"], "prescreened": funnel["prescreened"],
+                             "final": len(papers), "curated": sum(bool(final[pmid].get("curated")) for pmid in incoming),
+                             "llm_cost_usd": round(llm.cost_usd, 4)}, ensure_ascii=False)
+
+    translator.log_stats()
+    log(f"本轮收录 {len(papers)} 篇（降级 {sum(p['publish_state'] == 'degraded' for p in papers)} 篇）"
+        f" · 当天累计 {len(today)} 篇、规则精选 {sum(bool(p.get('curated')) for p in briefing)} 篇"
         f" · LLM 成本 ${llm.cost_usd:.3f}（{llm.calls} 次调用）")
 
-    # 以同一份覆盖层翻译及预检；只为已齐文献新增状态记录。
+    # 先保存已经过集合闸的日档，重跑可用它恢复尚未写完的公开产物。
+    for name, content in archives.items():
+        atomic_write_text(archive_dir / name, content)
     upsert_today_status(status_db, [p for p in papers if p["pmid"] not in status_db["papers"]])
     save_status_db(status_db)
-
-    atomic_write_text(DATA_DIR / f"daily_briefing_{day}.md", render_briefing_md(home, day, funnel))
-    atomic_write_text(archive_dir / arch_name, json.dumps(today_archive, ensure_ascii=False))
-    if mesh_mode:
-        (DATA_DIR / "mesh_backstop_report.json").write_text(
-            json.dumps({"briefing_date": day, "window_days": days_back,
-                        "mesh_hits": funnel["query_fetched"], "after_seen": funnel["fetched"],
-                        "journal_matched": funnel["journal_matched"],
-                        "prescreened": funnel["prescreened"], "final": funnel["final"],
-                        "curated": funnel["curated"],
-                        "llm_cost_usd": round(llm.cost_usd, 4)}, ensure_ascii=False),
-            encoding="utf-8")
-        log(f"MeSH 兜底报告：data/mesh_backstop_report.json")
-    write_radar_archive(window, anchor, I18N_WINDOW_DAYS, total, DATA_DIR / "radar_latest.json")
-    if html is not None:
-        atomic_write_text(INDEX_HTML, html)
     store.prune(anchor)
     store.save()
+    atomic_write_text(DATA_DIR / f"daily_briefing_{day}.md", briefing_text)
+    if report is not None:
+        atomic_write_text(DATA_DIR / "mesh_backstop_report.json", report)
+        log("MeSH 兜底报告：data/mesh_backstop_report.json")
+    if radar_text is not None:
+        atomic_write_text(DATA_DIR / "radar_latest.json", radar_text)
+        log(f"滚动窗档案：{total} 篇去重 → 近 {I18N_WINDOW_DAYS} 天 {len(window)} 篇 → radar_latest.json")
+    if html is not None:
+        atomic_write_text(INDEX_HTML, html)
 
     # 见过账本落盘：凡「有效检查过」的都记账；无摘要且非豁免的明天再查（摘要可能后补）。
     # 失败账本开着的篇不记「见过」也不记 DOI（T1203 复核质疑①，2026-12-08，主控改）：
@@ -3232,17 +3481,16 @@ def run_daily_pipeline(args: argparse.Namespace, store: PaperI18nStore,
     seen_set = {a["pmid"] for a in articles if a["abstract_en"]}
     seen_set |= {a["pmid"] for a in stage_journal if not a.get("abstract_en")}
     seen_set.difference_update(open_failures)
-    today_iso = bj_today().isoformat()
     for p in seen_set:
-        seen[p] = today_iso
+        seen[p] = day
     save_seen(seen)
     for a in articles:            # DOI 二级账本：凡拉到 DOI 的都登记（含弃件，滚动窗同 90 天）
         nd = norm_doi(a.get("doi", ""))
         if nd and nd not in failed_dois and a["pmid"] not in open_failures:
-            seen_dois[nd] = {"pmid": a["pmid"], "date": today_iso}
+            seen_dois[nd] = {"pmid": a["pmid"], "date": day}
     save_seen_dois(seen_dois)
     log(f"见过账本：累计 {len(seen)} 条（滚动 {SEEN_LEDGER_DAYS} 天）· DOI 账本 {len(seen_dois)} 条（滚动 {DOI_LEDGER_DAYS} 天）")
-    log(f"产出完成：archive/{day}.json / daily_briefing_{day}.md / index.html / radar_latest.json / status.json")
+    log(f"产出完成：archive/{arch_name} / daily_briefing_{day}.md / index.html / radar_latest.json / status.json")
     return 0
 
 

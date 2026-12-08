@@ -69,6 +69,8 @@ def archived_paper(pmid, day="2026-11-29", **changes):
         "status": status(), "publish_state": "full", "zone": "JCR Q1 · 1区",
         "study_type": "真实世界研究", "score_source": "llm", "jsub": ["综述"],
         "authors_conclusion": " The outcome improved. ", "ai_note": " 解读保留原文。 ",
+        # 同日并档后旧篇也会进首页/日报渲染，这三样是渲染必读字段（主控补，2026-12-08）
+        "journal_abbr": "J Test", "score_total": 50, "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
         **changes,
     }
 
@@ -477,11 +479,16 @@ def test_endpoint_outage_publishes_gaps_and_never_logs_exception_content(workspa
     outputs = [app.index, app.radar, archive, briefing,
                app.data / "seen_pmids.json", app.data / "seen_dois.json"]
     assert app.run_daily(*args) == 0
+    # T1203-SAMEDAY（主控改检查，2026-12-08，PI 令「全做」）：旧断言钉「重跑＝整档替换」（只留 11、12）。
+    # 新规矩：同日并档只增不减——重跑后旧篇 9 仍在、新篇 11、12 并入（9/11/12 都要齐）；fresh 仍是 11、12。
+    # 守的决定不变：缺段照发、失败账照记、失败篇不记「见过」、哨兵串绝不进日志与账本。
+    expected = sorted(["11", "12"] + (["9"] if existing else []))
     for papers in (app.home()["papers"], read_json(app.radar)["papers"]):
-        assert sorted(paper["pmid"] for paper in papers) == ["11", "12"]
-        assert all(not paper["i18n"]["zh"].get("abstract") and not paper["i18n"]["en"].get("results")
-                   for paper in papers)
-    assert sorted(paper["pmid"] for paper in read_json(archive)["papers"]) == ["11", "12"]
+        assert sorted(paper["pmid"] for paper in papers) == expected
+        for paper in papers:
+            if paper["pmid"] in ("11", "12"):
+                assert not paper["i18n"]["zh"].get("abstract") and not paper["i18n"]["en"].get("results")
+    assert sorted(paper["pmid"] for paper in read_json(archive)["papers"]) == expected
     assert set(read_json(app.store)["failures"]) == {"11", "12"}
     seen = read_json(app.data / "seen_pmids.json")
     dois = read_json(app.data / "seen_dois.json")
