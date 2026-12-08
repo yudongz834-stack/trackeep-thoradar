@@ -1,0 +1,57 @@
+T1203 · 收掉多余判定：解读暂停只认出版状态 · 2026-12-08
+
+一、起因（PI 令）
+PI 2026-12-08：「按这个方向把多余的判定收掉，组队干活，并发协作和交叉审核，保质保量」。
+方向＝只留两道真保护读者的检查（数字没依据的段落不进站／撤稿·关注声明·影响未明更正显解读暂停），
+其余判定（降级/核验未过）不许拦发布、不许藏导读、不挡精选。PI 12:54 令「推」放行本批上站。
+
+二、口径（收后）
+「解读暂停」只认出版状态：撤稿／关注声明／影响未明的更正。
+publish_state=degraded（语义核验降级/核验未过）降为审计留痕——冷档与公开数据仍带这个字段，
+但不藏导读、不拦发布、不挡精选。此前两版口径（11-30「凡降级即暂停」、12-03「降级且四段不齐才暂停」）都废。
+真保护两道一字不松：①数字没依据的段落不进站（unsupported_section_numbers 裁段）；
+②出版状态暂停（详情/阅读卡/雷达提示三处显「解读暂停」，四段一条不渲染）。
+
+三、改法（10 件）
+1. index.html：interpretationPaused() 只认出版状态；publicationPausesInterpretation 并入删除；
+   publish_state 读者可见读点清零。受保护两段与 HEAD 逐字节一致（推发核对⑤⑥）。
+2. thoradar_engine.py：apply_curation 门槛不再看 publish_state（gate_open 只看出版状态/个案/预警刊）；
+   apply_status_overlay 热出口收掉撤稿篇的 curated 三个理由字段；inject_index_html 精选计数跟热出口实态。
+3. tests/i18n/probe.mjs：paused() 与站面同口径；降级/缺段主角补件（防全 full 窗口误拦整期——Astra 审出）；
+   暂停卡收紧为只显暂停提示、不带结论句。
+4. tests/test_curation.py：S4 改钉（降级不挡精选、撤稿仍不入）＋新增 S4b（撤稿单独在场不入）／S4c（状态复查后 curated 收掉）。
+5. tests/ux/ux_probe.mjs：F5 暂停篇选择器与 F5d 断言跟口径。
+6. tests/aicls/aicls_shots.mjs：D4 触发改出版状态。
+7. tests/i18n/fixtures.mjs：paper(5) 注释改准。
+8. docs/架构地图.md：现行口径＋「降级只作审计留痕」措辞收准。
+9. 本文件。
+10. evidence/i18n-probe-20261208-simplify.json（发布前语言检查结果件）。
+
+四、实证
+发布前语言检查（真站面 2026-12-08 日报产出：200 篇）：
+  256 幕、命中 0（zh 0／en 0／static 0）、badFields 0、缺译记账 3,374 条不拦、exit 0。
+  证据：evidence/i18n-probe-20261208-simplify.json（跑法 node tests/i18n/probe.mjs … --target index.html）。
+自测 9/9 通过（含 6/9「失败降级只作冷档审计标记、不再藏导读不再挡精选」）。
+pytest：250 passed、2 failed。两条红与本批改动面无关、属既有红：test_gate_files 书码对拍正本
+  D:\workbench\thoradar-journal-class\classify.py 不可达（fail-closed 停更）、test_pin_guard 同因；
+  不在发布链上、不挡本次上站，挂账。
+精选门槛实测（同一批 200 篇喂 apply_curation）：旧门槛 0 篇入选；新门槛 4 篇——
+  43139048 Lancet（RCT/III 期）／43143305 J Thorac Oncol（严谨阴性）／43126165 Lancet Respir Med（严谨阴性）／
+  43130438 Cancer Discov（RCT/III 期），四篇四个刊、无同刊限量让位。
+  注意：今天档里的 curated 标记是今晨旧门槛写死的 0，不会自己翻；下一次日报起新文献按新门槛自动算。
+  要不要把今天这 4 篇的标记回填（只能走引擎自己的函数重算重注入，手改注入区会被下次跑覆盖），等 PI 定。
+
+五、外审（两窗）
+GPT-6.2 Astra（报告 D:/claude-tmp/T1203-SIMPLIFY-RA/evidence/report-draft.txt）：两处真问题已修——
+  ①全 full 窗口会误拦整期（补降级主角与缺段主角）；②状态复查后撤稿篇仍带 curated 上站（热出口收字段＋计数跟实态＋S4b/S4c）。
+  其余为措辞与挂账类，措辞已收准。
+Gemini 4 Neon 第二窗外审在跑，回执未到；回来若有新发现，另修另报，不挡本次上站（PI 12:54 已令推）。
+
+六、放行面（一字未松）
+坏数字/坏格式拒收、语言不符拒收、源字段缺失拒收、badFields 退出码拦——照旧在岗；
+出版状态暂停三处显解读暂停且四段一条不渲染、数字没依据的段裁出站外——两道真保护在岗。
+
+七、遗留给 PI（不挡本次发布）
+①今天这批精选标记回填与否（新门槛实测 4 篇，见上）；
+②语义核对器词典/锚词校准（大量忠实解读被打成降级的根因，建议排期）；
+③721 篇缺段老户打法＋补历史工作流跨 runner 撞车（退出码 5）打法。

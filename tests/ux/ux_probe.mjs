@@ -228,7 +228,7 @@ async function main(){
       const a=await snap(t);
       let b=a,c=a;if(a.detail.metaFold){await t.eval(P.click('.meta-fold summary'));await sleep(250);b=await snap(t);await t.eval(P.click('.meta-fold summary'));await sleep(200)}
       if(a.jl){await t.eval(P.click('.jl-fold summary'));await sleep(250);c=await snap(t);await shot(h,t,'1440x714-journal-legend-open');await t.eval(P.click('.jl-fold summary'));await sleep(200)}
-      const paused=await t.eval(`(()=>{const p=personalFiltered().find(x=>String(x.publish_state)==='degraded');if(!p)return null;const el=document.querySelector('#queue-list [data-select="'+p.id+'"]');if(el)el.click();return {pmid:String(p.pmid),state:p.publish_state,clicked:!!el}})()`);
+      const paused=await t.eval(`(()=>{const p=personalFiltered().find(x=>['retracted','concern'].includes(x.status?.kind)||(x.status?.kind==='corrected'&&x.status.impact_known!==true));if(!p)return null;const el=document.querySelector('#queue-list [data-select="'+p.id+'"]');if(el)el.click();return {pmid:String(p.pmid),state:p.publish_state,clicked:!!el}})()`);
       await sleep(400);const d=await snap(t);await shot(h,t,'1440x714-detail-paused');
       console.log(`  [详情] 元数据折叠 open=${a.detail.metaFold&&a.detail.metaFold.open} 格 ${a.detail.metaFold&&a.detail.metaFold.cells}（可见 ${a.detail.metaFold&&a.detail.metaFold.cellsVisible}）→点开 open=${b.detail.metaFold&&b.detail.metaFold.open} 可见 ${b.detail.metaFold&&b.detail.metaFold.cellsVisible}｜刊源图例 open=${a.jl&&a.jl.open} 胶囊 ${a.jl&&a.jl.pills}→点开 open=${c.jl&&c.jl.open} 图例高 ${c.jl&&c.jl.legend.h}｜漏斗 display=${a.funnel.display}｜说明书 display=${a.hint.display}｜混排开关 title ${a.mixLabelTitle?'有':'无'}`);
       console.log(`  [详情·解读暂停篇 ${paused?paused.pmid+' clicked='+paused.clicked:'（窗内没找到）'}] 暂停块「${d.detail.paused&&d.detail.paused.txt}」 title=${JSON.stringify(d.detail.pausedTitle)}｜深评块「${d.detail.deep&&d.detail.deep.txt}」 title ${d.detail.deepTitle?'有('+d.detail.deepTitle.length+'字)':'无'}｜深评钮 ${d.detail.deepBtn} 可点=${d.detail.deepBtnVisible}｜刊源图例展开时盘盖住：${covList(c)}`);
@@ -243,7 +243,11 @@ async function main(){
         sec('F5b','F5b 刊源图例折叠：缺省收起、点开见胶囊');check(a.jl&&!a.jl.open&&a.jl.pills>0,`缺省应收起且有胶囊；实得 open=${a.jl&&a.jl.open} 胶囊=${a.jl&&a.jl.pills}`);check(c.jl.open&&c.jl.legend.h>0&&c.jl.legend.h<=127,`点开后图例应可见且限高；实得 open=${c.jl&&c.jl.open} 高=${c.jl&&c.jl.legend.h}`);check(maxCovered(c)===0,`图例展开后雷达仍盖住控件：${covList(c)}`);note(`缺省 open=${a.jl.open}（${a.jl.w}×${a.jl.h}px，标题「${a.texts.jlSummary}」）胶囊 ${a.jl.pills} 个｜点开 图例高 ${c.jl.legend.h}px、台高 ${c.stage.h}px｜图例展开时（1440×714）盘盖住：${covList(c)}`);L.end();}
         if(a.jl===null){sec('F5b','F5b 刊源图例折叠：缺省收起、点开见胶囊');check(false,'页面没有刊源图例折叠结构（功能不存在＝负对照应红）');L.end()}
         sec('F5c','F5c 管线漏斗撤下、说明书墙收起（开关留 title）');check(a.funnel.display==='none','漏斗应 display:none，实得 '+a.funnel.display);check(a.hint.display==='none','说明书墙应 display:none，实得 '+a.hint.display);check(Boolean(a.mixLabelTitle),'混排开关应留 title');note(`#funnel display=${a.funnel.display}（文字仍在 DOM：「${a.funnel.txt.slice(0,60)}」）｜.ai-help[data-i18n=poolup.hint] display=${a.hint.display}｜混排开关 title「${a.mixLabelTitle}」`);L.end();
-        sec('F5d','F5d 双提示框改轻行后要点还在');check(d.detail.deepBtn===true&&d.detail.deepBtnVisible===true,'深评钮应在且可见');check(d.detail.pausedBrInPaused===0,`解读暂停块内 <br> 应为 0，实得 ${d.detail.pausedBrInPaused}`);note(`解读暂停块可见文字「${d.detail.paused&&d.detail.paused.txt}」·title「${d.detail.pausedTitle}」｜深评块可见文字「${d.detail.deep&&d.detail.deep.txt}」·title ${d.detail.deepTitle?'有':'无'}`);L.end();
+        sec('F5d','F5d 双提示框改轻行后要点还在');check(d.detail.deepBtn===true&&d.detail.deepBtnVisible===true,'深评钮应在且可见');
+        // 暂停块检查只在真点中出版状态暂停篇时作数（Astra 2026-12-08 审出：窗内没找到时旧断言会空转放行）
+        if(paused&&paused.clicked){check(d.detail.pausedBrInPaused===0,`解读暂停块内 <br> 应为 0，实得 ${d.detail.pausedBrInPaused}`);check(Boolean(d.detail.paused&&d.detail.paused.txt),'点中的暂停篇应显暂停块');}
+        else{note('本期窗内无出版状态暂停篇（或未点中），暂停块两条断言不作数');}
+        note(`解读暂停块可见文字「${d.detail.paused&&d.detail.paused.txt}」·title「${d.detail.pausedTitle}」｜深评块可见文字「${d.detail.deep&&d.detail.deep.txt}」·title ${d.detail.deepTitle?'有':'无'}`);L.end();
         sec('F5e','F5e 折叠流页面零运行期异常');errs(t,'F5 详情流');L.end();
       }
       await t.close();

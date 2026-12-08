@@ -179,7 +179,7 @@ async function main(){
     });
     await group('D4','深评块·与「解读暂停」同位：同一张卡片里上下相邻',async()=>{
       await tab.eval(P.click('#prev-btn'));await sleep(300);
-      await tab.eval('(()=>{const p=PAPERS.find(x=>x.id===state.selected);p.publish_state="degraded";render();return 1})()');await sleep(400);
+      await tab.eval('(()=>{const p=PAPERS.find(x=>x.id===state.selected);p.status={kind:"retracted",notice_pmid:"",notice_ref:"",impact_known:true,note:"原文已撤稿"};render();return 1})()');await sleep(400);
       check(await tab.eval('!!document.querySelector("#detail .interpretation-paused:not(.deep-paused)")&&!!document.querySelector("#detail .deep-note")')===true,'应同时有「解读暂停」块与深评块');
       await shot(tab,'10-deep-beside-interpretation-paused',{view:'#detail .interpretation-paused:not(.deep-paused)',block:'start',clip:CARD,pad:6});
     });

@@ -61,14 +61,11 @@ function requireScene(ok, message) {
   if (!ok) throw new ScenarioFailure(message);
 }
 const norm = s => String(s ?? '').replace(/\s+/g,' ').trim();
-// 与站面 interpretationPaused() 同一条口径（T1203 12-03 修暂停态四段出口时定的，主控 2026-12-08 对齐本检查）：
-// 出版状态是撤稿／关注声明／影响未明的更正 → 暂停；否则降级且当前语言四段不齐才暂停——降级但四段齐的照常显解读
-//（r3_detail.mjs 的 resumed 样件钉的形状）。旧判据把一切降级都当暂停，四段点亮后与站面分叉、拦住发布。
-const publicationPauses = p => ['retracted','concern'].includes(p.status?.kind)||
+// 与站面 interpretationPaused() 同一条口径（PI 2026-12-08 令收掉多余判定）：只有出版状态暂停
+//（撤稿／关注声明／影响未明的更正）才显解读暂停。降级/核验未过不再藏导读、不再拦发布——
+// 真保护只剩两道：数字没依据的段落不进站（引擎投影裁段）、出版状态暂停。
+const paused = p => ['retracted','concern'].includes(p.status?.kind)||
   (p.status?.kind==='corrected'&&p.status.impact_known!==true);
-const pausedIn = (p,lang) => publicationPauses(p)||(p.publish_state==='degraded'&&
-  !summaryFields.every(field=>p.i18n?.[lang]?.[field]));
-const paused = p => pausedIn(p,locale);
 const correctedUnknown = p => p.status?.kind==='corrected'&&p.status.impact_known!==true;
 
 class AuditTab extends Tab {
@@ -236,6 +233,11 @@ async function runScenes(tab,data,merged,openedAs) {
     if (paused(p)) {
       const marker = await tab.eval('t("interp.paused.t")');
       if (!finding?.includes(marker)) hit('pause-reading',card+' .proto-finding',finding,marker);
+      // 暂停卡只显暂停提示，不许把结论/摘要句一起夹带出来（Astra 2026-12-08 审出：旧断言只查含标记）
+      const source = norm(p.i18n?.[locale]?.authors_conclusion || (locale==='zh' ? p.i18n?.zh?.abstract : p.abstract_en) || '');
+      if (source && norm(finding).includes(source.slice(0, 40))) {
+        hit('pause-reading',card+' .proto-finding',finding.slice(0,200),'只显暂停提示，不带结论句');
+      }
     } else if (p.i18n) {
       const localized = p.i18n[locale];
       const abstract = locale==='zh'?localized?.abstract:p.abstract_en;
@@ -269,8 +271,9 @@ async function runScenes(tab,data,merged,openedAs) {
   }
 
   const normal = data.papers.find(p=>p.status?.kind==='ok'&&!paused(p)&&p.authors_conclusion)||data.papers.find(p=>!paused(p));
-  // 「降级」一幕的主角优先取两语都显解读暂停的降级篇（降级＋四段不齐）：暂停形状每版发布都要有真主角
-  const downgraded = data.papers.find(p=>p.publish_state==='degraded'&&pausedIn(p,'zh')&&pausedIn(p,'en'))
+  // 降级主角优先取四段有缺的：「降级但缺段」的篇照常显有的段、不显解读暂停（PI 2026-12-08 令不许藏导读），
+  // 旧口径会把它整块换成暂停块——这个形状每版都要有主角扫到。
+  const downgraded = data.papers.find(p=>p.publish_state==='degraded'&&summaryFields.some(f=>!p.i18n?.zh?.[f]))
     ||data.papers.find(p=>p.publish_state==='degraded');
   requireScene(normal && downgraded,'Embedded records must cover a normal and a degraded paper');
   await wait('document.querySelectorAll("#queue-list .queue-btn").length > 0','overview queue');
@@ -320,6 +323,13 @@ async function runScenes(tab,data,merged,openedAs) {
     const visible = await tab.eval('[...document.querySelectorAll("#blips [data-select]")].map(el=>el.dataset.select)');
     const fallback = data.papers.find(p=>paused(p)&&visible.includes(p.id));
     requireScene(fallback && await radar(fallback,'radar degraded'), 'No paused paper plotted');
+  }
+  // 降级不再等于暂停后，暂停形状（雷达提示显「解读暂停」）另找真主角扫一遍
+  const pausedRadar = data.papers.find(p=>paused(p));
+  if (pausedRadar && pausedRadar !== downgraded && !await radar(pausedRadar,'radar paused')) {
+    const visible = await tab.eval('[...document.querySelectorAll("#blips [data-select]")].map(el=>el.dataset.select)');
+    const fallback = data.papers.find(p=>paused(p)&&visible.includes(p.id));
+    requireScene(fallback && await radar(fallback,'radar paused'), 'No paused paper plotted');
   }
 
   await view('reading');
@@ -536,15 +546,21 @@ try {
     (result.inputs.auxiliaryPapers ||= []).push({pmid:paper.pmid,reason});
     return paper;
   };
-  if (!data.papers.some(p=>!pausedIn(p,'zh')) || !data.papers.some(p=>!pausedIn(p,'en'))) {
-    added.push(add(mock[0],'normal detail'));
+  if (!data.papers.some(p=>!paused(p))) added.push(add(mock[0],'normal detail'));
+  if (!data.papers.some(paused)) {
+    // 真数据里没有出版状态暂停的篇时，补一篇影响未明的更正夹具作暂停形状的主角（mock[3]）：
+    // 暂停形状每版发布都要有真主角，detail／reading／radar 三处的「解读暂停」都要被扫到。
+    added.push(add(mock[3],'paused detail and radar'));
   }
-  if (!data.papers.some(p=>p.publish_state==='degraded'&&pausedIn(p,'zh')&&pausedIn(p,'en'))) {
-    // 真数据里没有「降级且两语四段都不齐」的篇时，补一篇降级＋四段裁空的夹具作暂停形状的主角：
-    // mock[2] 是降级但四段齐的形状，按现行站面口径显解读、不算暂停，不能拿来当暂停样件。
-    const stripped = {...mock[2], i18n: Object.fromEntries(Object.entries(mock[2].i18n || {}).map(
-      ([lang, fields]) => [lang, Object.fromEntries(Object.entries(fields).filter(([k]) => !summaryFields.includes(k)))]))};
-    added.push(add(stripped,'paused detail and radar'));
+  // 降级主角每版都要有（缺了整个「降级」一幕会当场断掉、误拦整期发布——Astra 2026-12-08 审出）：
+  // 优先补「降级＋四段缺一」的形状（新口径显有的段、不显暂停，最能分新旧页面），再兜底补降级齐段。
+  const gapped = {...mock[2], i18n: Object.fromEntries(Object.entries(mock[2].i18n || {}).map(
+    ([lang, fields]) => [lang, Object.fromEntries(Object.entries(fields).filter(([k]) => lang !== 'zh' || k !== 'results'))]))};
+  if (!data.papers.some(p=>p.publish_state==='degraded'&&summaryFields.some(f=>!p.i18n?.zh?.[f]))) {
+    added.push(add(gapped,'degraded with a gap'));
+  }
+  if (!data.papers.some(p=>p.publish_state==='degraded')) {
+    added.push(add(mock[2],'degraded subject'));
   }
   const sample = [...past.slice(0,4),...past.filter(p=>p.status?.kind==='corrected').slice(0,8)];
   if (![...data.papers,...sample].some(correctedUnknown)) {

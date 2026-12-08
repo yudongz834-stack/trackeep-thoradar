@@ -7,7 +7,8 @@ T1017-THOR-B2A 规则式精选·固定场景验收套件
   S1 零候选：空输入 → 精选为空，不崩；
   S2 全部合格：全部过线 → 全部入选（无上限、不硬删）；
   S3 全部不合格：个案/回顾性 B 级 → 精选为零（不凑数）；
-  S4 混合：只有过线者入选；非精选照常发布；curated ⊆ published；解读暂停不入精选；
+  S4 混合：只有过线者入选；非精选照常发布；curated ⊆ published；出版状态暂停不入精选
+          （解读暂停＝出版状态暂停；降级/核验未过只留审计标记，不再挡精选，PI 2026-12-08 令）；
   S5 解绑：启发式模式强信号照常入选（不因无 LLM 而残废）；
           LLM 模式弱信号不自动入选（LLM 不自动等于精选）。
 
@@ -28,21 +29,21 @@ import thoradar_engine as eng  # noqa: E402
 JM = eng.JournalMatcher(json.loads(eng.JOURNALS_FILE.read_text(encoding="utf-8")))
 
 
-def make_article(pmid: str, title: str, abstract: str, e_issn: str = "") -> dict:
+def make_article(pmid: str, title: str, abstract: str, e_issn: str = "", status: dict = None) -> dict:
     return {
         "pmid": pmid, "title_en": title, "abstract_en": abstract,
         "p_issn": "", "e_issn": e_issn, "issn_linking": "", "nlm_id": "",
         "iso_abbr": "", "journal_title": "", "authors": "Synthetic A, Synthetic B",
         "affiliations": "Department of Thoracic Surgery, Synthetic University",
         "pub_date": "2026-Oct-17", "doi": "", "pmcid": "", "nct_id": "",
-        "status": {"kind": "ok", "notice_pmid": "", "notice_ref": "",
-                   "impact_known": True, "note": ""},
+        "status": status or {"kind": "ok", "notice_pmid": "", "notice_ref": "",
+                             "impact_known": True, "note": ""},
     }
 
 
-def make_paper(pmid, title, abstract, e_issn="", verify_error=""):
+def make_paper(pmid, title, abstract, e_issn="", verify_error="", status=None):
     """走真实 build_paper 路径（启发式评分），保证测试对象与生产同构。"""
-    a = make_article(pmid, title, abstract, e_issn)
+    a = make_article(pmid, title, abstract, e_issn, status)
     scored = eng.heuristic_score(a, JM)
     return eng.build_paper(a, scored, None, verify_error)
 
@@ -140,8 +141,11 @@ class CurationFixedScenarios(unittest.TestCase):
         for p in papers:
             self.assertEqual(p["curation_reason"], "")
 
-    # ---- S4 混合：只选过线者；非精选照常发布；curated ⊆ published；降级不入精选 ----
+    # ---- S4 混合：只选过线者；非精选照常发布；curated ⊆ published；出版状态暂停不入精选 ----
     def test_s4_mixed_selection_and_no_hard_delete(self):
+        # T1203（主控改检查，2026-12-08，PI 令收掉多余判定）：旧断言钉「降级的篇即使 S 级 RCT 也不入精选」。
+        # 守的决定不变：只选过线者、不硬删、curated ⊆ published、解读暂停不入精选。
+        # 新口径：解读暂停＝出版状态暂停（撤稿／关注声明／影响未明的更正）；降级/核验未过只留审计标记，不再挡精选。
         papers = [
             make_paper("9008", "Perioperative immunotherapy in resectable NSCLC",
                        ABS_RCT_PERIOP, e_issn="1533-4406"),            # 过线（S 级 RCT）
@@ -151,21 +155,49 @@ class CurationFixedScenarios(unittest.TestCase):
                        ABS_RETRO_B, e_issn="2045-2322"),               # 回顾 B：不过线
             make_paper("9011", "Neoadjuvant therapy for esophageal cancer",
                        ABS_RCT_S_DEGRADED, e_issn="1533-4406",
-                       verify_error="verifier-error: chaos"),          # 过线设计但解读暂停
+                       verify_error="verifier-error: chaos"),          # 过线设计；核验未过只留审计标记
+            make_paper("9013", "Perioperative immunotherapy in resectable NSCLC",
+                       ABS_RCT_PERIOP, e_issn="1533-4406",
+                       status={"kind": "retracted", "notice_pmid": "2", "notice_ref": "n",
+                               "impact_known": True, "note": "x"}),    # 解读暂停（撤稿）：不入
         ]
         published_before = [p["id"] for p in papers]
         n = eng.apply_curation(papers)
-        self.assertEqual(n, 1)
+        self.assertEqual(n, 2)
         curated_ids = [p["id"] for p in papers if p["curated"]]
-        self.assertEqual(curated_ids, ["pmid_9008"])
+        self.assertEqual(curated_ids, ["pmid_9008", "pmid_9011"])
         # 不硬删：发布集合不变，curated ⊆ published
         self.assertEqual([p["id"] for p in papers], published_before)
         self.assertTrue(set(curated_ids) <= set(published_before))
-        # 解读暂停者即使 S 级 RCT 也不入精选
-        self.assertFalse(papers[3]["curated"])
+        # 核验未过（降级）只留审计标记，不再挡精选
         self.assertEqual(papers[3]["publish_state"], "degraded")
+        self.assertTrue(papers[3]["curated"])
+        # 解读暂停（出版状态暂停）者即使 S 级 RCT 也不入精选
+        self.assertFalse(papers[4]["curated"])
         # 个案被规则排除
         self.assertEqual(papers[1]["curation_signals"]["design"], "case_report")
+
+    def test_s4b_status_pause_excludes_even_when_alone(self):
+        # Astra 2026-12-08 审出：S4 里撤稿篇排在两篇同刊入选之后，默认同刊限量（2）会把它挡掉——
+        # 只删出版状态条件 S4 照旧绿＝假绿。这里让撤稿单独在场判一次，限量救不了它。
+        alone = make_paper("9014", "Perioperative immunotherapy in resectable NSCLC",
+                           ABS_RCT_PERIOP, e_issn="1533-4406",
+                           status={"kind": "retracted", "notice_pmid": "2", "notice_ref": "n",
+                                   "impact_known": True, "note": "x"})
+        self.assertEqual(eng.apply_curation([alone]), 0)
+        self.assertFalse(alone["curated"])
+
+    def test_s4c_status_recheck_clears_curation_after_selection(self):
+        # Astra 2026-12-08 审出：状态复查只改状态不改精选——入选后被覆盖成撤稿的篇带着 curated=True 上站。
+        picked = make_paper("9015", "Perioperative immunotherapy in resectable NSCLC",
+                            ABS_RCT_PERIOP, e_issn="1533-4406")
+        self.assertEqual(eng.apply_curation([picked]), 1)
+        shown = eng.apply_status_overlay([picked], {"papers": {"9015": {
+            "kind": "retracted", "notice_pmid": "2", "notice_ref": "n",
+            "impact_known": True, "note": "原文已撤稿"}}})
+        self.assertEqual(shown[0]["status"]["kind"], "retracted")
+        self.assertFalse(shown[0]["curated"])
+        self.assertEqual(shown[0]["curation_reason"], "")
 
     # ---- S5 与 LLM 开关解绑 ----
     def test_s5_decoupled_from_llm_switch(self):

@@ -58,7 +58,8 @@ export function fixtureFor(html, bilingual = true) {
     paper(3, { publish_state: 'degraded' }),
     paper(4, { status: corrected }),
     // 发布前检查按夜里的程序同一条规则核对每一篇该有哪些字段，所以夹具里不能有「记录带着某个字段、译文里却缺着」的文献
-    // （那样的记录夜里的程序不会放出来）。这一篇改成真实窗口里最常见的形状：没有副标、解读暂停。
+    // （那样的记录夜里的程序不会放出来）。这一篇改成真实窗口里最常见的形状：没有副标、降级但照常显导读
+    //（PI 2026-12-08 令收掉多余判定后，降级不再等于解读暂停——暂停只认出版状态）。
     paper(5, { publish_state: 'degraded', jsub: [] }),
     paper(6, { status: { ...corrected, impact_known: true } }),
     paper(7, { status: { kind: 'retracted', note: '原文已撤稿' } }),

@@ -2295,7 +2295,8 @@ def apply_curation(papers: List[Dict[str, Any]]) -> int:
     """
     规则式精选（阅读优先级），两模式同规则：
       【规则部分】四信号（design/primary_endpoint/tier/negative_rigorous，均出自文本与期刊字典）决定
-        curated 布尔与理由骨架——三条入选线（全部要求 S/A 级期刊、排除个案、解读暂停不入选、预警刊不入选）：
+        curated 布尔与理由骨架——三条入选线（全部要求 S/A 级期刊、排除个案、解读暂停不入选、预警刊不入选；
+        这里的解读暂停＝出版状态暂停（撤稿／关注声明／影响未明的更正），不是 publish_state 的降级标记）：
           A. RCT/III 期于 S/A 级期刊；
           B. 前瞻匹配队列于 S/A 级期刊且明确陈述主要终点；
           C. 严谨阴性/证伪结果于 S/A 级期刊（保护阴性研究）。
@@ -2309,7 +2310,8 @@ def apply_curation(papers: List[Dict[str, Any]]) -> int:
         sig = detect_curation_signals(p.get("title_en", ""), p.get("abstract_en", ""))
         tier = p.get("tier", "D")  # 兜底档随换册 v4＝D（新 S/A 仍是顶刊集，门槛语义不动）
         tier_ok = tier in ("S", "A")
-        gate_open = p.get("publish_state") == "full" and sig["design"] != "case_report" and not p.get("warned", False)
+        gate_open = (not status_pauses_interpretation(p.get("status") or {})
+                     and sig["design"] != "case_report" and not p.get("warned", False))
         path_trial = sig["design"] == "rct" and tier_ok
         path_cohort = sig["design"] == "prospective_matched" and tier_ok and sig["primary_endpoint"]
         path_negative = sig["negative_rigorous"] and tier_ok
@@ -2447,6 +2449,13 @@ def apply_status_overlay(papers: List[Dict[str, Any]],
                 "impact_known": rec.get("impact_known", old.get("impact_known")),
                 "note": rec.get("note", old.get("note", "")),
             }
+            # 状态复查把篇打成暂停后，精选标记跟着收（解读暂停不入选）——Astra 2026-12-08 审出：
+            # 覆盖只改状态不改精选，撤稿篇会带着 curated=True 上站。冷档不回改，这里只动热出口。
+            if status_pauses_interpretation(p["status"]) and p.get("curated"):
+                p["curated"] = False
+                p["curation_reason"] = ""
+                p["curation_clinical_value"] = ""
+                p["curation_research_value"] = ""
         out.append(p)
     return out
 
@@ -2492,7 +2501,10 @@ def render_index_html(papers: List[Dict[str, Any]], funnel: Dict[str, int], day:
 def inject_index_html(papers: List[Dict[str, Any]], funnel: Dict[str, int], day: str,
                       journal_meta: Optional[Dict[str, Any]] = None,
                       journal_ids: Optional[Dict[str, str]] = None) -> None:
-    html = render_index_html(apply_status_overlay(papers), funnel, day, journal_meta, journal_ids)
+    shown = apply_status_overlay(papers)
+    # 精选计数跟热出口实态走：状态复查可能把已入选的篇打成暂停（其 curated 已被覆盖收掉）
+    funnel = {**funnel, "curated": sum(1 for p in shown if p.get("curated"))}
+    html = render_index_html(shown, funnel, day, journal_meta, journal_ids)
     if html is not None:
         atomic_write_text(INDEX_HTML, html)
 
@@ -3539,7 +3551,7 @@ def run_self_test() -> int:
     assert Collector.parse_status(ET.fromstring(xml_plain))["kind"] == "ok"
     log("[PASS] 5/9 出版状态解析：retracted/notice/ok 三态")
 
-    # 6. 失败降级：核验异常 → publish_state=degraded（不崩、不发布解读）
+    # 6. 失败降级：核验异常→publish_state=degraded 只作冷档审计标记（不再藏导读、不再挡精选）；撤稿等出版状态暂停→解读暂停
     a_deg = {"pmid": "9", "title_en": "t", "abstract_en": "abs", "authors": "x",
              "p_issn": "", "e_issn": "", "issn_linking": "", "nlm_id": "",
              "iso_abbr": "", "journal_title": "",
@@ -3553,7 +3565,7 @@ def run_self_test() -> int:
                                 "impact_known": True, "note": "x"})
     p_ret = build_paper(a_ret, scored_deg, None, "")
     assert p_ret["publish_state"] == "degraded"
-    log("[PASS] 6/9 失败降级：核验异常/撤稿 → 仅题录+链接，解读暂停")
+    log("[PASS] 6/9 失败降级：核验异常→publish_state=degraded 只作冷档审计标记（不再藏导读、不再挡精选）；撤稿等出版状态暂停→解读暂停")
 
     # 7. 语义核验（规则版）：限定词/指标均在摘要 → 放行；人群偷换 → 拦截并 fail-closed 降级
     sem_abs = ("All patients were enrolled on an intent-to-treat basis. "
