@@ -15451,6 +15451,10 @@
     "en.pico_ic": {
      "source_sha256": "171119d92846dd27675a3e1990645670eb9cc4c7b4e5a037148df3116c447529",
      "text": "A multicenter prospective observational study conducted between December 2021 and November 2023 in patients with non-small cell lung cancer (NSCLC), evaluating the prognostic impact of CIP based on timing and severity."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "171119d92846dd27675a3e1990645670eb9cc4c7b4e5a037148df3116c447529",
+     "text": "一项多中心前瞻性观察研究，纳入接受含抗PD-1/PD-L1抗体一线治疗的非小细胞肺癌患者，通过3个月和1年landmark分析，按发生时间与严重程度评估免疫检查点抑制剂相关肺炎（CIP）对预后的影响。"
     }
    },
    "briefing_date": "2026-11-20"
@@ -32892,6 +32896,10 @@
     "zh.pico_ic": {
      "source_sha256": "7f74d0f4209382a505b3c46d0304b5ae07cbae5f269df4819771908ae41e375d",
      "text": "这是一项回顾性研究，评估复发性小细胞肺癌患者接受 tarlatamab 治疗后的疗效，比较首次影像学评估及最佳总体疗效，并分析病灶层面的反应模式、进展部位与颅内病灶变化。"
+    },
+    "zh.results": {
+     "source_sha256": "7f74d0f4209382a505b3c46d0304b5ae07cbae5f269df4819771908ae41e375d",
+     "text": "在接受tarlatamab治疗的复发性小细胞肺癌患者中，首次影像学评估时11例（37.9%）出现混合缓解，中位无进展生存期为3.2个月，且缓解型、混合缓解型和进展型患者的PFS依次缩短；在20例疾病进展患者中12例累及≥3个部位，15例可评估颅内疗效者中4例后续出现颅内进展，病灶水平评估显示局部缓解或稳定可与总体疾病进展并存。"
     }
    },
    "briefing_date": "2026-11-11"
@@ -35149,6 +35157,10 @@
     "zh.pico_ic": {
      "source_sha256": "806cb9d2bceea28fffe0ddd9a8843ec623e007aaa41dddf0b0e37bd26d8bc15d",
      "text": "本研究为病例报告，患者因咳嗽伴轻度咯血就诊，影像学显示左侧气胸并按社区获得性肺炎治疗，随后置入胸管。经支气管镜及病理检查确诊为1级分化良好的神经内分泌类癌，最终经肿瘤切除和光动力疗法（PDT）成功治疗。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "806cb9d2bceea28fffe0ddd9a8843ec623e007aaa41dddf0b0e37bd26d8bc15d",
+     "text": "本病例报告旨在探讨支气管腔内类癌肿瘤导致反复发作性自发性气胸这一罕见病因，以及对于表现为持续性气胸的患者应如何开展进一步的诊断性检查并给予适当干预。"
     }
    },
    "briefing_date": "2026-11-12"
@@ -99136,524 +99148,540 @@
   "42814868": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43099677": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.results': ['27']}"
   },
   "42786590": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "42697395": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43099238": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['20', '6']}"
   },
   "43112034": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "43079340": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10']}"
   },
   "42753056": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10']}"
   },
   "43109414": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43098172": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['514', '9']}"
   },
   "43091679": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43099436": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "43086825": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "42839159": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "42752783": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.results': ['1700']}"
   },
   "43117650": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43082426": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43097016": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['17']}"
   },
   "42791493": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['7']}"
+   "reason": "模型输出语言不符"
   },
   "43077577": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "模型输出语言不符"
   },
   "43075790": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8'], 'zh.results': ['021', '431'], 'en.results': ['021', '431']}"
   },
   "43075711": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '7']}"
+   "reason": "模型输出语言不符"
   },
   "43120958": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['50']}"
   },
   "43104405": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '9']}"
   },
   "43112020": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['18']}"
   },
   "42708503": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43098881": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43115041": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['229'], 'en.pico_ic': ['229'], 'zh.results': ['284', '01', '226'], 'en.results': ['284', '01', '226']}"
   },
   "43120959": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['70']}"
   },
   "43106340": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.results': ['8']}"
   },
   "43114283": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "43119359": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '11', '9']}"
   },
   "43113821": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 267,
-   "runs": 89,
+   "attempts": 270,
+   "runs": 90,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "43118703": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 264,
-   "runs": 88,
+   "attempts": 267,
+   "runs": 89,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7'], 'en.pico_ic': ['7']}"
   },
   "43111630": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 264,
-   "runs": 88,
+   "attempts": 267,
+   "runs": 89,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43111827": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 264,
-   "runs": 88,
+   "attempts": 267,
+   "runs": 89,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10']}"
+   "reason": "模型输出不是完整 JSON"
   },
   "43111824": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 264,
-   "runs": 88,
+   "attempts": 267,
+   "runs": 89,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43111989": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 264,
-   "runs": 88,
+   "attempts": 267,
+   "runs": 89,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "模型输出语言不符"
   },
   "43108212": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 264,
-   "runs": 88,
+   "attempts": 267,
+   "runs": 89,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
+   "reason": "模型输出语言不符"
   },
   "43111825": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 264,
-   "runs": 88,
+   "attempts": 267,
+   "runs": 89,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.results': ['10']}"
   },
   "43110604": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 264,
-   "runs": 88,
+   "attempts": 267,
+   "runs": 89,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43112380": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 264,
-   "runs": 88,
+   "attempts": 267,
+   "runs": 89,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['22', '17', '27', '4.264', '2.34', '7.11', '2.914', '1.69', '4.586', '2.597', '1.517', '4.234']}"
+   "reason": "四段数字无题摘依据 {'zh.results': ['22', '17', '27', '10']}"
   },
   "43105226": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 261,
-   "runs": 87,
+   "attempts": 264,
+   "runs": 88,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43099536": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 261,
-   "runs": 87,
+   "attempts": 264,
+   "runs": 88,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['8']}"
+   "reason": "模型输出语言不符"
   },
   "43099584": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 258,
-   "runs": 86,
+   "attempts": 261,
+   "runs": 87,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8', '7']}"
   },
   "43099703": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 258,
-   "runs": 86,
+   "attempts": 261,
+   "runs": 87,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43099405": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 258,
-   "runs": 86,
+   "attempts": 261,
+   "runs": 87,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['24']}"
   },
   "43085574": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 258,
-   "runs": 86,
+   "attempts": 261,
+   "runs": 87,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43094316": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 258,
-   "runs": 86,
+   "attempts": 261,
+   "runs": 87,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43086266": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 258,
-   "runs": 86,
+   "attempts": 261,
+   "runs": 87,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.results': ['13']}"
   },
   "43085472": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 255,
-   "runs": 85,
+   "attempts": 258,
+   "runs": 86,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43096769": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 255,
-   "runs": 85,
+   "attempts": 258,
+   "runs": 86,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7'], 'en.pico_ic': ['7']}"
+   "reason": "模型输出语言不符"
   },
   "43080409": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 255,
-   "runs": 85,
+   "attempts": 258,
+   "runs": 86,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43078308": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 255,
-   "runs": 85,
+   "attempts": 258,
+   "runs": 86,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43080668": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 252,
-   "runs": 84,
+   "attempts": 255,
+   "runs": 85,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43079439": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 252,
-   "runs": 84,
+   "attempts": 255,
+   "runs": 85,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
+   "reason": "模型输出语言不符"
   },
   "43076366": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 252,
-   "runs": 84,
+   "attempts": 255,
+   "runs": 85,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "43075135": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 252,
-   "runs": 84,
+   "attempts": 255,
+   "runs": 85,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出不是完整 JSON"
   },
   "43073666": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 252,
-   "runs": 84,
+   "attempts": 255,
+   "runs": 85,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43071371": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 252,
-   "runs": 84,
+   "attempts": 255,
+   "runs": 85,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
+   "reason": "模型输出语言不符"
   },
   "43070134": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 252,
-   "runs": 84,
+   "attempts": 255,
+   "runs": 85,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['82']}"
   },
   "43071151": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 249,
-   "runs": 83,
+   "attempts": 252,
+   "runs": 84,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43072160": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 249,
-   "runs": 83,
+   "attempts": 252,
+   "runs": 84,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.results': ['11', '7', '8']}"
   },
   "43072247": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 249,
-   "runs": 83,
+   "attempts": 252,
+   "runs": 84,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43068934": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
+   "attempts": 252,
+   "runs": 84,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "43067256": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-08",
+   "attempts": 252,
+   "runs": 84,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
+  },
+  "43068172": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-08",
    "attempts": 249,
    "runs": 83,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['2010']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
-  "43067256": {
+  "43064321": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
    "attempts": 249,
@@ -99661,559 +99689,511 @@
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
-  "43068172": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-08",
-   "attempts": 246,
-   "runs": 82,
-   "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
-  },
-  "43064321": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-08",
-   "attempts": 246,
-   "runs": 82,
-   "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
-  },
   "43064319": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['11']}"
   },
   "43064961": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['11']}"
   },
   "43058127": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "43051950": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
+   "reason": "模型输出语言不符"
   },
   "43057225": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
    "reason": "模型输出不是完整 JSON"
   },
   "43057952": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 243,
-   "runs": 81,
+   "attempts": 246,
+   "runs": 82,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['72']}"
   },
   "43056109": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 243,
-   "runs": 81,
+   "attempts": 246,
+   "runs": 82,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
-  "43055942": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-08",
-   "attempts": 243,
-   "runs": 81,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
+   "reason": "模型输出不是完整 JSON"
   },
   "43052894": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-08",
-   "attempts": 243,
-   "runs": 81,
+   "attempts": 246,
+   "runs": 82,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43056258": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 240,
-   "runs": 80,
+   "attempts": 243,
+   "runs": 81,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '6']}"
   },
   "43047312": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 240,
-   "runs": 80,
+   "attempts": 243,
+   "runs": 81,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43046231": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 240,
-   "runs": 80,
+   "attempts": 243,
+   "runs": 81,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '8', '19']}"
   },
   "43040169": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 240,
-   "runs": 80,
+   "attempts": 243,
+   "runs": 81,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '7']}"
   },
   "43039202": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 240,
-   "runs": 80,
+   "attempts": 243,
+   "runs": 81,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43042826": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 240,
-   "runs": 80,
+   "attempts": 243,
+   "runs": 81,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['45']}"
   },
   "43043567": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 237,
-   "runs": 79,
+   "attempts": 240,
+   "runs": 80,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10']}"
+   "reason": "模型输出不是完整 JSON"
   },
   "43044049": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 237,
-   "runs": 79,
+   "attempts": 240,
+   "runs": 80,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "模型输出语言不符"
   },
   "43040325": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 237,
-   "runs": 79,
+   "attempts": 240,
+   "runs": 80,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['14']}"
   },
   "43040186": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 237,
-   "runs": 79,
+   "attempts": 240,
+   "runs": 80,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43035476": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 237,
-   "runs": 79,
+   "attempts": 240,
+   "runs": 80,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.results': ['8', '8'], 'en.results': ['8', '8']}"
   },
   "43035924": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 237,
-   "runs": 79,
+   "attempts": 240,
+   "runs": 80,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43037489": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 237,
-   "runs": 79,
+   "attempts": 240,
+   "runs": 80,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '36']}"
   },
   "43033746": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 234,
-   "runs": 78,
+   "attempts": 237,
+   "runs": 79,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "43033426": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 234,
-   "runs": 78,
+   "attempts": 237,
+   "runs": 79,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['25']}"
   },
   "43032702": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 234,
-   "runs": 78,
+   "attempts": 237,
+   "runs": 79,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43025805": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 234,
-   "runs": 78,
+   "attempts": 237,
+   "runs": 79,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43025804": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 234,
-   "runs": 78,
+   "attempts": 237,
+   "runs": 79,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '7']}"
   },
   "43020953": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 231,
-   "runs": 77,
+   "attempts": 234,
+   "runs": 78,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "模型输出语言不符"
   },
   "43022778": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 231,
-   "runs": 77,
+   "attempts": 234,
+   "runs": 78,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43020230": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 231,
-   "runs": 77,
+   "attempts": 234,
+   "runs": 78,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '12', '8']}"
+   "reason": "模型输出语言不符"
   },
   "43021163": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 228,
-   "runs": 76,
+   "attempts": 231,
+   "runs": 77,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "43020750": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 228,
-   "runs": 76,
+   "attempts": 231,
+   "runs": 77,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43020231": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 225,
-   "runs": 75,
+   "attempts": 228,
+   "runs": 76,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43021074": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 228,
-   "runs": 76,
+   "attempts": 231,
+   "runs": 77,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43021084": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 225,
-   "runs": 75,
+   "attempts": 228,
+   "runs": 76,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "43014435": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 225,
-   "runs": 75,
+   "attempts": 228,
+   "runs": 76,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
+   "reason": "模型输出语言不符"
   },
   "43016877": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 225,
-   "runs": 75,
+   "attempts": 228,
+   "runs": 76,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '60']}"
+   "reason": "模型输出语言不符"
   },
   "43011913": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 219,
-   "runs": 73,
+   "attempts": 222,
+   "runs": 74,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8', '8']}"
   },
   "43009673": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 219,
-   "runs": 73,
+   "attempts": 222,
+   "runs": 74,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'en.results': ['52']}"
   },
   "43011041": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 216,
-   "runs": 72,
+   "attempts": 219,
+   "runs": 73,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
-  },
-  "43009935": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-08",
-   "attempts": 210,
-   "runs": 70,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_p': ['30']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43009354": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 210,
-   "runs": 70,
+   "attempts": 213,
+   "runs": 71,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['34']}"
   },
   "43007614": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 207,
-   "runs": 69,
+   "attempts": 210,
+   "runs": 70,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '8']}"
   },
   "43007377": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 201,
-   "runs": 67,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
-  },
-  "43003045": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-08",
-   "attempts": 201,
-   "runs": 67,
+   "attempts": 204,
+   "runs": 68,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43007453": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 201,
-   "runs": 67,
+   "attempts": 204,
+   "runs": 68,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '6']}"
   },
   "43005559": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 195,
-   "runs": 65,
+   "attempts": 198,
+   "runs": 66,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.results': ['38']}"
   },
   "43002265": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 189,
-   "runs": 63,
+   "attempts": 192,
+   "runs": 64,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '60']}"
   },
   "42999403": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 186,
-   "runs": 62,
+   "attempts": 189,
+   "runs": 63,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
+   "reason": "模型输出不是完整 JSON"
   },
   "43001138": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 189,
-   "runs": 63,
+   "attempts": 192,
+   "runs": 64,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42999425": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 186,
-   "runs": 62,
+   "attempts": 189,
+   "runs": 63,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '9']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "42999638": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 180,
-   "runs": 60,
+   "attempts": 183,
+   "runs": 61,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['21', '8']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8', '21']}"
   },
   "42999634": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 171,
-   "runs": 57,
+   "attempts": 174,
+   "runs": 58,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '6']}"
   },
   "42996965": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 171,
-   "runs": 57,
+   "attempts": 174,
+   "runs": 58,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "42996560": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 174,
-   "runs": 58,
+   "attempts": 177,
+   "runs": 59,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "42999433": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 174,
-   "runs": 58,
+   "attempts": 177,
+   "runs": 59,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '280']}"
+   "reason": "模型输出语言不符"
   },
   "42996661": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 168,
-   "runs": 56,
+   "attempts": 171,
+   "runs": 57,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '6']}"
   },
   "42996946": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 171,
-   "runs": 57,
+   "attempts": 174,
+   "runs": 58,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '12', '6'], 'zh.results': ['6', '8']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '12', '6'], 'zh.results': ['8']}"
   },
   "42996974": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 171,
-   "runs": 57,
+   "attempts": 174,
+   "runs": 58,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '10']}"
   },
   "42999602": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 171,
-   "runs": 57,
+   "attempts": 174,
+   "runs": 58,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '45']}"
   },
   "42999622": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 171,
-   "runs": 57,
+   "attempts": 174,
+   "runs": 58,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "42999616": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 168,
-   "runs": 56,
+   "attempts": 171,
+   "runs": 57,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "42999409": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 171,
-   "runs": 57,
+   "attempts": 174,
+   "runs": 58,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '11', '82']}"
   },
   "42996928": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 171,
-   "runs": 57,
+   "attempts": 174,
+   "runs": 58,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "四段数字无题摘依据 {'zh.results': ['40']}"
   },
   "42996962": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 168,
-   "runs": 56,
+   "attempts": 171,
+   "runs": 57,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "42998265": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 165,
-   "runs": 55,
+   "attempts": 168,
+   "runs": 56,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '12']}"
   },
   "42999793": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-08",
-   "attempts": 159,
-   "runs": 53,
-   "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
-  },
-  "42996917": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
    "attempts": 162,
@@ -100221,29 +100201,37 @@
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
+  "42996917": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-08",
+   "attempts": 165,
+   "runs": 55,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
+  },
   "42996665": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 159,
-   "runs": 53,
+   "attempts": 162,
+   "runs": 54,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '7']}"
+   "reason": "模型输出不是完整 JSON"
   },
   "42996954": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 159,
-   "runs": 53,
+   "attempts": 162,
+   "runs": 54,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['6']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "42995683": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 159,
-   "runs": 53,
+   "attempts": 162,
+   "runs": 54,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.results': ['9']}"
   },
   "42994765": {
    "first_day": "2026-12-04",
@@ -100256,8 +100244,8 @@
   "42985489": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-08",
-   "attempts": 150,
-   "runs": 50,
+   "attempts": 153,
+   "runs": 51,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['20']}"
   },
@@ -100648,8 +100636,8 @@
   "43132266": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
    "reason": "模型输出语言不符",
    "paper": {
@@ -100788,10 +100776,10 @@
   "43126512": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
-   "reason": "四段数字无题摘依据 {'zh.results': ['8', '6']}",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43126512",
     "pmid": "43126512",
@@ -101051,10 +101039,10 @@
   "43139114": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
-   "reason": "模型输出字段不齐或格式错误",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43139114",
     "pmid": "43139114",
@@ -101396,10 +101384,10 @@
   "43140689": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
-   "reason": "模型输出字段不齐或格式错误",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43140689",
     "pmid": "43140689",
@@ -101641,10 +101629,10 @@
   "43140610": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '1.1'], 'en.pico_ic': ['10', '1.1']}",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43140610",
     "pmid": "43140610",
@@ -101757,10 +101745,10 @@
   "43134443": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
-   "reason": "模型输出语言不符",
+   "reason": "模型输出不是完整 JSON",
    "paper": {
     "id": "pmid_43134443",
     "pmid": "43134443",
@@ -102000,8 +101988,8 @@
   "43128627": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '184']}",
    "paper": {
@@ -102363,8 +102351,8 @@
   "43135926": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}",
    "paper": {
@@ -102695,8 +102683,8 @@
   "43135532": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}",
    "paper": {
@@ -103094,10 +103082,10 @@
   "43135502": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
-   "reason": "四段数字无题摘依据 {'zh.results': ['6']}",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43135502",
     "pmid": "43135502",
@@ -103300,10 +103288,10 @@
   "43128677": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
-   "reason": "模型输出字段不齐或格式错误",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43128677",
     "pmid": "43128677",
@@ -103764,8 +103752,8 @@
   "43128408": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['2025'], 'en.pico_ic': ['2025']}",
    "paper": {
@@ -104165,8 +104153,8 @@
   "43146115": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.results': ['6']}",
    "paper": {
@@ -104334,10 +104322,10 @@
   "43141454": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
-   "reason": "模型输出语言不符",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '6']}",
    "paper": {
     "id": "pmid_43141454",
     "pmid": "43141454",
@@ -104648,8 +104636,8 @@
   "43129995": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10']}",
    "paper": {
@@ -104911,10 +104899,10 @@
   "43131936": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
-   "reason": "模型输出语言不符",
+   "reason": "模型输出不是完整 JSON",
    "paper": {
     "id": "pmid_43131936",
     "pmid": "43131936",
@@ -105319,10 +105307,10 @@
   "43140909": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}",
+   "reason": "模型输出字段不齐或格式错误",
    "paper": {
     "id": "pmid_43140909",
     "pmid": "43140909",
@@ -105463,8 +105451,8 @@
   "43140897": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
    "reason": "模型输出语言不符",
    "paper": {
@@ -105579,10 +105567,10 @@
   "43140101": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
-   "reason": "四段数字无题摘依据 {'zh.results': ['21']}",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43140101",
     "pmid": "43140101",
@@ -105840,8 +105828,8 @@
   "43140092": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
    "reason": "模型输出语言不符",
    "paper": {
@@ -105920,8 +105908,8 @@
   "43133396": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-08",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}",
    "paper": {
