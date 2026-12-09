@@ -71970,6 +71970,26 @@
     "zh.authors_conclusion": {
      "source_sha256": "408889049f247da9fccd8b5641f242c62b27e1fa0476b4bf05ebc851886f6901",
      "text": "在急诊科AECOPD患者中，HALP评分对30天院内死亡率仅能提供有限的预后信息，而DECAF评分表现出优异的区分性能，仍可作为急性医疗场景中预测短期结局的稳健且临床适用的工具。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "408889049f247da9fccd8b5641f242c62b27e1fa0476b4bf05ebc851886f6901",
+     "text": "比较基于免疫营养的HALP评分与DECAF评分在慢阻肺急性加重（AECOPD）患者中预测30天院内死亡率的价值。"
+    },
+    "en.pico_p": {
+     "source_sha256": "408889049f247da9fccd8b5641f242c62b27e1fa0476b4bf05ebc851886f6901",
+     "text": "To compare the immunonutrition-based HALP score with the DECAF score for predicting 30-day in-hospital mortality in patients with acute exacerbation of COPD (AECOPD)."
+    },
+    "en.pico_ic": {
+     "source_sha256": "408889049f247da9fccd8b5641f242c62b27e1fa0476b4bf05ebc851886f6901",
+     "text": "A retrospective, single-centre observational cohort study of adults presenting to the emergency department with AECOPD between June 2022 and June 2025, in whom DECAF and HALP scores were calculated at admission, with 30-day in-hospital mortality as the primary outcome."
+    },
+    "zh.results": {
+     "source_sha256": "408889049f247da9fccd8b5641f242c62b27e1fa0476b4bf05ebc851886f6901",
+     "text": "共纳入499例患者，63例（12.6%）在30天内死亡；HALP评分预测30天院内死亡的AUC为0.724（截断值16.84，敏感度57.1%，特异度75.0%），而DECAF评分的AUC达0.932，显著优于HALP（DeLong p<0.001；截断值≥4时敏感度76.2%，特异度95.6%）。"
+    },
+    "en.results": {
+     "source_sha256": "408889049f247da9fccd8b5641f242c62b27e1fa0476b4bf05ebc851886f6901",
+     "text": "Among 499 patients, 63 (12.6%) died within 30 days; the HALP score showed acceptable discrimination for 30-day in-hospital mortality (AUC 0.724; at a cut-off of 16.84, sensitivity 57.1%, specificity 75.0%), whereas the DECAF score demonstrated excellent discrimination (AUC 0.932), significantly better than HALP (DeLong p<0.001; at a cut-off of ≥4, sensitivity 76.2%, specificity 95.6%)."
     }
    },
    "briefing_date": "2026-10-20"
@@ -71999,6 +72019,18 @@
     "zh.authors_conclusion": {
      "source_sha256": "ea29dc37d863cd92b51b04b723046de05684284980911825d8edb70fea89ba33",
      "text": "本Meta分析表明，吸食大麻可能会增加肺癌风险，其中队列研究显示出显著的两倍关联。"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "ea29dc37d863cd92b51b04b723046de05684284980911825d8edb70fea89ba33",
+     "text": "本系统综述与荟萃分析采用观察性研究证据，纳入截至2025年9月在PubMed、Web of Science和Scopus检索到的队列研究与病例对照研究，以评估大麻（大麻制品）使用与肺癌风险之间的关系，并使用效应量（ES）与95%置信区间（CI）进行统计分析。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "ea29dc37d863cd92b51b04b723046de05684284980911825d8edb70fea89ba33",
+     "text": "This systematic review and meta-analysis of observational evidence identified cohort and case-control studies up to September 2025 via PubMed, Web of Science, and Scopus to evaluate the relationship between marijuana (cannabis) use and lung cancer risk, analyzing effect sizes (ES) with 95% confidence intervals (CI)."
+    },
+    "en.results": {
+     "source_sha256": "ea29dc37d863cd92b51b04b723046de05684284980911825d8edb70fea89ba33",
+     "text": "The meta-analysis included six observational studies (16 effect sizes: two cohort and four case-control studies), with pooled cohort data showing a statistically significant association between marijuana smoking and increased lung cancer risk (ES: 2.06; 95% CI: [1.04–4.07]; P=0.038; I²=75%), while case-control studies showed a non-significant risk increase (ES: 1.16; 95% CI: [0.71–1.88]; P=0.542; I²=82%)."
     }
    },
    "briefing_date": "2026-10-20"
@@ -72012,6 +72044,38 @@
     "zh.abstract": {
      "source_sha256": "ce4c91cba76ae3f9fffbb3c8a9813ccc2c6dbf2774416cb91e16fb887070c438",
      "text": "由人类阅片专家组标注的基准数据集支撑着大多数医学图像分析研究。我们追问：这样的数据集是否存在单一的可达到的上限？肺部图像数据库联盟图像集（LIDC-IDRI）的全部 1319 个标注文件被解析为 7034 条阅片者层级的评分。我们将每个结节建模为一个潜在的恶性倾向，四名阅片者的判定是在该倾向下条件独立的抽样；据此我们证明，相对于阅片者导出的标签，任何基于图像的模型都无法超过该倾向本身的受试者工作特征曲线下面积（AUC）；我们推导出该界限如何依赖于标注策略，利用拟合过程中未使用的一项预测来检验独立性假设，模拟其失效情形，并依据 22 项已发表研究所声明的规则对其中的目的性样本进行审计。在四名放射科医师全部阅片的 905 个结节中，四人完全一致的占 11.7%，评分跨越两个或以上等级的占 58.0%。在三类潜在模型族中，保留全部结节时上限为 0.898–0.913；剔除阅片者二二分歧的 19.6% 后，上限升至 0.946–0.954；仅保留全体一致的结节会舍弃 57.7%，并使上限升至 0.991–0.994。在二值尺度上，没有任何模型族预测出的阅片者一致性高于实际观测值；模拟的阅片者异质性会使这些上限略偏低。在报告的 27 个数值中，有 11 个高于该研究自身所声明规则所隐含的界限，其中 4 个超出抽样误差范围，若同时允许适度的异质性，则有 2 个超出。这一上限由标签设定，而非由图像设定。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "09de4901eb3581296a3ca4732676fa7605ccb0f0a002d412130942e8f0bde178",
+     "text": "本研究探讨由多个人类读片者面板标注的LIDC-IDRI数据集是否存在单一可达的性能天花板，并追问该上限究竟由标签而非图像本身所决定。"
+    },
+    "en.pico_p": {
+     "source_sha256": "09de4901eb3581296a3ca4732676fa7605ccb0f0a002d412130942e8f0bde178",
+     "text": "This study asks whether the LIDC-IDRI dataset, labeled by a panel of human readers, has a single attainable performance ceiling, and whether that ceiling is defined by the labels rather than by the images themselves."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "09de4901eb3581296a3ca4732676fa7605ccb0f0a002d412130942e8f0bde178",
+     "text": "研究将LIDC-IDRI全部1319个标注文件解析为7034条读片者层面的评分，以四名读片者判定为条件独立抽样的潜在恶性倾向模型推导出基于读片者标签的AUC上界，并按各研究声明的规则对22项已发表研究进行目的性审计。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "09de4901eb3581296a3ca4732676fa7605ccb0f0a002d412130942e8f0bde178",
+     "text": "The study parses all 1319 annotation files of LIDC-IDRI into 7034 reader-level ratings, derives a computable AUC bound against reader-derived labels using a latent malignancy propensity model with conditionally independent reader draws, and audits a purposive sample of 22 published studies against their declared rules."
+    },
+    "zh.results": {
+     "source_sha256": "09de4901eb3581296a3ca4732676fa7605ccb0f0a002d412130942e8f0bde178",
+     "text": "在905个由四名放射科医师共同读片的结节中，四人完全一致者仅占11.7%，58.0%的评分跨度达两个或以上等级；保留全部结节时上限为0.898–0.913，剔除读片者二二分歧的19.6%后升至0.946–0.954，仅保留全体一致结节（剔除57.7%）时达0.991–0.994。在27个已报告数值中，11个高于该研究自身声明规则所隐含的上界，其中4个超出抽样误差范围、2个在允许适度读片者异质性后仍超出。"
+    },
+    "en.results": {
+     "source_sha256": "09de4901eb3581296a3ca4732676fa7605ccb0f0a002d412130942e8f0bde178",
+     "text": "Among 905 nodules read by all four radiologists, only 11.7% showed exact agreement and 58.0% had ratings spanning two or more points; retaining every nodule gives a ceiling of 0.898–0.913, discarding the 19.6% split two-two raises it to 0.946–0.954, and keeping only unanimous nodules (discarding 57.7%) lifts it to 0.991–0.994. Of 27 reported figures, 11 lie above the bound implied by each study's own declared rule, four beyond sampling error and two if modest reader heterogeneity is also allowed for."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "09de4901eb3581296a3ca4732676fa7605ccb0f0a002d412130942e8f0bde178",
+     "text": "作者结论认为LIDC-IDRI的性能天花板由标签而非图像设定；对22项已发表研究的审计显示，多个报告数值超出了其自身声明规则所允许的上界。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "09de4901eb3581296a3ca4732676fa7605ccb0f0a002d412130942e8f0bde178",
+     "text": "The authors conclude that the performance ceiling of LIDC-IDRI is set by the labels, not by the images, and their audit of 22 published studies shows multiple reported figures exceeding the bounds implied by the studies' own declared rules."
     }
    },
    "briefing_date": "2026-10-20"
@@ -72025,6 +72089,38 @@
     "zh.abstract": {
      "source_sha256": "b99e48fe41a653d42d7a229fbf8a55ef6e9ae9213ee557c377791e71473a2595",
      "text": "奥希替尼获得性耐药仍是EGFR突变非小细胞肺癌（NSCLC）面临的关键临床挑战，40%–60%的进展期患者缺乏可识别的遗传性耐药驱动因素。通过对奥希替尼敏感与耐药NSCLC细胞系配对进行定量分泌组学分析，我们发现层粘连蛋白亚基γ2（LAMC2）在耐药细胞的分泌组中显著富集。单细胞RNA测序再分析显示，在奥希替尼压力下存在一个LAMC2高表达的药物耐受持留（persister）亚群并发生扩增，拟时序分析提示在治疗至耐药的演进轨迹中LAMC2与基质金属蛋白酶14（MMP14）逐步共同上调。在四个独立队列中，MMP14在所有金属蛋白酶中与LAMC2的共表达程度最高；两种蛋白之间存在物理相互作用，且二者同时高表达预示最差的总生存期。机制上，MMP14切割LAMC2并释放出含有EGF样重复序列的具有生物活性的结构域III（DIII）片段，该片段在持续使用奥希替尼的情况下重新激活EGFR/AKT/ERK信号通路。外源性DIII可使敏感细胞获得耐药，而抗DIII阻断抗体可在细胞系和患者来源类器官中逆转MMP14驱动的耐药。选择性MMP14抑制剂NSC405020在体外恢复了奥希替尼敏感性并抑制了异种移植瘤生长。在接受新辅助奥希替尼治疗患者的残留肿瘤组织中，与主要病理缓解者相比，无应答者表现出更高的LAMC2/MMP14共表达水平，以及CD8⁺ T细胞在空间上更明显地被排斥于肿瘤核心之外。这些发现将MMP14-LAMC2-DIII蛋白水解轴确定为一种非遗传性耐药机制，并提示抑制MMP14或中和DIII可能是克服奥希替尼获得性耐药的合理策略。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "43f0b23a10ed30ca751b8118026cb31f225e9066a39da8221b84f23764ab1e65",
+     "text": "本研究旨在探究在EGFR突变非小细胞肺癌中，MMP14介导的LAMC2蛋白水解切割所释放的结构域III（DIII）片段是否驱动奥希替尼获得性耐药。"
+    },
+    "en.pico_p": {
+     "source_sha256": "43f0b23a10ed30ca751b8118026cb31f225e9066a39da8221b84f23764ab1e65",
+     "text": "This study asked whether proteolytic cleavage of LAMC2 by MMP14, releasing a bioactive Domain III fragment, drives acquired osimertinib resistance in EGFR-mutant non-small cell lung cancer."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "43f0b23a10ed30ca751b8118026cb31f225e9066a39da8221b84f23764ab1e65",
+     "text": "研究整合了配对奥希替尼敏感与耐药细胞系的定量分泌组学、单细胞RNA测序及拟时序分析，并在四个独立队列中进行共表达与生存分析，随后在细胞系、患者来源类器官、异种移植模型及新辅助奥希替尼治疗患者的残留肿瘤组织中验证该机制。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "43f0b23a10ed30ca751b8118026cb31f225e9066a39da8221b84f23764ab1e65",
+     "text": "The design combined quantitative secretomic profiling of paired osimertinib-sensitive and -resistant NSCLC cell lines with single-cell RNA-seq and pseudotime analysis, co-expression and survival analyses across four independent cohorts, and mechanistic validation in cell lines, patient-derived organoids, xenografts, and residual tumors from neoadjuvant osimertinib-treated patients."
+    },
+    "zh.results": {
+     "source_sha256": "43f0b23a10ed30ca751b8118026cb31f225e9066a39da8221b84f23764ab1e65",
+     "text": "结果显示耐药细胞分泌组中LAMC2显著富集，MMP14与LAMC2共表达并发生物理互作用；MMP14切割LAMC2释放含EGF样重复的DIII片段，在持续奥希替尼暴露下重新激活EGFR/AKT/ERK信号，外源DIII赋予敏感细胞耐药，而抗DIII阻断抗体与选择性MMP14抑制剂NSC405020可在细胞系、类器官及异种移植模型中逆转耐药。新辅助治疗患者中，非缓解者较主要病理缓解者表现出更高的LAMC2/MMP14共表达以及CD8⁺T细胞更显著地被排斥于肿瘤核心之外。"
+    },
+    "en.results": {
+     "source_sha256": "43f0b23a10ed30ca751b8118026cb31f225e9066a39da8221b84f23764ab1e65",
+     "text": "Resistant cell secretomes were markedly enriched in LAMC2, which co-expressed with and physically interacted with MMP14; MMP14 cleaved LAMC2 to release an EGF-like Domain III fragment that reactivated EGFR/AKT/ERK signaling despite continued osimertinib, with exogenous DIII conferring resistance while an anti-DIII blocking antibody and the selective MMP14 inhibitor NSC405020 reversed resistance in cell lines, patient-derived organoids and xenografts. In neoadjuvant osimertinib-treated patients, non-responders showed higher LAMC2/MMP14 co-expression and more prominent spatial exclusion of CD8⁺ T cells from the tumor core than major pathological responders."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "43f0b23a10ed30ca751b8118026cb31f225e9066a39da8221b84f23764ab1e65",
+     "text": "作者认为MMP14-LAMC2-DIII蛋白水解轴是一种非遗传性耐药机制，抑制MMP14或中和DIII可能是克服奥希替尼获得性耐药的合理策略。"
+    },
+    "en.authors_conclusion": {
+     "source_sha256": "43f0b23a10ed30ca751b8118026cb31f225e9066a39da8221b84f23764ab1e65",
+     "text": "The authors conclude that the MMP14-LAMC2-DIII proteolytic axis constitutes a non-genetic resistance mechanism, and that MMP14 inhibition or DIII neutralization may represent a rational strategy to overcome acquired osimertinib resistance."
     }
    },
    "briefing_date": "2026-10-20"
@@ -72040,12 +72136,40 @@
      "text": "Preclinical molecular mechanism study · In vitro and in vivo functional experiments (non-clinical trial)"
     },
     "en.authors_conclusion": {
-     "source_sha256": "37bb48f1c5f39e7c3da792f3d8e433e1b1dbabac447d3fc8cf0e1a03f9327146",
-     "text": "These findings establish SLC25A20 as a key metabolic driver in LUAD and suggest that it may be a therapeutic target."
+     "source_sha256": "e5c164310b9dd0fdc85876befbf41f55c097942b6e1ce51434f20083e0ef617e",
+     "text": "The authors conclude that SLC25A20 is a key metabolic driver in LUAD and may represent a therapeutic target."
     },
     "en.ai_note": {
      "source_sha256": "f6efd3230ebc546ed19dad43c496e9f87c806ab3caa08a06f52de8cdda3ef168",
      "text": "The abstract provides qualitative results only; no sample sizes, effect sizes, survival statistics, or in vivo pharmacological details are given. The cohort and statistical methods underlying the statement \"correlates with poor survival\" are not described. Extrapolation from cell and xenograft models to a therapeutic target should be approached with caution."
+    },
+    "zh.pico_p": {
+     "source_sha256": "e5c164310b9dd0fdc85876befbf41f55c097942b6e1ce51434f20083e0ef617e",
+     "text": "本研究探讨线粒体转运蛋白SLC25A20是否通过重编程能量代谢（脂肪酸β-氧化）促进肺腺癌（LUAD）进展，并评估其作为治疗靶点的潜力。"
+    },
+    "en.pico_p": {
+     "source_sha256": "e5c164310b9dd0fdc85876befbf41f55c097942b6e1ce51434f20083e0ef617e",
+     "text": "This study asks whether the mitochondrial transporter SLC25A20 promotes lung adenocarcinoma (LUAD) progression by reprogramming energy metabolism through fatty acid β-oxidation, and whether it may serve as a therapeutic target."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "e5c164310b9dd0fdc85876befbf41f55c097942b6e1ce51434f20083e0ef617e",
+     "text": "研究采用LUAD组织与细胞样本、SLC25A20功能获得与缺失实验，以及药理抑制或基因沉默的体内模型，评估其对肿瘤生物能学与生长的影响。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "e5c164310b9dd0fdc85876befbf41f55c097942b6e1ce51434f20083e0ef617e",
+     "text": "The design includes analysis of SLC25A20 expression in LUAD tissues and cells, gain- and loss-of-function experiments, and pharmacological inhibition or genetic silencing assessed in vivo."
+    },
+    "zh.results": {
+     "source_sha256": "e5c164310b9dd0fdc85876befbf41f55c097942b6e1ce51434f20083e0ef617e",
+     "text": "SLC25A20在肺腺癌组织和细胞中显著上调，其表达与患者不良生存相关；功能实验显示它通过增强脂肪酸β-氧化相关的线粒体生物能学、支持氧化磷酸化并抑制凋亡，促进肿瘤细胞增殖、存活、迁移和侵袭。药理抑制或基因沉默SLC25A20可损害体内肿瘤生长。"
+    },
+    "en.results": {
+     "source_sha256": "e5c164310b9dd0fdc85876befbf41f55c097942b6e1ce51434f20083e0ef617e",
+     "text": "SLC25A20 was significantly upregulated in LUAD tissues and cells, and its expression correlated with poor patient survival; gain- and loss-of-function experiments showed that it promotes tumor cell proliferation, survival, migration, and invasion by enhancing FAO-associated mitochondrial bioenergetics, supporting oxidative phosphorylation, and suppressing apoptosis. Pharmacological inhibition or genetic silencing of SLC25A20 impaired tumor growth in vivo."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "e5c164310b9dd0fdc85876befbf41f55c097942b6e1ce51434f20083e0ef617e",
+     "text": "作者认为SLC25A20是肺腺癌的关键代谢驱动因子，可作为潜在的治疗靶点。"
     }
    },
    "briefing_date": "2026-10-20"
@@ -72106,12 +72230,40 @@
      "text": "Narrative Review · Summary of Mechanistic and Translational Advances (not a systematic review)"
     },
     "en.authors_conclusion": {
-     "source_sha256": "1c2b9f62031cfe9b84a8c7c9621f19a6ca2773524a542a8be34c556cd4d32fd8",
-     "text": "The authors summarize the mechanisms, biological effects, and translational status of these approaches, and propose multi-field combination, microenvironment remodeling, and precise energy regulation as future directions for MPE therapy."
+     "source_sha256": "4f09bcb3439a8bd67fb391f9874561ee8c0ab0b32581f0811c72052e5293d831",
+     "text": "[Mechanisms and Clinical Translation Advances of Physical Targeted Therapy for Malignant Pleural Effusion] The authors conclude that physical targeted therapies offer new strategies for MPE, highlighting multi-field combination, microenvironment remodeling, and precise energy regulation as future directions for MPE therapy."
     },
     "en.ai_note": {
      "source_sha256": "a8b3311939041a1115f33234b2bc20f88e24e77a69a65aff2d63ea16d09bf795",
      "text": "Narrative review; no systematic search strategy, inclusion/exclusion criteria, assessment of evidence quality, or quantitative synthesis reported; no original efficacy or safety data, so selective reporting cannot be assessed; the proposed future directions reflect the authors' opinion and the information provided is insufficient."
+    },
+    "zh.pico_p": {
+     "source_sha256": "4f09bcb3439a8bd67fb391f9874561ee8c0ab0b32581f0811c72052e5293d831",
+     "text": "[恶性胸腔积液物理靶向治疗的机制与临床转化进展] 针对晚期肺癌恶性胸腔积液（MPE），以压电催化治疗、声动力治疗、光动力治疗、胸腔热灌注化疗、射频消融及温敏原位水凝胶药物递送系统为代表的物理靶向治疗，其作用机制、临床转化现状如何，以及如何依据胸膜微环境与呼吸力学比较各疗法的适用性？"
+    },
+    "en.pico_p": {
+     "source_sha256": "4f09bcb3439a8bd67fb391f9874561ee8c0ab0b32581f0811c72052e5293d831",
+     "text": "[Mechanisms and Clinical Translation Advances of Physical Targeted Therapy for Malignant Pleural Effusion] What are the mechanisms and clinical translation status of physical targeted therapies—represented by piezocatalytic therapy, sonodynamic therapy, photodynamic therapy, hyperthermic intrathoracic chemotherapy, radiofrequency ablation, and thermosensitive in situ hydrogel drug delivery—for malignant pleural effusion (MPE) in advanced lung cancer, and how can their suitability be compared based on the pleural microenvironment and respiratory mechanics?"
+    },
+    "zh.pico_ic": {
+     "source_sha256": "4f09bcb3439a8bd67fb391f9874561ee8c0ab0b32581f0811c72052e5293d831",
+     "text": "[恶性胸腔积液物理靶向治疗的机制与临床转化进展] 本研究为一篇综述，在胸膜解剖与病理微环境背景下系统梳理各类物理靶向治疗的作用机制、生物学效应与转化现状，并据此进行基于胸膜微环境和呼吸力学的系统分类与适用性比较。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "4f09bcb3439a8bd67fb391f9874561ee8c0ab0b32581f0811c72052e5293d831",
+     "text": "[Mechanisms and Clinical Translation Advances of Physical Targeted Therapy for Malignant Pleural Effusion] This is a review that systematically summarizes the mechanisms, biological effects, and translational status of physical targeted therapies in the context of pleural anatomy and the pathological microenvironment, providing a systematic classification and suitability comparison based on the pleural microenvironment and respiratory mechanics."
+    },
+    "zh.results": {
+     "source_sha256": "4f09bcb3439a8bd67fb391f9874561ee8c0ab0b32581f0811c72052e5293d831",
+     "text": "[恶性胸腔积液物理靶向治疗的机制与临床转化进展] 该综述总结了压电催化、声动力、光动力、胸腔热灌注化疗、射频消融和温敏原位水凝胶给药系统等物理靶向治疗通过光、超声或压电能量诱导活性氧生成，或通过局部热疗与控温释药杀伤肿瘤的机制、生物学效应及转化进展。"
+    },
+    "en.results": {
+     "source_sha256": "4f09bcb3439a8bd67fb391f9874561ee8c0ab0b32581f0811c72052e5293d831",
+     "text": "[Mechanisms and Clinical Translation Advances of Physical Targeted Therapy for Malignant Pleural Effusion] The review summarizes the mechanisms, biological effects, and translational status of physical targeted therapies—including piezocatalytic, sonodynamic, and photodynamic therapy, hyperthermic intrathoracic chemotherapy, radiofrequency ablation, and thermosensitive in situ hydrogel drug delivery—which induce reactive oxygen species generation via light, ultrasound, or piezocatalytic energy, or achieve tumor killing through local hyperthermia and temperature-controlled drug release."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "4f09bcb3439a8bd67fb391f9874561ee8c0ab0b32581f0811c72052e5293d831",
+     "text": "[恶性胸腔积液物理靶向治疗的机制与临床转化进展] 作者认为物理靶向治疗为恶性胸腔积液提供了新策略，未来应以多场联合、微环境重塑和精准能量调控作为MPE治疗的发展方向。"
     }
    },
    "briefing_date": "2026-10-20"
@@ -72127,12 +72279,40 @@
      "text": "Narrative review (not a systematic review) · Summarizes the mechanisms, prognostic biomarkers, prognostic models, and translational prospects of four novel cell death patterns in lung cancer"
     },
     "en.authors_conclusion": {
-     "source_sha256": "8fef6b4e8dde2b465a84a15955b1cd9fe241483caccab77e675f864f46257547",
-     "text": "This review aims to provide a reference for improving prognostic assessment in lung cancer, elucidating mechanisms of therapeutic resistance, and developing novel antitumor strategies."
+     "source_sha256": "a29fa9140bfdeb4a00da143ed483f5c7371b0960581ef9c4ebe5eac54b1ac580",
+     "text": "The authors conclude that clarifying the roles of novel cell death modes and their pathway crosstalk can provide a reference for improving prognostic assessment in lung cancer, elucidating mechanisms of therapeutic resistance, and developing novel antitumor strategies."
     },
     "en.ai_note": {
      "source_sha256": "7c19e72361c321411c3fd5308936b40f12a2247c164442deeb0ae8ed6c1f9310",
      "text": "Narrative review; the abstract does not report a systematic search strategy, inclusion and exclusion criteria, assessment of literature quality, or quantitative synthesis methods; the stated prognostic biomarkers and models lack specific performance data, and the prospects for clinical translation represent the authors' outlook and cannot be verified from the abstract. Insufficient information."
+    },
+    "zh.pico_p": {
+     "source_sha256": "a29fa9140bfdeb4a00da143ed483f5c7371b0960581ef9c4ebe5eac54b1ac580",
+     "text": "[基于新型细胞死亡方式的肺癌预后模型及临床转化前景]。本综述聚焦铁死亡、铜死亡、二硫键死亡和钠过载坏死四种新型细胞死亡方式，探讨其在肺癌发生发展、肿瘤微环境调控及治疗耐药中的作用，并关注相关预后标志物与预后模型的临床应用价值。"
+    },
+    "en.pico_p": {
+     "source_sha256": "a29fa9140bfdeb4a00da143ed483f5c7371b0960581ef9c4ebe5eac54b1ac580",
+     "text": "[Prognostic Models and Clinical Translation Prospects of Lung Cancer Based on Novel Cell Death Modes]. This review focuses on four forms of novel cell death—ferroptosis, cuproptosis, disulfidptosis, and necrosis by sodium overload—examining their roles in lung cancer initiation and progression, tumor microenvironment regulation, and therapeutic resistance, with attention to the clinical value of related prognostic biomarkers and models."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "a29fa9140bfdeb4a00da143ed483f5c7371b0960581ef9c4ebe5eac54b1ac580",
+     "text": "研究设计为叙述性综述，系统梳理四种新型细胞死亡方式在肺癌领域的相关文献，总结其相关预后生物标志物、代表性预后模型以及多种细胞死亡通路间的交互作用。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "a29fa9140bfdeb4a00da143ed483f5c7371b0960581ef9c4ebe5eac54b1ac580",
+     "text": "The design is a narrative review that systematically synthesizes the literature on the four novel cell death modes in lung cancer, summarizing related prognostic biomarkers, representative prognostic models, and crosstalk among multiple cell death pathways."
+    },
+    "zh.results": {
+     "source_sha256": "a29fa9140bfdeb4a00da143ed483f5c7371b0960581ef9c4ebe5eac54b1ac580",
+     "text": "该综述归纳了铁死亡、铜死亡、二硫键死亡和钠过载坏死相关的预后生物标志物与代表性预后模型，并阐述了这些死亡方式在肿瘤微环境调控和治疗耐药中的作用及通路间交互作用的研究进展。"
+    },
+    "en.results": {
+     "source_sha256": "a29fa9140bfdeb4a00da143ed483f5c7371b0960581ef9c4ebe5eac54b1ac580",
+     "text": "The review summarizes prognostic biomarkers and representative prognostic models associated with ferroptosis, cuproptosis, disulfidptosis, and necrosis by sodium overload, along with evidence on their roles in tumor microenvironment regulation, therapeutic resistance, and crosstalk among cell death pathways."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "a29fa9140bfdeb4a00da143ed483f5c7371b0960581ef9c4ebe5eac54b1ac580",
+     "text": "作者认为，深入阐明新型细胞死亡方式的作用及其通路间交互作用，可为改善肺癌预后评估、揭示治疗耐药机制和开发新型抗肿瘤策略提供参考。"
     }
    },
    "briefing_date": "2026-10-20"
@@ -72148,12 +72328,40 @@
      "text": "Narrative review · Integrating single-cell and spatial transcriptomics studies of IPF and COPD"
     },
     "en.authors_conclusion": {
-     "source_sha256": "eaa06404662ae4d8c9ba3da09404ec3913683510b6fbdb7b2529b31365e8feaf",
-     "text": "This review provides an integrated framework for understanding the pathogenesis and translational relevance of IPF and COPD."
+     "source_sha256": "107227bd7d9c052ef5e4085179f95772152d215ba6c0fb573a0a16cfd6eee24d",
+     "text": "The authors conclude that this review provides an integrated framework for understanding the cellular and spatial mechanisms underlying the pathogenesis and translational relevance of IPF and COPD, while noting limitations related to end-stage tissue sampling, platform constraints, and mouse-human correspondence and highlighting implications for molecular stratification, target prioritization, and mechanism-informed therapeutic development."
     },
     "en.ai_note": {
      "source_sha256": "6f79ae04b97263013e139099b64341d1d3180a2dd10d2f69f4037bc2ff259ba6",
      "text": "This is a narrative review; it reports no systematic search, inclusion/exclusion criteria, assessment of literature quality, or quantitative synthesis. The conclusions are broad in coverage but lack validation against primary data. Its clinical translational value (molecular stratification, target prioritization) is merely a framework-level inference proposed by the authors, with insufficient information on specific effects."
+    },
+    "zh.pico_p": {
+     "source_sha256": "107227bd7d9c052ef5e4085179f95772152d215ba6c0fb573a0a16cfd6eee24d",
+     "text": "本综述旨在探讨单细胞RNA测序与空间转录组技术如何解析慢性肺病中的细胞异质性、组织结构与细胞间通讯，进而阐明特发性肺纤维化（IPF）与慢性阻塞性肺疾病（COPD）的分子机制及共享与疾病特异的细胞程序。"
+    },
+    "en.pico_p": {
+     "source_sha256": "107227bd7d9c052ef5e4085179f95772152d215ba6c0fb573a0a16cfd6eee24d",
+     "text": "This review asks how single-cell RNA sequencing and spatial transcriptomics can resolve cellular heterogeneity, tissue architecture, and intercellular communication to elucidate the molecular mechanisms, shared and disease-specific cellular programs, underlying idiopathic pulmonary fibrosis (IPF) and chronic obstructive pulmonary disease (COPD)."
+    },
+    "zh.pico_ic": {
+     "source_sha256": "107227bd7d9c052ef5e4085179f95772152d215ba6c0fb573a0a16cfd6eee24d",
+     "text": "本研究为一篇叙述性综述，综合了近期在IPF与COPD中应用单细胞RNA测序和空间转录组技术的研究，用以比较高分辨率图谱所揭示的细胞与空间机制。"
+    },
+    "en.pico_ic": {
+     "source_sha256": "107227bd7d9c052ef5e4085179f95772152d215ba6c0fb573a0a16cfd6eee24d",
+     "text": "This is a narrative review that synthesizes recent single-cell RNA sequencing and spatial transcriptomics studies in IPF and COPD to compare the cellular and spatial mechanisms revealed by high-resolution atlases."
+    },
+    "zh.results": {
+     "source_sha256": "107227bd7d9c052ef5e4085179f95772152d215ba6c0fb573a0a16cfd6eee24d",
+     "text": "综述发现，高分辨率图谱显示上皮功能障碍与祖细胞修复受损是IPF和COPD的共同机制特征，而肺泡再生失败、成纤维细胞活化与促纤维化龛形成为IPF的核心特征，区室特异性气道重塑、炎症性上皮状态及肺气肿相关实质损伤则是COPD的突出特征。"
+    },
+    "en.results": {
+     "source_sha256": "107227bd7d9c052ef5e4085179f95772152d215ba6c0fb573a0a16cfd6eee24d",
+     "text": "The review finds that high-resolution atlases show epithelial dysfunction and impaired progenitor repair as shared mechanistic features of IPF and COPD, while alveolar regenerative failure, fibroblast activation, and profibrotic niche formation are central to IPF, and compartment-specific airway remodeling, inflammatory epithelial states, and emphysema-associated parenchymal injury are prominent in COPD."
+    },
+    "zh.authors_conclusion": {
+     "source_sha256": "107227bd7d9c052ef5e4085179f95772152d215ba6c0fb573a0a16cfd6eee24d",
+     "text": "作者认为，该综述为理解IPF与COPD发病机制及其转化意义的细胞和空间机制提供了整合框架，同时强调了终末期组织取样、平台限制和小鼠-人类对应性等局限，并指出其对分子分层、靶点优先级排序和机制驱动治疗开发的转化价值。"
     }
    },
    "briefing_date": "2026-10-20"
@@ -75650,6 +75858,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "b2630f7df119b6f2b1c578cfd33b430a2f623ea76597a46f3667a748d29b6e6d",
      "text": "EPPI 是一个基于 entosis 信息、用于 LUAD 生存分层的预后指数。"
+    },
+    "zh.pico_p": {
+     "source_sha256": "b2630f7df119b6f2b1c578cfd33b430a2f623ea76597a46f3667a748d29b6e6d",
+     "text": "本研究探讨基于细胞内吞噬作用（entosis）的预后指数能否用于肺腺癌（LUAD）的生存分层与分子特征刻画。基于TCGA-LUAD及三个独立GEO队列，由RND3、RAC1、KRAS、CTNNA1、AURKA和ACTB组成的EPPI在所有队列中一致地分层总生存并显示中等的预后判别力，高EPPI组肿瘤纯度和突变负荷更高、免疫与基质浸润更低，且药物反应模型预测其对顺铂和紫杉醇更敏感。"
+    },
+    "en.pico_p": {
+     "source_sha256": "b2630f7df119b6f2b1c578cfd33b430a2f623ea76597a46f3667a748d29b6e6d",
+     "text": "This study asked whether an entosis-related prognostic index (EPPI) could stratify survival and capture molecular characterization in lung adenocarcinoma (LUAD). Using TCGA-LUAD and three external GEO cohorts, the six-gene EPPI (RND3, RAC1, KRAS, CTNNA1, AURKA, ACTB) consistently stratified overall survival with moderate discrimination, distinguishing groups with higher tumor purity, mutational burden and cell-cycle/EMT programs but lower immune-stromal infiltration in the high-EPPI group, along with predicted greater sensitivity to cisplatin and paclitaxel."
     }
    },
    "briefing_date": "2026-10-20"
@@ -82274,6 +82490,14 @@
     "zh.authors_conclusion": {
      "source_sha256": "3130e28cbf3b03cb3f6f7f3fe793f7fe00127663f5af813edb20f5f18b03e92e",
      "text": "在微创SXA治疗胸腺瘤的手术中，尽管已对肿瘤大小、手术平台和手术方式进行校正，d-LBCV较短仍与手术时间延长独立相关。"
+    },
+    "zh.results": {
+     "source_sha256": "3130e28cbf3b03cb3f6f7f3fe793f7fe00127663f5af813edb20f5f18b03e92e",
+     "text": "Associations Between Tumor-Left Brachiocephalic Vein Distance and Operative Time in Minimally Invasive Subxiphoid Surgery for Thymoma.（胸腺瘤微创剑突下手术中肿瘤-左头臂静脉距离与手术时间的关联）：在64例无影像学血管侵犯的临床I期胸腺瘤患者中，肿瘤-左头臂静脉距离（d-LBCV）越短与手术时间越长独立相关（每增加10 mm，回归系数−7.62分钟，95% CI −13.21至−2.03，p=0.008），校正肿瘤大小、手术平台和术式后仍显著，而肿瘤大小和平台与手术时间无显著关联，交互分析显示机器人与电视胸腔镜手术间无显著差异。d-LBCV可能为术前规划提供有用的解剖信息，但仍需进一步验证。"
+    },
+    "en.results": {
+     "source_sha256": "3130e28cbf3b03cb3f6f7f3fe793f7fe00127663f5af813edb20f5f18b03e92e",
+     "text": "Associations Between Tumor-Left Brachiocephalic Vein Distance and Operative Time in Minimally Invasive Subxiphoid Surgery for Thymoma. Among 64 patients with clinical Stage I thymoma without radiological vascular invasion, shorter tumor-left brachiocephalic vein distance (d-LBCV) was independently associated with longer operative time after adjusting for tumor size, surgical platform, and surgical procedure (regression coefficient, -7.62 min per 10-mm increase; 95% CI, -13.21 to -2.03; p = 0.008), while tumor size and platform were not, and interaction analyses showed no significant difference between RATS and VATS. d-LBCV may provide useful anatomical information for preoperative planning, although further validation is required."
     }
    },
    "briefing_date": "2026-10-22"
@@ -106181,44 +106405,212 @@
   "42814868": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
+   "attempts": 348,
+   "runs": 116,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43099677": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
+   "attempts": 348,
+   "runs": 116,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42786590": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
+   "attempts": 348,
+   "runs": 116,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
+   "reason": "模型输出语言不符"
   },
   "42697395": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
+   "attempts": 348,
+   "runs": 116,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43099238": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['20', '6']}"
+  },
+  "43079340": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
-  "43079340": {
+  "43109414": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
+  },
+  "43098172": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '514']}"
+  },
+  "43099436": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
+  },
+  "42839159": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "42752783": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "43097016": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['17']}"
+  },
+  "42791493": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "43077577": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "43075790": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8'], 'zh.results': ['0.021', '0.431'], 'en.results': ['021', '431']}"
+  },
+  "43075711": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '7']}"
+  },
+  "43120958": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "模型输出字段不齐或格式错误"
+  },
+  "43112020": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['18']}"
+  },
+  "42708503": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
+  },
+  "43115041": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['229'], 'en.pico_ic': ['229'], 'zh.results': ['284', '01', '226'], 'en.results': ['284', '01', '226']}"
+  },
+  "43106340": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.results': ['8']}"
+  },
+  "43114283": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
+  },
+  "43119359": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '11', '9']}"
+  },
+  "43113821": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 348,
+   "runs": 116,
+   "mode": "backfill",
+   "reason": "模型输出不是完整 JSON"
+  },
+  "43118703": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 345,
+   "runs": 115,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7'], 'en.pico_ic': ['7']}"
+  },
+  "43111630": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
+   "attempts": 345,
+   "runs": 115,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
+  },
+  "43111827": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
    "attempts": 345,
@@ -106226,1055 +106618,895 @@
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10']}"
   },
-  "43109414": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
-  "43098172": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
-  "43099436": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
-  },
-  "42839159": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
-  "42752783": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
-  "43097016": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['17']}"
-  },
-  "42791493": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
-  },
-  "43077577": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
-  },
-  "43075790": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8'], 'zh.results': ['0.021', '0.431'], 'en.results': ['021', '431']}"
-  },
-  "43075711": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '7']}"
-  },
-  "43120958": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
-  "43112020": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['18']}"
-  },
-  "42708503": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
-  },
-  "43115041": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['229'], 'en.pico_ic': ['229'], 'zh.results': ['229', '284', '01', '226']}"
-  },
-  "43106340": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['8']}"
-  },
-  "43114283": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
-  },
-  "43119359": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '11', '9']}"
-  },
-  "43113821": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 345,
-   "runs": 115,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
-  "43118703": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 342,
-   "runs": 114,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7'], 'en.pico_ic': ['7']}"
-  },
-  "43111630": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 342,
-   "runs": 114,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
-  },
-  "43111827": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 342,
-   "runs": 114,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
   "43111824": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 342,
-   "runs": 114,
+   "attempts": 345,
+   "runs": 115,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43111989": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 342,
-   "runs": 114,
+   "attempts": 345,
+   "runs": 115,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "模型输出语言不符"
   },
   "43111825": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 339,
-   "runs": 113,
+   "attempts": 342,
+   "runs": 114,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['10']}"
+   "reason": "模型输出语言不符"
   },
   "43110604": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 342,
-   "runs": 114,
+   "attempts": 345,
+   "runs": 115,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43112380": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 342,
-   "runs": 114,
+   "attempts": 345,
+   "runs": 115,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['22', '17', '27', '4.264', '2.914', '2.597', '10']}"
+   "reason": "四段数字无题摘依据 {'zh.results': ['22', '17', '27', '4.264', '2.34', '7.11', '10']}"
   },
   "43105226": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 336,
-   "runs": 112,
+   "attempts": 339,
+   "runs": 113,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43099536": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 336,
-   "runs": 112,
+   "attempts": 339,
+   "runs": 113,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['8']}"
+   "reason": "模型输出语言不符"
   },
   "43099584": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 333,
-   "runs": 111,
+   "attempts": 336,
+   "runs": 112,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8', '7']}"
   },
   "43099703": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 333,
-   "runs": 111,
+   "attempts": 336,
+   "runs": 112,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.results': ['15']}"
   },
   "43099405": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 333,
-   "runs": 111,
+   "attempts": 336,
+   "runs": 112,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['24']}"
   },
   "43085574": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 333,
-   "runs": 111,
+   "attempts": 336,
+   "runs": 112,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43086266": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 333,
-   "runs": 111,
+   "attempts": 336,
+   "runs": 112,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43085472": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 330,
-   "runs": 110,
+   "attempts": 333,
+   "runs": 111,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43096769": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 330,
-   "runs": 110,
+   "attempts": 333,
+   "runs": 111,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7'], 'en.pico_ic': ['7']}"
   },
   "43080409": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 330,
-   "runs": 110,
+   "attempts": 333,
+   "runs": 111,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43078308": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
+   "attempts": 333,
+   "runs": 111,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.results': ['29'], 'en.results': ['29']}"
+  },
+  "43080668": {
+   "first_day": "2026-12-03",
+   "last_day": "2026-12-10",
    "attempts": 330,
    "runs": 110,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
-  "43080668": {
-   "first_day": "2026-12-03",
-   "last_day": "2026-12-10",
-   "attempts": 327,
-   "runs": 109,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'en.results': ['73', '73', '73']}"
-  },
   "43079439": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 327,
-   "runs": 109,
+   "attempts": 330,
+   "runs": 110,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
+   "reason": "模型输出语言不符"
   },
   "43076366": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 327,
-   "runs": 109,
+   "attempts": 330,
+   "runs": 110,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "43075135": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 327,
-   "runs": 109,
+   "attempts": 330,
+   "runs": 110,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43073666": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 327,
-   "runs": 109,
+   "attempts": 330,
+   "runs": 110,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43071371": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 327,
-   "runs": 109,
+   "attempts": 330,
+   "runs": 110,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43070134": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 327,
-   "runs": 109,
+   "attempts": 330,
+   "runs": 110,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['82']}"
   },
   "43071151": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 324,
-   "runs": 108,
+   "attempts": 327,
+   "runs": 109,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43072160": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 324,
-   "runs": 108,
+   "attempts": 327,
+   "runs": 109,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43072247": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 324,
-   "runs": 108,
+   "attempts": 327,
+   "runs": 109,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "43067256": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 324,
-   "runs": 108,
+   "attempts": 327,
+   "runs": 109,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43068172": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 321,
-   "runs": 107,
+   "attempts": 324,
+   "runs": 108,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "43064319": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 321,
-   "runs": 107,
+   "attempts": 324,
+   "runs": 108,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['11']}"
   },
   "43064961": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 321,
-   "runs": 107,
+   "attempts": 324,
+   "runs": 108,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['11']}"
   },
   "43058127": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 321,
-   "runs": 107,
+   "attempts": 324,
+   "runs": 108,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "43051950": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 321,
-   "runs": 107,
+   "attempts": 324,
+   "runs": 108,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
+   "reason": "模型输出不是完整 JSON"
   },
   "43057225": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 321,
-   "runs": 107,
+   "attempts": 324,
+   "runs": 108,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['11']}"
   },
   "43057952": {
    "first_day": "2026-12-03",
    "last_day": "2026-12-10",
-   "attempts": 318,
-   "runs": 106,
+   "attempts": 321,
+   "runs": 107,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['72']}"
   },
   "43056258": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 315,
-   "runs": 105,
+   "attempts": 318,
+   "runs": 106,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '6']}"
   },
   "43047312": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 315,
-   "runs": 105,
+   "attempts": 318,
+   "runs": 106,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
+   "reason": "模型输出不是完整 JSON"
   },
   "43046231": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 315,
-   "runs": 105,
+   "attempts": 318,
+   "runs": 106,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '8']}"
   },
   "43039202": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 315,
-   "runs": 105,
+   "attempts": 318,
+   "runs": 106,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "43042826": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 315,
-   "runs": 105,
+   "attempts": 318,
+   "runs": 106,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['45', '41']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['45']}"
   },
   "43043567": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 312,
-   "runs": 104,
+   "attempts": 315,
+   "runs": 105,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43040325": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 312,
-   "runs": 104,
+   "attempts": 315,
+   "runs": 105,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['14']}"
   },
   "43040186": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 312,
-   "runs": 104,
+   "attempts": 315,
+   "runs": 105,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43035476": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 312,
-   "runs": 104,
+   "attempts": 315,
+   "runs": 105,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.results': ['8', '8'], 'en.results': ['8', '8']}"
   },
   "43037489": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
+   "attempts": 315,
+   "runs": 105,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '36']}"
+  },
+  "43033746": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-10",
    "attempts": 312,
    "runs": 104,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
-  "43033746": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-10",
-   "attempts": 309,
-   "runs": 103,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
-  },
   "43032702": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 309,
-   "runs": 103,
+   "attempts": 312,
+   "runs": 104,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43025805": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 309,
-   "runs": 103,
+   "attempts": 312,
+   "runs": 104,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43025804": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 309,
-   "runs": 103,
+   "attempts": 312,
+   "runs": 104,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '7']}"
   },
   "43020953": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 306,
-   "runs": 102,
+   "attempts": 309,
+   "runs": 103,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['250']}"
   },
   "43022778": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 306,
-   "runs": 102,
+   "attempts": 309,
+   "runs": 103,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43020230": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 306,
-   "runs": 102,
+   "attempts": 309,
+   "runs": 103,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '12', '8']}"
   },
   "43021163": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 303,
-   "runs": 101,
+   "attempts": 306,
+   "runs": 102,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "43020231": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 300,
-   "runs": 100,
+   "attempts": 303,
+   "runs": 101,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "43021084": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 300,
-   "runs": 100,
+   "attempts": 303,
+   "runs": 101,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "43014435": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 300,
-   "runs": 100,
+   "attempts": 303,
+   "runs": 101,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
+   "reason": "模型输出语言不符"
   },
   "43016877": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 300,
-   "runs": 100,
+   "attempts": 303,
+   "runs": 101,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '60']}"
   },
   "43011913": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 294,
-   "runs": 98,
+   "attempts": 297,
+   "runs": 99,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8', '8']}"
   },
   "43009673": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 294,
-   "runs": 98,
+   "attempts": 297,
+   "runs": 99,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "43009354": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 285,
-   "runs": 95,
+   "attempts": 288,
+   "runs": 96,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['34']}"
   },
   "43007377": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 276,
-   "runs": 92,
+   "attempts": 279,
+   "runs": 93,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "43007453": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 276,
-   "runs": 92,
+   "attempts": 279,
+   "runs": 93,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '6']}"
   },
   "43005559": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 270,
-   "runs": 90,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['38']}"
-  },
-  "42999403": {
-   "first_day": "2026-12-04",
-   "last_day": "2026-12-10",
-   "attempts": 261,
-   "runs": 87,
+   "attempts": 273,
+   "runs": 91,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
-  "43001138": {
+  "42999403": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
    "attempts": 264,
    "runs": 88,
    "mode": "backfill",
-   "reason": "模型输出不是完整 JSON"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
+  },
+  "43001138": {
+   "first_day": "2026-12-04",
+   "last_day": "2026-12-10",
+   "attempts": 267,
+   "runs": 89,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
   },
   "42999425": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 261,
-   "runs": 87,
+   "attempts": 264,
+   "runs": 88,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42999638": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 255,
-   "runs": 85,
+   "attempts": 258,
+   "runs": 86,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8', '21']}"
   },
   "42999634": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '6']}"
   },
   "42996965": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "42996560": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 249,
-   "runs": 83,
+   "attempts": 252,
+   "runs": 84,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "42999433": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 249,
-   "runs": 83,
+   "attempts": 252,
+   "runs": 84,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '280']}"
   },
   "42996946": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '12', '6'], 'zh.results': ['8']}"
   },
   "42996974": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '10']}"
   },
   "42999602": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '45']}"
   },
   "42999622": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "42999409": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '11', '82']}"
   },
   "42996928": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 246,
-   "runs": 82,
+   "attempts": 249,
+   "runs": 83,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42996962": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 240,
-   "runs": 80,
+   "attempts": 243,
+   "runs": 81,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "42998265": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 240,
-   "runs": 80,
+   "attempts": 243,
+   "runs": 81,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '12']}"
   },
   "42999793": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 234,
-   "runs": 78,
+   "attempts": 237,
+   "runs": 79,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42996917": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 237,
-   "runs": 79,
+   "attempts": 240,
+   "runs": 80,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "42996665": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 234,
-   "runs": 78,
+   "attempts": 237,
+   "runs": 79,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '7']}"
   },
   "42996954": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 234,
-   "runs": 78,
+   "attempts": 237,
+   "runs": 79,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "42994765": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 219,
-   "runs": 73,
+   "attempts": 222,
+   "runs": 74,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42985489": {
    "first_day": "2026-12-04",
    "last_day": "2026-12-10",
-   "attempts": 225,
-   "runs": 75,
+   "attempts": 228,
+   "runs": 76,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['20']}"
+   "reason": "模型输出语言不符"
   },
   "42986646": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 216,
-   "runs": 72,
+   "attempts": 219,
+   "runs": 73,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '12', '8']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "42982837": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 210,
-   "runs": 70,
+   "attempts": 213,
+   "runs": 71,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42983376": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 210,
-   "runs": 70,
+   "attempts": 213,
+   "runs": 71,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "42983497": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 207,
-   "runs": 69,
+   "attempts": 210,
+   "runs": 70,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['32'], 'zh.results': ['16', '0.073'], 'en.results': ['16', '073']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['32'], 'zh.results': ['16', '073'], 'en.results': ['16', '073']}"
   },
   "42986802": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 201,
-   "runs": 67,
+   "attempts": 204,
+   "runs": 68,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_p': ['12', '12']}"
   },
   "42981486": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 192,
-   "runs": 64,
+   "attempts": 195,
+   "runs": 65,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.results': ['7']}"
   },
   "42977265": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 192,
-   "runs": 64,
+   "attempts": 195,
+   "runs": 65,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['10']}"
+   "reason": "模型输出语言不符"
   },
   "42978624": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 189,
-   "runs": 63,
+   "attempts": 192,
+   "runs": 64,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_p': ['8', '7']}"
+   "reason": "模型输出语言不符"
   },
   "42975305": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 177,
-   "runs": 59,
+   "attempts": 180,
+   "runs": 60,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12'], 'zh.results': ['0.001'], 'en.results': ['001']}"
   },
   "42973135": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 183,
-   "runs": 61,
+   "attempts": 186,
+   "runs": 62,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42975303": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 165,
-   "runs": 55,
+   "attempts": 168,
+   "runs": 56,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42972341": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 174,
-   "runs": 58,
+   "attempts": 177,
+   "runs": 59,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '79']}"
   },
   "42974869": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 171,
-   "runs": 57,
+   "attempts": 174,
+   "runs": 58,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['31']}"
   },
   "42972370": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 168,
-   "runs": 56,
+   "attempts": 171,
+   "runs": 57,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['56'], 'en.pico_ic': ['56']}"
   },
   "42972099": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 168,
-   "runs": 56,
+   "attempts": 171,
+   "runs": 57,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42972329": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 162,
-   "runs": 54,
+   "attempts": 165,
+   "runs": 55,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '85']}"
   },
   "42974034": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 147,
-   "runs": 49,
+   "attempts": 150,
+   "runs": 50,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
+   "reason": "模型输出不是完整 JSON"
   },
   "42970669": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 138,
-   "runs": 46,
+   "attempts": 141,
+   "runs": 47,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['02', '07']}"
+   "reason": "模型输出语言不符"
   },
   "42968937": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 135,
-   "runs": 45,
+   "attempts": 138,
+   "runs": 46,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42970421": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 138,
-   "runs": 46,
+   "attempts": 141,
+   "runs": 47,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['31']}"
+   "reason": "模型输出语言不符"
   },
   "42970368": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 126,
-   "runs": 42,
+   "attempts": 129,
+   "runs": 43,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
+   "reason": "模型输出语言不符"
   },
   "42957048": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 108,
-   "runs": 36,
+   "attempts": 111,
+   "runs": 37,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "42961130": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 96,
-   "runs": 32,
+   "attempts": 99,
+   "runs": 33,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42959962": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 96,
-   "runs": 32,
+   "attempts": 99,
+   "runs": 33,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7'], 'en.pico_ic': ['7']}"
   },
   "42951764": {
    "first_day": "2026-12-05",
    "last_day": "2026-12-10",
-   "attempts": 84,
-   "runs": 28,
+   "attempts": 87,
+   "runs": 29,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'en.results': ['800']}"
   },
   "42952506": {
+   "first_day": "2026-12-06",
+   "last_day": "2026-12-10",
+   "attempts": 75,
+   "runs": 25,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.results': ['150000'], 'en.results': ['150000']}"
+  },
+  "42950173": {
    "first_day": "2026-12-06",
    "last_day": "2026-12-10",
    "attempts": 72,
    "runs": 24,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.results': ['2932'], 'en.results': ['2932']}"
   },
-  "42950173": {
+  "42931848": {
    "first_day": "2026-12-06",
    "last_day": "2026-12-10",
    "attempts": 69,
@@ -107282,47 +107514,47 @@
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
-  "42931848": {
-   "first_day": "2026-12-06",
-   "last_day": "2026-12-10",
-   "attempts": 66,
-   "runs": 22,
-   "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
-  },
   "42925549": {
    "first_day": "2026-12-06",
    "last_day": "2026-12-10",
-   "attempts": 57,
-   "runs": 19,
+   "attempts": 60,
+   "runs": 20,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '24', '7']}"
   },
   "42932375": {
    "first_day": "2026-12-07",
    "last_day": "2026-12-10",
-   "attempts": 45,
-   "runs": 15,
+   "attempts": 48,
+   "runs": 16,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出不是完整 JSON"
   },
   "42932256": {
    "first_day": "2026-12-07",
    "last_day": "2026-12-10",
-   "attempts": 39,
-   "runs": 13,
+   "attempts": 42,
+   "runs": 14,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '7'], 'zh.results': ['1.8', '7', '16.1', '1.8', '1.8', '1.8', '7'], 'en.results': ['1.8', '16.1', '1.8', '1.8', '1.8'], 'zh.authors_conclusion': ['1.8'], 'en.authors_conclusion': ['1.8']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7', '7'], 'zh.results': ['1.8', '7', '16.1', '1.8', '1.8', '7'], 'en.results': ['1.8', '16.1', '1.8', '1.8'], 'zh.authors_conclusion': ['1.8'], 'en.authors_conclusion': ['1.8']}"
   },
   "42926202": {
+   "first_day": "2026-12-07",
+   "last_day": "2026-12-10",
+   "attempts": 48,
+   "runs": 16,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.results': ['7']}"
+  },
+  "42921926": {
    "first_day": "2026-12-07",
    "last_day": "2026-12-10",
    "attempts": 45,
    "runs": 15,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['7']}"
+   "reason": "四段数字无题摘依据 {'zh.results': ['66.5', '279', '39.7', '34.9', '43', '15', '20']}"
   },
-  "42921926": {
+  "42926932": {
    "first_day": "2026-12-07",
    "last_day": "2026-12-10",
    "attempts": 42,
@@ -107330,27 +107562,19 @@
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
-  "42926932": {
+  "42922234": {
    "first_day": "2026-12-07",
    "last_day": "2026-12-10",
    "attempts": 39,
    "runs": 13,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10', '11']}"
-  },
-  "42922234": {
-   "first_day": "2026-12-07",
-   "last_day": "2026-12-09",
-   "attempts": 36,
-   "runs": 12,
-   "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '77'], 'en.pico_ic': ['77']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '77']}"
   },
   "43139114": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
    "reason": "模型输出语言不符",
    "paper": {
@@ -107694,8 +107918,8 @@
   "43140689": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
    "reason": "模型输出语言不符",
    "paper": {
@@ -107939,8 +108163,8 @@
   "43134443": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
    "reason": "模型输出语言不符",
    "paper": {
@@ -108182,10 +108406,10 @@
   "43135926": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
-   "reason": "模型输出语言不符",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}",
    "paper": {
     "id": "pmid_43135926",
     "pmid": "43135926",
@@ -108514,10 +108738,10 @@
   "43135532": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
-   "reason": "模型输出字段不齐或格式错误",
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}",
    "paper": {
     "id": "pmid_43135532",
     "pmid": "43135532",
@@ -108913,8 +109137,8 @@
   "43128677": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
    "reason": "模型输出语言不符",
    "paper": {
@@ -109377,10 +109601,10 @@
   "43146115": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
-   "reason": "四段数字无题摘依据 {'zh.results': ['6']}",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43146115",
     "pmid": "43146115",
@@ -109546,10 +109770,10 @@
   "43141454": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6', '6']}",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43141454",
     "pmid": "43141454",
@@ -109860,8 +110084,8 @@
   "43129995": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10']}",
    "paper": {
@@ -110123,8 +110347,8 @@
   "43140909": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
    "reason": "模型输出语言不符",
    "paper": {
@@ -110267,8 +110491,8 @@
   "43140897": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
    "reason": "模型输出语言不符",
    "paper": {
@@ -110383,10 +110607,10 @@
   "43140101": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
-   "reason": "模型输出不是完整 JSON",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43140101",
     "pmid": "43140101",
@@ -110644,8 +110868,8 @@
   "43140092": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}",
    "paper": {
@@ -110724,8 +110948,8 @@
   "43133396": {
    "first_day": "2026-12-08",
    "last_day": "2026-12-10",
-   "attempts": 102,
-   "runs": 34,
+   "attempts": 105,
+   "runs": 35,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}",
    "paper": {
@@ -110804,208 +111028,200 @@
   "42926222": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 30,
-   "runs": 10,
+   "attempts": 33,
+   "runs": 11,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['20']}"
   },
   "42922774": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 36,
-   "runs": 12,
+   "attempts": 39,
+   "runs": 13,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['1300']}"
   },
   "42921262": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 33,
-   "runs": 11,
+   "attempts": 36,
+   "runs": 12,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "42909821": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 30,
-   "runs": 10,
+   "attempts": 33,
+   "runs": 11,
    "mode": "backfill",
-   "reason": "模型输出字段不齐或格式错误"
+   "reason": "模型输出语言不符"
   },
   "42918583": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42918421": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 24,
-   "runs": 8,
+   "attempts": 27,
+   "runs": 9,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['01']}"
+   "reason": "模型输出语言不符"
   },
   "42919171": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 18,
-   "runs": 6,
+   "attempts": 21,
+   "runs": 7,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['6']}"
   },
   "42914185": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 15,
-   "runs": 5,
+   "last_day": "2026-12-10",
+   "attempts": 18,
+   "runs": 6,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.results': ['37'], 'en.results': ['37']}"
   },
   "42913913": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 15,
-   "runs": 5,
+   "last_day": "2026-12-10",
+   "attempts": 18,
+   "runs": 6,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10']}"
+   "reason": "模型输出语言不符"
   },
   "42920010": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 15,
-   "runs": 5,
+   "last_day": "2026-12-10",
+   "attempts": 18,
+   "runs": 6,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '7']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9']}"
   },
   "42902634": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 15,
-   "runs": 5,
+   "last_day": "2026-12-10",
+   "attempts": 18,
+   "runs": 6,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '27'], 'zh.results': ['27']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9'], 'zh.results': ['27']}"
   },
   "42903378": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 12,
-   "runs": 4,
+   "last_day": "2026-12-10",
+   "attempts": 15,
+   "runs": 5,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['10']}"
   },
   "42913138": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 9,
-   "runs": 3,
+   "last_day": "2026-12-10",
+   "attempts": 12,
+   "runs": 4,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
   "42909739": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 9,
-   "runs": 3,
+   "last_day": "2026-12-10",
+   "attempts": 12,
+   "runs": 4,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
   },
   "42913244": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 9,
-   "runs": 3,
+   "last_day": "2026-12-10",
+   "attempts": 12,
+   "runs": 4,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "42911106": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 9,
-   "runs": 3,
+   "last_day": "2026-12-10",
+   "attempts": 12,
+   "runs": 4,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.results': ['61', '001', '0104', '001', '001'], 'en.results': ['61', '001', '0104', '001', '001']}"
+   "reason": "模型输出语言不符"
   },
   "42911886": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 9,
-   "runs": 3,
+   "last_day": "2026-12-10",
+   "attempts": 12,
+   "runs": 4,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42902337": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 9,
-   "runs": 3,
+   "last_day": "2026-12-10",
+   "attempts": 12,
+   "runs": 4,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12']}"
   },
   "42901462": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 6,
-   "runs": 2,
+   "last_day": "2026-12-10",
+   "attempts": 9,
+   "runs": 3,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['8']}"
   },
-  "42901539": {
-   "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 6,
-   "runs": 2,
-   "mode": "backfill",
-   "reason": "模型输出语言不符"
-  },
   "42899372": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 6,
-   "runs": 2,
+   "last_day": "2026-12-10",
+   "attempts": 9,
+   "runs": 3,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['7']}"
+   "reason": "模型输出字段不齐或格式错误"
   },
   "42896976": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 3,
-   "runs": 1,
+   "last_day": "2026-12-10",
+   "attempts": 6,
+   "runs": 2,
    "mode": "backfill",
-   "reason": "模型输出语言不符"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['31'], 'en.pico_ic': ['31']}"
   },
   "42898404": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 3,
-   "runs": 1,
+   "last_day": "2026-12-10",
+   "attempts": 6,
+   "runs": 2,
    "mode": "backfill",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '12']}"
   },
   "42898221": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 3,
-   "runs": 1,
+   "last_day": "2026-12-10",
+   "attempts": 6,
+   "runs": 2,
    "mode": "backfill",
    "reason": "模型输出语言不符"
   },
   "42896565": {
    "first_day": "2026-12-09",
-   "last_day": "2026-12-09",
-   "attempts": 3,
-   "runs": 1,
+   "last_day": "2026-12-10",
+   "attempts": 6,
+   "runs": 2,
    "mode": "backfill",
-   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '6']}"
+   "reason": "四段数字无题摘依据 {'zh.pico_ic': ['9', '6', '8']}"
   },
   "43150174": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 27,
-   "runs": 9,
+   "attempts": 30,
+   "runs": 10,
    "mode": "nightly",
    "reason": "模型输出语言不符",
    "paper": {
@@ -111216,10 +111432,10 @@
   "43150168": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 27,
-   "runs": 9,
+   "attempts": 30,
+   "runs": 10,
    "mode": "nightly",
-   "reason": "四段数字无题摘依据 {'zh.results': ['1.1', '6', '1.1', '6'], 'en.results': ['1.1', '1.1', '6']}",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43150168",
     "pmid": "43150168",
@@ -111431,8 +111647,8 @@
   "43150143": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 27,
-   "runs": 9,
+   "attempts": 30,
+   "runs": 10,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['21'], 'en.pico_ic': ['21']}",
    "paper": {
@@ -111631,8 +111847,8 @@
   "43151814": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 27,
-   "runs": 9,
+   "attempts": 30,
+   "runs": 10,
    "mode": "nightly",
    "reason": "四段数字无题摘依据 {'zh.pico_ic': ['12', '6']}",
    "paper": {
@@ -112012,10 +112228,10 @@
   "43150273": {
    "first_day": "2026-12-09",
    "last_day": "2026-12-10",
-   "attempts": 27,
-   "runs": 9,
+   "attempts": 30,
+   "runs": 10,
    "mode": "nightly",
-   "reason": "模型输出字段不齐或格式错误",
+   "reason": "模型输出语言不符",
    "paper": {
     "id": "pmid_43150273",
     "pmid": "43150273",
@@ -112204,6 +112420,38 @@
     "curation_research_value": "",
     "curation_signals": {}
    }
+  },
+  "42900167": {
+   "first_day": "2026-12-10",
+   "last_day": "2026-12-10",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "四段数字无题摘依据 {'zh.pico_p': ['2040'], 'zh.results': ['2020', '2030']}"
+  },
+  "42897575": {
+   "first_day": "2026-12-10",
+   "last_day": "2026-12-10",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "42897561": {
+   "first_day": "2026-12-10",
+   "last_day": "2026-12-10",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
+  },
+  "42898671": {
+   "first_day": "2026-12-10",
+   "last_day": "2026-12-10",
+   "attempts": 3,
+   "runs": 1,
+   "mode": "backfill",
+   "reason": "模型输出语言不符"
   }
  }
 }
