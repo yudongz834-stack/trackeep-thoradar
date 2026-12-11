@@ -121,7 +121,7 @@ jobs:
           python3 thoradar_engine.py --regenerate-i18n --briefing-date "$day"
           python3 tools/subscribe_build.py
           python3 -B tools/verify_daily_surfaces.py --expect-day "$day"
-          git add index.html data/radar_latest.json feed.xml api/v1/daily.json thoradar-skill/README.md
+          git add index.html data/v2/ feed.xml api/v1/daily.json thoradar-skill/README.md
           if ! git diff --cached --quiet; then
             git commit -q -m "chore(i18n): 90 天窗口两种语言补齐，重生成首页、窗口与订阅件 [skip ci]"
           fi

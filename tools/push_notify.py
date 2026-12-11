@@ -157,8 +157,10 @@ def log_push(entry: dict) -> None:
 
 
 def main() -> int:
+    from subscribe_build import load_v2
+
     dry = "--dry-run" in sys.argv
-    radar = json.loads((DATA / "radar_latest.json").read_text(encoding="utf-8"))
+    radar = load_v2(ROOT, 1)
 
     if dry:
         title, body = compose_feishu(radar)

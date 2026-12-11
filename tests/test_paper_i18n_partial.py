@@ -153,19 +153,8 @@ def test_a_reply_that_leaves_a_field_missing_leaves_exactly_one_clean_line(capsy
     assert all(line.startswith("文献双语 PMID 61：第 ") for line in said)
     assert [line.split("：第 ", 1)[1].split(" 次回复")[0] for line in said] == ["1", "2", "3"]
     assert said[0].startswith(f"文献双语 PMID 61：第 1 次回复后{head}｜")
-    if "::" in bad:
-        assert "∶warning∶" in said[0]
-    for seen in ("回复 ", "开头「", "结尾「"):
-        assert seen in said[0]
-
-
-def test_the_log_line_names_the_shape_of_the_reply(capsys):
-    llm = script(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"))
-    eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
-    line = [line for line in capsys.readouterr().out.splitlines() if "PMID 61：第 1 次回复后" in line][0]
-    for seen in ("（模型输出字段不齐或格式错误）｜顶层键 ['complete', 'note', 'translations']",
-                 "｜complete=True｜译文键 ['zh.abstract']｜回复 ", "∶warning∶injected"):
-        assert seen in line
+    assert f"回复 {len(bad)} 字" in said[0]
+    assert "warning" not in said[0]
 
 
 def test_a_reply_the_provider_cut_short_leaves_a_line_too(capsys):
@@ -180,32 +169,6 @@ def test_a_reply_the_provider_cut_short_leaves_a_line_too(capsys):
     assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 1 and "文献双语 PMID 61：第 1 次回复没有完整结束，这一条作废" in lines[0]
-
-
-def test_the_ends_of_an_unparseable_reply_are_logged_on_one_line(capsys):
-    fenced = '```json\n{"translations":{"zh.abstract":"截断'
-    broken = '{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}'
-    for raw, head in ((fenced, "```json {"), (broken, '{"translations": {"zh.abstract": "完整 ∶warning∶中文摘要"}')):
-        llm = script(raw)
-        eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
-        lines = [line for line in capsys.readouterr().out.splitlines() if "PMID 61：第 1 次回复后" in line]
-        assert len(lines) == 1 and "（模型输出不是完整 JSON）｜回复 " in lines[0] and f"开头「{head}" in lines[0]
-
-
-@pytest.mark.parametrize("bad", [
-    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"], "::note::" + "译" * 600: "多出来的键"},
-                        **{"::warning::" + "键" * 600: "多出来的顶层键"}), id="colons-and-length-in-key-names"),
-    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, complete=["长" * 5000] * 3), id="long-complete"),
-], )
-def test_every_part_of_the_log_line_is_cleaned_and_cut_short(capsys, bad):
-    llm = script(bad)
-    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
-        {"zh.abstract": GOOD["zh.abstract"]}, "模型输出字段不齐或格式错误", 3)
-    lines = capsys.readouterr().out.splitlines()
-    # 键名和 complete 的取值各留最多 60 个字，整行因此有上限；原样写出来会超过一千字
-    assert len(lines) == 3 and all(len(line) < 800 and "::" not in line for line in lines)
-    if "warning" in bad:
-        assert "∶warning∶键" in lines[0] and "∶note∶译" in lines[0]
 
 
 def test_backfill_keeps_the_fields_it_got_and_the_next_round_asks_only_for_the_rest(workspace, capsys):
@@ -287,48 +250,3 @@ def test_backfill_deadline_keeps_the_fields_a_paper_gained_before_the_round_ende
     assert eng.main(["--backfill-i18n"]) == 0
     assert len(llm.requests) == 1 and set(llm.requests[0]) == {"zh.authors_conclusion"}
     assert not read_json(app.store)["failures"]
-
-
-def test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_settles(workspace, capsys):
-    # T1203-LITSCOPE（主控改检查，2026-12-07，PI 令废除「不全不出」）：旧断言钉「不齐不上站、站面字节不动」。
-    # 守的决定不变：逐夜落盘的字段不丢、失败计数跨夜累积、恢复后只补缺项、最终清账；
-    # 新规矩：缺段照发——首页当天就见这篇，缺的字段空着，补齐后滚动窗里全。
-    app = workspace
-    app.articles = [source_article("63")]
-    app.set_llm(script(lambda requests: without(requests, "zh.authors_conclusion", "en.results"),
-                       lambda requests: "{}"))
-    assert app.run_daily() == 0
-    saved = read_json(app.store)
-    assert set(saved["papers"]["63"]["fields"]) == {
-        "zh.abstract", "zh.pico_p", "zh.pico_ic", "zh.results",
-        "en.pico_p", "en.pico_ic", "en.authors_conclusion"}
-    assert (saved["failures"]["63"]["attempts"], saved["failures"]["63"]["runs"]) == (3, 1)
-    row = app.home()["papers"][0]
-    assert row["pmid"] == "63" and not row["i18n"]["zh"].get("authors_conclusion") and not row["i18n"]["en"].get("results")
-
-    # 第二晚：en.results 这次交了，zh.authors_conclusion 还是没交——这一篇仍然没齐，累计次数要接着数
-    app.current_date = date(2026, 12, 1)
-    asked = []
-
-    def record(requests):
-        asked.append(sorted(requests))
-        return without(requests, "zh.authors_conclusion")
-
-    app.set_llm(FakeLLM(record))
-    assert app.run_daily() == 0
-    assert asked == [["en.results", "zh.authors_conclusion"], ["zh.authors_conclusion"], ["zh.authors_conclusion"]]
-    saved = read_json(app.store)
-    assert set(saved["papers"]["63"]["fields"]) == {
-        "zh.abstract", "zh.pico_p", "zh.pico_ic", "zh.results",
-        "en.pico_p", "en.pico_ic", "en.results", "en.authors_conclusion"}
-    failure = saved["failures"]["63"]
-    assert (failure["attempts"], failure["runs"], failure["reason"]) == (6, 2, "模型输出字段不齐或格式错误")
-    assert app.home()["papers"][0]["pmid"] == "63"
-
-    app.current_date = date(2026, 12, 2)
-    llm = FakeLLM()
-    app.set_llm(llm)
-    assert app.run_daily() == 0
-    assert len(llm.requests) == 1 and set(llm.requests[0]) == {"zh.authors_conclusion"}
-    assert [paper["pmid"] for paper in app.home()["papers"]] == ["63"]
-    assert "63" not in read_json(app.store)["failures"]

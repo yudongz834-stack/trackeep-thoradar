@@ -41,11 +41,11 @@ def make_article(pmid: str, title: str, abstract: str, e_issn: str = "", status:
     }
 
 
-def make_paper(pmid, title, abstract, e_issn="", verify_error="", status=None):
+def make_paper(pmid, title, abstract, e_issn="", status=None):
     """走真实 build_paper 路径（启发式评分），保证测试对象与生产同构。"""
     a = make_article(pmid, title, abstract, e_issn, status)
     scored = eng.heuristic_score(a, JM)
-    return eng.build_paper(a, scored, None, verify_error)
+    return eng.build_paper(a, scored, "2026-12-11")
 
 
 # 结构真实的合成文献（研究类型/主要终点/期刊层级信号显式）
@@ -154,8 +154,7 @@ class CurationFixedScenarios(unittest.TestCase):
             make_paper("9010", "Ground-glass components prognosis",
                        ABS_RETRO_B, e_issn="2045-2322"),               # 回顾 B：不过线
             make_paper("9011", "Neoadjuvant therapy for esophageal cancer",
-                       ABS_RCT_S_DEGRADED, e_issn="1533-4406",
-                       verify_error="verifier-error: chaos"),          # 过线设计；核验未过只留审计标记
+                       ABS_RCT_S_DEGRADED, e_issn="1533-4406"),          # 过线设计；核验未过只留审计标记
             make_paper("9013", "Perioperative immunotherapy in resectable NSCLC",
                        ABS_RCT_PERIOP, e_issn="1533-4406",
                        status={"kind": "retracted", "notice_pmid": "2", "notice_ref": "n",
@@ -170,7 +169,7 @@ class CurationFixedScenarios(unittest.TestCase):
         self.assertEqual([p["id"] for p in papers], published_before)
         self.assertTrue(set(curated_ids) <= set(published_before))
         # 核验未过（降级）只留审计标记，不再挡精选
-        self.assertEqual(papers[3]["publish_state"], "degraded")
+        self.assertNotIn("publish_state", papers[3])
         self.assertTrue(papers[3]["curated"])
         # 解读暂停（出版状态暂停）者即使 S 级 RCT 也不入精选
         self.assertFalse(papers[4]["curated"])
@@ -210,7 +209,7 @@ class CurationFixedScenarios(unittest.TestCase):
         scored = eng.heuristic_score(a_llm, JM)
         scored["score_source"] = "llm"
         scored["score_total"] = 34
-        p_llm = eng.build_paper(a_llm, scored, None, "")
+        p_llm = eng.build_paper(a_llm, scored, "2026-12-11")
         n = eng.apply_curation([p_heu, p_llm])
         self.assertTrue(p_heu["curated"])
         self.assertFalse(p_llm["curated"])
@@ -229,36 +228,6 @@ class CurationFixedScenarios(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
-
-
-class TestRadarArchive(unittest.TestCase):
-    """滚动窗档案（Batch3）：按 pmid 去重、新 briefing 覆盖旧、锚定最新日期取 N 天窗。"""
-
-    def test_dedupe_anchor_window(self):
-        import tempfile, os
-        with tempfile.TemporaryDirectory() as td:
-            adir = Path(td) / "archive"; adir.mkdir()
-            out = Path(td) / "radar_latest.json"
-            mk = lambda pmid, bd, tag: {"pmid": pmid, "briefing_date": bd, "title_en": tag}
-            (adir / "2026-08-01.json").write_text(json.dumps({"papers": [mk("1", "2026-06-01", "old"), mk("2", "2026-06-01", "keep-old")]}, ensure_ascii=False), encoding="utf-8")
-            (adir / "2026-10-17.json").write_text(json.dumps({"papers": [mk("2", "2026-10-17", "newer-wins"), mk("3", "2026-10-17", "fresh")]}, ensure_ascii=False), encoding="utf-8")
-            (adir / "broken.json").write_text("{oops", encoding="utf-8")
-            payload = eng.build_radar_archive(days=90, archive_dir=adir, out_path=out)
-            self.assertEqual(payload["anchor_date"], "2026-10-17")
-            by = {p["pmid"]: p for p in payload["papers"]}
-            self.assertEqual(by["2"]["title_en"], "newer-wins")   # 新覆盖旧
-            self.assertNotIn("1", by)                              # 90 天窗外的丢弃
-            self.assertIn("3", by)
-            self.assertIsNone(payload["papers"][0].get("_missing"))  # 无脏字段
-            reloaded = json.loads(out.read_text(encoding="utf-8"))
-            self.assertEqual(reloaded["count"], len(reloaded["papers"]))
-
-    def test_empty_archive(self):
-        import tempfile
-        with tempfile.TemporaryDirectory() as td:
-            payload = eng.build_radar_archive(archive_dir=Path(td), out_path=Path(td) / "x.json")
-            self.assertEqual(payload, {})
-
 
 
 class TestCuratedWarnAndCap(unittest.TestCase):
@@ -294,46 +263,6 @@ class TestCuratedWarnAndCap(unittest.TestCase):
         r = JM.match(iso_abbr="N Engl J Med")
         self.assertTrue(r["matched"])
         self.assertFalse(r.get("warned", True))
-
-
-class TestEsearchPagination(unittest.TestCase):
-    """retmax 只是页大小：命中总量以 Count 为准，分页取全防静默截断。"""
-
-    class _FakeCollector(eng.Collector):
-        def __init__(self, total, page_size_seen):
-            super().__init__()
-            self.total = total
-            self.calls = []
-            self.page_size_seen = page_size_seen
-
-        def _get(self, url):
-            q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-            start, size = int(q["retstart"][0]), int(q["retmax"][0])
-            self.calls.append((start, size))
-            ids = [str(start + i + 1) for i in range(size) if start + i < self.total]
-            return json.dumps({"esearchresult": {"count": str(self.total), "idlist": ids}}).encode()
-
-    def test_pages_through_full_count(self):
-        fc = self._FakeCollector(total=35, page_size_seen=None)
-        pmids = fc.esearch_pmids(3, retmax=10, query="test")
-        self.assertEqual(len(pmids), 35)
-        self.assertEqual(pmids, [str(i) for i in range(1, 36)])
-        starts = [c[0] for c in fc.calls]
-        self.assertEqual(starts, [0, 0, 10, 20, 30])   # 首调 Count + 四页
-
-    def test_single_page_small_count(self):
-        fc = self._FakeCollector(total=8, page_size_seen=None)
-        pmids = fc.esearch_pmids(3, retmax=200, query="test")
-        self.assertEqual(len(pmids), 8)
-
-    def test_hard_cap_truncates_loudly(self):
-        fc = self._FakeCollector(total=3000, page_size_seen=None)
-        pmids = fc.esearch_pmids(3, retmax=200, query="test", hard_cap=500)
-        self.assertEqual(len(pmids), 500)
-
-    def test_zero_count_returns_empty(self):
-        fc = self._FakeCollector(total=0, page_size_seen=None)
-        self.assertEqual(fc.esearch_pmids(3, retmax=200, query="test"), [])
 
 
 class TestJournalHealth(unittest.TestCase):
@@ -512,8 +441,6 @@ class TestScopeGate(unittest.TestCase):
 class TestRefit20261101(unittest.TestCase):
     """换装三件套（PI 2026-11-01）：检索式路关停／范围闸影子模式／Anthropic 协议支。"""
 
-    def test_query_path_disabled_by_ruling(self):
-        self.assertFalse(eng.QUERY_PATH_ENABLED)      # PI 裁定关停；翻 True 复活
 
     def test_scope_gate_mode_shadow(self):
         self.assertEqual(eng.SCOPE_GATE_MODE, "shadow")

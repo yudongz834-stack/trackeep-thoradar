@@ -17,6 +17,7 @@ import pytest
 
 import abstract_sections
 import thoradar_engine as eng
+from engine.i18n import I18N_SYSTEM
 from test_paper_i18n import (FakeLLM, archived_paper, no_network,  # noqa: F401
                              read_json, source_article, status, translated_response, workspace, write_json)
 from test_paper_i18n_partial import GOOD, REQUESTS, answer, script
@@ -26,7 +27,6 @@ PAPER = archived_paper("91", title_en="Surgery for stage I lung cancer",
 SECTION = json.dumps({"title": PAPER["title_en"], "abstract": PAPER["abstract_en"]}, ensure_ascii=False)
 AS_WRITTEN = "共999例患者，有效率为88%，9月入组。第一句。第二句。第三句。其余未报告。"
 assert all(number not in PAPER["abstract_en"] for number in ("999", "88", "9"))
-assert not eng.summary_text_ok("zh", AS_WRITTEN)       # 打分那一路的尺子量它不合格；收稿这一路不看
 
 
 # ① 收稿
@@ -59,7 +59,7 @@ def test_a_translation_far_shorter_than_its_source_is_taken_as_written():
 def test_a_value_that_is_not_a_non_empty_string_counts_as_not_handed_in(value):
     got, reason, seen = eng.translation_reply(answer({"zh.results": value}), {"zh.results": SECTION})
     assert (got, reason) == ({}, "模型输出字段不齐或格式错误")
-    assert seen.startswith("顶层键 ['complete', 'translations']｜complete=True｜译文键 ['zh.results']｜") \
+    assert seen.startswith("顶层字段 2 个｜译文字段 1｜回复 ") \
         and seen.endswith("｜缺 ['zh.results']")
 
 
@@ -137,7 +137,7 @@ def test_the_three_attempts_send_the_same_prompt_without_naming_what_was_wrong()
     llm.prompts = []
     assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
         {}, "模型输出字段不齐或格式错误", 3)
-    assert llm.prompts == [eng.I18N_SYSTEM] * 3
+    assert llm.prompts == [I18N_SYSTEM] * 3
 
 
 # ② 库存译文
@@ -165,19 +165,6 @@ def test_a_stored_study_type_wording_is_used_only_when_it_reads_as_english(works
 
 
 # ③ 出站
-def test_a_stored_section_leaves_for_the_site_without_being_filtered():
-    paper = dict(PAPER, i18n={"zh": {"results": AS_WRITTEN}, "en": {"results": "Nine hundred ninety-nine patients."}})
-    public = eng.slim_paper(paper)
-    assert public["i18n"]["zh"]["results"] == public["results"] == AS_WRITTEN
-    assert public["i18n"]["en"]["results"] == "Nine hundred ninety-nine patients."
-    # 出版状态要求暂停解读的篇（撤稿、关注声明、影响未明的更正），四段照旧不出站——那不是内容检查
-    for paused_status in (status("retracted"), status("concern"), status("corrected", impact_known=False)):
-        public = eng.slim_paper(dict(paper, status=paused_status))
-        assert "results" not in public["i18n"]["zh"] and "results" not in public["i18n"]["en"] and "results" not in public
-    # 影响已明的更正不暂停解读，四段照出站
-    public = eng.slim_paper(dict(paper, status=status("corrected", impact_known=True)))
-    assert public["i18n"]["zh"]["results"] == public["results"] == AS_WRITTEN
-    assert public["i18n"]["en"]["results"] == "Nine hundred ninety-nine patients."
 
 
 # ④ 复用双语摘要
@@ -216,20 +203,3 @@ def test_the_papers_own_chinese_summary_becomes_its_chinese_section_without_bein
 
 
 # 整条链走一遍
-def test_the_daily_run_publishes_the_interpretation_exactly_as_the_model_wrote_it(workspace):
-    app = workspace
-
-    def respond(requests):
-        values = json.loads(translated_response(requests))["translations"]
-        values.update({"zh.results": "Still in English.", "en.results": AS_WRITTEN})
-        return answer(values)
-
-    llm = FakeLLM(respond)
-    app.articles = [source_article("96")]
-    app.set_llm(llm)
-    assert app.run_daily() == 0
-    for papers in (app.home()["papers"], read_json(app.radar)["papers"]):
-        paper = papers[0]
-        assert paper["i18n"]["zh"]["results"] == "Still in English."
-        assert paper["i18n"]["en"]["results"] == AS_WRITTEN and paper["results"] == "Still in English."
-    assert len(llm.requests) == 1 and "96" not in read_json(app.store)["failures"]

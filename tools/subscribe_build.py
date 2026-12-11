@@ -12,6 +12,7 @@
 节奏（照搬 AIHOT）：日报每天；周报周一；月报每月 1 日。
 --weekly / --monthly 生成对应件并推飞书卡片（经 push_notify 同一条线）。
 """
+import argparse
 import json
 import sys
 from collections import Counter
@@ -24,14 +25,45 @@ import push_notify as pn  # noqa: E402  复用 _clip/MSG_LIMIT/send_feishu/日�
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from thoradar_engine import project_public_sections
+from engine.common import atomic_write_text
+from engine.publication import WINDOWS
+from engine.i18n import status_pauses_interpretation
 
-DATA = ROOT / "data"
 SITE = pn.SITE_URL
 
 
-def _load() -> dict:
-    return json.loads((DATA / "radar_latest.json").read_text(encoding="utf-8"))
+def read_json(path):
+    return json.loads(path.read_bytes())
+
+
+def load_v2(root, days=31, *, feed_only=False):
+    manifest = read_json(root / "data/v2/manifest.json")
+    start = (date.fromisoformat(manifest["anchor_date"]) - timedelta(days=days - 1)).isoformat()
+    rows = []
+    for name, cutoff in WINDOWS.items():
+        rows.extend(read_json(root / manifest["index_shards"][name]["path"])["papers"])
+        if cutoff >= days:
+            break
+    details_by_day = {}
+    papers = []
+    for row in rows:
+        day = row["briefing_date"]
+        if day < start:
+            continue
+        if feed_only and day != manifest["anchor_date"]:
+            papers.append(row)
+            continue
+        if day not in details_by_day:
+            details_by_day[day] = read_json(root / manifest["days"][day]["path"])["details"]
+        detail = details_by_day[day][row["id"]]
+        papers.append({
+            **row, **detail, "id": f"pmid_{row['id']}", "zone": row["zone_zh"], "jsub": row["jsub_zh"],
+            "study_type": row["study_type_zh"], "study_type_en": row["study_type_en"],
+            "pico": {"p": detail["pico_p_zh"], "ic": detail["pico_ic_zh"]},
+            "results": detail["results_zh"], "authors_conclusion": detail["conclusion_zh"],
+            "publish_state": "degraded" if row["paused"] else "full",
+        })
+    return {**manifest, "papers": papers}
 
 
 def _window(radar: dict, days: int) -> list:
@@ -83,7 +115,9 @@ def _public(papers: list) -> list:
                 fields = row[k] if isinstance(row[k], dict) else {}
                 row[k] = {key: fields[key] for key in keys if key in fields
                           and not isinstance(fields[key], (dict, list))}
-        result.append(project_public_sections(row))
+        if status_pauses_interpretation(row.get("status") or {}):
+            row.update(pico={"p": "", "ic": ""}, results="", authors_conclusion="")
+        result.append(row)
     return result
 
 
@@ -138,7 +172,7 @@ def _xml(s) -> str:
 
 def build_daily_api(radar: dict) -> dict:
     rows = _window(radar, 1)
-    return {"date": max((p.get("briefing_date") or "" for p in rows), default=""),
+    return {"date": max((p.get("briefing_date") or "" for p in rows), default=radar.get("anchor_date", "")),
             "generated_at": radar.get("generated_at"), "count": len(rows),
             "categories": dict(Counter(p.get("category_label") or "其他" for p in rows)),
             "papers": _public(rows)}
@@ -178,43 +212,46 @@ INSTALL_PROMPT = """请安装胸科雷达 Skill：{site}/thoradar-skill/README.m
 装完告诉我是否需要开启新会话。"""
 
 
-def main() -> int:
-    radar = _load()
-    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Build ThorRadar v2 subscription files")
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument("--weekly", action="store_true")
+    mode_group.add_argument("--monthly", action="store_true")
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--output-root", type=Path)
+    args = parser.parse_args(argv)
+    output = args.output_root or args.root
+    mode = "weekly" if args.weekly else "monthly" if args.monthly else "daily"
+    radar = load_v2(args.root, 31 if args.monthly else 7, feed_only=mode == "daily")
 
-    if mode == "--weekly":
+    if mode == "weekly":
         d = radar.get("generated_at", "")[:10]
         d = date.fromisoformat(d) if d else date.today()
         monday = d - timedelta(days=d.weekday())
         label = f"周报（{monday.month:02d}-{monday.day:02d}~{(monday + timedelta(days=6)).month:02d}-{(monday + timedelta(days=6)).day:02d}）"
         title, body = compose_period(radar, label, 7)
-        (ROOT / "api" / "v1").mkdir(parents=True, exist_ok=True)
-        (ROOT / "api" / "v1" / "weekly.json").write_text(json.dumps(
+        atomic_write_text(output / "api/v1/weekly.json", json.dumps(
             {"period": label, "generated_at": radar.get("generated_at"),
              "count": len(_window(radar, 7)), "papers": _public(_window(radar, 7))},
-            ensure_ascii=False, indent=1), encoding="utf-8")
+            ensure_ascii=False, indent=1))
         _push(title, body, "weekly")
-    elif mode == "--monthly":
+    elif mode == "monthly":
         d = radar.get("generated_at", "")[:10]
         d = date.fromisoformat(d) if d else date.today()
         first = d.replace(day=1)
         prev_last = first - timedelta(days=1)
         label = f"月报（{prev_last.year}-{prev_last.month:02d}）"
         title, body = compose_period(radar, label, 31)
-        (ROOT / "api" / "v1").mkdir(parents=True, exist_ok=True)
-        (ROOT / "api" / "v1" / "monthly.json").write_text(json.dumps(
+        atomic_write_text(output / "api/v1/monthly.json", json.dumps(
             {"period": label, "generated_at": radar.get("generated_at"),
              "count": len(_window(radar, 31)), "papers": _public(_window(radar, 31))},
-            ensure_ascii=False, indent=1), encoding="utf-8")
+            ensure_ascii=False, indent=1))
         _push(title, body, "monthly")
     else:
         # 日常三件：feed + daily API + skill README
-        (ROOT / "api" / "v1").mkdir(parents=True, exist_ok=True)
-        (ROOT / "feed.xml").write_text(build_feed(radar), encoding="utf-8")
-        (ROOT / "api" / "v1" / "daily.json").write_text(
-            json.dumps(build_daily_api(radar), ensure_ascii=False, indent=1), encoding="utf-8")
-        (ROOT / "thoradar-skill" ).mkdir(exist_ok=True)
-        (ROOT / "thoradar-skill" / "README.md").write_text(build_skill_readme(), encoding="utf-8")
+        atomic_write_text(output / "feed.xml", build_feed(radar))
+        atomic_write_text(output / "api/v1/daily.json", json.dumps(build_daily_api(radar), ensure_ascii=False, indent=1))
+        atomic_write_text(output / "thoradar-skill/README.md", build_skill_readme())
         print(f"订阅件生成：feed.xml {len(_window(radar, 7))} 篇 · daily.json · skill README")
         print("安装提示词（给同事/Agent）：\n" + INSTALL_PROMPT.format(site=SITE.rstrip("/")))
     return 0

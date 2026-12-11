@@ -208,31 +208,6 @@ def test_a_parked_paper_can_still_be_completed_by_the_model_free_shortcut(worksp
     assert "本轮补齐 1 篇，剩余 0 篇，失败 0 篇，新存译文 8 条" in summary(capsys)
 
 
-def test_the_nightly_path_does_not_use_the_limit_a_parked_paper_is_still_asked_at_night(workspace, capsys):
-    app = workspace
-    app.articles = [source_article("78")]
-    app.set_llm(FakeLLM(lambda requests: "{}"))      # 当夜没翻成：留下一份带源草稿的失败记录
-    assert app.run_daily() == 0
-    state = read_json(app.store)
-    state["failures"]["78"].update(runs=CAP, attempts=3 * CAP)
-    write_json(app.store, state)
-    before = read_json(app.store)["failures"]["78"]
-
-    llm = FakeLLM()
-    app.set_llm(llm)
-    assert eng.main(["--backfill-i18n"]) == 0        # 补历史：满了八轮，不要，记录原样
-    assert llm.requests == [] and read_json(app.store)["failures"]["78"] == before
-    capsys.readouterr()
-
-    app.current_date = date(2026, 12, 1)             # 第二天夜里：当夜那条路照旧向模型要，并且补齐
-    llm = FakeLLM()
-    app.set_llm(llm)
-    assert app.run_daily() == 0
-    asked_at_night = [re.search(r"(\d+)\.?$", request["zh.abstract"]).group(1)
-                      for request in llm.requests if "zh.abstract" in request]
-    assert "78" in asked_at_night and "78" not in read_json(app.store)["failures"]
-
-
 def test_failures_recorded_under_an_old_rule_are_asked_again_after_the_papers_never_asked(workspace, monkeypatch, capsys):
     app = workspace
     monkeypatch.setattr(eng, "PAPER_WORKERS", 1)

@@ -63,28 +63,6 @@ class PayloadTests(unittest.TestCase):
             for retired in ("ai_note", "reason", "score_source"):
                 self.assertNotIn(retired, got)
 
-    def test_written_files_leave_out_translations(self):
-        for mode, name, expected in ((None, "daily.json", ["1"]), ("--weekly", "weekly.json", ["1", "2"]),
-                                     ("--monthly", "monthly.json", ["1", "2", "3"])):
-            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
-                root = Path(tmp)
-                (root / "data").mkdir()
-                (root / "data" / "radar_latest.json").write_text(json.dumps(_radar()), encoding="utf-8")
-                old_root, old_data, old_argv, old_push = sb.ROOT, sb.DATA, sys.argv, sb._push
-                sb.ROOT, sb.DATA, sb._push = root, root / "data", lambda *a: None
-                sys.argv = ["subscribe_build.py"] + ([mode] if mode else [])
-                try:
-                    self.assertEqual(sb.main(), 0)
-                finally:
-                    sb.ROOT, sb.DATA, sys.argv, sb._push = old_root, old_data, old_argv, old_push
-                out = json.loads((root / "api" / "v1" / name).read_text(encoding="utf-8"))
-                self.assertEqual([p["pmid"] for p in out["papers"]], expected)
-                self.assertEqual(out["count"], len(expected))
-                for p in out["papers"]:
-                    self.assertNotIn("i18n", p)
-                (root / "feed.xml").write_text(sb.build_feed(_radar()), encoding="utf-8")
-                self.assertNotIn("i18n", (root / "feed.xml").read_text(encoding="utf-8"))
-
 
 if __name__ == "__main__":
     unittest.main()

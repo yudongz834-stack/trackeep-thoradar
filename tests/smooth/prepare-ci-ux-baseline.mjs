@@ -1,6 +1,12 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, gitRead, norm, sha256 } from '../aicls/lib.mjs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const gitRead = args => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+const norm = source => source.replace(/\r\n/g, '\n');
+const sha256 = source => createHash('sha256').update(source).digest('hex');
 import { parseOfficialData, splitOfficialData } from './official-data.mjs';
 
 const [revision, output] = process.argv.slice(2);

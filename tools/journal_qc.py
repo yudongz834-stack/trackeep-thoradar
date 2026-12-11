@@ -12,7 +12,7 @@ TAXONOMY = ROOT / "config" / "journals_taxonomy.json"
 OUT_JSON = ROOT / "design" / "journal-qc-report.json"
 OUT_MD   = ROOT / "design" / "journal-qc-报告.md"
 HEALTH_JSON = ROOT / "data" / "journal_health.json"   # 引擎每日写：{"期刊ta": "最后命中日期ISO", ...}
-RADAR_LATEST = ROOT / "data" / "radar_latest.json"    # 引擎每日写：90 天滚动窗档案（阵地周报数据源）
+MANIFEST = ROOT / "data/v2/manifest.json"
 
 OA_URL = ("https://api.openalex.org/sources?filter=issn:{issn}"
           "&select=id,display_name,issn,issn_l,works_count,cited_by_count,summary_stats")
@@ -352,17 +352,16 @@ def main():
     # ---- 阵地周报（换册 v4 P24：每类四数并入周六质检；纯复算，读配置＋雷达滚动档案，不联网）----
     weekly_papers = []
     weekly_note = ""
-    if RADAR_LATEST.exists():
+    if MANIFEST.exists():
         try:
-            with open(RADAR_LATEST, encoding="utf-8") as f:
-                loaded = json.load(f)
-            weekly_papers = loaded.get("papers") if isinstance(loaded, dict) else loaded
-            if not isinstance(weekly_papers, list):
-                weekly_papers, weekly_note = [], f"radar_latest 结构异常（{type(loaded).__name__}）"
-        except Exception as e:  # noqa: BLE001 档案读不动→周报点名，不静默
+            manifest = json.loads(MANIFEST.read_bytes())
+            for name in ("1d", "7d", "30d"):
+                path = ROOT / manifest["index_shards"][name]["path"]
+                weekly_papers.extend(json.loads(path.read_bytes())["papers"])
+        except (OSError, ValueError, TypeError, KeyError) as e:
             weekly_papers, weekly_note = [], f"{type(e).__name__}: {e}"
     else:
-        weekly_note = "data/radar_latest.json 尚未生成（引擎首跑后出现）"
+        weekly_note = "data/v2/manifest.json 尚未生成"
     weekly = category_weekly(taxonomy, weekly_papers, _today)
     L.append("## 阵地周报\n")
     if weekly_note:

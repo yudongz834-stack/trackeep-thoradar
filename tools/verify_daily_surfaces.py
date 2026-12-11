@@ -1,247 +1,200 @@
-"""Read-only pre-release reconciliation of the daily publications and RSS."""
+#!/usr/bin/env python3
+"""Validate membership, bytes and subscription projections of a v2 release."""
+
 import argparse
+import gzip
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 from collections import defaultdict
 from datetime import date
-from html.parser import HTMLParser
 from pathlib import Path
-from xml.etree import ElementTree as ET
 
-ROOT = Path(__file__).resolve().parents[1]
-if __name__ == "__main__":
-    sys.dont_write_bytecode = True
-    sys.path.insert(0, str(ROOT))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
-from thoradar_engine import (
-    DATA_END, DATA_START, PaperI18nError, read_daily_archives, same_day_union,
-    strict_pmid_index,
-)
-from tools.subscribe_build import build_feed
+from engine.archive import radar_window, read_daily_archives
+from engine.i18n import i18n_language_matches, status_pauses_interpretation
+from engine.publication import BOOT_END, BOOT_START, DETAIL_SECTIONS, WINDOWS, digest, range_key, sort_key, stored_boot
+from tools import subscribe_build as subscriptions
 
-ARCHIVE = "data/archive"
-HOME = "index.html"
-RADAR = "data/radar_latest.json"
-API = "api/v1/daily.json"
-FEED = "feed.xml"
-PASS = "【发布跨面对账通过】"
-FAIL = "【发布跨面对账拒绝】"
+INDEX_TEXT = set("""
+id pmid briefing_date pub_date title_en title_zh journal_abbr journal_full jcat zone_zh zone_en category
+category_label tier tier_scheme score_source study_type_zh study_type_en nct_id status_kind status_note status_note_en
+""".split())
+INDEX_LIST = {"jsub_zh", "jsub_en"}
+INDEX_BOOL = {"curated", "warned", "paused"}
+INDEX_NUM = {"score_total", "if_val"}
+DETAIL_TEXT = {"id", "abstract_en", "abstract_zh", "authors", "affiliation_highlight", "doi", "url",
+               "trial_url", "notice_url", *DETAIL_SECTIONS}
+STATUS_TEXT = {"kind", "note", "notice_pmid", "notice_ref"}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
 
 
 def iso_day(value):
-    if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
-        raise ValueError("expected=YYYY-MM-DD actual=invalid_date")
-    return value
-
-
-def require_value(field, expected, actual):
-    if type(actual) is not type(expected) or actual != expected:
-        raise ValueError(f"field={field} expected={expected} actual={actual!r}")
-
-
-def dated_indices(rows):
-    """Validate mixed-date rows, including PMID uniqueness across date groups."""
-    if not isinstance(rows, list):
-        raise ValueError("expected=papers_list actual=invalid_shape")
-    grouped = defaultdict(list)
-    for row in rows:
-        if not isinstance(row, dict):
-            raise ValueError("expected=paper_object actual=invalid_shape")
-        grouped[iso_day(row.get("briefing_date"))].append(row)
-    indices = {}
-    seen = set()
-    for day, group in grouped.items():
-        ids = set(strict_pmid_index(group, day))
-        duplicates = ids & seen
-        if duplicates:
-            raise ValueError(f"expected=unique_pmid actual=duplicate sample_pmids={min(duplicates)}")
-        seen.update(ids)
-        indices[day] = ids
-    return indices
+    require(isinstance(value, str) and date.fromisoformat(value).isoformat() == value, "Invalid ISO date")
+    return date.fromisoformat(value)
 
 
 def archive_day(root):
-    records = read_daily_archives(root / ARCHIVE, strict=True)
-    latest = ""
-    for name, record in records.items():
-        try:
-            dates = dated_indices(record["papers"])
-        except ValueError as exc:
-            raise ValueError(f"file={name} {exc}") from exc
-        latest = max(latest, max(dates, default=""))
-    if not latest:
-        raise ValueError("expected=nonempty_publication_day actual=0")
-    for name in (f"{latest}.json", f"{latest}-mesh.json"):
-        if name in records:
-            require_value(f"{name}.briefing_date", latest, records[name].get("briefing_date"))
-            strict_pmid_index(records[name]["papers"], latest)
-    return latest, set(same_day_union(records, latest))
+    records = read_daily_archives(root / "data/archive", strict=True)
+    rows, day, _ = radar_window(records, 90)
+    return day, {str(int(paper["pmid"])): paper for paper in rows}
 
 
-class SiteDataParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.inline_js = False
-        self.blocks = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "script":
-            attrs = dict(attrs)
-            self.inline_js = ("src" not in attrs and attrs.get("type", "") in
-                              ("", "text/javascript", "application/javascript", "module"))
-
-    def handle_endtag(self, tag):
-        if tag == "script":
-            self.inline_js = False
-
-    def handle_data(self, data):
-        if self.inline_js and DATA_START in data:
-            self.blocks.append(data)
+def read_counted(root, relative, sizes):
+    content = (root / relative).read_bytes()
+    sizes[relative] = len(content), len(gzip.compress(content, mtime=0))
+    return json.loads(content), content
 
 
-def site_data(html):
-    for marker in (DATA_START, DATA_END):
-        require_value(marker, 1, html.count(marker))
-    parser = SiteDataParser()
-    parser.feed(html)
-    parser.close()
-    require_value("inline_SITE_DATA_script", 1, len(parser.blocks))
-    before, _, after = parser.blocks[0].partition(DATA_START)
-    assignment, end, _ = after.partition(DATA_END)
-    match = re.fullmatch(r"\s*const\s+SITE_DATA\s*=\s*(\{.*\})\s*;\s*", assignment, re.S)
-    if before.strip() or not end or not match:
-        raise ValueError("expected=SITE_DATA_assignment actual=invalid_injection_block")
-    return json.loads(match[1])
-
-
-def markdown_ids(text, day):
-    lines = text.splitlines()
-    require_value("heading", f"# 胸科雷达 · 每日文献（{day}）", lines[0] if lines else "")
-    rows = []
-    fence = None
-    for line in lines[1:]:
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
-        if fence:
-            if marker and marker[1].startswith(fence) and not marker[2].strip():
-                fence = None
-            continue
-        if marker:
-            fence = marker[1]
-            continue
-        if not re.match(r"^##(?:\s|$)", line):
-            continue
-        match = re.fullmatch(r"##\s+[0-9]+\.\s+\[.+\]\(https?://pubmed\.ncbi\.nlm\.nih\.gov/([0-9]+)/?\)\s*", line)
-        if not match or len(re.findall(r"\]\(https?://pubmed\.ncbi\.nlm\.nih\.gov/", line)) != 1:
-            raise ValueError("expected=PubMed_article_heading actual=invalid_heading")
-        rows.append({"pmid": match[1], "briefing_date": day})
-    return set(strict_pmid_index(rows, day))
-
-
-def reconcile(day, archive, surfaces):
-    comparisons = [(name, archive, ids, ARCHIVE) for name, ids in surfaces.items()]
-    # Show both directions when the archive and all four projections disagree.
-    # A single snapshot cannot tell which side was replaced.
-    consensus = next(iter(surfaces.values()))
-    if consensus != archive and all(ids == consensus for ids in surfaces.values()):
-        comparisons.append((ARCHIVE, consensus, archive, "home+radar+api+md"))
-    ok = True
-    for surface, reference, actual, source in comparisons:
-        if actual == reference:
-            continue
-        missing = sorted(reference - actual)
-        extra = sorted(actual - reference)
-        print(f"{FAIL}date={day} surface={surface} expected={len(reference)} actual={len(actual)} "
-              f"missing={len(missing)} extra={len(extra)} sample_pmids={','.join(missing[:8])} "
-              f"extra_sample_pmids={','.join(extra[:8])} reference={source}")
-        ok = False
-    return ok
-
-
-def feed_count(path, radar):
-    expected = ET.fromstring(build_feed(radar))
-    actual = ET.parse(path).getroot()
-    expected_items = expected.findall("./channel/item")
-    actual_items = actual.findall("./channel/item")
-    # Ignore layout whitespace between tags, preserve exact field text and child order.
-    for tree in (expected, actual):
-        for node in tree.iter():
-            if len(node) and not (node.text or "").strip():
-                node.text = None
-            if not (node.tail or "").strip():
-                node.tail = None
-    if ET.tostring(actual) != ET.tostring(expected):
-        difference = next((i for i, (a, b) in enumerate(zip(actual_items, expected_items), 1)
-                           if ET.tostring(a) != ET.tostring(b)), None)
-        if difference is None and len(expected_items) != len(actual_items):
-            difference = min(len(expected_items), len(actual_items)) + 1
-        raise ValueError(f"first_difference={difference or 'channel'} "
-                         f"expected_items={len(expected_items)} actual_items={len(actual_items)}")
-    return len(actual_items)
-
-
-def verify(root, expect_day=None):
+def verify(root, expect_day=None, *, subscription_root=None, require_html=False):
     root = Path(root)
-    day, surface = "unknown", ARCHIVE
-    try:
-        day, archive = archive_day(root)
-        if expect_day is not None:
-            require_value("expect_day", expect_day, day)
+    subscription_root = Path(subscription_root) if subscription_root is not None else root
+    sizes = {}
+    v2 = "data/v2"
+    manifest, _ = read_counted(root, f"{v2}/manifest.json", sizes)
+    day = manifest["anchor_date"]
+    anchor = iso_day(day)
+    require(expect_day is None or day == expect_day, "Manifest date differs from expected day")
+    require(manifest["schema"] == 2 and manifest["window_days"] == 90, "Invalid manifest schema or window")
+    require(re.fullmatch(re.escape(day) + r"-[0-9a-f]{8}", manifest["release_id"]), "Invalid release id")
+    require(re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", manifest["generated_at"]), "Invalid generation time")
+    require(manifest["index_shards"].keys() == WINDOWS.keys(), "Unexpected index ranges")
+    canonical_day, canonical = archive_day(root)
+    require(not canonical_day or canonical_day == day, "Manifest day differs from canonical archive")
+    rows_by_day = defaultdict(dict)
+    ids = set()
+    latest = []
+    counts = {}
+    for name in WINDOWS:
+        meta = manifest["index_shards"][name]
+        path = f"{v2}/index/{name}.json"
+        require(meta["path"] == path, f"{name}: invalid index path")
+        index, raw = read_counted(root, path, sizes)
+        require(meta["sha256"] == digest(raw), f"{name}: index sha256 differs")
+        rows = index["papers"]
+        require(index == dict(schema=2, range=name, anchor_date=day, papers=rows), f"{name}: invalid envelope")
+        require(type(meta["count"]) is int and meta["count"] == len(rows), f"{name}: incorrect index count")
+        counts[name] = len(rows)
+        require(rows == sorted(rows, key=sort_key), f"{name}: incorrect index sort order")
+        if name == "1d":
+            latest = rows
+        for row in rows:
+            require(row.keys() == INDEX_TEXT | INDEX_BOOL | INDEX_LIST | INDEX_NUM, f"{name}: wrong index fields")
+            require(all(isinstance(row[key], str) for key in INDEX_TEXT), f"{name}: invalid text")
+            require(all(type(row[key]) is bool for key in INDEX_BOOL), f"{name}: invalid flag")
+            require(all(isinstance(row[key], list) and all(isinstance(value, str) for value in row[key])
+                        for key in INDEX_LIST), f"{name}: invalid subtags")
+            require(type(row["score_total"]) in (int, float) and
+                    (row["if_val"] is None or type(row["if_val"]) in (int, float)), f"{name}: invalid score or IF")
+            pid, row_day = row["id"], row["briefing_date"]
+            require(pid == row["pmid"] and re.fullmatch(r"0|[1-9][0-9]*", pid) and pid not in ids,
+                    f"{name}: invalid, inconsistent or duplicate id {pid}")
+            delta = (anchor - iso_day(row_day)).days
+            require(0 <= delta < 90 and range_key(delta) == name, f"{name}: {pid} belongs in another index")
+            require(pid in canonical and canonical[pid]["briefing_date"] == row_day,
+                    f"{name}: {pid} does not match canonical date")
+            require(not row["study_type_en"] or i18n_language_matches("en", row["study_type_en"]),
+                    f"{pid}: en.study_type is invalid")
+            rows_by_day[row_day][pid] = row
+            ids.add(pid)
+    require(type(manifest["total_papers"]) is int and len(ids) == manifest["total_papers"],
+            "Incorrect manifest total_papers")
+    require(ids == canonical.keys(), "Index union differs from canonical archive")
+    require(manifest["days"].keys() == rows_by_day.keys(), "Day manifest differs from index dates")
 
-        surface = HOME
-        home = site_data((root / HOME).read_text(encoding="utf-8"))
-        require_value("briefing_date", day, home.get("briefing_date"))
-        home_ids = set(strict_pmid_index(home["papers"], day))
-        require_value("funnel.final", len(home_ids), home["funnel"]["final"])
+    db = subscriptions.read_json(root / "data/status.json") if (root / "data/status.json").is_file() else {"papers": {}}
+    overlay = db["papers"]
+    first = {}
+    paused = 0
+    for shard_day, meta in manifest["days"].items():
+        path = meta["path"]
+        require(re.fullmatch(re.escape(f"{v2}/days/{shard_day}.") + r"[0-9a-f]{8}\.json", path),
+                f"{shard_day}: invalid shard path")
+        shard, raw = read_counted(root, path, sizes)
+        require(path == f"{v2}/days/{shard_day}.{digest(raw)[:8]}.json", f"{path}: content hash differs")
+        details = shard["details"]
+        require(shard == dict(schema=2, date=shard_day, details=details), f"{path}: invalid envelope")
+        require(details.keys() == rows_by_day[shard_day].keys() and type(meta["count"]) is int
+                and meta["count"] == len(details), f"{path}: detail membership or count differs")
+        for pid, detail in details.items():
+            row, status = rows_by_day[shard_day][pid], detail["status"]
+            require(detail.keys() == DETAIL_TEXT | {"status", "paused"} and detail["id"] == pid
+                    and all(isinstance(detail[key], str) for key in DETAIL_TEXT), f"{pid}: wrong detail fields")
+            require(status.keys() == STATUS_TEXT | {"impact_known"} and type(status["impact_known"]) is bool
+                    and all(isinstance(status[key], str) for key in STATUS_TEXT), f"{pid}: wrong status fields")
+            source_status = canonical[pid].get("status") or {}
+            live = overlay.get(pid, {})
+            if live.get("kind"):
+                source_status = {**(source_status if source_status.get("kind") == live["kind"] else {}), **live}
+            should_pause = status_pauses_interpretation(source_status)
+            require(row["paused"] is detail["paused"] is should_pause and
+                    row["status_kind"] == status["kind"] == (source_status.get("kind") or "unknown") and
+                    row["status_note"] == status["note"] == (source_status.get("note") or "") and
+                    status["impact_known"] is (source_status.get("impact_known") is True),
+                    f"{pid}: publication status differs from canonical status")
+            if should_pause:
+                require(not row["curated"] and all(detail[key] == "" for key in DETAIL_SECTIONS),
+                        f"{pid}: paused interpretation leaked")
+                paused += 1
+            if latest and pid == latest[0]["id"]:
+                first = detail
 
-        surface = RADAR
-        radar = json.loads((root / RADAR).read_text(encoding="utf-8"))
-        require_value("anchor_date", day, radar["anchor_date"])
-        by_day = dated_indices(radar["papers"])
-        require_value("count", len(radar["papers"]), radar["count"])
-        if any(row_day > day for row_day in by_day):
-            raise ValueError(f"field=briefing_date expected=<={day} actual={max(by_day)}")
-        if "window_days" in radar:
-            days = radar["window_days"]
-            if type(days) is not int or days < 1:
-                raise ValueError("field=window_days expected=positive_integer actual=invalid")
-            if by_day and (date.fromisoformat(day) - date.fromisoformat(min(by_day))).days >= days:
-                raise ValueError(f"field=briefing_date expected=within_{days}_days actual={min(by_day)}")
-        today = by_day.get(day, set())
+    boot, _ = read_counted(root, f"{v2}/boot.json", sizes)
+    require(boot["manifest"] == manifest and boot["papers"] == latest and boot["first_detail"] == first,
+            "Boot does not match manifest, 1d index or first detail")
+    require(boot["briefing_date"] == day and all(boot[key] == manifest[key] for key in (
+        "schema", "release_id", "generated_at",
+    )), "Boot release or date differs")
+    require(boot["funnel"]["final"] == len(latest) and
+            boot["funnel"]["curated"] == sum(row["curated"] for row in latest), "Boot funnel differs")
+    html_path = root / "index.html"
+    html = html_path.read_bytes().decode("utf-8") if html_path.exists() else ""
+    embedded = BOOT_START in html or BOOT_END in html
+    require(not require_html or embedded, "index.html is missing v2 boot markers")
+    if embedded:
+        require(stored_boot(html) == boot, "Embedded HTML boot differs from boot.json")
 
-        surface = API
-        api = json.loads((root / API).read_text(encoding="utf-8"))
-        require_value("date", day, api["date"])
-        api_ids = set(strict_pmid_index(api["papers"], day))
-        require_value("count", len(api_ids), api["count"])
-
-        surface = f"data/daily_briefing_{day}.md"
-        md_ids = markdown_ids((root / surface).read_text(encoding="utf-8"), day)
-        if not reconcile(day, archive, {HOME: home_ids, RADAR: today, API: api_ids, surface: md_ids}):
-            return 1
-
-        surface = FEED
-        rss = feed_count(root / FEED, radar)
-    except (OSError, ValueError, KeyError, TypeError, ET.ParseError, PaperI18nError) as exc:
-        detail = str(exc)
-        if "expected=" not in detail and "expected_items=" not in detail:
-            detail = f"expected=valid_surface actual={type(exc).__name__} detail={detail}"
-        print(f"{FAIL}date={day} surface={surface} {detail}")
-        return 1
-    print(f"{PASS}date={day} archive={len(archive)} home={len(home_ids)} radar_today={len(today)} "
-          f"api={len(api_ids)} md={len(md_ids)} rss={rss}")
-    return 0
+    radar = subscriptions.load_v2(root, 7, feed_only=True)
+    require(subscriptions.read_json(subscription_root / "api/v1/daily.json") == subscriptions.build_daily_api(radar),
+            "Daily API differs from v2 canonical projection")
+    actual_feed = ET.parse(subscription_root / "feed.xml").getroot()
+    expected_feed = ET.fromstring(subscriptions.build_feed(radar))
+    require(ET.tostring(actual_feed) == ET.tostring(expected_feed), "RSS differs from v2 canonical projection")
+    require((subscription_root / "thoradar-skill/README.md").read_text(encoding="utf-8") ==
+            subscriptions.build_skill_readme(), "Skill README differs from subscription URLs")
+    return {"day": day, "total_papers": len(ids), "index_counts": counts, "days": len(manifest["days"]),
+            "paused": paused, "html_boot": embedded, "raw_gzip": sizes}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
-    parser.add_argument("--expect-day", type=iso_day, metavar="YYYY-MM-DD")
+    parser.add_argument("--expect-day")
+    parser.add_argument("--subscription-root", type=Path)
+    parser.add_argument("--require-html", action="store_true")
+    args = parser.parse_args(argv)
     try:
-        args = parser.parse_args(argv)
-    except SystemExit as exc:
-        return exc.code
-    return verify(args.root, args.expect_day)
+        result = verify(args.root, args.expect_day, subscription_root=args.subscription_root,
+                        require_html=args.require_html)
+    except (KeyError, TypeError, OSError, ValueError, ET.ParseError, RuntimeError) as exc:
+        print(f"FAIL {exc}", file=sys.stderr)
+        return 1
+    sizes = result.pop("raw_gzip")
+    days = [size for path, size in sizes.items() if "/days/" in path]
+    print("PASS", json.dumps(result))
+    for path, (raw, compressed) in sizes.items():
+        if "/days/" not in path:
+            print(f"{path} raw={raw} gzip={compressed}")
+    print(f"day_shards raw={sum(raw for raw, _ in days)} gzip={sum(zipped for _, zipped in days)}")
+    print(f"v2_total raw={sum(raw for raw, _ in sizes.values())} gzip={sum(zipped for _, zipped in sizes.values())}")
+    return 0
 
 
 if __name__ == "__main__":

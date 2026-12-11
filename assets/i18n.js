@@ -1,0 +1,405 @@
+export const LS_LANG = 'thoradar.lang.v1';
+
+export const DICT = {
+  zh: {
+    'doc.title': 'Thoradar · 胸科文献雷达',
+    'brand.sub': '胸科文献雷达',
+    'scan.date': '简报锚点',
+    'scan.nodata': '等待数据',
+    'scan.note': '纯本地工作台',
+    'window.aria': '时间窗',
+    'win.1d': '1天',
+    'win.7d': '7天',
+    'win.30d': '30天',
+    'win.90d': '90天',
+    'search.ph': '搜索标题、期刊、PMID、NCT…',
+    'search.aria': '搜索文献',
+    'search.clear': '清空搜索',
+    'btn.radar': '趋势雷达',
+    'btn.personal': '书架 · 设置',
+    'theme.dark': '切换深色模式',
+    'theme.light': '切换浅色模式',
+    'lang.btn': 'EN',
+    'lang.tip': 'Switch to English',
+    'filter.aria': '文献筛选栏',
+    'filter.curated': '精选',
+    'filter.category': '方向',
+    'filter.journal': '刊源',
+    'filter.studyType': '研究类型',
+    'filter.tier': '期刊档位',
+    'filter.reset': '重置筛选',
+    'filter.all': '全部',
+    'cat.all': '全部方向',
+    'cat.advanced': '局晚期与晚期靶向/免疫',
+    'cat.surgery': '微创与无管化胸外科',
+    'cat.perioperative': '围术期与新辅助治疗',
+    'cat.esophageal': '食管与纵隔肿瘤',
+    'cat.nodule': '肺结节与早筛管理',
+    'cat.ai_digital': '胸外科 AI 与三维重建',
+    'cat.pulm': '非肿瘤呼吸病',
+    'cat.other': '其他方向',
+    'type.all': '全部类型',
+    'type.rct': '随机对照试验 (RCT)',
+    'type.cohort': '队列 / 观察性研究',
+    'type.review': '综述 / 荟萃分析',
+    'type.ai': 'AI / 数字医学',
+    'type.nct': '含试验注册号 (NCT)',
+    'type.other': '其他研究设计',
+    'jcat.1': '胸外与胸部肿瘤',
+    'jcat.11': '呼吸与睡眠医学',
+    'jcat.2': '临床肿瘤学',
+    'jcat.4': '影像与病理检验',
+    'jcat.3': '外科与重症医学',
+    'jcat.5': '感染与免疫',
+    'jcat.8': '基础与转化医学',
+    'jcat.10': '医学AI与数字医学',
+    'jcat.9': '综合医学期刊',
+    'jcat.6': '邻近学科',
+    'jcat.7': '公共卫生与环境',
+    'jcat.pending': '待归类',
+    'funnel.summary': '抓取 {fetched} · 入池 {matched} · 收录 {final} · 精选 {curated}',
+    'list.aria': '文献目录',
+    'list.window': '近 {days} 天 · {shown} / {total} 篇',
+    'list.empty': '当前筛选条件下暂无文献。',
+    'list.emptyReset': '清空筛选条件',
+    'list.pausedBadge': '解读暂停',
+    'list.curatedBadge': '精选',
+    'list.readBadge': '已读',
+    'foot.keys': '/ 搜索 · j/k 切换 · Esc 退出',
+    'shard.loading': '正在加载 {days} 天历史索引…',
+    'shard.error': '分片 {shard} 加载失败',
+    'shard.retry': '重试失败分片',
+    'detail.aria': '文献解读详情',
+    'detail.back': '← 返回列表',
+    'detail.empty': '从左侧选择一篇文献查看中英文解读与元数据。',
+    'detail.loading': '正在按需加载该日完整解读…',
+    'detail.loadFail': '详情分片加载失败，点击重试。',
+    'detail.retry': '重新加载详情',
+    'detail.score': '综合评分',
+    'detail.originalTitle': '英文原标题',
+    'detail.abstract': '原始摘要',
+    'detail.abstractEmpty': '暂无摘要。',
+    'detail.picoP': '研究问题 (P)',
+    'detail.picoIc': '研究设计与干预 (I/C)',
+    'detail.results': '主要发现',
+    'detail.conclusion': '作者结论',
+    'detail.pausedTitle': '出版状态提示 · 解读已暂停',
+    'detail.pausedBody': '依据出版安全底线，该文献暂不展示结构化四段解读，请核对下方官方出版公告或原文。',
+    'detail.noticeLink': '查看公告 / 更正原文 ↗',
+    'detail.openPubmed': 'PubMed 原文 ↗',
+    'detail.openDoi': 'DOI 全文 ↗',
+    'detail.openTrial': '试验 {nct} ↗',
+    'detail.markRead': '标记已读',
+    'detail.markedRead': '✓ 已读（点击取消）',
+    'detail.prev': '← 上一篇',
+    'detail.next': '下一篇 →',
+    'detail.metaTitle': '期刊与文献元数据',
+    'detail.authors': '作者',
+    'detail.affil': '主要机构',
+    'detail.pubDate': '发表日期',
+    'detail.briefDate': '简报日期',
+    'detail.tier': '期刊档位',
+    'detail.ifVal': '影响因子',
+    'detail.zone': '期刊分区',
+    'detail.jcat': '学科阵地',
+    'detail.curated': '编辑精选',
+    'detail.yes': '是',
+    'detail.no': '否',
+    'detail.deepBtn': '个人 AI 深评（按需）',
+    'detail.deepRunning': '正在生成个人深评…',
+    'detail.deepLabel': '个人 AI 深度解读',
+    'status.ok': '出版状态正常',
+    'status.retracted': '已撤稿',
+    'status.concern': '表达关切',
+    'status.corrected': '更正启事（影响未明）',
+    'status.correctedOk': '更正启事（已确认）',
+    'radar.aria': '方向趋势雷达',
+    'radar.title': '各方向整体趋势概览',
+    'radar.subtitle': '按研究方向聚合当前时间窗文献量、平均分与近7天动向（点击方向可直接筛选）',
+    'radar.close': '收起雷达',
+    'radar.total': '当前窗口总计 {n} 篇',
+    'radar.papersUnit': '篇',
+    'radar.curatedCount': '精选 {n}',
+    'radar.avgScore': '均分 {n}',
+    'radar.share': '占比 {pct}%',
+    'radar.recent7d': '近7天 {n}',
+    'radar.clearFilter': '取消方向筛选',
+    'radar.empty': '当前窗口暂无可聚合文献。',
+    'personal.aria': '个人书架与设置',
+    'personal.title': '个人工作台 · 书架、合集、主题与 AI',
+    'personal.close': '关闭',
+    'personal.tabShelf': '我的书架',
+    'personal.tabColl': '期刊合集',
+    'personal.tabSectors': '自定义阵地',
+    'personal.tabTopics': '自定义主题',
+    'personal.tabAI': '个人 AI 钥匙',
+    'personal.shelfFilter': '仅看书架期刊',
+    'personal.shelfHint': '勾选常读期刊加入个人书架，数据仅存于当前浏览器 localStorage。',
+    'personal.shelfSearch': '筛选期刊名或缩写…',
+    'personal.collNew': '新建合集',
+    'personal.collNamePh': '输入合集名称…',
+    'personal.collActivate': '启用',
+    'personal.collActive': '使用中',
+    'personal.collDelete': '删除',
+    'personal.collNone': '暂无合集，输入名称新建一个以筛选特定期刊组。',
+    'personal.collScope': '全部官方期刊（默认）',
+    'personal.sectorNew': '新建阵地方案',
+    'personal.sectorNamePh': '方案名称…',
+    'personal.sectorHint': '保留并兼容既有自定义阵地方案（thoradar.sectors.v2）。',
+    'personal.sectorWordsPh': '主题关键词（逗号分隔）',
+    'personal.topicNew': '新建主题检索',
+    'personal.topicNamePh': '主题名称…',
+    'personal.topicQueryPh': 'PubMed 检索式，例如：NSCLC AND neoadjuvant',
+    'personal.topicNone': '暂无自定义主题。',
+    'personal.aiHint': '自带钥匙（BYOK），仅存于本机浏览器。勾选「仅本会话」后刷新页面即清空。',
+    'personal.aiBase': 'API Base URL',
+    'personal.aiKey': 'API Key',
+    'personal.aiModel': 'Model ID',
+    'personal.aiSession': '仅本会话记忆（不写入硬盘）',
+    'personal.aiSave': '保存配置',
+    'personal.aiSaved': 'AI 配置已更新',
+    'personal.aiMissing': '请先在「书架 · 设置 → 个人 AI 钥匙」填写 Base URL、Key 与 Model。',
+    'personal.activeShelfBadge': '书架过滤中 ({n})',
+    'personal.activeCollBadge': '合集：{name}',
+    'personal.offpoolTitle': '池外扩展期刊 ({n})',
+    'personal.offpoolHint': '兼容既有 thoradar.journals.ext.v1 与混排开关（thoradar.poolview.v1）。',
+    'personal.poolMix': '混排池外缓存文献',
+    'unit.day': '天'
+  },
+  en: {
+    'doc.title': 'Thoradar · Thoracic Literature Radar',
+    'brand.sub': 'Thoracic Literature Radar',
+    'scan.date': 'Anchor Date',
+    'scan.nodata': 'Awaiting Data',
+    'scan.note': 'Local Workbench',
+    'window.aria': 'Time window',
+    'win.1d': '1D',
+    'win.7d': '7D',
+    'win.30d': '30D',
+    'win.90d': '90D',
+    'search.ph': 'Search title, journal, PMID, NCT…',
+    'search.aria': 'Search papers',
+    'search.clear': 'Clear search',
+    'btn.radar': 'Trend Radar',
+    'btn.personal': 'Shelf · Settings',
+    'theme.dark': 'Switch to dark mode',
+    'theme.light': 'Switch to light mode',
+    'lang.btn': '中',
+    'lang.tip': '切换为中文',
+    'filter.aria': 'Paper filters',
+    'filter.curated': 'Curated',
+    'filter.category': 'Track',
+    'filter.journal': 'Journal',
+    'filter.studyType': 'Design',
+    'filter.tier': 'Journal tiers',
+    'filter.reset': 'Reset',
+    'filter.all': 'All',
+    'cat.all': 'All tracks',
+    'cat.advanced': 'Advanced Targeted / IO',
+    'cat.surgery': 'Minimally Invasive / Tubeless Surgery',
+    'cat.perioperative': 'Perioperative / Neoadjuvant',
+    'cat.esophageal': 'Esophageal & Mediastinal',
+    'cat.nodule': 'Pulmonary Nodules / Screening',
+    'cat.ai_digital': 'Thoracic AI & 3D',
+    'cat.pulm': 'Non-oncologic Pulmonary',
+    'cat.other': 'Other Tracks',
+    'type.all': 'All designs',
+    'type.rct': 'Randomized Trial (RCT)',
+    'type.cohort': 'Cohort / Observational',
+    'type.review': 'Review / Meta-analysis',
+    'type.ai': 'AI / Digital Medicine',
+    'type.nct': 'Has Trial ID (NCT)',
+    'type.other': 'Other Designs',
+    'jcat.1': 'Thoracic Surgery & Oncology',
+    'jcat.11': 'Pulmonology & Sleep',
+    'jcat.2': 'Clinical Oncology',
+    'jcat.4': 'Imaging, Pathology & Labs',
+    'jcat.3': 'Surgery & Critical Care',
+    'jcat.5': 'Infection & Immunity',
+    'jcat.8': 'Basic & Translational',
+    'jcat.10': 'Medical AI & Digital',
+    'jcat.9': 'General Medicine',
+    'jcat.6': 'Adjacent Specialties',
+    'jcat.7': 'Public Health & Environment',
+    'jcat.pending': 'Unassigned',
+    'funnel.summary': 'Fetched {fetched} · Matched {matched} · Ingested {final} · Curated {curated}',
+    'list.aria': 'Paper catalog',
+    'list.window': '{days}d · {shown} / {total} papers',
+    'list.empty': 'No papers match the current filters.',
+    'list.emptyReset': 'Clear filters',
+    'list.pausedBadge': 'Paused',
+    'list.curatedBadge': 'Curated',
+    'list.readBadge': 'Read',
+    'foot.keys': '/ Search · j/k Navigate · Esc Close',
+    'shard.loading': 'Loading {days}-day index…',
+    'shard.error': 'Failed to load shard {shard}',
+    'shard.retry': 'Retry failed shards',
+    'detail.aria': 'Paper detail view',
+    'detail.back': '← Back to list',
+    'detail.empty': 'Select a paper from the list to view structured notes and metadata.',
+    'detail.loading': 'Loading immutable daily detail shard…',
+    'detail.loadFail': 'Failed to load detail shard. Click to retry.',
+    'detail.retry': 'Retry loading detail',
+    'detail.score': 'Score',
+    'detail.originalTitle': 'Original English Title',
+    'detail.abstract': 'Abstract',
+    'detail.abstractEmpty': 'No abstract available.',
+    'detail.picoP': 'Population / Question (P)',
+    'detail.picoIc': 'Design & Intervention (I/C)',
+    'detail.results': 'Main Findings',
+    'detail.conclusion': 'Authors’ Conclusion',
+    'detail.pausedTitle': 'Publication Safety Notice · Interpretation Paused',
+    'detail.pausedBody': 'Structured four-part interpretation is withheld under publication safety rules. Review the official notice or source record below.',
+    'detail.noticeLink': 'View Notice / Correction ↗',
+    'detail.openPubmed': 'PubMed Record ↗',
+    'detail.openDoi': 'DOI Full Text ↗',
+    'detail.openTrial': 'Trial {nct} ↗',
+    'detail.markRead': 'Mark as read',
+    'detail.markedRead': '✓ Read (click to undo)',
+    'detail.prev': '← Previous',
+    'detail.next': 'Next →',
+    'detail.metaTitle': 'Journal & Record Metadata',
+    'detail.authors': 'Authors',
+    'detail.affil': 'Affiliation',
+    'detail.pubDate': 'Published',
+    'detail.briefDate': 'Briefing Date',
+    'detail.tier': 'Tier',
+    'detail.ifVal': 'Impact Factor',
+    'detail.zone': 'Ranking Zone',
+    'detail.jcat': 'Discipline',
+    'detail.curated': 'Curated',
+    'detail.yes': 'Yes',
+    'detail.no': 'No',
+    'detail.deepBtn': 'Personal AI Deep Review',
+    'detail.deepRunning': 'Generating personal deep review…',
+    'detail.deepLabel': 'Personal AI Deep Review',
+    'status.ok': 'Publication Status OK',
+    'status.retracted': 'Retracted',
+    'status.concern': 'Expression of Concern',
+    'status.corrected': 'Correction (Impact Unclear)',
+    'status.correctedOk': 'Correction (Confirmed)',
+    'radar.aria': 'Direction Trend Radar',
+    'radar.title': 'Direction Trend Overview',
+    'radar.subtitle': 'Aggregated volume, mean score, and 7-day momentum by track (click a track to filter)',
+    'radar.close': 'Collapse',
+    'radar.total': '{n} papers in window',
+    'radar.papersUnit': 'papers',
+    'radar.curatedCount': 'Curated {n}',
+    'radar.avgScore': 'Avg {n}',
+    'radar.share': '{pct}% share',
+    'radar.recent7d': '7d {n}',
+    'radar.clearFilter': 'Clear track filter',
+    'radar.empty': 'No papers in the current window to aggregate.',
+    'personal.aria': 'Personal Bookshelf & Settings',
+    'personal.title': 'Personal Workbench · Shelf, Collections, Topics & AI',
+    'personal.close': 'Close',
+    'personal.tabShelf': 'My Bookshelf',
+    'personal.tabColl': 'Collections',
+    'personal.tabSectors': 'Custom Sectors',
+    'personal.tabTopics': 'My Topics',
+    'personal.tabAI': 'Personal AI Key',
+    'personal.shelfFilter': 'Bookshelf journals only',
+    'personal.shelfHint': 'Bookmark journals to build a personal shelf. Stored only in browser localStorage.',
+    'personal.shelfSearch': 'Filter journals by name or abbreviation…',
+    'personal.collNew': 'New Collection',
+    'personal.collNamePh': 'Collection name…',
+    'personal.collActivate': 'Activate',
+    'personal.collActive': 'Active',
+    'personal.collDelete': 'Delete',
+    'personal.collNone': 'No collections yet. Create one to filter a custom set of journals.',
+    'personal.collScope': 'All Official Journals (Default)',
+    'personal.sectorNew': 'New Sector Scheme',
+    'personal.sectorNamePh': 'Scheme name…',
+    'personal.sectorHint': 'Compatible with existing custom sector storage (thoradar.sectors.v2).',
+    'personal.sectorWordsPh': 'Topic keywords (comma-separated)',
+    'personal.topicNew': 'New Topic Query',
+    'personal.topicNamePh': 'Topic name…',
+    'personal.topicQueryPh': 'PubMed query, e.g. NSCLC AND neoadjuvant',
+    'personal.topicNone': 'No custom topics yet.',
+    'personal.aiHint': 'Bring your own key (BYOK), stored locally in your browser. Enable session-only mode to clear key on refresh.',
+    'personal.aiBase': 'API Base URL',
+    'personal.aiKey': 'API Key',
+    'personal.aiModel': 'Model ID',
+    'personal.aiSession': 'Session only (never write key to disk)',
+    'personal.aiSave': 'Save AI Settings',
+    'personal.aiSaved': 'AI settings saved',
+    'personal.aiMissing': 'Configure Base URL, Key, and Model under Shelf · Settings → Personal AI Key first.',
+    'personal.activeShelfBadge': 'Bookshelf ({n})',
+    'personal.activeCollBadge': 'Collection: {name}',
+    'personal.offpoolTitle': 'Off-pool Journals ({n})',
+    'personal.offpoolHint': 'Preserves legacy thoradar.journals.ext.v1 and mix toggle (thoradar.poolview.v1).',
+    'personal.poolMix': 'Mix cached off-pool records',
+    'unit.day': 'd'
+  }
+};
+
+let currentLang = 'zh';
+
+export function initLang() {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem(LS_LANG);
+      if (saved === 'en' || saved === 'zh') currentLang = saved;
+    }
+  } catch (_) {}
+  return currentLang;
+}
+
+export function getLang() {
+  return currentLang;
+}
+
+export function setLang(lang) {
+  currentLang = lang === 'en' ? 'en' : 'zh';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(LS_LANG, currentLang);
+    }
+  } catch (_) {}
+  return currentLang;
+}
+
+export function t(key, vars = null, lang = currentLang) {
+  const table = DICT[lang] || DICT.zh;
+  let str = Object.prototype.hasOwnProperty.call(table, key)
+    ? table[key]
+    : (Object.prototype.hasOwnProperty.call(DICT.zh, key) ? DICT.zh[key] : key);
+  if (vars && typeof vars === 'object') {
+    str = str.replace(/\{(\w+)\}/g, (m, k) =>
+      Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m
+    );
+  }
+  return str;
+}
+
+export function applyLocale(root = typeof document !== 'undefined' ? document : null, lang = currentLang) {
+  if (!root) return;
+  if (typeof document !== 'undefined' && root === document) {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    document.title = t('doc.title', null, lang);
+  }
+  root.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.getAttribute('data-i18n'), null, lang);
+  });
+  root.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'), null, lang));
+  });
+  root.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'), null, lang));
+  });
+}
+
+export function categoryLabel(category, fallbackLabel = '', lang = currentLang) {
+  const key = `cat.${category || 'other'}`;
+  const table = DICT[lang] || DICT.zh;
+  if (Object.prototype.hasOwnProperty.call(table, key)) return table[key];
+  return fallbackLabel || t('cat.other', null, lang);
+}
+
+export function jcatLabel(jcat, lang = currentLang) {
+  const code = String(jcat ?? '').trim();
+  if (!code) return t('jcat.pending', null, lang);
+  const key = `jcat.${code}`;
+  const table = DICT[lang] || DICT.zh;
+  return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : code;
+}
