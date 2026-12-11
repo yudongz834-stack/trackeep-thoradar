@@ -85,6 +85,19 @@ export function collectVisibleCopy() {
       }
       remaining = strip(remaining, values);
     }
+    // A translated field the model wrote in the other language is shown as it was written (PI 2026-12-11: translations are
+    // published as written and no longer checked), so only those field values are removed here; the interface copy beside them
+    // is still scanned.
+    if (paper && paper.i18n && !paper.pool_ext && typeof LANG === 'string') {
+      const letters = text => [...text].filter(char => /\p{L}/u.test(char));
+      const otherLanguage = value => typeof value === 'string' && /\p{L}/u.test(value) && (LANG === 'zh'
+        ? !/\p{Script=Han}/u.test(value)
+        : letters(value).filter(char => /\p{Script=Latin}/u.test(char)).length * 100 < 85 * letters(value).length);
+      const local = paper.i18n[LANG] || {};
+      const asWritten = ['title', 'abstract', 'pico_p', 'pico_ic', 'results', 'authors_conclusion']
+        .map(field => local[field]).filter(otherLanguage);
+      if (asWritten.length) remaining = strip(remaining, asWritten);
+    }
     if (paper && el.closest('.original-title[open]') && matching(el, '.original-title > div')) {
       remaining = strip(remaining, [paper.title_en]);
     }
@@ -169,11 +182,12 @@ export function wrongLanguage(lang, row) {
   return latin.test(text);
 }
 
-// The rule the pipeline uses before it lets a translated field into the data files, in one place for the page scan and for the
-// field-by-field census of the data files: Chinese text needs one Chinese character; English text needs Latin letters to make up
-// 85% of its letters. Real Chinese titles and notes carry gene, drug and marker names and quoted phrases in their original
-// spelling (measured on the real 90-day window: 29 of 1351 Chinese titles, 441 of 1351 notes), so "no English words inside
-// Chinese" cannot be the test.
+// The language rule applied to paper text by the page scan and by the field-by-field census of the data files: Chinese text
+// needs one Chinese character; English text needs Latin letters to make up 85% of its letters. Real Chinese titles and notes
+// carry gene, drug and marker names and quoted phrases in their original spelling (measured on the real 90-day window: 29 of
+// 1351 Chinese titles, 441 of 1351 notes), so "no English words inside Chinese" cannot be the test.
+// The pipeline stopped checking translated fields against this rule on 2026-12-11 (PI: translations are published as written),
+// so for translated fields it is accounting only; it still fails the gate for the English source fields.
 export function paperFieldWrongLanguage(lang, text) {
   const letters = [...text].filter(char => /\p{L}/u.test(char));
   if (!letters.length) return false;
@@ -182,9 +196,9 @@ export function paperFieldWrongLanguage(lang, text) {
   return lang === 'en' ? latinLetters * 100 < 85 * letters.length : !chinese;
 }
 
-// The pipeline's own test, for the field-by-field census of the data files: the text must read as the language, and a text
-// without one letter (digits and punctuation only) does not read as any language. The page scan keeps using the rule above,
-// where a number in a cell is nothing to report.
+// For the field-by-field census of the data files: the text must read as the language, and a text without one letter
+// (digits and punctuation only) does not read as any language. The page scan keeps using the rule above, where a number in a
+// cell is nothing to report.
 export function paperFieldMatches(lang, text) {
   return /\p{L}/u.test(text) && !paperFieldWrongLanguage(lang, text);
 }

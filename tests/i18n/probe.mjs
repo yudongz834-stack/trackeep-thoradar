@@ -63,7 +63,7 @@ function requireScene(ok, message) {
 const norm = s => String(s ?? '').replace(/\s+/g,' ').trim();
 // 与站面 interpretationPaused() 同一条口径（PI 2026-12-08 令收掉多余判定）：只有出版状态暂停
 //（撤稿／关注声明／影响未明的更正）才显解读暂停。降级/核验未过不再藏导读、不再拦发布——
-// 真保护只剩两道：数字没依据的段落不进站（引擎投影裁段）、出版状态暂停。
+// 真保护只剩一道：出版状态暂停（2026-12-11 PI 令翻译完不检查后，引擎不再按数字裁段）。
 const paused = p => ['retracted','concern'].includes(p.status?.kind)||
   (p.status?.kind==='corrected'&&p.status.impact_known!==true);
 const correctedUnknown = p => p.status?.kind==='corrected'&&p.status.impact_known!==true;
@@ -500,16 +500,18 @@ try {
   // the two published files are read separately: the home page's copy of a paper must not stand in for the archive's copy
   result.missingI18n = [...new Set([...missing(data.papers),...missing(archived)])].sort();
   // Check both copies independently. Official English is always read from the verbatim source.
-  // PI 2026-12-07 令废除「不全不出」：缺译/缺段只记账不拦（absentFields）；
-  // 仍拦的只有真缺陷——源字段缺失、或已有字段语言不符（badFields）。
+  // PI 2026-12-07 令废除「不全不出」：缺译/缺段只记账不拦（absentFields）。
+  // PI 2026-12-11 令翻译完不检查：模型写的字段（题摘译文与四段）语言不对时照原样发布，只记账（otherLanguageFields）。
+  // 仍拦的只有真缺陷——源字段缺失（英文原题、原摘要），或这两个源字段本身语言不对（badFields）。
   const badFields = [];
   const absentFields = [];
+  const otherLanguageFields = [];
   const checkField = (p,lang,field,value,required)=>{
     const absent = typeof value!=='string' || !value.trim();
     if (absent) {
       (required ? badFields : absentFields).push(`${id(p)} ${lang}.${field}`);
     } else if (!paperFieldMatches(lang,value)) {
-      badFields.push(`${id(p)} ${lang}.${field}`);
+      (required ? badFields : otherLanguageFields).push(`${id(p)} ${lang}.${field}`);
     }
   };
   const census = list => {
@@ -524,6 +526,7 @@ try {
   census(archived);
   result.badFields = [...new Set(badFields)].sort();
   result.absentFields = [...new Set(absentFields)].sort();
+  result.otherLanguageFields = [...new Set(otherLanguageFields)].sort();
   result.inputs = {...opts, embedded:data.papers.length, officialWindow:merged.size};
   const dictionary = readI18n(html);
   locale = 'static';
@@ -620,7 +623,9 @@ try {
   for (const row of (result.badFields || []).slice(0, 60)) console.log(`BADFIELD ${row}`);
   if ((result.badFields || []).length) console.log(`BADFIELD ... ${result.badFields.length} fields in total`);
   if ((result.absentFields || []).length) console.log(`ABSENT (不拦，PI 2026-12-07 令缺段空着发) ${result.absentFields.length} fields`);
-  result.summary = {hits:counts, scenes:result.scenes.length, missingI18n:result.missingI18n.length,badFields:(result.badFields || []).length,absentFields:(result.absentFields || []).length,missingFailed,elapsedMs:Date.now()-start};
+  for (const row of (result.otherLanguageFields || []).slice(0, 60)) console.log(`OTHERLANG ${row}`);
+  if ((result.otherLanguageFields || []).length) console.log(`OTHERLANG (不拦，PI 2026-12-11 令翻译完不检查) ${result.otherLanguageFields.length} fields`);
+  result.summary = {hits:counts, scenes:result.scenes.length, missingI18n:result.missingI18n.length,badFields:(result.badFields || []).length,absentFields:(result.absentFields || []).length,otherLanguageFields:(result.otherLanguageFields || []).length,missingFailed,elapsedMs:Date.now()-start};
   for (const row of result.hits) console.log(`FAIL ${row.lang} ${row.check} ${row.where} ${JSON.stringify(row.actual)} → ${JSON.stringify(row.expected)} [${row.scenes.join(', ')}]`);
   if (result.personalAI) console.log('PERSONAL AI '+JSON.stringify(result.personalAI));
   if (result.inputs?.auxiliaryPapers) console.log('AUXILIARY '+JSON.stringify(result.inputs.auxiliaryPapers));

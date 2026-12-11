@@ -4,9 +4,10 @@
 
 补历史前四轮：成功的文献平均要 1.5 次调用才过，每轮约四百次调用里约三分之一回来后整条作废；作废的原因多数是
 「字段不齐或格式错误」，并且集中在一次要翻两个中文字段的文献上。此前一条回复只要少给一个字段，同一次回复里合格的
-字段也一起丢掉，下一次再从头全要。现在合格的字段先收下，下一次只向模型要还缺的；整条不合格式的回复仍是一条也不收
-（多出没要的键、complete 写了但不是 true、不是完整 JSON）。这个文件写的时候「没有声明 complete」也在这一列里，后来按
-第四次运行的实测改了：没有声明的回复按长度与数字核对后照收，见 test_paper_i18n_undeclared.py。"""
+字段也一起丢掉，下一次再从头全要。现在交了的字段先收下，下一次只向模型要还缺的；读不出来的回复（不是完整 JSON、
+没有 translations 这一层）仍是一条也不收。
+PI 2026-12-11 令「写完就写完，翻译完不检查」：回复里多出来的键、complete 写成什么都不再让整条作废，写成什么样
+也不查。「交没交」的完整规矩逐处钉在 test_paper_i18n_as_written.py。"""
 import json
 import time
 from datetime import date
@@ -54,56 +55,53 @@ def test_good_fields_are_kept_and_only_the_missing_one_is_asked_again():
     assert llm.token_limits[1] < llm.token_limits[0]
 
 
-def test_a_field_in_the_wrong_language_is_left_out_and_asked_again():
-    llm = script(answer({"zh.abstract": GOOD["zh.abstract"], "zh.title": "Still the English title"}),
-                 answer({"zh.title": GOOD["zh.title"]}))
-    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
-    assert llm.requests == [REQUESTS, {"zh.title": TITLE}]
-
-
 def test_bare_key_recognised_only_when_it_matches_one_requested_field():
     # PI 2026-12-07「连」批（2026-12-08，主控施工）：模型把 zh.title 答成裸键 title 的键形漂移收编回
-    # 原字段（实测这类整条作废把每篇拖成三倍重试）；歧义、重复、真多出的键照旧整条作废，
-    # 收编过来的内容照常过语言门。
+    # 原字段（实测这类整条作废把每篇拖成三倍重试）。只收「不带语言前缀、且唯一对上本次要过的字段、
+    # 且没撞上正牌键」的键。
     llm = script(answer({"title": GOOD["zh.title"], "abstract": GOOD["zh.abstract"]}))
     assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 1)
     assert llm.requests == [REQUESTS]
 
-    # 两个同名字段都缺时裸键有歧义：不猜，整条作废
+    # 两个同名字段都缺时裸键有歧义：不猜，两个字段都还缺
     both = {"zh.title": TITLE, "en.title": "English title source."}
     llm = script(answer({"title": GOOD["zh.title"]}))
     assert eng.PaperTranslator(llm).translate(archived_paper("61"), both) == (
         {}, "模型输出字段不齐或格式错误", 3)
 
-    # 收编过来的字段照常过语言门：中文字段答英文照样判语言不符、当条只留合格的
-    llm = script(answer({"title": "Still the English title", "abstract": GOOD["zh.abstract"]}),
-                 answer({"title": GOOD["zh.title"]}))
-    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
-    assert llm.requests == [REQUESTS, {"zh.title": TITLE}]
-
-    # 撞上正牌键的重复答案不算收编，照旧整条作废（正牌在前／裸键在前两个顺序都钉）
+    # 撞上正牌键的重复答案不算收编：取正牌键，多出来的那个只是不取（正牌在前／裸键在前两个顺序都钉）
     llm = script(answer({"zh.title": GOOD["zh.title"], "title": "另一份题名",
                          "zh.abstract": GOOD["zh.abstract"]}))
-    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
-        {}, "模型输出字段不齐或格式错误", 3)
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 1)
     llm = script(answer({"title": "另一份题名", "zh.title": GOOD["zh.title"],
                          "zh.abstract": GOOD["zh.abstract"]}))
-    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
-        {}, "模型输出字段不齐或格式错误", 3)
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 1)
 
 
 @pytest.mark.parametrize("bad", [
-    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"], "extra": "额外要求"}), id="extra-key-in-translations"),
-    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="多出来的顶层键"), id="extra-top-level-key"),
-    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, complete=False), id="complete-false"),
-    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, complete="true"), id="complete-as-text"),
     pytest.param('{"translations":{"zh.abstract":"截断', id="truncated-json"),
     pytest.param("{}", id="empty-object"),
+    pytest.param('{"translations": "一段话"}', id="translations-is-not-an-object"),
+    pytest.param("[]", id="top-level-list"),
 ], )
-def test_a_reply_that_breaks_the_format_is_still_rejected_as_a_whole(bad):
+def test_a_reply_that_cannot_be_read_is_rejected_as_a_whole(bad):
+    # 不是检查内容，是没交稿：读不出 translations 这一层，一条也不收
     llm = script(bad, EVERYTHING)
     assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 2)
     assert llm.requests == [REQUESTS, REQUESTS]
+
+
+@pytest.mark.parametrize("oddity", [
+    pytest.param(answer(dict(GOOD, extra="额外要求")), id="extra-key-in-translations"),
+    pytest.param(answer(GOOD, note="多出来的顶层键"), id="extra-top-level-key"),
+    pytest.param(answer(GOOD, complete=False), id="complete-false"),
+    pytest.param(answer(GOOD, complete="true"), id="complete-as-text"),
+], )
+def test_extra_keys_and_the_complete_flag_no_longer_void_a_reply(oddity):
+    # PI 2026-12-11 令翻译完不检查：此前这几种回复整条作废，现在要的字段交了就收，多出来的键不取
+    llm = script(oddity)
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (GOOD, "", 1)
+    assert llm.requests == [REQUESTS]
 
 
 def test_after_three_tries_the_kept_fields_come_back_with_the_reason():
@@ -114,7 +112,7 @@ def test_after_three_tries_the_kept_fields_come_back_with_the_reason():
 
 
 @pytest.mark.parametrize("last, reason", [
-    ('{"translations":{"zh.title":"English"},"complete":true}', "模型输出语言不符"),
+    ('{"translations":{}}', "模型输出字段不齐或格式错误"),
     ("not json at all", "模型输出不是完整 JSON"),
 ])
 def test_the_reason_is_that_of_the_last_reply(last, reason):
@@ -123,29 +121,38 @@ def test_the_reason_is_that_of_the_last_reply(last, reason):
         {"zh.abstract": GOOD["zh.abstract"]}, reason, 3)
 
 
-@pytest.mark.parametrize("bad", [
-    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"), id="extra-top-level-key"),
-    pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}', id="raw-line-break"),
+@pytest.mark.parametrize("bad, kept, head", [
+    pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, note="::warning::injected"),
+                 {"zh.abstract": GOOD["zh.abstract"]}, "还缺 zh.title（模型输出字段不齐或格式错误）",
+                 id="extra-top-level-key"),
+    pytest.param('{"translations": {"zh.abstract": "完整\n::warning::中文摘要"}, "complete": true}',
+                 {}, "还缺 zh.title、zh.abstract（模型输出不是完整 JSON）", id="raw-line-break"),
     pytest.param('{"translations": {"zh.abstract": "' + "甲" * 80 + '\n::warning::tail"}, "complete": true}',
-                 id="raw-line-break-only-at-the-end"),
+                 {}, "还缺 zh.title、zh.abstract（模型输出不是完整 JSON）", id="raw-line-break-only-at-the-end"),
     pytest.param(answer({"zh.abstract": GOOD["zh.abstract"]}, **{"::warning::key": "::warning::value"}),
+                 {"zh.abstract": GOOD["zh.abstract"]}, "还缺 zh.title（模型输出字段不齐或格式错误）",
                  id="colons-in-a-top-level-key-and-its-value"),
     pytest.param('{"translations": {"zh.abstract": "完整中文摘要"}, "complete": "::warning::not-true"}',
+                 {"zh.abstract": "完整中文摘要"}, "还缺 zh.title（模型输出字段不齐或格式错误）",
                  id="complete-is-text-with-colons"),
-    pytest.param('{"translations": {"zh.abstract": "完整\x1b[31m::warning::中文"}, "complete": true}', id="escape-character"),
-    pytest.param('```json\n{"translations":{"zh.abstract":"截断', id="fenced-and-truncated"),
+    pytest.param('{"translations": {"zh.abstract": "完整\x1b[31m::warning::中文"}, "complete": true}',
+                 {}, "还缺 zh.title、zh.abstract（模型输出不是完整 JSON）", id="escape-character"),
+    pytest.param('```json\n{"translations":{"zh.abstract":"截断', {}, "还缺 zh.title、zh.abstract（模型输出不是完整 JSON）",
+                 id="fenced-and-truncated"),
 ], )
-def test_a_rejected_reply_leaves_exactly_one_line_that_cannot_break_the_log(capsys, bad):
+def test_a_reply_that_leaves_a_field_missing_leaves_exactly_one_clean_line(capsys, bad, kept, head):
+    # 读得出来、只是少给了字段：交了的先收下，留一行；读不出来：整条不收，也留一行。三种读不出来的回复里
+    # 藏着换行与控制字符，照样只能留下一行干净的日志
     llm = script(bad)
-    values, reason, attempts = eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS)
-    assert (values, attempts) == ({}, 3)
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
+        kept, "模型输出字段不齐或格式错误" if kept else "模型输出不是完整 JSON", 3)
     # 三次回复就是三行：回复里无论哪里藏着换行，都会多出一行而被这里抓到
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 3 and all(line == line.strip() and "::" not in line and "\x1b" not in line for line in lines)
     said = [line.split("] ", 1)[1] for line in lines]   # 去掉时间戳
     assert all(line.startswith("文献双语 PMID 61：第 ") for line in said)
     assert [line.split("：第 ", 1)[1].split(" 次回复")[0] for line in said] == ["1", "2", "3"]
-    assert said[0].startswith(f"文献双语 PMID 61：第 1 次回复后还缺 zh.title、zh.abstract（{reason}）｜")
+    assert said[0].startswith(f"文献双语 PMID 61：第 1 次回复后{head}｜")
     if "::" in bad:
         assert "∶warning∶" in said[0]
     for seen in ("回复 ", "开头「", "结尾「"):
@@ -192,7 +199,8 @@ def test_the_ends_of_an_unparseable_reply_are_logged_on_one_line(capsys):
 ], )
 def test_every_part_of_the_log_line_is_cleaned_and_cut_short(capsys, bad):
     llm = script(bad)
-    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == ({}, "模型输出字段不齐或格式错误", 3)
+    assert eng.PaperTranslator(llm).translate(archived_paper("61"), REQUESTS) == (
+        {"zh.abstract": GOOD["zh.abstract"]}, "模型输出字段不齐或格式错误", 3)
     lines = capsys.readouterr().out.splitlines()
     # 键名和 complete 的取值各留最多 60 个字，整行因此有上限；原样写出来会超过一千字
     assert len(lines) == 3 and all(len(line) < 800 and "::" not in line for line in lines)
@@ -298,14 +306,13 @@ def test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_set
     row = app.home()["papers"][0]
     assert row["pmid"] == "63" and not row["i18n"]["zh"].get("authors_conclusion") and not row["i18n"]["en"].get("results")
 
-    # 第二晚：en.results 这次收下了，zh.authors_conclusion 的中文还是错的——这一篇仍然没齐，累计次数要接着数
+    # 第二晚：en.results 这次交了，zh.authors_conclusion 还是没交——这一篇仍然没齐，累计次数要接着数
     app.current_date = date(2026, 12, 1)
     asked = []
 
     def record(requests):
         asked.append(sorted(requests))
-        values = {"zh.authors_conclusion": "The outcome improved.", "en.results": "English translation."}
-        return answer({key: text for key, text in values.items() if key in requests})
+        return without(requests, "zh.authors_conclusion")
 
     app.set_llm(FakeLLM(record))
     assert app.run_daily() == 0
@@ -315,7 +322,7 @@ def test_nightly_keeps_partial_progress_and_goes_on_counting_until_the_paper_set
         "zh.abstract", "zh.pico_p", "zh.pico_ic", "zh.results",
         "en.pico_p", "en.pico_ic", "en.results", "en.authors_conclusion"}
     failure = saved["failures"]["63"]
-    assert (failure["attempts"], failure["runs"], failure["reason"]) == (6, 2, "模型输出语言不符")
+    assert (failure["attempts"], failure["runs"], failure["reason"]) == (6, 2, "模型输出字段不齐或格式错误")
     assert app.home()["papers"][0]["pmid"] == "63"
 
     app.current_date = date(2026, 12, 2)
