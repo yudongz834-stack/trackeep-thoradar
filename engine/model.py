@@ -6,6 +6,7 @@ import re
 import time
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any, Optional
 
@@ -29,13 +30,13 @@ def llm_error_category(exc: Exception) -> str:
 class LLMClient:
     def __init__(self) -> None:
         self.key = os.environ.get("LLM_API_KEY", "").strip()
-        self.base = os.environ.get("LLM_BASE_URL", "https://api.deepseek.com/v1").strip().rstrip("/")
-        self.model = os.environ.get("LLM_MODEL", "deepseek-chat").strip()
-        # 协议自动识别：base 含 /anthropic 走 Anthropic Messages（Mimo Token Plan 端点只开此口，
-        # OpenAI 口 400 Unsupported model——2026-11-01 实测）。可用 LLM_PROTOCOL 显式指定。
+        self.base = (os.environ.get("LLM_BASE_URL", "").strip() or "https://api.deepseek.com/anthropic").rstrip("/")
+        self.model = os.environ.get("LLM_MODEL", "").strip() or "deepseek-flash"
+        # 协议自动识别：base 含 /anthropic 走 Anthropic Messages（DeepSeek Flash /anthropic 口零多余思考 token，
+        # 速度最快；OpenAI /v1 口同样兼容）。可用 LLM_PROTOCOL 显式指定。
         self.protocol = os.environ.get("LLM_PROTOCOL", "").strip().lower() or (
             "anthropic" if "/anthropic" in self.base else "openai")
-        if self.protocol == "anthropic" and not (
+        if "token-plan" in self.base and not (
                 os.environ.get("LLM_PRICE_IN") or os.environ.get("LLM_PRICE_OUT")):
             self.price_in = self.price_out = 0.0   # 订阅包月＝边际 0；要按量改 env 覆盖
         else:
@@ -47,6 +48,11 @@ class LLMClient:
         self.http_requests = 0
         self.bucket = TokenBucket(float(os.environ.get("LLM_REQUESTS_PER_SECOND", "8")))
         self._lock = threading.Lock()   # 并行精评时的成本计数保护
+
+    def summary(self) -> str:
+        """Non-secret diagnostic label (model + protocol + hostname only)."""
+        host = urllib.parse.urlsplit(self.base).hostname or "unknown"
+        return f"model={self.model} protocol={self.protocol} host={host} key_set={self.available}"
 
     @property
     def available(self) -> bool:
@@ -72,6 +78,8 @@ class LLMClient:
                 headers={"Content-Type": "application/json", "x-api-key": self.key,
                          "anthropic-version": "2023-06-01"})
         else:
+            if "deepseek-flash" in self.model.lower():
+                max_tokens = max(max_tokens, 4096)
             payload = json.dumps({
                 "model": self.model,
                 "messages": [{"role": "system", "content": system},

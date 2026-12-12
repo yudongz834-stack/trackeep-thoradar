@@ -37,10 +37,12 @@ jobs:
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
-          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          LLM_MODEL: deepseek-flash
         run: |
           python3 thoradar_engine.py --self-test
           python3 thoradar_engine.py || { echo "::warning::首次运行失败，5 分钟后自动重试一次"; sleep 300; python3 thoradar_engine.py; }
+          python3 thoradar_engine.py --backfill-i18n --i18n-max-minutes 15 || echo "::warning::当日自动补翻未全部收口，剩余篇目将随下次继续补齐"
+          python3 thoradar_engine.py --regenerate-i18n
 
       - name: Guard — data must actually change (fail loud on silent no-op)
         run: |

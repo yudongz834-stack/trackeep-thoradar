@@ -469,11 +469,16 @@ class TestRefit20261101(unittest.TestCase):
     def test_llm_protocol_autodetect_and_pricing(self):
         import os
         saved = {k: os.environ.pop(k, None) for k in
-                 ("LLM_BASE_URL", "LLM_PROTOCOL", "LLM_PRICE_IN", "LLM_PRICE_OUT")}
+                 ("LLM_BASE_URL", "LLM_MODEL", "LLM_PROTOCOL", "LLM_PRICE_IN", "LLM_PRICE_OUT")}
         self.addCleanup(lambda: [os.environ.__setitem__(k, v) for k, v in saved.items() if v is not None])
         llm = eng.LLMClient()
-        self.assertEqual(llm.protocol, "openai")
+        self.assertEqual(llm.model, "deepseek-flash")
+        self.assertEqual(llm.protocol, "anthropic")
         self.assertGreater(llm.price_in, 0)
+        os.environ["LLM_BASE_URL"] = "https://api.deepseek.com/v1"
+        llm_oai = eng.LLMClient()
+        self.assertEqual(llm_oai.protocol, "openai")
+        self.assertGreater(llm_oai.price_in, 0)
         os.environ["LLM_BASE_URL"] = "https://token-plan-sgp.xiaomimimo.com/anthropic"
         llm2 = eng.LLMClient()
         self.assertEqual(llm2.protocol, "anthropic")

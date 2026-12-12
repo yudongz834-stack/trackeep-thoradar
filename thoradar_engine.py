@@ -541,6 +541,7 @@ def backfill_paper_i18n(store: PaperI18nStore, db: Dict[str, Any], max_minutes: 
     deadline = time.monotonic() + max_minutes * 60
     records = read_daily_archives(DATA_DIR / "archive", strict=True)
     window, anchor, _ = radar_window(records, I18N_WINDOW_DAYS)
+    window = [p for p in window if is_official_thoracic_oncology(p)]
     store.prune(anchor)
     blocked: List[tuple[Dict[str, Any], str]] = []
     pending = missing_historical_translations(window, store, db, blocked)
@@ -560,7 +561,10 @@ def backfill_paper_i18n(store: PaperI18nStore, db: Dict[str, Any], max_minutes: 
     translator = None
     try:
         if pending and not cached_only and time.monotonic() < deadline:
-            translator = PaperTranslator(LLMClient())
+            llm_bf = LLMClient()
+            if callable(getattr(llm_bf, "summary", None)):
+                log(f"LLM 配置：{llm_bf.summary()}")
+            translator = PaperTranslator(llm_bf)
             if not translator.llm.available:
                 raise PaperI18nError("补历史需要配置模型客户端")
             completed, failed = translate_historical_papers(pending, store, translator, deadline)
@@ -789,6 +793,8 @@ def run_daily_pipeline(args, store, db):
     started = time.monotonic()
     candidates = select_candidates(articles, matcher, suspended, seen_dois, previous, day, days, funnel)
     llm = LLMClient()
+    if callable(getattr(llm, "summary", None)):
+        log(f"LLM 配置：{llm.summary()}")
     known = _publication_index(previous, day)
     # A completed review always survives a rerun of the same briefing day.
     resumed, unreviewed = [], []
@@ -882,6 +888,9 @@ def run_self_test():
     assert publication.range_key(89) == "90d"
     assert status_pauses_interpretation({"kind": "corrected", "impact_known": False})
     assert source_is_english({"title_en": "Thoracic surgery", "abstract_en": "A clinical trial."})
+    llm_smoke = LLMClient()
+    if callable(getattr(llm_smoke, "summary", None)):
+        log(f"LLM 配置：{llm_smoke.summary()}")
     log("ThorRadar v2 smoke test passed")
     return 0
 
