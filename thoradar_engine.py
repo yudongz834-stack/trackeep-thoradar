@@ -24,7 +24,13 @@ from engine.archive import (
     _publication_index, _score_sorted_papers, _target_archive_index, radar_window, read_daily_archives,
     same_day_union, strict_pmid_index,
 )
-from engine.collection import CollectionError, Collector, MESH_BACKSTOP_TERMS, toc_window
+from engine.collection import (
+    CollectionError, Collector, MESH_BACKSTOP_TERMS, journal_catalog_entries, journal_query,
+    official_journals, toc_window,
+)
+from engine.oncology import (
+    CATEGORIES, deduplicate_guidelines, is_official_thoracic_oncology, map_to_six_directions,
+)
 from engine.common import BJ_TZ, PaperI18nError, atomic_write_text, bj_today, log, stage
 from engine.curation import CURATION_PROBLEM_BY_CATEGORY, _curate_publication_day, apply_curation
 from engine.i18n import (
@@ -36,8 +42,8 @@ from engine.i18n import (
 )
 from engine.model import BudgetExceeded, IncompleteLLMResponse, LLMClient, llm_error_category
 from engine.review import (
-    LIBRARY_PRESCREEN_SYSTEM, REVIEW_HARD_CAP, build_paper, heuristic_prescreen, heuristic_score,
-    llm_prescreen, review_one, thoracic_scope_gate,
+    LIBRARY_PRESCREEN_SYSTEM, REVIEW_HARD_CAP, REVIEW_SYSTEM, build_paper, guess_category,
+    heuristic_prescreen, heuristic_score, llm_prescreen, review_one, thoracic_scope_gate,
 )
 
 
@@ -51,7 +57,8 @@ JOURNALS_FILE = ROOT / "config" / "journals_taxonomy.json"
 
 PAPER_WORKERS = int(os.environ.get("PAPER_WORKERS", "16"))
 
-SCOPE_GATE_MODE = "shadow"
+SCOPE_GATE_MODE = "block"
+
 
 class JournalMatcher:
     """ISSN-L / P-ISSN / E-ISSN / NlmUniqueID / ISO 缩写 五重主键匹配期刊层级。"""
@@ -64,9 +71,8 @@ class JournalMatcher:
                 val = str(j.get(field, "")).strip().upper()
                 if val:
                     self.index[val] = j
-            # 换册 v4：28 本空 NLM ID 刊五键全空、唯一身份＝walk 规范名——name 作末位弱键
-            # 兜底准入（主控已裁「空 ID 照上、走其余四键」；setdefault 不夺五键已主位）。
-            for field in ("name",):
+            # Historical names and identifiers must not displace a current primary key.
+            for field in ("name", "former_nlm_id"):
                 val = str(j.get(field, "")).strip().upper()
                 if val:
                     self.index.setdefault(val, j)
@@ -85,6 +91,7 @@ class JournalMatcher:
                 meta = self.tiers.get(tier, {})
                 return {
                     "matched": True,
+                    "pool": j.get("pool"),
                     "tier": tier,
                     "if_val": j.get("if_2025") or None,
                     "zone": " · ".join(([f"JCR {j['jcr_quartile']}"] if j.get("jcr_quartile") else [])
@@ -137,11 +144,10 @@ def journal_id_index(cfg: Dict[str, Any]) -> Dict[str, str]:
         nlm = str(j.get("nlm_id", "") or "").strip()
         if not nlm:
             continue
-        key = (str(j.get("iso_abbr", "") or "").strip()
-               or str(j.get("name", "") or "").strip()
-               or str(j.get("title", "") or "").strip()).upper()
-        if key:
-            idx.setdefault(key, nlm)
+        for name in (j.get("iso_abbr"), j.get("title"), j.get("name"), *j.get("name_aliases", [])):
+            key = str(name or "").strip().upper()
+            if key:
+                idx.setdefault(key, nlm)
     return idx
 
 HEALTH_YELLOW_DAYS = 45          # 静默 ≥45 天：提示（低频刊/季刊可能正常）
@@ -600,14 +606,16 @@ def collect_articles(collector, cfg, args, day, seen, funnel):
     if breaker is not None:
         breaker.record_probe(probe_ok)
     groups, suspended = [], {}
+    cfg = dict(cfg, journals=official_journals(cfg))
     days = args.mesh_backstop or args.days_back
     checkpoint = load_toc_checkpoint() if not args.mesh_backstop else {}
     discovery_failed = False
     if args.mesh_backstop:
+        limit = journal_query(j["iso_abbr"] for j in cfg["journals"])
         try:
             discovered = list(dict.fromkeys(
                 pmid for term in MESH_BACKSTOP_TERMS
-                for pmid in collector.esearch_pmids(days, query=f'"{term}"[Mesh]')
+                for pmid in collector.esearch_pmids(days, query=f'"{term}"[Mesh] AND {limit}')
             ))
         except (CollectionError, ValueError, KeyError):
             discovered, discovery_failed = [], True
@@ -686,7 +694,10 @@ def select_candidates(articles, matcher, suspended, seen_dois, records, day, day
             continue
         journal = matcher.match(*(article.get(key, "") for key in
                                   ("p_issn", "e_issn", "issn_linking", "nlm_id", "iso_abbr", "journal_title")))
-        if not article["title_en"] or not (journal["whitelist_exempt"] or article["abstract_en"]):
+        if journal.get("pool") != "official":
+            continue
+        if not article["title_en"] or not (journal["whitelist_exempt"] or article["abstract_en"]
+                                          or thoracic_scope_gate({"title_en": article["title_en"]})):
             continue
         unique.add(pmid)
         if doi:
@@ -706,7 +717,7 @@ def select_candidates(articles, matcher, suspended, seen_dois, records, day, day
     return result
 
 
-def publish(records, store, db, cfg, expected_day=None, empty_day=None):
+def publish(records, store, db, cfg, expected_day=None, empty_day=None, *, data_only=False):
     started = time.monotonic()
     window, anchor, _ = radar_window(records, I18N_WINDOW_DAYS)
     anchor = anchor or max((record.get("briefing_date", "") for record in records.values()), default="")
@@ -721,9 +732,9 @@ def publish(records, store, db, cfg, expected_day=None, empty_day=None):
         raise PaperI18nError(f"日档与首页的当日范围不一致 ({anchor})")
     funnel = _publication_funnel(records, anchor, today)
     manifest, hits = publication.build(
-        DATA_DIR, INDEX_HTML, window, anchor, publication.timestamp(db.get("updated_at"), anchor),
+        DATA_DIR, None if data_only else INDEX_HTML, window, anchor, publication.timestamp(db.get("updated_at"), anchor),
         funnel, journal_category_index(cfg), journal_id_index(cfg), store.prepare,
-        status_pauses_interpretation, atomic_write_text,
+        status_pauses_interpretation, atomic_write_text, journal_catalog=journal_catalog_entries(cfg),
     )
     stage("产出", started, cache_hits=hits)
     log(f"v2 {manifest['release_id']} total_papers={manifest['total_papers']} "
@@ -741,7 +752,8 @@ def write_briefing(papers, store, day):
         zh = fields["zh"]
         title = (zh.get("title") or paper["title_en"]).replace("\r", " ").replace("\n", " ")
         lines.append(f"## {index}. [{title}]({paper['url']})")
-        lines.append(f"{paper['journal_abbr']} · {paper['score_total']} 分")
+        journal = paper["journal_full"] if paper.get("guideline_sources") else paper["journal_abbr"]
+        lines.append(f"{journal} · {paper['score_total']} 分")
         lines.extend(filter(None, ((paper.get("status") or {}).get("note"), zh.get("abstract"))))
         if not status_pauses_interpretation(paper.get("status") or {}):
             for field, label in zip(SUMMARY_FIELDS, ("研究问题", "设计", "主要发现", "结论")):
@@ -838,12 +850,14 @@ def run_daily_pipeline(args, store, db):
     new_status = [paper for paper in papers if paper["pmid"] not in db["papers"]]
     upsert_today_status(db, new_status)
     save_status_db(db)
-    today = _score_sorted_papers(_publication_index(records, day))
-    write_briefing(apply_status_overlay(today, db), store, day)
+    window, _, _ = radar_window(records, I18N_WINDOW_DAYS)
+    public = publication.official_publications(apply_status_overlay(window, db))
+    briefing = [p for p in public if p["briefing_date"] == day]
+    write_briefing(briefing, store, day)
     if args.mesh_backstop:
         atomic_write_text(DATA_DIR / "mesh_backstop_report.json", publication.json_text({
             "briefing_date": day, "window_days": days, **funnel,
-            "final": len(today), "curated": sum(bool(paper.get("curated")) for paper in today),
+            "final": len(briefing), "curated": sum(bool(paper.get("curated")) for paper in briefing),
             "llm_cost_usd": round(llm.cost_usd, 4),
         }))
     publish(records, store, db, cfg, empty_day=day)
@@ -908,7 +922,8 @@ def main(argv=None):
                 return backfill_paper_i18n(store, db, args.i18n_max_minutes, args.cached_abstracts_only)
             if args.regenerate_i18n:
                 cfg = json.loads(JOURNALS_FILE.read_text(encoding="utf-8"))
-                publish(read_daily_archives(DATA_DIR / "archive", strict=True), store, db, cfg, args.briefing_date)
+                publish(read_daily_archives(DATA_DIR / "archive", strict=True), store, db, cfg, args.briefing_date,
+                        data_only=os.environ.get("THORADAR_DATA_ONLY") == "1")
                 return 0
             return run_daily_pipeline(args, store, db)
     except CollectionError as exc:

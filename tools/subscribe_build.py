@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from engine.common import atomic_write_text
 from engine.publication import WINDOWS
+from engine.oncology import CATEGORIES, is_official_thoracic_oncology, map_to_six_directions
 from engine.i18n import status_pauses_interpretation
 
 SITE = pn.SITE_URL
@@ -50,14 +51,20 @@ def load_v2(root, days=31, *, feed_only=False):
         day = row["briefing_date"]
         if day < start:
             continue
-        if feed_only and day != manifest["anchor_date"]:
-            papers.append(row)
-            continue
         if day not in details_by_day:
             details_by_day[day] = read_json(root / manifest["days"][day]["path"])["details"]
         detail = details_by_day[day][row["id"]]
+        source = {**row, **detail}
+        direction = map_to_six_directions(source)
+        if (not is_official_thoracic_oncology(source) or row["category"] != direction
+                or row["category_label"] != CATEGORIES[direction]):
+            raise ValueError(f"{row['id']}: invalid official topic or direction")
+        if feed_only and day != manifest["anchor_date"]:
+            # A wide title may need the abstract to establish a thoracic endpoint.
+            papers.append(dict(row, abstract_en=detail["abstract_en"]))
+            continue
         papers.append({
-            **row, **detail, "id": f"pmid_{row['id']}", "zone": row["zone_zh"], "jsub": row["jsub_zh"],
+            **source, "id": f"pmid_{row['id']}", "zone": row["zone_zh"], "jsub": row["jsub_zh"],
             "study_type": row["study_type_zh"], "study_type_en": row["study_type_en"],
             "pico": {"p": detail["pico_p_zh"], "ic": detail["pico_ic_zh"]},
             "results": detail["results_zh"], "authors_conclusion": detail["conclusion_zh"],
@@ -68,11 +75,16 @@ def load_v2(root, days=31, *, feed_only=False):
 
 def _window(radar: dict, days: int) -> list:
     """近 N 天批次（含今天；按 briefing_date 取窗）。"""
-    papers = radar.get("papers", [])
+    source = radar.get("papers", [])
+    papers = []
+    for p in source:
+        if is_official_thoracic_oncology(p):
+            direction = map_to_six_directions(p)
+            papers.append(dict(p, category=direction, category_label=CATEGORIES[direction]))
     if not papers:
         return []
-    end = (max((p.get("briefing_date") or "") for p in papers)
-           or radar.get("anchor_date") or (radar.get("generated_at") or "")[:10])
+    end = (radar.get("anchor_date") or max((p.get("briefing_date") or "") for p in source)
+           or (radar.get("generated_at") or "")[:10])
     if not end:
         return list(papers)
     end_d = date.fromisoformat(end)
@@ -115,7 +127,7 @@ def _public(papers: list) -> list:
                 fields = row[k] if isinstance(row[k], dict) else {}
                 row[k] = {key: fields[key] for key in keys if key in fields
                           and not isinstance(fields[key], (dict, list))}
-        if status_pauses_interpretation(row.get("status") or {}):
+        if paper.get("paused") is True or status_pauses_interpretation(row.get("status") or {}):
             row.update(pico={"p": "", "ic": ""}, results="", authors_conclusion="")
         result.append(row)
     return result
@@ -162,7 +174,7 @@ def build_feed(radar: dict) -> str:
     return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             "<rss version=\"2.0\"><channel>\n"
             f"  <title>胸科雷达 ThorRadar</title>\n  <link>{SITE}</link>\n"
-            "  <description>胸科医生的每日文献雷达——197 本期刊的胸科文献</description>\n"
+            "  <description>胸科雷达每日精选 · 103 本核心期刊的胸外科与胸部肿瘤文献</description>\n"
             + "\n".join(items) + "\n</channel></rss>\n")
 
 
@@ -251,8 +263,10 @@ def main(argv=None) -> int:
         # 日常三件：feed + daily API + skill README
         atomic_write_text(output / "feed.xml", build_feed(radar))
         atomic_write_text(output / "api/v1/daily.json", json.dumps(build_daily_api(radar), ensure_ascii=False, indent=1))
-        atomic_write_text(output / "thoradar-skill/README.md", build_skill_readme())
-        print(f"订阅件生成：feed.xml {len(_window(radar, 7))} 篇 · daily.json · skill README")
+        skill = output / "thoradar-skill/README.md"
+        if not skill.exists() or skill.read_text(encoding="utf-8") != build_skill_readme():
+            atomic_write_text(skill, build_skill_readme())
+        print(f"订阅件生成：feed.xml {min(50, len(_window(radar, 7)))} 篇 · daily.json · skill README")
         print("安装提示词（给同事/Agent）：\n" + INSTALL_PROMPT.format(site=SITE.rstrip("/")))
     return 0
 

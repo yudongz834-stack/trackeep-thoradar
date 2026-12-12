@@ -89,7 +89,7 @@ def test_boot_only_changes_marker_block_and_escapes_script_end(workspace):
     payload = "</script><script>alert(1)</script>"
     shell = f"BEFORE\r\n{publication.BOOT_START}OLD{publication.BOOT_END}\r\nAFTER"
     workspace.index.write_bytes(shell.encode())
-    workspace.cold(DAY, [archived_paper("1", DAY, title_en=payload)])
+    workspace.cold(DAY, [archived_paper("1", DAY, title_en=payload, abstract_en="Lung cancer study")])
     publish(workspace)
     html = workspace.index.read_bytes().decode()
     assert html.startswith(f"BEFORE\r\n{publication.BOOT_START}")
@@ -109,14 +109,16 @@ def test_old_html_gets_sidecar_and_bad_markers_leave_outputs_intact(workspace):
     assert read_json(workspace.manifest) == initial
 
 
-def test_real_snapshot_2705_and_subscription_crosscheck(tmp_path):
+def test_real_snapshot_oncology_and_subscription_crosscheck(tmp_path):
     root = engine.ROOT
     assert subscribe_build.main(["--root", str(root), "--output-root", str(tmp_path)]) == 0
     receipt = verify_daily_surfaces.verify(root, subscription_root=tmp_path)
     if receipt["day"] == "2026-12-11":
-        assert receipt["total_papers"] == 2705 and receipt["paused"] == 6
-        assert list(receipt["index_counts"].values()) == [64, 346, 1082, 1213]
-        assert receipt["days"] == 49
+        raw = engine.read_daily_archives(root / "data/archive", strict=True)
+        assert len(engine.radar_window(raw, 90)[0]) == 2705
+        assert receipt["total_papers"] == 1309 and receipt["paused"] == 6
+        assert list(receipt["index_counts"].values()) == [12, 114, 433, 750]
+        assert receipt["days"] == 48
     daily = read_json(tmp_path / "api/v1/daily.json")
     assert daily["count"] == receipt["index_counts"]["1d"]
     rss = (tmp_path / "feed.xml").read_text(encoding="utf-8")
@@ -124,8 +126,9 @@ def test_real_snapshot_2705_and_subscription_crosscheck(tmp_path):
     assert "i18n" not in daily["papers"][0]
     daily["papers"][0]["title_en"] = "Fabricated subscription title"
     write_json(tmp_path / "api/v1/daily.json", daily)
+    # The real snapshot rolls forward every day: compare against whatever day the release actually carries
     with pytest.raises(ValueError, match="Daily API differs"):
-        verify_daily_surfaces.verify(root, "2026-12-11", subscription_root=tmp_path)
+        verify_daily_surfaces.verify(root, receipt["day"], subscription_root=tmp_path)
 
 
 def test_verifier_detects_corrupt_day_and_rejects_paused_leak_even_with_valid_new_hash(workspace):
@@ -134,6 +137,12 @@ def test_verifier_detects_corrupt_day_and_rejects_paused_leak_even_with_valid_ne
     root = workspace.data.parent
     assert subscribe_build.main(["--root", str(root)]) == 0
     assert verify_daily_surfaces.verify(root, require_html=True)["paused"] == 1
+    original = workspace.index.read_bytes()
+    workspace.index.write_bytes(original.replace(b'"schema":2', b'"schema":1', 1))
+    assert not verify_daily_surfaces.verify(root)["html_boot"]
+    with pytest.raises(ValueError, match="Embedded HTML boot differs"):
+        verify_daily_surfaces.verify(root, require_html=True)
+    workspace.index.write_bytes(original)
     path = root / manifest["days"][DAY]["path"]
     shard = read_json(path)
     shard["details"]["1"]["results_en"] = "Leaked text"

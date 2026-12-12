@@ -26,6 +26,25 @@ MESH_BACKSTOP_TERMS = (
 )
 
 
+def official_journals(cfg):
+    return [j for j in cfg["journals"] if j.get("pool") == "official"]
+
+
+def journal_catalog_entries(cfg):
+    """Keep journal IDs distinct from NLM identifiers and use the current scoring tier."""
+    return [
+        dict(id=j["id"], abbr=j["iso_abbr"], title=j.get("title") or j["name"],
+             tier=j["tier_new"], nlm_id=j["nlm_id"], pool=j["pool"],
+             category=j["category"], if_val=j.get("if_2025") or None)
+        for j in cfg["journals"]
+    ]
+
+
+def journal_query(names):
+    terms = (f'"{name.replace(chr(34), "")}"[ta]' for name in names)
+    return "(" + " OR ".join(terms) + ")"
+
+
 class CollectionError(RuntimeError):
     pass
 
@@ -101,6 +120,8 @@ class Collector:
         skipped = 0
         saturday = date.fromisoformat(today_iso).weekday() == 5
         for journal in journals:
+            if journal.get("pool") != "official":
+                continue
             name = (journal.get("iso_abbr") or journal.get("title") or journal.get("name") or "").strip()
             if not name:
                 continue
@@ -114,7 +135,7 @@ class Collector:
 
         def discover(group):
             days, names = group
-            query = "(" + " OR ".join(f'"{name.replace(chr(34), "")}"[ta]' for name in names) + ")"
+            query = journal_query(names)
             try:
                 return JournalGroup(days, names, tuple(self.esearch_pmids(days, query=query)))
             except (CollectionError, ValueError, KeyError, TypeError) as exc:

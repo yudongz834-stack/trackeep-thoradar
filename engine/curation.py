@@ -4,17 +4,18 @@ import os
 import re
 from typing import Any, Dict, List
 
+from engine.oncology import is_official_thoracic_oncology, map_to_six_directions
 from engine.i18n import status_pauses_interpretation
 from engine.archive import _pmid_key, _same_day_sources, _score_sorted_papers
 
 
 CURATION_PROBLEM_BY_CATEGORY: Dict[str, str] = {
-    "perioperative": "可切除胸部肿瘤围术期/新辅助方案选择",
-    "nodule": "肺结节随访间隔与恶性风险判断",
-    "surgery": "手术方式选择与患者围术期管理",
-    "ai_digital": "影像判读/术前规划工具的临床落地",
-    "advanced": "局晚/晚期治疗线序与方案选择",
-    "esophageal": "食管/纵隔肿瘤治疗决策",
+    "nodule_early": "肺结节评估、筛查与早癌局部治疗",
+    "lung_surg_periop": "肺癌手术方式与围术期管理",
+    "lung_advanced_sclc": "晚期肺癌与各期小细胞肺癌治疗选择",
+    "esophageal": "食管肿瘤诊疗决策",
+    "mediastinal_pleural": "原发纵隔与胸膜肿瘤及恶性胸水管理",
+    "basic_translational": "胸部肿瘤机制与转化研究的验证",
 }
 
 NEGATIVE_RESULT_PHRASES = (
@@ -68,14 +69,15 @@ def apply_curation(papers: List[Dict[str, Any]]) -> int:
         sig = detect_curation_signals(p.get("title_en", ""), p.get("abstract_en", ""))
         tier = p.get("tier", "D")  # 兜底档随换册 v4＝D（新 S/A 仍是顶刊集，门槛语义不动）
         tier_ok = tier in ("S", "A")
-        gate_open = (not status_pauses_interpretation(p.get("status") or {})
+        gate_open = (is_official_thoracic_oncology(p)
+                     and not status_pauses_interpretation(p.get("status") or {})
                      and sig["design"] != "case_report" and not p.get("warned", False))
         path_trial = sig["design"] == "rct" and tier_ok
         path_cohort = sig["design"] == "prospective_matched" and tier_ok and sig["primary_endpoint"]
         path_negative = sig["negative_rigorous"] and tier_ok
         curated = bool(gate_open and (path_trial or path_cohort or path_negative))
 
-        problem = CURATION_PROBLEM_BY_CATEGORY.get(p.get("category", ""), "胸部肿瘤临床与科研判断")
+        problem = CURATION_PROBLEM_BY_CATEGORY[map_to_six_directions(p)]
         design_desc = {"rct": "RCT/III 期", "prospective_matched": "前瞻匹配队列"}.get(sig["design"], "")
         if curated:
             detail = f"{design_desc}证据发表于 {tier} 级期刊"

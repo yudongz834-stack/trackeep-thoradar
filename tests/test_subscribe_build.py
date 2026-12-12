@@ -17,11 +17,11 @@ def _radar() -> dict:
     today = date.today().isoformat()
     old = (date.today() - timedelta(days=20)).isoformat()
     return {"generated_at": f"{today} 11:45", "count": 3, "papers": [
-        {"pmid": "1", "briefing_date": today, "title_zh": "今日A", "score_total": 90,
+        {"pmid": "1", "briefing_date": today, "title_zh": "今日A", "title_en": "Lung cancer screening", "score_total": 90,
          "category_label": "肺癌", "url": "https://p/1", "journal_abbr": "JTO", "tier": "S"},
         {"pmid": "2", "briefing_date": (date.today() - timedelta(days=2)).isoformat(),
-         "title_zh": "本周B", "score_total": 80, "category_label": "食管", "url": "https://p/2"},
-        {"pmid": "3", "briefing_date": old, "title_zh": "窗外C", "score_total": 99},
+         "title_zh": "本周B", "title_en": "Esophageal carcinoma", "score_total": 80, "category_label": "食管", "url": "https://p/2"},
+        {"pmid": "3", "briefing_date": old, "title_zh": "窗外C", "title_en": "Thymoma", "score_total": 99},
     ]}
 
 
@@ -40,6 +40,15 @@ class PeriodTests(unittest.TestCase):
         self.assertIn("A&lt;B&gt;&amp;C", xml)
         self.assertIn("<rss version=\"2.0\">", xml)
         self.assertNotIn("窗外C", xml)
+
+    def test_scope_and_empty_current_day(self):
+        radar = _radar()
+        radar["papers"][0].update(category="pulm", title_en="COPD")
+        self.assertEqual(sb.build_daily_api(radar)["count"], 0)
+        feed = sb.build_feed(radar)
+        self.assertNotIn("今日A", feed)
+        self.assertIn("<category>食管肿瘤</category>", feed)
+        self.assertNotIn("197 本", feed)
 
     def test_daily_api_shape(self):
         d = sb.build_daily_api(_radar())

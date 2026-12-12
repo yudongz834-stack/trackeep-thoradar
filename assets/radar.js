@@ -1,21 +1,55 @@
 import { parseDateParts } from './catalog.js';
-import { t, categoryLabel } from './i18n.js';
+import { t, categoryLabel, formatPaperCount } from './i18n.js';
+
+export const DIAL_CAPACITY = 8;
 
 const SECTOR_PALETTE = [
-  '#C95D3A',
-  '#2E6F95',
-  '#3A7D5C',
-  '#8B6399',
-  '#B88428',
-  '#5A6B8C',
-  '#A64B58',
-  '#6E7872'
+  '#B2604B',
+  '#5D928A',
+  '#6688AA',
+  '#947A9C',
+  '#879167',
+  '#AE8757',
+  '#6F939E',
+  '#91839F'
 ];
 
 function esc(v) {
   return String(v ?? '').replace(/[&<>'"]/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
   }[c]));
+}
+
+export function inkStyle(i) {
+  return `--ink:var(--ink-${(i % DIAL_CAPACITY) + 1})`;
+}
+
+// Coordinates in a 600-unit dial, measured clockwise from north.
+function polar(a, r) {
+  return [300 + Math.sin(a * Math.PI / 180) * r, 300 - Math.cos(a * Math.PI / 180) * r];
+}
+
+function pt(a, r) {
+  return polar(a, r).map(n => n.toFixed(2)).join(' ');
+}
+
+function place(a, r) {
+  const [x, y] = polar(a, r);
+  return `left:${x / 6}%;top:${y / 6}%`;
+}
+
+function arcPath(a, b, r) {
+  return `M${pt(a, r)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${pt(b, r)}`;
+}
+
+// Reserve space for two lines of Chinese or three of English above the figures.
+function labelRadius(n, i) {
+  if (n === 8) return [192, 190, 184, 190][i % 4];
+  if (n === 7) return i === 2 || i === 5 ? 191 : 186;
+  if (n === 6) return i % 3 ? 178 : 200;
+  if (n === 5) return 179;
+  if (n === 4) return 180;
+  return n === 3 && i ? 181 : 200;
 }
 
 export function aggregateTrends(papers = [], options = {}) {
@@ -29,7 +63,25 @@ export function aggregateTrends(papers = [], options = {}) {
     }
   }
 
+  const directions = Array.isArray(options.directions) && options.directions.length > 0
+    ? options.directions
+    : null;
   const groups = new Map();
+  if (directions) {
+    for (const d of directions) {
+      groups.set(d.id, {
+        category: d.id,
+        labelFallback: options.lang === 'en' ? (d.en || d.zh || d.id) : (d.zh || d.en || d.id),
+        count: 0,
+        curatedCount: 0,
+        scoreSum: 0,
+        scoreCount: 0,
+        recent7d: 0,
+        prior23d: 0
+      });
+    }
+  }
+
   const classifier = typeof options.classifier === 'function' ? options.classifier : null;
 
   for (let i = 0; i < total; i++) {
@@ -67,181 +119,162 @@ export function aggregateTrends(papers = [], options = {}) {
     }
   }
 
-  const sectors = Array.from(groups.values())
-    .sort((a, b) => b.count - a.count || (a.category < b.category ? -1 : a.category > b.category ? 1 : 0))
-    .map((g, idx) => {
-      const recentRate = g.recent7d / 7;
-      const priorRate = g.prior23d / 23;
-      let momentum = 'flat';
-      if (g.prior23d > 0) {
-        if (recentRate > priorRate * 1.15) momentum = 'up';
-        else if (recentRate < priorRate * 0.85) momentum = 'down';
-      } else if (g.recent7d > 0) {
-        momentum = 'up';
-      }
-      return {
-        category: g.category,
-        label: categoryLabel(g.category, g.labelFallback, options.lang),
-        color: SECTOR_PALETTE[idx % SECTOR_PALETTE.length],
-        count: g.count,
-        share: total > 0 ? g.count / total : 0,
-        sharePct: total > 0 ? Math.round((g.count / total) * 1000) / 10 : 0,
-        curatedCount: g.curatedCount,
-        avgScore: g.scoreCount > 0 ? Math.round((g.scoreSum / g.scoreCount) * 10) / 10 : 0,
-        recent7d: g.recent7d,
-        momentum
-      };
-    });
+  const entries = directions
+    ? Array.from(groups.values())
+    : Array.from(groups.values()).sort((a, b) => b.count - a.count || (a.category < b.category ? -1 : a.category > b.category ? 1 : 0));
+
+  const sectors = entries.map((g, idx) => {
+    const recentRate = g.recent7d / 7;
+    const priorRate = g.prior23d / 23;
+    let momentum = 'flat';
+    if (g.prior23d > 0) {
+      if (recentRate > priorRate * 1.15) momentum = 'up';
+      else if (recentRate < priorRate * 0.85) momentum = 'down';
+    } else if (g.recent7d > 0) {
+      momentum = 'up';
+    }
+    return {
+      category: g.category,
+      label: categoryLabel(g.category, g.labelFallback, options.lang, directions),
+      color: SECTOR_PALETTE[idx % SECTOR_PALETTE.length],
+      count: g.count,
+      share: total > 0 ? g.count / total : 0,
+      sharePct: total > 0 ? Math.round((g.count / total) * 1000) / 10 : 0,
+      curatedCount: g.curatedCount,
+      avgScore: g.scoreCount > 0 ? Math.round((g.scoreSum / g.scoreCount) * 10) / 10 : 0,
+      recent7d: g.recent7d,
+      momentum
+    };
+  });
 
   return { total, anchorDay, sectors };
 }
 
-function polarSectorPath(cx, cy, rInner, rOuter, startAngle, endAngle) {
-  const x1 = cx + rOuter * Math.cos(startAngle);
-  const y1 = cy + rOuter * Math.sin(startAngle);
-  const x2 = cx + rOuter * Math.cos(endAngle);
-  const y2 = cy + rOuter * Math.sin(endAngle);
-  const x3 = cx + rInner * Math.cos(endAngle);
-  const y3 = cy + rInner * Math.sin(endAngle);
-  const x4 = cx + rInner * Math.cos(startAngle);
-  const y4 = cy + rInner * Math.sin(startAngle);
-  const largeArc = endAngle - startAngle > Math.PI ? 1 : 0;
-  return [
-    `M ${x1.toFixed(1)} ${y1.toFixed(1)}`,
-    `A ${rOuter.toFixed(1)} ${rOuter.toFixed(1)} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`,
-    `L ${x3.toFixed(1)} ${y3.toFixed(1)}`,
-    `A ${rInner.toFixed(1)} ${rInner.toFixed(1)} 0 ${largeArc} 0 ${x4.toFixed(1)} ${y4.toFixed(1)}`,
-    'Z'
-  ].join(' ');
-}
+export function renderScope({
+  groups = [],
+  baseCount = 0,
+  shownCount = 0,
+  section = '',
+  mine = false,
+  page = 0,
+  lang = 'zh'
+}) {
+  const start = page * DIAL_CAPACITY;
+  const visible = groups.slice(start, start + DIAL_CAPACITY);
+  const n = visible.length || 1;
+  const step = 360 / n;
+  let sectors = '';
+  let arcs = '';
+  let labels = '';
+  let axes = '';
+  const peak = Math.max(1, ...groups.map(g => g.count || 0));
 
-function buildRadarSvg(summary, activeCategory) {
-  const { total, sectors } = summary;
-  const cx = 120;
-  const cy = 120;
-  const rInner = 34;
-  const rMax = 104;
-  const maxShare = sectors.reduce((m, s) => Math.max(m, s.share), 0) || 1;
-  const n = sectors.length || 1;
-  const gap = n > 1 ? 0.045 : 0;
-  const step = (Math.PI * 2) / n;
+  visible.forEach((g, i) => {
+    const a = step * i + (n === 4 ? 45 : 0);
+    const lo = a - step / 2;
+    const hi = a + step / 2;
+    const amount = g.count || 0;
+    const on = g.id === section;
+    const faded = Boolean(section && !on);
+    const ink = inkStyle(i);
+    const state = on ? 'chosen' : (faded ? 'faded' : '');
+    const portion = (amount / (baseCount || 1)) * 100;
+    const wash = (0.035 + 0.085 * (amount / peak)).toFixed(3);
+    const path = `M300 300 L${pt(lo, 276)} A276 276 0 ${n === 1 ? 1 : 0} 1 ${pt(hi - 0.01, 276)}Z`;
+    sectors += `<path class="sector ${state}" style="${ink};--wash:${wash}" data-dir="${esc(g.id)}" d="${path}"/>`;
+    axes += `M${pt(lo, 48)}L${pt(lo, 278)}`;
+    const span = (step - 8) * (amount / peak);
+    arcs += `<g class="degree ${state}" style="${ink}"><path class="degree-track" d="${arcPath(lo + 4, hi - 4, 270)}" opacity=".22" stroke-width="1.15"/>${amount ? `<path class="degree-value" data-arc="${esc(g.id)}" d="${arcPath(a - span / 2, a + span / 2, 270)}" stroke-width="${on ? 3.3 : 3}"/>` : ''}</g>`;
+    labels += `<button type="button" class="legend-name ${state}" data-dir="${esc(g.id)}" aria-pressed="${on}" style="${place(a, labelRadius(n, i))};${ink}">
+      <span>${esc(g.name)}</span><div><b>${portion.toFixed(1)}%</b><small>${esc(formatPaperCount(amount, lang))}</small></div></button>`;
+  });
 
-  const rings = [0.33, 0.66, 1].map(f => {
-    const r = rInner + (rMax - rInner) * f;
-    return `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" class="radar-ring"></circle>`;
-  }).join('');
+  const hubTxt = shownCount === 1 ? t('radar.hubUnitOne', null, lang) : t('radar.hubUnit', null, lang);
+  const hubReset = t('radar.hubReset', null, lang);
+  const hubTip = t('radar.hubResetTip', null, lang);
 
-  const wedges = sectors.map((sec, idx) => {
-    const a0 = -Math.PI / 2 + idx * step + gap / 2;
-    const a1 = -Math.PI / 2 + (idx + 1) * step - gap / 2;
-    const ratio = Math.sqrt(sec.share / maxShare);
-    const rOut = rInner + 16 + (rMax - rInner - 16) * ratio;
-    const selected = activeCategory === sec.category;
-    const dimmed = activeCategory && activeCategory !== 'all' && !selected;
-    return `<path d="${polarSectorPath(cx, cy, rInner, rOut, a0, a1)}" fill="${sec.color}" class="radar-wedge${selected ? ' selected' : ''}${dimmed ? ' dimmed' : ''}" data-radar-cat="${esc(sec.category)}" tabindex="0" role="button" aria-label="${esc(sec.label)} ${sec.count}"><title>${esc(sec.label)}: ${sec.count} (${sec.sharePct}%)</title></path>`;
-  }).join('');
-
-  return `<svg class="radar-svg" viewBox="0 0 240 240" role="img" aria-label="${esc(t('radar.title'))}">
-    ${rings}
-    ${wedges}
-    <circle cx="${cx}" cy="${cy}" r="${rInner - 2}" class="radar-hub"></circle>
-    <text x="${cx}" y="${cy - 2}" text-anchor="middle" class="radar-hub-num">${total}</text>
-    <text x="${cx}" y="${cy + 13}" text-anchor="middle" class="radar-hub-sub">${esc(t('radar.papersUnit'))}</text>
-  </svg>`;
-}
-
-export function mountRadarDrawer(container, handlers = {}) {
-  if (!container) return () => {};
-  const onClick = event => {
-    const closeBtn = event.target.closest('[data-radar-close]');
-    if (closeBtn) {
-      handlers.onClose?.();
-      return;
-    }
-    const clearBtn = event.target.closest('[data-radar-clear]');
-    if (clearBtn) {
-      handlers.onSelectCategory?.('all');
-      return;
-    }
-    const catEl = event.target.closest('[data-radar-cat]');
-    if (catEl) {
-      handlers.onSelectCategory?.(catEl.getAttribute('data-radar-cat'));
-    }
-  };
-  const onKeyDown = event => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    const catEl = event.target.closest('[data-radar-cat]');
-    if (!catEl) return;
-    event.preventDefault();
-    handlers.onSelectCategory?.(catEl.getAttribute('data-radar-cat'));
-  };
-  container.addEventListener('click', onClick);
-  container.addEventListener('keydown', onKeyDown);
-  return () => {
-    container.removeEventListener('click', onClick);
-    container.removeEventListener('keydown', onKeyDown);
-  };
-}
-
-export function renderRadarDrawer(container, { open, papers, anchorDate, activeCategory, lang }) {
-  if (!container) return;
-  if (!open) {
-    container.hidden = true;
-    if (container.innerHTML) container.innerHTML = '';
-    return;
-  }
-  container.hidden = false;
-  const summary = aggregateTrends(papers, { anchorDate, lang });
-  const hasFilter = Boolean(activeCategory && activeCategory !== 'all');
-
-  if (summary.total === 0) {
-    container.innerHTML = `<div class="radar-shell">
-      <div class="radar-head">
-        <div><h2>${esc(t('radar.title'))}</h2><p>${esc(t('radar.subtitle'))}</p></div>
-        <button type="button" class="cap-btn" data-radar-close>${esc(t('radar.close'))}</button>
-      </div>
-      <p class="radar-empty">${esc(t('radar.empty'))}</p>
-    </div>`;
-    return;
-  }
-
-  const maxCount = summary.sectors[0]?.count || 1;
-  const rows = summary.sectors.map(sec => {
-    const active = activeCategory === sec.category;
-    const widthPct = Math.max(4, Math.round((sec.count / maxCount) * 100));
-    const arrow = sec.momentum === 'up' ? '↑' : (sec.momentum === 'down' ? '↓' : '→');
-    return `<button type="button" class="radar-row${active ? ' active' : ''}" data-radar-cat="${esc(sec.category)}" aria-pressed="${active}">
-      <span class="radar-swatch" style="background:${sec.color}"></span>
-      <span class="radar-row-main">
-        <span class="radar-row-top">
-          <strong>${esc(sec.label)}</strong>
-          <em>${sec.count} ${esc(t('radar.papersUnit'))} · ${sec.sharePct}%</em>
-        </span>
-        <span class="radar-bar-track"><i style="width:${widthPct}%;background:${sec.color}"></i></span>
-        <span class="radar-row-meta">
-          <span>${esc(t('radar.avgScore', { n: sec.avgScore }))}</span>
-          <span>${esc(t('radar.curatedCount', { n: sec.curatedCount }))}</span>
-          <span class="momentum-${sec.momentum}">${esc(t('radar.recent7d', { n: sec.recent7d }))} ${arrow}</span>
-        </span>
-      </span>
-    </button>`;
-  }).join('');
-
-  container.innerHTML = `<div class="radar-shell">
-    <div class="radar-head">
-      <div>
-        <h2>${esc(t('radar.title'))}</h2>
-        <p>${esc(t('radar.subtitle'))}</p>
-      </div>
-      <div class="radar-head-actions">
-        <span class="radar-total-pill">${esc(t('radar.total', { n: summary.total }))}</span>
-        ${hasFilter ? `<button type="button" class="cap-btn" data-radar-clear>${esc(t('radar.clearFilter'))}</button>` : ''}
-        <button type="button" class="cap-btn" data-radar-close>${esc(t('radar.close'))}</button>
-      </div>
-    </div>
-    <div class="radar-body">
-      <div class="radar-polar">${buildRadarSvg(summary, activeCategory)}</div>
-      <div class="radar-bars">${rows}</div>
-    </div>
+  return `<div class="scope${mine ? ' personal' : ''}${n > 6 ? ' compact' : ''}">
+    <svg class="dial" viewBox="0 0 600 600" aria-hidden="true">
+      <g>${sectors}</g>
+      <g class="grid" pointer-events="none">
+        <circle class="outer-ring" cx="300" cy="300" r="289" stroke-width=".8"/>
+        ${[74, 145, 216].map(r => `<circle cx="300" cy="300" r="${r}" stroke-width=".65"/>`).join('')}
+        <path d="${axes}" stroke-width=".65"/>
+      </g>
+      <g pointer-events="none">${arcs}</g>
+    </svg>
+    <div class="sweep-window"><div class="beam"></div></div>
+    ${labels}
+    <button type="button" class="hub" data-act="reset-dir" ${section ? 'data-reset' : ''} title="${esc(hubTip)}"><b class="${shownCount >= 1000 ? 'four' : ''}">${shownCount}</b><small data-label="${esc(hubReset)}">${esc(hubTxt)}</small></button>
   </div>`;
+}
+
+export function renderInstrument({
+  groups = [],
+  baseCount = 0,
+  shownCount = 0,
+  section = '',
+  mine = false,
+  journalLimitCount = null,
+  page = 0,
+  dateRange = '',
+  lang = 'zh',
+  icon,
+  iconBtn
+}) {
+  const titleText = mine ? t('radar.myTitle', null, lang) : t('radar.title', null, lang);
+  const limitChip = mine && journalLimitCount !== null
+    ? `<button type="button" class="chip" data-act="clear-journal-limit" title="${esc(t('radar.journalLimitClear', null, lang))}">${esc(t('radar.journalLimit', { n: journalLimitCount }, lang))} ×</button>`
+    : '';
+  const pagerHtml = groups.length > DIAL_CAPACITY
+    ? `<div class="pager">${iconBtn('prev', 'prev-group', '←', page === 0 ? 'disabled' : '')}${page + 1} / ${Math.ceil(groups.length / DIAL_CAPACITY)}${iconBtn('next', 'next-group', '→', (page + 1) * DIAL_CAPACITY >= groups.length ? 'disabled' : '')}</div>`
+    : '';
+  return `<section class="instrument" aria-label="${esc(titleText)}">
+    <div class="scope-head">
+      <h2>${esc(titleText)}</h2>
+      ${limitChip}
+      <div class="rule"></div>
+      <span class="mono">${esc(dateRange)}</span>
+      ${mine ? iconBtn('edit', 'directions', t('radar.manage', null, lang)) : ''}
+    </div>
+    <div class="stage">${renderScope({ groups, baseCount, shownCount, section, mine, page, lang })}</div>
+    <div class="scope-foot">
+      ${pagerHtml}
+      <span class="row">${icon('arc')}${esc(t('radar.hintClick', null, lang))}</span>
+      <i></i>
+      <span class="row">${icon('target')}${esc(t('radar.hintCenter', null, lang))}</span>
+    </div>
+  </section>`;
+}
+
+export function captureDialState(root = typeof document !== 'undefined' ? document : null) {
+  if (!root || !root.querySelector('.scope')) return null;
+  const arcs = new Map();
+  root.querySelectorAll('.degree-value').forEach(p => {
+    arcs.set(p.dataset.arc, p.getAttribute('d'));
+  });
+  const washes = new Map();
+  root.querySelectorAll('.sector').forEach(p => {
+    washes.set(p.dataset.dir, getComputedStyle(p).fillOpacity);
+  });
+  return { arcs, washes };
+}
+
+export function easeDial(previous, root = typeof document !== 'undefined' ? document : null) {
+  if (!previous || !root) return;
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.querySelectorAll('.degree-value').forEach(p => {
+    const from = previous.arcs.get(p.dataset.arc);
+    const to = p.getAttribute('d');
+    if (from && to && from !== to && typeof p.animate === 'function') {
+      p.animate({ d: [`path("${from}")`, `path("${to}")`] }, { duration: 260, easing: 'ease-out' });
+    }
+  });
+  root.querySelectorAll('.sector').forEach(p => {
+    const from = previous.washes.get(p.dataset.dir);
+    const to = getComputedStyle(p).fillOpacity;
+    if (from && to && from !== to && typeof p.animate === 'function') {
+      p.animate({ fillOpacity: [from, to] }, { duration: 260, easing: 'ease-out' });
+    }
+  });
 }

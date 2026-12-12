@@ -36,8 +36,9 @@ SUSPENDED_JSON = ROOT / "data" / "journal_suspended.json"
 DEFAULT_OUT = ROOT / "data" / "journal_gate_columns.json"
 
 HEALTH_RED_DAYS = 100   # 与引擎 HEALTH_RED_DAYS 同口径（年检法§六）
-KNOWN_HISTORICAL_SRC = {  # 2026-11-08 盘面实测历史源集；此集之外的 src＝新进册管道产物
+KNOWN_HISTORICAL_SRC = {  # 人工核定的来源不计入自动进册。
     "walk", "carry", "walk+crown-pin-20261101", "zotero-pin-20261102", "review-pin-20261102",
+    "v5-astra", "v5-zotero",
 }
 
 

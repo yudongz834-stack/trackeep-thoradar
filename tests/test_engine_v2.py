@@ -12,7 +12,7 @@ from engine.collection import Collector
 from test_paper_i18n import DAY, FakeLLM, archived_paper, no_network, read_json, source_article, status, workspace
 
 
-def test_grouped_discovery_197_journals_and_windows(monkeypatch):
+def test_grouped_discovery_official_journals_and_windows(monkeypatch):
     collector = Collector()
     calls = []
 
@@ -21,16 +21,17 @@ def test_grouped_discovery_197_journals_and_windows(monkeypatch):
         return ["1"]
 
     monkeypatch.setattr(collector, "esearch_pmids", search)
-    journals = [{"iso_abbr": f"Journal {i}"} for i in range(197)]
-    checkpoint = {"Journal 196": "2026-11-20"}
+    journals = [{"iso_abbr": f"Journal {i}", "pool": "official" if i < 103 else "extension"}
+                for i in range(208)]
+    checkpoint = {"Journal 102": "2026-11-20"}
     groups, skipped = collector.fetch_journal_toc(
-        journals, 3, ckpt=checkpoint, today_iso=DAY, suspended={"Journal 195": {}},
+        journals, 3, ckpt=checkpoint, today_iso=DAY, suspended={"Journal 101": {}},
     )
     assert skipped == 1
-    assert [(group.days, len(group.journals)) for group in groups] == [(3, 50), (3, 50), (3, 50), (3, 45), (12, 1)]
-    assert sorted(query.count("[ta]") for _, query in calls) == [1, 45, 50, 50, 50]
-    assert sorted(query.count(" OR ") for _, query in calls) == [0, 44, 49, 49, 49]
-    assert checkpoint == {"Journal 196": "2026-11-20"}
+    assert [(group.days, len(group.journals)) for group in groups] == [(3, 50), (3, 50), (3, 1), (12, 1)]
+    assert sorted(query.count("[ta]") for _, query in calls) == [1, 1, 50, 50]
+    assert sorted(query.count(" OR ") for _, query in calls) == [0, 0, 49, 49]
+    assert checkpoint == {"Journal 102": "2026-11-20"}
 
 
 def test_search_uses_first_page_without_count_probe_and_fetches_200(monkeypatch):
@@ -63,7 +64,7 @@ def test_broken_search_never_marks_group_complete(monkeypatch):
     collector = Collector()
     monkeypatch.setattr(collector, "_get", lambda *_: b'{"esearchresult":{"count":"100","idlist":[]}}')
     groups, _ = collector.fetch_journal_toc(
-        [{"iso_abbr": "Test"}], 3, ckpt={}, today_iso=DAY, suspended={},
+        [{"iso_abbr": "Test", "pool": "official"}], 3, ckpt={}, today_iso=DAY, suspended={},
     )
     assert groups[0].pmids is None
 
@@ -130,7 +131,7 @@ def test_nightly_one_request_keeps_exact_partial_text(workspace, capsys):
     assert stored["failures"]["230"]["attempts"] == 1 and stored["failures"]["230"]["runs"] == 0
     assert stored["papers"]["230"]["fields"]["zh.abstract"]["text"] == mark
     boot = workspace.home()
-    assert boot["papers"][0]["category"] == "surgery"
+    assert boot["papers"][0]["category"] == "lung_surg_periop"
     assert boot["papers"][0]["score_total"] == 40
     assert boot["papers"][0]["study_type_en"] == "Real-world study"
     assert boot["first_detail"]["results_en"] == "甲"

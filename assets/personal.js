@@ -1,4 +1,7 @@
 import { t } from './i18n.js';
+import { normalizeText } from './catalog.js';
+import { inkStyle } from './radar.js';
+import { esc, icon, iconBtn, renderStarButton, renderSwitcher, renderWarningCard, displayTitle } from './reader.js';
 
 export const STORAGE_KEYS = {
   LANG: 'thoradar.lang.v1',
@@ -17,15 +20,15 @@ export const STORAGE_KEYS = {
   POOL_VIEW: 'thoradar.poolview.v1'
 };
 
+const DEFAULT_DIRS = [
+  { id: 't_egfr', name: 'EGFR', keys: 'EGFR, 表皮生长因子受体' },
+  { id: 't_io', name: '免疫治疗', keys: '免疫治疗, immunotherapy, PD-1, PD-L1' },
+  { id: 't_screen', name: '肺癌筛查', keys: '筛查, screening, LDCT' }
+];
+
 let sessionApiKey = '';
 
-function esc(v) {
-  return String(v ?? '').replace(/[&<>'"]/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-  }[c]));
-}
-
-function readJson(key) {
+export function readStorageJson(key) {
   try {
     if (typeof localStorage === 'undefined') return null;
     const raw = localStorage.getItem(key);
@@ -35,7 +38,7 @@ function readJson(key) {
   }
 }
 
-function writeJson(key, value) {
+export function writeStorageJson(key, value) {
   try {
     if (typeof localStorage === 'undefined') return false;
     localStorage.setItem(key, JSON.stringify(value));
@@ -45,125 +48,106 @@ function writeJson(key, value) {
   }
 }
 
-export function loadMyJournals(journalIds = {}) {
-  const raw = readJson(STORAGE_KEYS.MY_JOURNALS);
-  const out = { v: 1, picks: [], filterOn: false };
-  if (!raw || typeof raw !== 'object' || raw.v !== 1) return out;
-  const seen = new Set();
-  const hasRegistry = journalIds && Object.keys(journalIds).length > 0;
-  for (const v of (Array.isArray(raw.picks) ? raw.picks : [])) {
-    const k = String(v || '').trim().toUpperCase();
-    if (!k || seen.has(k)) continue;
-    if (hasRegistry && !Object.prototype.hasOwnProperty.call(journalIds, k)) continue;
-    seen.add(k);
-    out.picks.push(k);
+export function loadPersonalDirs() {
+  const raw = readStorageJson(STORAGE_KEYS.TOPICS);
+  if (raw && raw.version === 1 && Array.isArray(raw.topics)) {
+    return raw.topics
+      .filter(tp => tp && typeof tp === 'object')
+      .map((tp, idx) => ({
+        id: String(tp.id || `t_${idx}`),
+        name: String(tp.name || '').trim().slice(0, 20),
+        keys: String(tp.keys ?? tp.query ?? '').trim().slice(0, 500)
+      }))
+      .filter(tp => tp.name && tp.keys);
   }
-  out.filterOn = raw.filterOn === true && out.picks.length > 0;
-  return out;
+  return DEFAULT_DIRS.map(d => ({ ...d }));
 }
 
-export function loadCollections() {
-  const raw = readJson(STORAGE_KEYS.COLLECTIONS);
-  const out = { version: 1, collections: [], active: null };
-  if (!raw || raw.version !== 1 || !Array.isArray(raw.collections)) return out;
+export function savePersonalDirs(dirs) {
+  const clean = (Array.isArray(dirs) ? dirs : []).map((d, i) => ({
+    id: String(d.id || `t_${Date.now().toString(36)}_${i}`),
+    name: String(d.name || '').trim().slice(0, 20),
+    keys: String(d.keys || '').trim().slice(0, 500),
+    query: String(d.keys || '').trim().slice(0, 500)
+  })).filter(d => d.name && d.keys);
+  return writeStorageJson(STORAGE_KEYS.TOPICS, { version: 1, topics: clean });
+}
+
+export function compilePersonalDirs(dirs) {
+  return (Array.isArray(dirs) ? dirs : []).map((d, i) => ({
+    id: d.id || `d${i}`,
+    name: d.name,
+    keys: d.keys,
+    terms: normalizeText(d.keys).split(/[,，、；;\n]+/).map(x => x.trim()).filter(Boolean)
+  }));
+}
+
+export function loadMyJournals(catalogEntries = []) {
+  const raw = readStorageJson(STORAGE_KEYS.MY_JOURNALS);
+  const officialKeys = catalogEntries.filter(j => j.pool === 'official').map(j => j.abbr.toUpperCase());
+  if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.picks)) {
+    return { v: 1, picks: officialKeys, filterOn: false };
+  }
   const seen = new Set();
-  for (const c of raw.collections) {
-    if (!c || typeof c !== 'object') continue;
-    const id = typeof c.id === 'string' && /^c_[\w-]{1,64}$/.test(c.id) ? c.id : '';
-    if (!id || seen.has(id)) continue;
-    seen.add(id);
-    const name = String(c.name || '').trim().slice(0, 60) || 'Untitled';
-    const journals = Array.isArray(c.journals)
-      ? c.journals.map(e => ({
-          k: String(e?.k || '').toUpperCase().slice(0, 120),
-          nlm: e?.nlm != null ? String(e.nlm).slice(0, 32) : null
-        })).filter(e => e.k || e.nlm)
-      : [];
-    out.collections.push({ id, name, journals });
+  const picks = [];
+  for (const p of raw.picks) {
+    const k = String(p || '').trim().toUpperCase();
+    if (k && !seen.has(k)) {
+      seen.add(k);
+      picks.push(k);
+    }
   }
-  if (typeof raw.active === 'string' && out.collections.some(c => c.id === raw.active)) {
-    out.active = raw.active;
-  }
-  return out;
+  return { v: 1, picks, filterOn: raw.filterOn === true };
+}
+
+export function saveMyJournals(state) {
+  return writeStorageJson(STORAGE_KEYS.MY_JOURNALS, {
+    v: 1,
+    picks: Array.from(new Set((state.picks || []).map(x => String(x || '').trim().toUpperCase()).filter(Boolean))),
+    filterOn: Boolean(state.filterOn)
+  });
 }
 
 export function loadExtJournals() {
-  const raw = readJson(STORAGE_KEYS.JOURNALS_EXT);
-  const out = { v: 1, journals: [] };
-  if (!raw || raw.v !== 1 || !Array.isArray(raw.journals)) return out;
-  for (const j of raw.journals) {
-    if (!j || typeof j !== 'object') continue;
-    const k = String(j.k || '').trim().toUpperCase().slice(0, 120);
-    const nlm = String(j.nlm || '').trim();
-    if (!k || !nlm) continue;
-    out.journals.push({
-      k, nlm,
-      title: String(j.title || '').slice(0, 300),
-      isoabbr: String(j.isoabbr || '').slice(0, 160),
-      issn: String(j.issn || '').slice(0, 16),
-      addedAt: Number(j.addedAt) || 0
-    });
+  const raw = readStorageJson(STORAGE_KEYS.JOURNALS_EXT);
+  if (!raw || raw.v !== 1 || !Array.isArray(raw.journals)) {
+    return { v: 1, journals: [] };
   }
-  return out;
-}
-
-export function loadSectors() {
-  let raw = readJson(STORAGE_KEYS.SECTORS_V2);
-  let locked = false;
-  if (raw && typeof raw === 'object' && Number(raw.version) > 2) {
-    locked = true;
-    return { version: 2, schemes: [], active: null, locked };
-  }
-  if (!raw || typeof raw !== 'object' || (raw.version !== 1 && raw.version !== 2)) {
-    const v1 = readJson(STORAGE_KEYS.SECTORS_V1);
-    raw = v1 && typeof v1 === 'object' ? v1 : { version: 2, schemes: [], active: null };
-  }
-  const out = { version: 2, schemes: [], active: null, locked };
-  const list = Array.isArray(raw.schemes) ? raw.schemes : [];
   const seen = new Set();
-  for (const s of list) {
-    if (!s || typeof s !== 'object') continue;
-    const id = typeof s.id === 'string' && /^s_[\w-]{1,64}$/.test(s.id) ? s.id : '';
-    if (!id || seen.has(id)) continue;
-    seen.add(id);
-    out.schemes.push({
-      id,
-      name: String(s.name || '').trim().slice(0, 60) || 'Scheme',
-      mode: s.mode === 'topic' ? 'topic' : 'journal',
-      sectors: Array.isArray(s.sectors) ? s.sectors.slice(0, 10) : [],
-      order: Array.isArray(s.order) ? s.order : []
-    });
+  const list = [];
+  for (const j of raw.journals) {
+    if (typeof j === 'string') {
+      const name = j.trim().slice(0, 120);
+      const k = name.toUpperCase();
+      if (k && !seen.has(k)) {
+        seen.add(k);
+        list.push({ k, title: name, nlm: '' });
+      }
+    } else if (j && typeof j === 'object') {
+      const k = String(j.k || j.title || '').trim().toUpperCase().slice(0, 120);
+      const title = String(j.title || j.k || '').trim().slice(0, 160);
+      if (k && !seen.has(k)) {
+        seen.add(k);
+        list.push({ k, title, nlm: String(j.nlm || '').trim() });
+      }
+    }
   }
-  if (typeof raw.active === 'string' && out.schemes.some(s => s.id === raw.active)) {
-    out.active = raw.active;
-  }
-  return out;
+  return { v: 1, journals: list };
 }
 
-export function loadTopics() {
-  const raw = readJson(STORAGE_KEYS.TOPICS);
-  const out = { version: 1, topics: [] };
-  if (!raw || raw.version !== 1 || !Array.isArray(raw.topics)) return out;
-  for (const tp of raw.topics) {
-    if (!tp || typeof tp !== 'object') continue;
-    const id = typeof tp.id === 'string' && /^t_[\w-]{1,64}$/.test(tp.id) ? tp.id : '';
-    const query = String(tp.query || '').trim().slice(0, 2000);
-    if (!id || !query) continue;
-    out.topics.push({
-      id,
-      name: String(tp.name || '').trim().slice(0, 60) || 'Topic',
-      query,
-      days: Number(tp.days) || 7,
-      cap: Number(tp.cap) || 20,
-      createdAt: Number(tp.createdAt) || Date.now(),
-      lastRun: tp.lastRun || null
-    });
-  }
-  return out;
+export function saveExtJournals(journals) {
+  return writeStorageJson(STORAGE_KEYS.JOURNALS_EXT, {
+    v: 1,
+    journals: (Array.isArray(journals) ? journals : []).map(j => ({
+      k: String(j.k || j.title || '').trim().toUpperCase().slice(0, 120),
+      title: String(j.title || j.k || '').trim().slice(0, 160),
+      nlm: String(j.nlm || '').trim()
+    })).filter(j => j.k)
+  });
 }
 
 export function loadAIConfig() {
-  const raw = readJson(STORAGE_KEYS.AI);
+  const raw = readStorageJson(STORAGE_KEYS.AI);
   const out = {
     baseUrl: String(raw?.baseUrl || '').trim().replace(/\/+$/, '').slice(0, 300),
     apiKey: String(raw?.apiKey || '').trim().slice(0, 400),
@@ -173,7 +157,7 @@ export function loadAIConfig() {
   if (out.sessionOnly) {
     if (out.apiKey) {
       out.apiKey = '';
-      writeJson(STORAGE_KEYS.AI, out);
+      writeStorageJson(STORAGE_KEYS.AI, out);
     }
     return { ...out, effectiveKey: sessionApiKey };
   }
@@ -181,62 +165,144 @@ export function loadAIConfig() {
 }
 
 export function saveAIConfig({ baseUrl, apiKey, model, sessionOnly }) {
+  const cleanKey = String(apiKey || '').trim().slice(0, 400);
   const clean = {
     baseUrl: String(baseUrl || '').trim().replace(/\/+$/, '').slice(0, 300),
-    apiKey: sessionOnly ? '' : String(apiKey || '').trim().slice(0, 400),
+    apiKey: sessionOnly ? '' : cleanKey,
     model: String(model || '').trim().slice(0, 120),
     sessionOnly: Boolean(sessionOnly)
   };
-  sessionApiKey = sessionOnly ? String(apiKey || '').trim().slice(0, 400) : '';
-  writeJson(STORAGE_KEYS.AI, clean);
+  sessionApiKey = sessionOnly ? cleanKey : '';
+  writeStorageJson(STORAGE_KEYS.AI, clean);
   return { ...clean, effectiveKey: sessionOnly ? sessionApiKey : clean.apiKey };
 }
 
-export function getDeepReviewCached(pmid, lang = 'zh') {
+export function getDeepReviewEntry(pmid, lang = 'zh') {
+  const id = String(pmid || '').replace(/\D/g, '');
+  if (!id) return null;
   const key = lang === 'en' ? `${STORAGE_KEYS.DEEP_REVIEW}.en` : STORAGE_KEYS.DEEP_REVIEW;
-  const raw = readJson(key);
-  const hit = raw?.v === 1 && raw?.items?.[String(pmid || '')];
-  return hit && typeof hit.text === 'string' ? hit.text : '';
+  const raw = readStorageJson(key);
+  const hit = raw?.v === 1 && raw?.items?.[id];
+  return hit && typeof hit.text === 'string' && hit.text
+    ? { text: hit.text, model: String(hit.model || ''), at: Number(hit.at || 0) }
+    : null;
 }
 
-export async function runDeepReview(paper, detail, lang = 'zh') {
+export function getDeepReviewCached(pmid, lang = 'zh') {
+  return getDeepReviewEntry(pmid, lang)?.text || '';
+}
+
+function validateApiBaseUrl(rawUrl) {
+  const url = new URL(String(rawUrl || '').trim());
+  const isLocal = url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1');
+  if ((url.protocol !== 'https:' && !isLocal) || url.username || url.password || url.search || url.hash) {
+    throw new Error('invalid_url');
+  }
+  return url;
+}
+
+export async function testAIConnection({ baseUrl, apiKey = '', model = '', lang = 'zh' }) {
+  let url;
+  try {
+    url = validateApiBaseUrl(baseUrl);
+  } catch (_) {
+    return { ok: false, message: t('prefs.apiUrlInvalid', null, lang) };
+  }
+  url.pathname = `${url.pathname.replace(/\/+$/, '')}/models`;
+  const headers = {};
+  if (apiKey && String(apiKey).trim()) {
+    headers.Authorization = `Bearer ${String(apiKey).trim()}`;
+  }
+  try {
+    const r = await fetch(url, {
+      method: 'GET',
+      headers,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(6500) : undefined
+    });
+    if (!r.ok) {
+      if (r.status === 401 || r.status === 403) {
+        return { ok: false, message: t('prefs.apiAuthReq', null, lang) };
+      }
+      if (r.status >= 500) {
+        return { ok: false, message: t('prefs.apiServerErr', { status: r.status }, lang) };
+      }
+      return { ok: false, message: `HTTP ${r.status}` };
+    }
+    const obj = await r.json();
+    const list = Array.isArray(obj?.data) ? obj.data : (Array.isArray(obj?.models) ? obj.models : null);
+    if (!list) {
+      return { ok: false, message: t('prefs.apiBadShape', null, lang) };
+    }
+    const wanted = String(model || '').trim();
+    if (wanted && !list.some(m => (m.id || m.name) === wanted)) {
+      return { ok: true, message: t('prefs.apiModelMissing', null, lang) };
+    }
+    return { ok: true, message: t('prefs.apiOk', null, lang) };
+  } catch (_) {
+    return { ok: false, message: t('prefs.apiNetErr', null, lang) };
+  }
+}
+
+export async function runDeepReview(paper, detail, lang = 'zh', { force = false } = {}) {
   const pmid = String(paper?.pmid || paper?.id || '').replace(/\D/g, '');
   if (!pmid) throw new Error('Missing PMID');
-  const cached = getDeepReviewCached(pmid, lang);
+  const cached = !force ? getDeepReviewCached(pmid, lang) : '';
   if (cached) return cached;
 
   const cfg = loadAIConfig();
   if (!cfg.baseUrl || !cfg.effectiveKey || !cfg.model) {
-    throw new Error(t('personal.aiMissing', null, lang));
+    throw new Error(t('prefs.apiMissing', null, lang));
   }
-
+  const url = validateApiBaseUrl(cfg.baseUrl);
   const system = lang === 'en'
     ? 'Write a concise English clinical deep review using only the supplied title and abstract with four headings: [Question], [Design], [Main findings], [Conclusion].'
     : '仅根据提供的标题和摘要撰写中文临床深度解读，分【研究问题】【设计】【主要发现】【结论】四段，每段一至两句，不虚构未提及数据。';
 
-  const endpoint = `${cfg.baseUrl}/v1/messages`;
-  const resp = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': cfg.effectiveKey,
-      'anthropic-version': '2023-06-01'
-    },
-    body: JSON.stringify({
-      model: cfg.model,
-      max_tokens: 1500,
-      system,
-      messages: [{
-        role: 'user',
-        content: JSON.stringify({
-          pmid,
-          title: paper.title_en || paper.title_zh || '',
-          abstract: detail?.abstract_en || detail?.abstract_zh || ''
-        })
-      }]
-    })
+  const userContent = JSON.stringify({
+    pmid,
+    title: paper.title_en || paper.title_zh || '',
+    abstract: detail?.abstract_en || detail?.abstract_zh || ''
   });
-  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+  const isAnthropic = /anthropic\.com$/i.test(url.hostname);
+  const endpoint = isAnthropic
+    ? `${url.origin}${url.pathname.replace(/\/+$/, '')}/v1/messages`
+    : `${url.origin}${url.pathname.replace(/\/+$/, '')}/chat/completions`;
+
+  const headers = isAnthropic
+    ? {
+        'Content-Type': 'application/json',
+        'x-api-key': cfg.effectiveKey,
+        'anthropic-version': '2023-06-01'
+      }
+    : {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${cfg.effectiveKey}`
+      };
+
+  const payload = isAnthropic
+    ? {
+        model: cfg.model,
+        max_tokens: 1200,
+        system,
+        messages: [{ role: 'user', content: userContent }]
+      }
+    : {
+        model: cfg.model,
+        max_tokens: 1200,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: userContent }
+        ]
+      };
+
+  const resp = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(payload) });
+  if (!resp.ok) {
+    if (resp.status >= 500) throw new Error(t('prefs.apiServerErr', { status: resp.status }, lang));
+    throw new Error(`HTTP ${resp.status}`);
+  }
   const data = await resp.json();
   const text = Array.isArray(data?.content)
     ? data.content.map(c => c?.text || '').join('\n').trim()
@@ -244,308 +310,254 @@ export async function runDeepReview(paper, detail, lang = 'zh') {
   if (!text) throw new Error('Empty AI response');
 
   const key = lang === 'en' ? `${STORAGE_KEYS.DEEP_REVIEW}.en` : STORAGE_KEYS.DEEP_REVIEW;
-  const store = readJson(key) || { v: 1, items: {} };
+  const store = readStorageJson(key) || { v: 1, items: {} };
   if (!store.items || typeof store.items !== 'object') store.items = {};
   store.v = 1;
-  store.items[pmid] = { text: text.slice(0, 3000), at: Date.now() };
-  writeJson(key, store);
+  store.items[pmid] = { text: text.slice(0, 3000), model: cfg.model, at: Date.now() };
+  writeStorageJson(key, store);
   return text;
 }
 
-export function openPersonalModal(modalEl, context) {
-  if (!modalEl) return;
-  const { journalIds = {}, onChange, onClose } = context;
-  let activeTab = 'shelf';
-  let shelfSearch = '';
+export function buildJournalSummary(journalCatalog, myJournals, extJournals, lang = 'zh') {
+  const picked = new Set((myJournals?.picks || []).map(k => k.toUpperCase()));
+  const corePool = journalCatalog.filter(j => j.pool === 'official');
+  const extPool = journalCatalog.filter(j => j.pool === 'extension');
+  const coreSel = corePool.filter(j => picked.has(j.abbr.toUpperCase())).length;
+  const extSel = extPool.filter(j => picked.has(j.abbr.toUpperCase())).length;
+  const customSel = (extJournals?.journals || []).filter(j => picked.has(j.k.toUpperCase())).length;
+  return t('prefs.journalSummary', {
+    core: coreSel,
+    coreTotal: corePool.length,
+    ext: extSel,
+    extTotal: extPool.length,
+    custom: customSel
+  }, lang);
+}
 
-  const allJournals = Object.keys(journalIds).sort((a, b) => a.localeCompare(b));
+export function renderJournalGrid({ journalCatalog, myJournals, extJournals, jtab = 0, query = '', lang = 'zh' }) {
+  const picked = new Set((myJournals?.picks || []).map(k => k.toUpperCase()));
+  const q = normalizeText(query);
+  let rows = [];
+  if (jtab === 0) {
+    rows = journalCatalog.filter(j => j.pool === 'official').map(j => ({
+      key: j.abbr.toUpperCase(),
+      name: j.title || j.abbr,
+      abbr: j.abbr,
+      tier: j.tier || '',
+      nlm: j.nlm_id || '',
+      custom: false
+    }));
+  } else if (jtab === 1) {
+    rows = journalCatalog.filter(j => j.pool === 'extension').map(j => ({
+      key: j.abbr.toUpperCase(),
+      name: j.title || j.abbr,
+      abbr: j.abbr,
+      tier: j.tier || '',
+      nlm: j.nlm_id || '',
+      custom: false
+    }));
+  } else {
+    rows = (extJournals?.journals || []).map(j => ({
+      key: j.k.toUpperCase(),
+      name: j.title || j.k,
+      abbr: j.k,
+      tier: '',
+      nlm: j.nlm || '',
+      custom: true
+    }));
+  }
 
-  const render = () => {
-    const lang = context.getLang ? context.getLang() : 'zh';
-    const shelf = loadMyJournals(journalIds);
-    const colls = loadCollections();
-    const ext = loadExtJournals();
-    const sectors = loadSectors();
-    const topics = loadTopics();
-    const ai = loadAIConfig();
-    const poolView = readJson(STORAGE_KEYS.POOL_VIEW);
-    const poolMix = poolView && typeof poolView.mix === 'boolean' ? poolView.mix : true;
+  const filtered = q
+    ? rows.filter(r => normalizeText(`${r.abbr} ${r.name} ${r.nlm}`).includes(q))
+    : rows;
 
-    let bodyHtml = '';
-    if (activeTab === 'shelf') {
-      const q = shelfSearch.trim().toLowerCase();
-      const filteredJ = q ? allJournals.filter(j => j.toLowerCase().includes(q)) : allJournals;
-      const pickedSet = new Set(shelf.picks);
-      const chips = filteredJ.slice(0, 180).map(j => {
-        const checked = pickedSet.has(j);
-        return `<label class="shelf-chip${checked ? ' active' : ''}">
-          <input type="checkbox" data-shelf-pick="${esc(j)}" ${checked ? 'checked' : ''}>
-          <span>${esc(j)}</span>
-        </label>`;
-      }).join('');
-      bodyHtml = `
-        <div class="psec-head">
-          <label class="p-switch">
-            <input type="checkbox" id="p-shelf-filter" ${shelf.filterOn ? 'checked' : ''}>
-            <span>${esc(t('personal.shelfFilter', null, lang))} (${shelf.picks.length})</span>
-          </label>
-          <input type="search" id="p-shelf-search" class="p-input" value="${esc(shelfSearch)}" placeholder="${esc(t('personal.shelfSearch', null, lang))}">
-        </div>
-        <p class="p-hint">${esc(t('personal.shelfHint', null, lang))}</p>
-        <div class="shelf-grid">${chips || `<p class="p-hint">—</p>`}</div>
-        <div class="p-divider"></div>
-        <div class="psec-head">
-          <strong>${esc(t('personal.offpoolTitle', { n: ext.journals.length }, lang))}</strong>
-          <label class="p-switch">
-            <input type="checkbox" id="p-pool-mix" ${poolMix ? 'checked' : ''}>
-            <span>${esc(t('personal.poolMix', null, lang))}</span>
-          </label>
-        </div>
-        <p class="p-hint">${esc(t('personal.offpoolHint', null, lang))}</p>
-      `;
-    } else if (activeTab === 'collections') {
-      const rows = colls.collections.map(c => {
-        const isAct = colls.active === c.id;
-        return `<div class="p-row">
+  if (!filtered.length) {
+    return `<p>${esc(t('prefs.noMatchedJournals', null, lang))}</p>`;
+  }
+
+  return filtered.map(r => `<label>
+    <input type="checkbox" data-journal="${esc(r.key)}" ${picked.has(r.key) ? 'checked' : ''}>
+    <span>${esc(r.name)}${r.abbr && r.abbr !== r.name ? `<small>${esc(r.abbr)}${r.nlm ? ` · NLM ${esc(r.nlm)}` : ''}</small>` : ''}</span>
+    ${r.tier ? `<b class="tier ${esc(r.tier)}">${esc(r.tier)}</b>` : ''}
+    ${r.custom ? `<button type="button" class="icon" data-act="remove-custom-journal" data-key="${esc(r.key)}" title="${esc(t('prefs.delete', null, lang))}" aria-label="${esc(t('prefs.delete', null, lang))}">${icon('close')}</button>` : ''}
+  </label>`).join('');
+}
+
+export function renderPreferencesView({
+  tab = 0,
+  jtab = 0,
+  editIndex = -1,
+  days = 1,
+  lang = 'zh',
+  dirs = [],
+  dirMatchCounts = {},
+  journalCatalog = [],
+  myJournals = { picks: [], filterOn: false },
+  extJournals = { journals: [] },
+  favIds = [],
+  catalog = null,
+  aiConfig = null,
+  aiStatus = ''
+}) {
+  const ai = aiConfig || loadAIConfig();
+  let paneHtml = '';
+
+  if (tab === 0) {
+    const editing = dirs[editIndex] || null;
+    paneHtml = `<div class="personal-grid">
+      <section class="panel prefs-pane">
+        <div class="intro spaced">
           <div>
-            <strong>${esc(c.name)}</strong>
-            <small>${c.journals.length} journals</small>
+            <h2>${esc(t('prefs.dirsTitle', null, lang))}</h2>
+            <p>${esc(t('prefs.dirsDesc', null, lang))}</p>
           </div>
-          <div class="p-row-actions">
-            <button type="button" class="cap-btn${isAct ? ' active' : ''}" data-coll-activate="${esc(c.id)}">${esc(t(isAct ? 'personal.collActive' : 'personal.collActivate', null, lang))}</button>
-            <button type="button" class="cap-btn subtle" data-coll-del="${esc(c.id)}">${esc(t('personal.collDelete', null, lang))}</button>
-          </div>
-        </div>`;
-      }).join('');
-      bodyHtml = `
-        <div class="psec-head">
-          <input type="text" id="p-coll-name" class="p-input" placeholder="${esc(t('personal.collNamePh', null, lang))}">
-          <button type="button" class="cap-btn" id="p-coll-add">${esc(t('personal.collNew', null, lang))}</button>
+          <button type="button" class="btn" data-act="my-radar">${esc(t('prefs.myRadar', null, lang))} →</button>
         </div>
-        <div class="p-row">
-          <div><strong>${esc(t('personal.collScope', null, lang))}</strong></div>
-          <button type="button" class="cap-btn${!colls.active ? ' active' : ''}" data-coll-activate="">${esc(t(!colls.active ? 'personal.collActive' : 'personal.collActivate', null, lang))}</button>
+        ${dirs.map((d, i) => `<div class="pref-row">
+          <i class="swatch" style="${inkStyle(i)}"></i>
+          <button type="button" class="label" data-topic="${i}">
+            <b>${esc(d.name)}</b>
+            <span>${esc(d.keys)}</span>
+          </button>
+          <span class="num">${dirMatchCounts[d.id] ?? 0}</span>
+          ${iconBtn('edit', 'edit-dir', t('prefs.edit', null, lang), `data-index="${i}"`)}
+          ${iconBtn('close', 'delete-dir', t('prefs.delete', null, lang), `data-index="${i}"`)}
+        </div>`).join('')}
+        <p class="note">${esc(t('prefs.dirsNote', { days }, lang))}</p>
+      </section>
+      <section class="panel prefs-pane">
+        <div class="form-title spaced">
+          <h3>${esc(editing ? t('prefs.editDir', null, lang) : t('prefs.newDir', null, lang))}</h3>
+          ${editing ? `<button type="button" class="link" data-act="new-dir">${esc(t('prefs.cancelEdit', null, lang))}</button>` : ''}
         </div>
-        <div class="p-list">${rows || `<p class="p-hint">${esc(t('personal.collNone', null, lang))}</p>`}</div>
-      `;
-    } else if (activeTab === 'sectors') {
-      const rows = sectors.schemes.map(s => {
-        const isAct = sectors.active === s.id;
-        return `<div class="p-row">
-          <div><strong>${esc(s.name)}</strong> <small>(${s.mode} · ${s.sectors.length})</small></div>
-          <button type="button" class="cap-btn${isAct ? ' active' : ''}" data-sector-activate="${esc(s.id)}">${esc(t(isAct ? 'personal.collActive' : 'personal.collActivate', null, lang))}</button>
-        </div>`;
-      }).join('');
-      bodyHtml = `
-        <p class="p-hint">${esc(t('personal.sectorHint', null, lang))}</p>
-        <div class="psec-head">
-          <input type="text" id="p-sector-name" class="p-input" placeholder="${esc(t('personal.sectorNamePh', null, lang))}">
-          <input type="text" id="p-sector-words" class="p-input" placeholder="${esc(t('personal.sectorWordsPh', null, lang))}">
-          <button type="button" class="cap-btn" id="p-sector-add" ${sectors.locked ? 'disabled' : ''}>${esc(t('personal.sectorNew', null, lang))}</button>
-        </div>
-        <div class="p-list">${rows}</div>
-      `;
-    } else if (activeTab === 'topics') {
-      const rows = topics.topics.map(tp => `<div class="p-row">
-        <div><strong>${esc(tp.name)}</strong><br><small>${esc(tp.query)}</small></div>
-        <button type="button" class="cap-btn subtle" data-topic-del="${esc(tp.id)}">${esc(t('personal.collDelete', null, lang))}</button>
-      </div>`).join('');
-      bodyHtml = `
-        <div class="psec-head">
-          <input type="text" id="p-topic-name" class="p-input" placeholder="${esc(t('personal.topicNamePh', null, lang))}">
-          <input type="text" id="p-topic-query" class="p-input" placeholder="${esc(t('personal.topicQueryPh', null, lang))}">
-          <button type="button" class="cap-btn" id="p-topic-add">${esc(t('personal.topicNew', null, lang))}</button>
-        </div>
-        <div class="p-list">${rows || `<p class="p-hint">${esc(t('personal.topicNone', null, lang))}</p>`}</div>
-      `;
-    } else if (activeTab === 'ai') {
-      bodyHtml = `
-        <p class="p-hint">${esc(t('personal.aiHint', null, lang))}</p>
-        <form class="p-form" id="p-ai-form">
-          <label><span>${esc(t('personal.aiBase', null, lang))}</span><input type="url" id="p-ai-base" class="p-input" value="${esc(ai.baseUrl)}" placeholder="https://api.anthropic.com"></label>
-          <label><span>${esc(t('personal.aiKey', null, lang))}</span><input type="password" id="p-ai-key" class="p-input" value="${esc(ai.effectiveKey)}" autocomplete="off"></label>
-          <label><span>${esc(t('personal.aiModel', null, lang))}</span><input type="text" id="p-ai-model" class="p-input" value="${esc(ai.model)}" placeholder="claude-sonnet-4-5"></label>
-          <label class="p-switch"><input type="checkbox" id="p-ai-session" ${ai.sessionOnly ? 'checked' : ''}><span>${esc(t('personal.aiSession', null, lang))}</span></label>
-          <div class="p-form-actions">
-            <button type="submit" class="action-btn primary">${esc(t('personal.aiSave', null, lang))}</button>
-            <span id="p-ai-status" class="p-hint"></span>
-          </div>
+        <form id="topic-form">
+          <label>${esc(t('prefs.dirName', null, lang))}
+            <input name="name" class="field" required maxlength="20" value="${esc(editing?.name || '')}" placeholder="${esc(t('prefs.dirNamePh', null, lang))}">
+          </label>
+          <label>${esc(t('prefs.dirKeys', null, lang))}
+            <input name="keys" class="field" required maxlength="300" value="${esc(editing?.keys || '')}" placeholder="${esc(t('prefs.dirKeysPh', null, lang))}">
+          </label>
+          <p>${esc(t('prefs.dirHint', null, lang))}</p>
+          <button type="submit" class="btn accent">${esc(editing ? t('prefs.saveDir', null, lang) : t('prefs.createDir', null, lang))} →</button>
         </form>
-      `;
-    }
-
-    modalEl.innerHTML = `<div class="personal-dialog">
-      <div class="personal-head">
-        <h2>${esc(t('personal.title', null, lang))}</h2>
-        <button type="button" class="cap-btn" id="p-close">${esc(t('personal.close', null, lang))}</button>
-      </div>
-      <div class="personal-tabs" role="tablist">
-        <button type="button" class="p-tab${activeTab === 'shelf' ? ' active' : ''}" data-ptab="shelf">${esc(t('personal.tabShelf', null, lang))}</button>
-        <button type="button" class="p-tab${activeTab === 'collections' ? ' active' : ''}" data-ptab="collections">${esc(t('personal.tabColl', null, lang))}</button>
-        <button type="button" class="p-tab${activeTab === 'sectors' ? ' active' : ''}" data-ptab="sectors">${esc(t('personal.tabSectors', null, lang))}</button>
-        <button type="button" class="p-tab${activeTab === 'topics' ? ' active' : ''}" data-ptab="topics">${esc(t('personal.tabTopics', null, lang))}</button>
-        <button type="button" class="p-tab${activeTab === 'ai' ? ' active' : ''}" data-ptab="ai">${esc(t('personal.tabAI', null, lang))}</button>
-      </div>
-      <div class="personal-body">${bodyHtml}</div>
+      </section>
     </div>`;
-  };
+  } else if (tab === 1) {
+    const coreCount = journalCatalog.filter(j => j.pool === 'official').length;
+    const extCount = journalCatalog.filter(j => j.pool === 'extension').length;
+    const customCount = (extJournals?.journals || []).length;
+    const summaryText = buildJournalSummary(journalCatalog, myJournals, extJournals, lang);
 
-  modalEl.onclick = e => {
-    if (e.target === modalEl || e.target.id === 'p-close') {
-      modalEl.hidden = true;
-      modalEl.innerHTML = '';
-      onClose?.();
-      return;
-    }
-    const tab = e.target.closest('[data-ptab]');
-    if (tab) {
-      activeTab = tab.getAttribute('data-ptab');
-      render();
-      return;
-    }
-    const collAct = e.target.closest('[data-coll-activate]');
-    if (collAct) {
-      const colls = loadCollections();
-      const id = collAct.getAttribute('data-coll-activate');
-      colls.active = id && colls.active !== id ? id : null;
-      writeJson(STORAGE_KEYS.COLLECTIONS, colls);
-      render();
-      onChange?.();
-      return;
-    }
-    const collDel = e.target.closest('[data-coll-del]');
-    if (collDel) {
-      const colls = loadCollections();
-      const id = collDel.getAttribute('data-coll-del');
-      colls.collections = colls.collections.filter(c => c.id !== id);
-      if (colls.active === id) colls.active = null;
-      writeJson(STORAGE_KEYS.COLLECTIONS, colls);
-      render();
-      onChange?.();
-      return;
-    }
-    if (e.target.id === 'p-coll-add') {
-      const name = modalEl.querySelector('#p-coll-name')?.value.trim();
-      if (!name) return;
-      const shelf = loadMyJournals(journalIds);
-      const colls = loadCollections();
-      colls.collections.push({
-        id: `c_${Date.now().toString(36)}`,
-        name: name.slice(0, 60),
-        journals: shelf.picks.map(k => ({ k, nlm: journalIds[k] || null }))
-      });
-      writeJson(STORAGE_KEYS.COLLECTIONS, colls);
-      render();
-      onChange?.();
-      return;
-    }
-    if (e.target.id === 'p-sector-add') {
-      const name = modalEl.querySelector('#p-sector-name')?.value.trim();
-      const wordsRaw = modalEl.querySelector('#p-sector-words')?.value || '';
-      if (!name) return;
-      const sectors = loadSectors();
-      if (sectors.locked) return;
-      const words = wordsRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean).slice(0, 20);
-      const gid = `g_${Date.now().toString(36)}`;
-      sectors.schemes.push({
-        id: `s_${Date.now().toString(36)}`,
-        name: name.slice(0, 60),
-        mode: words.length ? 'topic' : 'journal',
-        sectors: [{ id: gid, name: name.slice(0, 60), folded: false, journals: [], words: { include: words, exclude: [] } }],
-        order: [gid]
-      });
-      writeJson(STORAGE_KEYS.SECTORS_V2, { version: 2, schemes: sectors.schemes, active: sectors.active });
-      render();
-      return;
-    }
-    const secAct = e.target.closest('[data-sector-activate]');
-    if (secAct) {
-      const sectors = loadSectors();
-      if (sectors.locked) return;
-      const id = secAct.getAttribute('data-sector-activate');
-      sectors.active = sectors.active === id ? null : id;
-      writeJson(STORAGE_KEYS.SECTORS_V2, { version: 2, schemes: sectors.schemes, active: sectors.active });
-      render();
-      return;
-    }
-    if (e.target.id === 'p-topic-add') {
-      const name = modalEl.querySelector('#p-topic-name')?.value.trim() || 'Topic';
-      const query = modalEl.querySelector('#p-topic-query')?.value.trim();
-      if (!query) return;
-      const topics = loadTopics();
-      topics.topics.push({
-        id: `t_${Date.now().toString(36)}`,
-        name: name.slice(0, 60),
-        query: query.slice(0, 2000),
-        days: 7,
-        cap: 20,
-        createdAt: Date.now(),
-        lastRun: null
-      });
-      writeJson(STORAGE_KEYS.TOPICS, topics);
-      render();
-      return;
-    }
-    const topDel = e.target.closest('[data-topic-del]');
-    if (topDel) {
-      const id = topDel.getAttribute('data-topic-del');
-      const topics = loadTopics();
-      topics.topics = topics.topics.filter(tp => tp.id !== id);
-      writeJson(STORAGE_KEYS.TOPICS, topics);
-      render();
-    }
-  };
+    const poolControls = jtab === 2
+      ? `<form class="add-journal" id="add-journal">
+          <input class="field" placeholder="${esc(t('prefs.addJournalPh', null, lang))}" name="journal" maxlength="120" required>
+          <button type="submit" class="btn accent">${icon('add')}${esc(t('prefs.addJournalBtn', null, lang))}</button>
+        </form>`
+      : (jtab === 0
+        ? `<div class="row"><button type="button" class="link" data-act="select-core">${esc(t('prefs.selectCore', null, lang))}</button> · <button type="button" class="link" data-act="clear-core">${esc(t('prefs.clearCore', null, lang))}</button></div>`
+        : `<div class="row"><button type="button" class="link" data-act="select-ext">${esc(t('prefs.selectExt', null, lang))}</button> · <button type="button" class="link" data-act="clear-ext">${esc(t('prefs.clearExt', null, lang))}</button></div>`);
 
-  modalEl.onchange = e => {
-    if (e.target.matches('[data-shelf-pick]')) {
-      const k = e.target.getAttribute('data-shelf-pick');
-      const shelf = loadMyJournals(journalIds);
-      const idx = shelf.picks.indexOf(k);
-      if (e.target.checked && idx < 0) shelf.picks.push(k);
-      else if (!e.target.checked && idx >= 0) shelf.picks.splice(idx, 1);
-      if (shelf.picks.length === 0) shelf.filterOn = false;
-      writeJson(STORAGE_KEYS.MY_JOURNALS, shelf);
-      render();
-      onChange?.();
-    } else if (e.target.id === 'p-shelf-filter') {
-      const shelf = loadMyJournals(journalIds);
-      shelf.filterOn = e.target.checked && shelf.picks.length > 0;
-      writeJson(STORAGE_KEYS.MY_JOURNALS, shelf);
-      render();
-      onChange?.();
-    } else if (e.target.id === 'p-pool-mix') {
-      writeJson(STORAGE_KEYS.POOL_VIEW, { v: 1, mix: e.target.checked });
-    }
-  };
-
-  modalEl.oninput = e => {
-    if (e.target.id === 'p-shelf-search') {
-      shelfSearch = e.target.value;
-      const pos = e.target.selectionStart;
-      render();
-      const nextInput = modalEl.querySelector('#p-shelf-search');
-      if (nextInput) {
-        nextInput.focus();
-        if (pos !== null) nextInput.setSelectionRange(pos, pos);
+    paneHtml = `<section class="panel prefs-pane">
+      <div class="intro spaced">
+        <div>
+          <h2>${esc(t('prefs.journalsTitle', null, lang))}</h2>
+          <p>${esc(t('prefs.journalsDesc', null, lang))}</p>
+        </div>
+        <button type="button" class="btn" data-act="my-radar">${esc(t('prefs.myRadar', null, lang))} →</button>
+      </div>
+      <div class="spaced">
+        <label class="inline-check"><input id="restrict" type="checkbox" ${myJournals.filterOn ? 'checked' : ''}> <span>${esc(t('prefs.restrictLabel', null, lang))}</span></label>
+        <strong class="red mono" id="journal-count">${esc(summaryText)}</strong>
+      </div>
+      <div class="note">${esc(t('prefs.journalNotice', { coreTotal: coreCount, extTotal: extCount }, lang))}</div>
+      <div class="tools-row spaced">
+        ${renderSwitcher([
+          t('prefs.poolCoreTab', { n: coreCount }, lang),
+          t('prefs.poolExtTab', { n: extCount }, lang),
+          t('prefs.poolCustomTab', { n: customCount }, lang)
+        ], jtab, 'jtab')}
+        <input id="journal-query" class="field" type="search" placeholder="${esc(t('prefs.journalSearchPh', null, lang))}">
+      </div>
+      ${poolControls}
+      <div class="journals">${renderJournalGrid({ journalCatalog, myJournals, extJournals, jtab, lang })}</div>
+    </section>`;
+  } else {
+    const savedRows = favIds.slice().reverse().map(id => {
+      const rec = catalog?.byId?.get(String(id))?.raw;
+      if (!rec) {
+        return `<div class="pref-row">
+          <div class="label"><div class="red mono">PMID ${esc(id)}</div><span>${esc(t('prefs.savedDesc', null, lang))}</span></div>
+          ${renderStarButton({ id }, true, lang)}
+        </div>`;
       }
-    }
-  };
+      return `<div class="pref-row">
+        <button type="button" class="label" data-favorite="${esc(rec.id)}">
+          <div class="red">${esc(rec.journal_abbr)} · <time class="mono">${esc(rec.briefing_date)}</time></div>
+          <b>${esc(displayTitle(rec, lang))}</b>
+          ${rec.paused === true ? renderWarningCard(rec, catalog?.getCachedDetail(rec.id), lang) : ''}
+        </button>
+        ${renderStarButton(rec, true, lang)}
+      </div>`;
+    }).join('');
 
-  modalEl.onsubmit = e => {
-    if (e.target.id === 'p-ai-form') {
-      e.preventDefault();
-      const lang = context.getLang ? context.getLang() : 'zh';
-      saveAIConfig({
-        baseUrl: modalEl.querySelector('#p-ai-base')?.value,
-        apiKey: modalEl.querySelector('#p-ai-key')?.value,
-        model: modalEl.querySelector('#p-ai-model')?.value,
-        sessionOnly: modalEl.querySelector('#p-ai-session')?.checked
-      });
-      const st = modalEl.querySelector('#p-ai-status');
-      if (st) st.textContent = t('personal.aiSaved', null, lang);
-    }
-  };
+    paneHtml = `<div class="personal-grid">
+      <section class="panel prefs-pane">
+        <h2>${esc(t('prefs.savedTitle', null, lang))} · <span class="mono">${favIds.length}</span></h2>
+        <div class="intro"><p>${esc(t('prefs.savedDesc', null, lang))}</p></div>
+        ${savedRows || `<div class="empty">${esc(t('prefs.savedEmpty', null, lang))}</div>`}
+      </section>
+      <div>
+        <section class="panel prefs-pane">
+          <h3>${esc(t('prefs.configTitle', null, lang))}</h3>
+          <p class="note">${esc(t('prefs.configNote', null, lang))}</p>
+          <div class="row">
+            <button type="button" class="btn" data-act="export">${esc(t('prefs.export', null, lang))}</button>
+            <button type="button" class="btn" data-act="import">${esc(t('prefs.import', null, lang))}</button>
+          </div>
+        </section>
+        <section class="panel prefs-pane">
+          <div class="form-title">
+            <h3>${esc(t('prefs.apiTitle', null, lang))}</h3>
+            <p>${esc(t('prefs.apiDesc', null, lang))}</p>
+          </div>
+          <form id="api-form" autocomplete="off">
+            <label>${esc(t('prefs.apiBase', null, lang))}
+              <input class="field" required type="url" name="url" value="${esc(ai.baseUrl)}" placeholder="https://api.openai.com/v1">
+            </label>
+            <label>${esc(t('prefs.apiKey', null, lang))}
+              <input class="field" type="password" name="apiKey" value="${esc(ai.effectiveKey)}" autocomplete="off" placeholder="${esc(t('prefs.apiKeyPh', null, lang))}">
+            </label>
+            <label>${esc(t('prefs.apiModel', null, lang))}
+              <input class="field" name="model" maxlength="100" value="${esc(ai.model)}" placeholder="${esc(t('prefs.apiModelPh', null, lang))}">
+            </label>
+            <label class="inline-check">
+              <input type="checkbox" name="sessionOnly" ${ai.sessionOnly ? 'checked' : ''}>
+              <span>${esc(t('prefs.apiSession', null, lang))}</span>
+            </label>
+            <div class="row">
+              <button type="submit" class="btn accent">${esc(t('prefs.apiSave', null, lang))}</button>
+              <button type="button" class="btn" data-act="test-api">${esc(t('prefs.apiTest', null, lang))}</button>
+            </div>
+            <p id="api-status" role="status">${esc(aiStatus)}</p>
+          </form>
+        </section>
+      </div>
+    </div>`;
+  }
 
-  modalEl.hidden = false;
-  render();
+  return `<div class="preferences">
+    <div class="prefs-tabs">
+      ${renderSwitcher([
+        t('prefs.tabDirs', null, lang),
+        t('prefs.tabJournals', null, lang),
+        t('prefs.tabSettings', null, lang)
+      ], tab, 'tab')}
+    </div>
+    <div class="prefs-scroll">
+      <div class="prefs">
+        ${paneHtml}
+        <footer class="fsig">trackeep · thoradar</footer>
+      </div>
+    </div>
+  </div>`;
 }

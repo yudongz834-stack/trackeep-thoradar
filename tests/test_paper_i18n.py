@@ -115,7 +115,7 @@ class FakeLLM:
             self.reviews.append((payload, transport))
             returned = json.loads(self.respond(dict.fromkeys(payload["translation_fields"], payload["title"])))
             return json.dumps({"score_clinical": 22, "score_methodology": 18,
-                               "category": "surgery", "study_type": "真实世界研究",
+                               "category": "lung_surg_periop", "study_type": "真实世界研究",
                                "study_type_en": "Real-world study", **returned})
         assert system == eng.LIBRARY_PRESCREEN_SYSTEM
         return json.dumps({"decisions": [{"i": int(i), "keep": True, "anchor": "lung cancer"}
@@ -147,9 +147,11 @@ def workspace(tmp_path, monkeypatch):
             self.index.write_text(
                 f"<body>{publication.BOOT_START}{publication.BOOT_END}</body>", encoding="utf-8")
             write_json(self.status, {"papers": {}})
-            write_json(self.config, {"journals": [{"iso_abbr": "Thor Test J",
-                                                   "jcr_quartile": "Q1", "cas_zone": "1区",
-                                                   "subtags": ["综述"]}]})
+            config = read_json(eng.JOURNALS_FILE)
+            # Resolve the offline test journal as a zero-bonus official source.
+            test_journal = next(j for j in config["journals"] if j["iso_abbr"] == "J Thorac Imaging")
+            test_journal["name_aliases"].append("Thor Test J")
+            write_json(self.config, config)
 
         def set_llm(self, llm):
             monkeypatch.setattr(eng, "LLMClient", lambda: llm)

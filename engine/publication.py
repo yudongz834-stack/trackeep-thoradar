@@ -7,6 +7,11 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
+from engine.oncology import (
+    CATEGORIES, DIRECTIONS, deduplicate_guidelines, is_official_thoracic_oncology, map_to_six_directions,
+)
+
+
 BOOT_START = "<!--THORADAR_BOOT_START-->"
 BOOT_END = "<!--THORADAR_BOOT_END-->"
 WINDOWS = {"1d": 1, "7d": 7, "30d": 30, "90d": 90}
@@ -52,10 +57,12 @@ def project(paper, bilingual, paused):
     row = {
         key: text(paper.get(key)) for key in (
             "briefing_date", "pub_date", "journal_abbr", "journal_full", "jcat",
-            "category", "category_label", "tier", "tier_scheme", "score_source", "nct_id",
+            "tier", "tier_scheme", "score_source", "nct_id",
         )
     }
+    category = map_to_six_directions(paper)
     row.update(
+        category=category, category_label=CATEGORIES[category],
         id=pid, pmid=pid, title_en=text(paper.get("title_en")), title_zh=text(zh.get("title")),
         zone_zh=text(zh.get("zone")), zone_en=text(en.get("zone")),
         jsub_zh=zh.get("jsub", []), jsub_en=en.get("jsub", []),
@@ -115,15 +122,21 @@ def timestamp(value, anchor):
     return f"{anchor} 00:00"
 
 
+def official_publications(papers):
+    """Select once across the whole window before splitting into individual days."""
+    eligible = (p for p in papers if is_official_thoracic_oncology(p))
+    return deduplicate_guidelines(eligible)
+
+
 def build(data_dir, html_path, papers, anchor, generated_at, funnel, journal_meta,
-          journal_ids, prepare, pauses, write):
+          journal_ids, prepare, pauses, write, *, journal_catalog):
     """Build every candidate before publishing, and retain existing immutable bytes."""
     folders = defaultdict(dict)
     buckets = {name: [] for name in WINDOWS}
     ids = set()
     today = date.fromisoformat(anchor)
     cache_hits = 0
-    for paper in papers:
+    for paper in official_publications(papers):
         bilingual, missing = prepare(paper)
         cache_hits += not missing
         row, detail = project(paper, bilingual, pauses(paper.get("status") or {}))
@@ -148,16 +161,19 @@ def build(data_dir, html_path, papers, anchor, generated_at, funnel, journal_met
         path = f"data/v2/days/{day}.{digest(content)[:8]}.json"
         days[day] = dict(path=path, count=len(details))
         output[path] = content
-    identity = json_text([indices, days, generated_at, funnel, journal_meta, journal_ids])
+    rows = buckets["1d"]
+    funnel = dict(funnel, final=len(rows), curated=sum(r["curated"] for r in rows))
+    identity = json_text([indices, days, generated_at, funnel, journal_meta, journal_ids,
+                          DIRECTIONS, journal_catalog])
     release = f"{anchor}-{digest(identity)[:8]}"
     manifest = dict(schema=2, release_id=release, anchor_date=anchor, generated_at=generated_at,
                     window_days=90, total_papers=len(ids), index_shards=indices, days=days)
-    rows = buckets["1d"]
     boot = dict(schema=2, release_id=release, generated_at=generated_at, briefing_date=anchor,
                 funnel=funnel, journal_meta=journal_meta, journal_ids=journal_ids,
+                directions=DIRECTIONS, journal_catalog=journal_catalog,
                 manifest=manifest, papers=rows,
                 first_detail=folders[anchor][rows[0]["id"]] if rows else {})
-    html = html_path.read_bytes().decode("utf-8") if html_path.exists() else ""
+    html = html_path.read_bytes().decode("utf-8") if html_path and html_path.exists() else ""
     updated = inject_boot(html, boot)
     output["data/v2/boot.json"] = json_text(boot)
     output["data/v2/manifest.json"] = json_text(manifest)

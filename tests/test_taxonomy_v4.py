@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-换册 v4 最小回归（brief5 任务 4 · 2026-10-26）
+换册 v5 兼容 v4 档位、分数与冠冕钉。
 
 四条新册回归＋两条引擎接线回归（离线，不联网）：
   R1 S=7 本在册（tier_new=='S' 条目数，JAMA/BMJ 名形双行并册后条目级）；
@@ -91,7 +91,7 @@ class TaxonomyV4Tests(unittest.TestCase):
         self.assertTrue(tiers["B"]["whitelist_exempt"], "新 B 档须沿用旧 A 豁免政策（主控已裁）")
         self.assertFalse(tiers["C"]["whitelist_exempt"])
         self.assertFalse(tiers["D"]["whitelist_exempt"])
-        self.assertEqual(CFG.get("version"), "v4.4-precision")   # 2026-11-02 PI 裁：Zotero 来源表解封 31 刊（基础研究/方法学＋临床 AI）
+        self.assertEqual(CFG.get("version"), "v5.0-thoracic-oncology")
 
 
 if __name__ == "__main__":

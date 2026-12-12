@@ -19,12 +19,12 @@ I18N = {"zh": {"title": "今日甲", "abstract": "摘要甲"}, "en": {"ai_note":
 def _radar() -> dict:
     today = date.today().isoformat()
     return {"generated_at": f"{today} 11:45", "count": 3, "papers": [
-        {"pmid": "1", "briefing_date": today, "title_zh": "今日A", "title_en": "Today A",
+        {"pmid": "1", "briefing_date": today, "title_zh": "今日A", "title_en": "Lung cancer study A",
          "abstract_en": "Abstract A", "i18n": I18N},
         {"pmid": "2", "briefing_date": (date.today() - timedelta(days=2)).isoformat(),
-         "title_zh": "本周B", "title_en": "Week B", "i18n": I18N},
+         "title_zh": "本周B", "title_en": "Esophageal cancer study B", "i18n": I18N},
         {"pmid": "3", "briefing_date": (date.today() - timedelta(days=20)).isoformat(),
-         "title_zh": "月内C", "i18n": I18N},
+         "title_zh": "月内C 肺腺癌", "i18n": I18N},
     ]}
 
 

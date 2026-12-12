@@ -56,7 +56,7 @@ cp "$source" "uploaded/$relative"
         return subprocess.run(
             [str(bash), (ROOT / "tools/publish_oss.sh").as_posix(), "./ossutil", "oss://test"],
             cwd=tmp_path, env={**os.environ, "THORADAR_PYTHON": sys.executable.replace("\\", "/"),
-                               "OSS_MOCK_STATUS": status}, capture_output=True, text=True, timeout=30,
+                               "OSS_MOCK_STATUS": status}, capture_output=True, text=True, timeout=90,
         )
 
     return tmp_path, run

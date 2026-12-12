@@ -379,7 +379,7 @@ class TestSeenDoiLedger(unittest.TestCase):
 
 
 class TestScopeGate(unittest.TestCase):
-    """胸科范围机械闸（2026-10-31 PHERGain 判例）：负词命中且无正锚＝拦；负正互搏＝放行。"""
+    """官方范围按主要病种与终点裁定。"""
 
     @staticmethod
     def _a(title, abstract=""):
@@ -412,15 +412,19 @@ class TestScopeGate(unittest.TestCase):
 
     def test_true_thoracic_passes(self):
         for t in ("VATS anatomic segmentectomy for clinical T1N0 lung cancer",
-                  "Pragmatic trial of weight loss intervention in obstructive sleep apnea",
+                  "Lung cancer screening in patients with COPD",
                   "Perioperative immunotherapy in resectable esophageal squamous cell carcinoma"):
             self.assertTrue(eng.thoracic_scope_gate(self._a(t)), t)
 
+    def test_non_thoracic_or_generic_endpoints(self):
+        for title in ("Pragmatic trial of weight loss intervention in obstructive sleep apnea",
+                      "Granulocyte colony-stimulating factor in solid tumors"):
+            self.assertFalse(eng.thoracic_scope_gate(self._a(title)))
+
     def test_word_boundary_colony_not_colon(self):
-        # 「granulocyte colony-stimulating factor」不得被 \bcolon\b 误中
         self.assertTrue(eng.thoracic_scope_gate(self._a(
             "Granulocyte colony-stimulating factor prophylaxis in patients receiving "
-            "chemotherapy for solid tumors")))
+            "chemotherapy for lung cancer")))
 
     def test_prescreen_prompt_requires_anchor(self):
         self.assertIn("anchor", eng.LIBRARY_PRESCREEN_SYSTEM)
@@ -442,9 +446,8 @@ class TestRefit20261101(unittest.TestCase):
     """换装三件套（PI 2026-11-01）：检索式路关停／范围闸影子模式／Anthropic 协议支。"""
 
 
-    def test_scope_gate_mode_shadow(self):
-        self.assertEqual(eng.SCOPE_GATE_MODE, "shadow")
-        # 影子模式不改判据：PHERGain 仍判 False（一致性由每日影子账对账）
+    def test_scope_gate_mode_block(self):
+        self.assertEqual(eng.SCOPE_GATE_MODE, "block")
         self.assertFalse(eng.thoracic_scope_gate(
             {"title_en": "chemotherapy de-escalation in HER2-positive early breast cancer",
              "abstract_en": ""}))

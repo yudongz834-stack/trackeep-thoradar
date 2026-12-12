@@ -98,7 +98,7 @@ class IntakeCheckTests(unittest.TestCase):
 
     def test_over_band_shrink_fails(self):
         doc = copy.deepcopy(CONFIG)
-        doc["journals"] = doc["journals"][:150]  # 197→150 ≈ -23.9%，超 ±5%
+        doc["journals"] = doc["journals"][:150]  # 208→150，超 ±5%
         with tempfile.TemporaryDirectory() as td:
             p = write_tmp(Path(td), "tampered.json", doc)
             r = run_cli(TOOLS / "roster_intake_check.py", "--table", str(p),
@@ -196,7 +196,7 @@ class ShadowRerunTests(unittest.TestCase):
         self.assertEqual(cons["articles_total"], 3)
         self.assertGreater(len(res["migration"]["tier_matrix_cells"]), 0)
         rd = cons["roster_delta"]
-        self.assertGreater(rd["old_rows"], rd["new_rows"], "v3 340 行 > 现册 197 行")
+        self.assertGreater(rd["old_rows"], rd["new_rows"], "v3 340 行 > 现册 208 行")
         for d in res["discrepancies"]:
             self.assertTrue(d["explain"].strip(), f"差额单必带解释：{d['pmid']}")
 
@@ -247,6 +247,13 @@ class WeeklyGateColumnsTests(unittest.TestCase):
         col2 = wgc.new_journal_column([{"nlm_id": "101769674", "name": "Esophagus",
                                         "src": "walk"}], SEAL["journals"])
         self.assertEqual(col2["count"], 0, "历史源集行不算新刊")
+
+    def test_manual_v5_imports_are_distinct_from_automatic_intake(self):
+        imports = [j for j in CONFIG["journals"] if j["src"] in {"v5-astra", "v5-zotero"}]
+        self.assertEqual(len(imports), 11)
+        automatic = {"nlm_id": "999", "name": "New", "src": "v5-auto"}
+        col = wgc.new_journal_column([*imports, automatic], [])
+        self.assertEqual([j["name"] for j in col["rows"]], ["New"])
 
     def test_volume_control_two_lines(self):
         qc = {"results": [

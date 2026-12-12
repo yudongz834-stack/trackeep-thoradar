@@ -15,6 +15,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from engine.archive import radar_window, read_daily_archives
+from engine.collection import journal_catalog_entries
+from engine.oncology import (
+    CATEGORIES, DIRECTIONS, deduplicate_guidelines, is_official_thoracic_oncology, map_to_six_directions,
+)
 from engine.i18n import i18n_language_matches, status_pauses_interpretation
 from engine.publication import BOOT_END, BOOT_START, DETAIL_SECTIONS, WINDOWS, digest, range_key, sort_key, stored_boot
 from tools import subscribe_build as subscriptions
@@ -44,7 +48,19 @@ def iso_day(value):
 def archive_day(root):
     records = read_daily_archives(root / "data/archive", strict=True)
     rows, day, _ = radar_window(records, 90)
-    return day, {str(int(paper["pmid"])): paper for paper in rows}
+    status_path = root / "data/status.json"
+    overlay = subscriptions.read_json(status_path)["papers"] if status_path.is_file() else {}
+    eligible = []
+    for paper in rows:
+        if not is_official_thoracic_oncology(paper):
+            continue
+        # Apply each edition's latest notice before merging co-published guidelines.
+        status = paper.get("status") or {}
+        live = overlay.get(str(paper["pmid"]), {})
+        if live.get("kind"):
+            status = {**(status if status.get("kind") == live["kind"] else {}), **live}
+        eligible.append(dict(paper, status=status))
+    return day, {str(int(p["pmid"])): p for p in deduplicate_guidelines(eligible)}
 
 
 def read_counted(root, relative, sizes):
@@ -100,6 +116,11 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
             require(0 <= delta < 90 and range_key(delta) == name, f"{name}: {pid} belongs in another index")
             require(pid in canonical and canonical[pid]["briefing_date"] == row_day,
                     f"{name}: {pid} does not match canonical date")
+            category = map_to_six_directions(canonical[pid])
+            require(row["category"] == category and row["category_label"] == CATEGORIES[category],
+                    f"{pid}: incorrect direction or label")
+            require(row["journal_full"] == (canonical[pid].get("journal_full") or ""),
+                    f"{pid}: journal provenance differs")
             require(not row["study_type_en"] or i18n_language_matches("en", row["study_type_en"]),
                     f"{pid}: en.study_type is invalid")
             rows_by_day[row_day][pid] = row
@@ -109,8 +130,6 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
     require(ids == canonical.keys(), "Index union differs from canonical archive")
     require(manifest["days"].keys() == rows_by_day.keys(), "Day manifest differs from index dates")
 
-    db = subscriptions.read_json(root / "data/status.json") if (root / "data/status.json").is_file() else {"papers": {}}
-    overlay = db["papers"]
     first = {}
     paused = 0
     for shard_day, meta in manifest["days"].items():
@@ -130,9 +149,6 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
             require(status.keys() == STATUS_TEXT | {"impact_known"} and type(status["impact_known"]) is bool
                     and all(isinstance(status[key], str) for key in STATUS_TEXT), f"{pid}: wrong status fields")
             source_status = canonical[pid].get("status") or {}
-            live = overlay.get(pid, {})
-            if live.get("kind"):
-                source_status = {**(source_status if source_status.get("kind") == live["kind"] else {}), **live}
             should_pause = status_pauses_interpretation(source_status)
             require(row["paused"] is detail["paused"] is should_pause and
                     row["status_kind"] == status["kind"] == (source_status.get("kind") or "unknown") and
@@ -147,6 +163,14 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
                 first = detail
 
     boot, _ = read_counted(root, f"{v2}/boot.json", sizes)
+    require(boot["directions"] == DIRECTIONS, "Incorrect six directions")
+    config_path = Path("config/journals_taxonomy.json")
+    cfg = subscriptions.read_json((root if (root / config_path).is_file() else ROOT) / config_path)
+    catalog = boot["journal_catalog"]
+    require(catalog == journal_catalog_entries(cfg) and len(catalog) == 208
+            and sum(j["pool"] == "official" for j in catalog) == 103
+            and sum(j["pool"] == "extension" for j in catalog) == 105
+            and all(j["abbr"] and j["nlm_id"] for j in catalog), "Incorrect journal catalog or pools")
     require(boot["manifest"] == manifest and boot["papers"] == latest and boot["first_detail"] == first,
             "Boot does not match manifest, 1d index or first detail")
     require(boot["briefing_date"] == day and all(boot[key] == manifest[key] for key in (
@@ -158,8 +182,8 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
     html = html_path.read_bytes().decode("utf-8") if html_path.exists() else ""
     embedded = BOOT_START in html or BOOT_END in html
     require(not require_html or embedded, "index.html is missing v2 boot markers")
-    if embedded:
-        require(stored_boot(html) == boot, "Embedded HTML boot differs from boot.json")
+    html_matches = embedded and stored_boot(html) == boot
+    require(not require_html or html_matches, "Embedded HTML boot differs from boot.json")
 
     radar = subscriptions.load_v2(root, 7, feed_only=True)
     require(subscriptions.read_json(subscription_root / "api/v1/daily.json") == subscriptions.build_daily_api(radar),
@@ -170,7 +194,7 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
     require((subscription_root / "thoradar-skill/README.md").read_text(encoding="utf-8") ==
             subscriptions.build_skill_readme(), "Skill README differs from subscription URLs")
     return {"day": day, "total_papers": len(ids), "index_counts": counts, "days": len(manifest["days"]),
-            "paused": paused, "html_boot": embedded, "raw_gzip": sizes}
+            "paused": paused, "html_boot": html_matches, "raw_gzip": sizes}
 
 
 def main(argv=None):
