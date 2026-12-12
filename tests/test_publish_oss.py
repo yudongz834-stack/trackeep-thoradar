@@ -87,3 +87,12 @@ def test_oss_stat_permissions_failure_aborts_before_upload(release):
     result = run("AccessDenied")
     assert result.returncode == 1 and "AccessDenied" in result.stderr
     assert not (root / "upload.log").exists()
+
+
+def test_oss_stat_read_acl_denied_treats_existing_immutable_as_present(release):
+    root, run = release
+    result = run('ErrorCode=AccessDenied, ErrorMessage="You do not have read acl permission on this object."')
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Existing immutable object (no GetObjectACL)" in result.stdout
+    lines = (root / "upload.log").read_text(encoding="utf-8").splitlines()
+    assert not any("new00000" in line for line in lines)

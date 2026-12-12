@@ -34,6 +34,10 @@ while IFS= read -r shard; do
     printf 'Existing immutable object %s\n' "$shard"
     continue
   fi
+  if [[ "$result" == *"read acl permission"* ]]; then
+    printf 'Existing immutable object (no GetObjectACL) %s\n' "$shard"
+    continue
+  fi
   if [[ "$result" != *NoSuchKey* ]]; then
     printf 'Unable to determine immutable object state: %s\n%s\n' "$shard" "$result" >&2
     exit 1
