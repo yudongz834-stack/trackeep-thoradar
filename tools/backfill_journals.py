@@ -129,16 +129,26 @@ def discover_missing_pmids(
     discovered: list[str] = []
     seen_local: set[str] = set()
     per_journal: dict[str, int] = {}
-    for abbr in journals:
-        term = f'"{abbr}"[Journal] AND hasabstract AND {date_clause}'
-        if abbr not in PURE_THORACIC_JOURNALS:
+    pure_list = [j for j in journals if j in PURE_THORACIC_JOURNALS]
+    broad_list = [j for j in journals if j not in PURE_THORACIC_JOURNALS]
+
+    def run_batch(batch: list[str], apply_filter: bool) -> None:
+        j_clause = "(" + " OR ".join(f'"{abbr}"[Journal]' for abbr in batch) + ")"
+        term = f"{j_clause} AND hasabstract AND {date_clause}"
+        if apply_filter:
             term = f"{term} AND {THORACIC_QUERY_FILTER}"
         pmids = collector.esearch_pmids(90, query=term)
         missing = [p for p in pmids if p not in archived_pmids and p not in seen_local]
         for p in missing:
             seen_local.add(p)
             discovered.append(p)
-        per_journal[abbr] = len(missing)
+        key = batch[0] if len(batch) == 1 else f"batch({len(batch)})"
+        per_journal[key] = len(missing)
+
+    for abbr in pure_list:
+        run_batch([abbr], apply_filter=False)
+    for i in range(0, len(broad_list), 8):
+        run_batch(broad_list[i : i + 8], apply_filter=True)
     return discovered, per_journal
 
 
@@ -163,11 +173,21 @@ def main(argv=None) -> int:
     parser.add_argument("--window-days", type=int, default=I18N_WINDOW_DAYS)
     parser.add_argument("--dry-run", action="store_true", help="Discover & deterministically filter only (no LLM / no writes)")
     parser.add_argument("--max-papers", type=int, default=0, help="Optional cap on reviewed papers (0 = unlimited)")
+    parser.add_argument("--all-official", action="store_true", help="Scan ALL 103 official core journals from taxonomy")
     parser.add_argument("--journals", nargs="*", default=None, help="Override target ISO abbreviations")
     args = parser.parse_args(argv)
 
-    target_journals = list(dict.fromkeys(args.journals or (NEW_OR_FIXED_11 + CORE_THORACIC_12)))
     cfg = json.loads(JOURNALS_FILE.read_text(encoding="utf-8"))
+    if args.journals:
+        target_journals = list(dict.fromkeys(args.journals))
+    elif args.all_official:
+        target_journals = list(dict.fromkeys(
+            (j.get("iso_abbr") or "").strip()
+            for j in cfg.get("journals", [])
+            if j.get("pool") == "official" and (j.get("iso_abbr") or "").strip()
+        ))
+    else:
+        target_journals = list(dict.fromkeys(NEW_OR_FIXED_11 + CORE_THORACIC_12))
     matcher = JournalMatcher(cfg)
     collector = Collector()
 
