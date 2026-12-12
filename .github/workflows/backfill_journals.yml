@@ -1,0 +1,75 @@
+name: ThorRadar Journal 90d Backfill (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_papers:
+        description: "最多处理篇数（0 表示不限，全部补齐）"
+        required: true
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thoradar-daily
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  backfill-journals:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run 90-day targeted journal backfill with DeepSeek Flash
+        env:
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: deepseek-flash
+          MAX_PAPERS: ${{ inputs.max_papers }}
+        run: |
+          python3 thoradar_engine.py --self-test
+          python3 tools/backfill_journals.py --max-papers "${MAX_PAPERS:-0}"
+          python3 thoradar_engine.py --backfill-i18n --i18n-max-minutes 15 || echo "::warning::补翻仍有少量残留，将随下次续补"
+          python3 thoradar_engine.py --regenerate-i18n
+          python3 -B - << 'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("data/v2/manifest.json").read_text(encoding="utf-8"))
+          refs = {Path(v["path"]).name for v in manifest.get("days", {}).values()}
+          for p in Path("data/v2/days").glob("*.json"):
+              if p.name not in refs:
+                  p.unlink()
+          PY
+          python3 tools/subscribe_build.py
+          python3 -B tools/verify_daily_surfaces.py --require-html
+          node tests/v2/test_frontend_contract.mjs
+
+      - name: Commit and push backfilled archives & site
+        run: |
+          git config user.name "thoradar-bot"
+          git config user.email "bot@thoradar.local"
+          git add -A index.html data/ feed.xml api/v1/daily.json thoradar-skill/README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(backfill): 90 天核心期刊历史缺口补抓与 DeepSeek Flash 双语重建 [skip ci]"
+            git push
+          else
+            echo "nothing to commit"
+          fi

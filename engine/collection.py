@@ -204,6 +204,19 @@ class Collector:
         month = article_elem.findtext(".//Article/Journal/JournalIssue/PubDate/Month", default="")
         day = article_elem.findtext(".//Article/Journal/JournalIssue/PubDate/Day", default="")
         pub_date = "-".join(x for x in (year, month, day) if x) or year
+        entrez_date = ""
+        for status_name in ("entrez", "pubmed", "medline"):
+            node = article_elem.find(f".//PubmedData/History/PubMedPubDate[@PubStatus='{status_name}']")
+            if node is not None:
+                ey = (node.findtext("Year", default="") or "").strip()
+                em = (node.findtext("Month", default="") or "").strip()
+                ed = (node.findtext("Day", default="") or "").strip()
+                if ey.isdigit() and em.isdigit() and ed.isdigit():
+                    try:
+                        entrez_date = date(int(ey), int(em), int(ed)).isoformat()
+                        break
+                    except ValueError:
+                        pass
         doi = ""
         for aid in article_elem.findall(".//ArticleIdList/ArticleId"):
             if aid.attrib.get("IdType") == "doi":
@@ -229,7 +242,7 @@ class Collector:
             "journal_title": journal_title, "abstract_en": abstract,
             "authors": author_str or "（作者信息缺失）",
             "affiliations": " ; ".join(affs)[:300],
-            "pub_date": pub_date, "doi": doi, "pmcid": pmcid, "nct_id": nct,
+            "pub_date": pub_date, "entrez_date": entrez_date, "doi": doi, "pmcid": pmcid, "nct_id": nct,
             "status": Collector.parse_status(article_elem),
         }
 
