@@ -58,6 +58,6 @@ jobs:
         run: |
           git config user.name "thoradar-bot"
           git config user.email "bot@thoradar.local"
-          git add index.html data/ feed.xml api/v1/daily.json thoradar-skill/README.md
+          git add index.html data/ feed.xml api/v1/daily.json api/v1/recent-7d.json llms.txt agent.md thoradar-skill/README.md
           git commit -m "chore(mesh): MeSH 月度兜底回扫 $(TZ=Asia/Shanghai date +%F) [skip ci]" || echo "nothing to commit"
           git push

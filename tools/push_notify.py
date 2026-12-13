@@ -11,6 +11,7 @@
 配哪个推哪个，都配双发）。发送强制直连不吃系统代理（金雷达实战教训）。
 """
 import json
+import math
 import os
 import sys
 import time
@@ -21,10 +22,79 @@ from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from engine.i18n import status_pauses_interpretation  # noqa: E402
+
 DATA = ROOT / "data"
 LOG = DATA / "push_log.json"
 SITE_URL = os.environ.get("SITE_URL", "https://thoradar.online/")
 MSG_LIMIT = 4096  # 企微 markdown／飞书卡片正文同此上限（字节），宁保守
+# 「金雷达出品」＝关键词安全桥，截断正文时也必须保留。
+DIGEST_FOOTER = f"[🌐 全量看板]({SITE_URL}) · 由胸科专科判官自动筛选 ｜ 金雷达出品"
+
+
+def interpretation_paused(paper: dict) -> bool:
+    status = paper.get("status")
+    return paper.get("paused") is True or (
+        isinstance(status, dict) and status_pauses_interpretation(status)
+    )
+
+
+def status_unverified(paper: dict) -> bool:
+    """只认明示的回查失败或未知状态，兼容未带状态字段的旧调用方。"""
+    if paper.get("status_stale") is True or paper.get("status_kind") == "unknown":
+        return True
+    status = paper.get("status")
+    return isinstance(status, dict) and (status.get("stale") is True or status.get("kind") == "unknown")
+
+
+def _score_key(paper: dict):
+    value = paper.get("score_total")
+    if type(value) is int:
+        return value
+    if isinstance(value, str):
+        try:
+            value = float(value)
+        except ValueError:
+            return 0.0
+    return value if isinstance(value, float) and math.isfinite(value) else 0.0
+
+
+def recommendation_lines(rows: list, *, period: bool = False) -> list:
+    """日推与周月报统一按分数降序推荐，暂停或待核实文献只计数不入推荐。"""
+    when, limit = ("本期", 15) if period else ("今日", 8)
+    if not rows:
+        return [f"{when}暂无新收录。"]
+
+    eligible = []
+    paused = unverified = overlap = 0
+    for paper in rows:
+        is_paused = interpretation_paused(paper)
+        pending = status_unverified(paper)
+        paused += is_paused
+        unverified += pending
+        overlap += is_paused and pending
+        if not is_paused and not pending:
+            eligible.append(paper)
+    eligible.sort(key=_score_key, reverse=True)
+    top = eligible[:limit]
+    lines = []
+    if paused:
+        lines.append(f"另有 {paused} 篇存在撤稿或更正警示（已暂停解读，请到全量看板查看原通知）")
+    if unverified:
+        lines.append(f"另有 {unverified} 篇撤稿核查滞后（状态待核实，暂不入推荐，将在下次复查优先补齐）")
+        if overlap:
+            lines.append(f"其中 {overlap} 篇也计入了上方暂停解读的篇数。")
+    if not top:
+        lines.append(f"{when}暂无可推荐文献。")
+        return lines
+    lines.append(f"**{when}新收文献（按分数排序）**")
+    for i, p in enumerate(top, 1):
+        t = (p.get("title_zh") or p.get("title_en") or "(无题)")[:42]
+        url = p.get("url") or f"https://pubmed.ncbi.nlm.nih.gov/{p.get('pmid', '')}/"
+        lines.append(f"{i}. [{t}]({url})")
+        lines.append(f"   {p.get('journal_abbr', '?')} · {p.get('tier', '')} · {p.get('score_total', 0)} 分")
+    return lines
 
 
 def _compose_parts(radar: dict) -> tuple:
@@ -61,21 +131,7 @@ def _compose_parts(radar: dict) -> tuple:
         lines.append("分类速览：" + " ｜ ".join(f"{k} {v}" for k, v in cats.most_common(6)))
     lines.append("")
 
-    top = sorted(todays, key=lambda p: -(p.get("score_total") or 0))[:8]
-    if top:
-        lines.append("**今日精选**")
-        for i, p in enumerate(top, 1):
-            t = (p.get("title_zh") or p.get("title_en") or "(无题)")[:42]
-            url = p.get("url") or f"https://pubmed.ncbi.nlm.nih.gov/{p.get('pmid', '')}/"
-            lines.append(f"{i}. [{t}]({url})")
-            lines.append(f"   {p.get('journal_abbr', '?')} · {p.get('tier', '')} · {p.get('score_total', 0)} 分")
-    else:
-        lines.append("今日暂无新收录。")
-
-    lines.append("")
-    # 「金雷达出品」＝关键词安全桥：金雷达机器人自定义关键词＝金雷达，缺词被拒(19024)。
-    # PI 在机器人设置加「胸科雷达」关键词或建专属机器人后摘除此落款。
-    lines.append(f"[🌐 全量看板]({SITE_URL}) · 由胸科专科判官自动筛选 ｜ 金雷达出品")
+    lines.extend(recommendation_lines(todays))
     return title, lines
 
 
@@ -83,20 +139,23 @@ def compose_digest(radar: dict) -> str:
     """企微 markdown 日报（含 # 标题行）。"""
     title, lines = _compose_parts(radar)
     content = "\n".join([f"# {title}", ""] + lines)
-    return _clip(content)
+    return _clip(content, DIGEST_FOOTER)
 
 
 def compose_feishu(radar: dict) -> tuple:
     """飞书卡片（标题进卡片头，正文 lark_md——无斜体无井号，去 *）。"""
     title, lines = _compose_parts(radar)
-    body = _clip("\n".join(lines).replace("*", ""))
+    body = _clip("\n".join(lines).replace("*", ""), DIGEST_FOOTER)
     return title, body
 
 
-def _clip(content: str) -> str:
-    if len(content.encode("utf-8")) > MSG_LIMIT:  # 截到上限内（保标题保链接）
-        return content.encode("utf-8")[:MSG_LIMIT - 32].decode("utf-8", "ignore") + "\n…"
-    return content
+def _clip(content: str, footer: str = "") -> str:
+    suffix = f"\n\n{footer}" if footer else ""
+    data = content.encode("utf-8")
+    budget = MSG_LIMIT - len(suffix.encode("utf-8"))
+    if len(data) > budget:
+        content = data[:budget - len("\n…".encode("utf-8"))].decode("utf-8", "ignore") + "\n…"
+    return content + suffix
 
 
 def _direct_post(url: str, payload: bytes) -> dict:

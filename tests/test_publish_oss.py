@@ -23,7 +23,8 @@ def release(tmp_path):
         pytest.skip("Git Bash is required for the OSS command simulation")
     paths = (
         "assets/app.css", "assets/app.js", "index.html", "sw-retire.js", "feed.xml", "favicon.ico",
-        "robots.txt", "sitemap.xml", "thoradar-skill/README.md", "api/v1/daily.json", "api/v1/monthly.json",
+        "robots.txt", "sitemap.xml", "llms.txt", "agent.md", "thoradar-skill/README.md",
+        "api/v1/daily.json", "api/v1/monthly.json", "api/v1/recent-7d.json",
         "data/v2/index/1d.json", "data/v2/index/7d.json", "data/v2/index/30d.json", "data/v2/index/90d.json",
         "data/v2/days/2026-12-10.old00000.json", "data/v2/days/2026-12-11.new00000.json",
     )
@@ -79,6 +80,16 @@ def test_oss_upload_only_new_immutable_and_gzips_all_web_types(release):
             assert "--update" in line and "Cache-Control:public, max-age=31536000, immutable" in line
         if target in ("index.html", "sw.js"):
             assert "Cache-Control:no-store" in line
+    uploads = {line.split("oss://test/")[-1]: line for line in lines}
+    assert {"llms.txt", "agent.md", "thoradar-skill/README.md", "api/v1/recent-7d.json"} <= uploads.keys()
+    for target, content_type in (("llms.txt", "text/plain; charset=utf-8"),
+                                 ("agent.md", "text/markdown; charset=utf-8"),
+                                 ("thoradar-skill/README.md", "text/markdown; charset=utf-8")):
+        assert f"Content-Type:{content_type}#Cache-Control:no-cache" in uploads[target]
+        assert (root / "uploaded" / target).read_bytes() == (root / target).read_bytes()
+    recent = "api/v1/recent-7d.json"
+    assert "Content-Encoding:gzip#Content-Type:application/json#Cache-Control:no-cache" in uploads[recent]
+    assert gzip.decompress((root / "uploaded" / recent).read_bytes()) == (root / recent).read_bytes()
     assert lines[-1].endswith("oss://test/index.html")
 
 

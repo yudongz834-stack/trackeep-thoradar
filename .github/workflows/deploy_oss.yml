@@ -2,6 +2,12 @@ name: Deploy to Aliyun OSS
 
 on:
   workflow_dispatch:
+    inputs:
+      notify_daily:
+        description: '手动重部署后也发送日报（默认关闭，防止误刷群）'
+        required: false
+        default: false
+        type: boolean
   workflow_run:
     workflows: ["ThorRadar Daily Pipeline"]
     types: [completed]
@@ -22,6 +28,14 @@ jobs:
        (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      READ_DAILY_DATE: |
+        import json, sys
+        from datetime import date
+        value = json.load(sys.stdin)["date"]
+        if date.fromisoformat(value).isoformat() != value:
+            raise SystemExit("日报日期格式错误")
+        print(value)
     steps:
       - name: Checkout current main under the publication lock
         uses: actions/checkout@v4
@@ -61,6 +75,18 @@ jobs:
           tar -xzf aliyun/cli.tgz -C aliyun
           chmod +x aliyun/aliyun
 
+      - name: Record live date before deploy
+        if: github.event_name == 'workflow_run'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! LIVE_BEFORE_DATE=$(curl -qfsS --compressed --retry 3 --retry-delay 5 --connect-timeout 5 --max-time 15 \
+            https://thoradar.online/api/v1/daily.json | python3 -c "$READ_DAILY_DATE" 2>/dev/null); then
+            echo "::warning::未能确认部署前的公网日报日期，本次跳过自动通知"
+            LIVE_BEFORE_DATE=""
+          fi
+          echo "LIVE_BEFORE_DATE=$LIVE_BEFORE_DATE" >> "$GITHUB_ENV"
+
       - name: Publish verified static files
         shell: bash
         env:
@@ -88,7 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           site=https://thoradar.online
-          objects=(index.html sw.js sw-retire.js data/v2/manifest.json data/v2/index/{1d,7d,30d,90d}.json feed.xml api/v1/daily.json assets/*)
+          objects=(index.html sw.js sw-retire.js data/v2/manifest.json data/v2/index/{1d,7d,30d,90d}.json feed.xml llms.txt agent.md thoradar-skill/README.md api/v1/daily.json api/v1/recent-7d.json api/v1/weekly.json api/v1/monthly.json assets/*)
           refresh=$(printf "$site/%s\n" "${objects[@]}")
           "$RUNNER_TEMP/aliyun/aliyun" cdn RefreshObjectCaches --region cn-shenzhen --ObjectType File \
             --ObjectPath "$site/"$'\n'"$refresh" |
@@ -126,3 +152,29 @@ jobs:
             if (( attempt < 6 )); then sleep 15; fi
           done
           [[ "$redirect_ok" == true ]]
+
+      - name: Notify daily after live verification
+        if: >-
+          github.event_name == 'workflow_run' ||
+          (github.event_name == 'workflow_dispatch' && inputs.notify_daily)
+        shell: bash
+        env:
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+        run: |
+          set -euo pipefail
+          if ! NEW_DATE=$(python3 -c "$READ_DAILY_DATE" < api/v1/daily.json); then
+            echo "::warning::本次上站的日报日期无效，跳过通知"
+            exit 0
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            if [[ -z "${LIVE_BEFORE_DATE:-}" ]]; then
+              echo "部署前的公网日期未知，跳过自动通知"
+              exit 0
+            fi
+            if [[ "$LIVE_BEFORE_DATE" == "$NEW_DATE" ]]; then
+              echo "公网已有 $NEW_DATE 日报，跳过重复通知"
+              exit 0
+            fi
+          fi
+          python3 -B tools/push_notify.py || echo "::warning::日报推送未全部成功，不阻断部署"

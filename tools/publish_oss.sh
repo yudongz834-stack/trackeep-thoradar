@@ -58,11 +58,13 @@ for name in 1d 7d 30d 90d; do
   shard="data/v2/index/$name.json"
   upload_compressed "$shard" "$shard" application/json "$short_cache"
 done
+upload_plain llms.txt llms.txt "text/plain; charset=utf-8" no-cache
+upload_plain agent.md agent.md "text/markdown; charset=utf-8" no-cache
 for file in api/v1/*.json; do
   upload_compressed "$file" "$file" application/json no-cache
 done
 upload_plain feed.xml feed.xml application/rss+xml no-cache
-upload_plain thoradar-skill/README.md thoradar-skill/README.md text/markdown no-cache
+upload_plain thoradar-skill/README.md thoradar-skill/README.md "text/markdown; charset=utf-8" no-cache
 upload_plain favicon.ico favicon.ico image/x-icon "$short_cache"
 upload_plain robots.txt robots.txt text/plain "$short_cache"
 upload_plain sitemap.xml sitemap.xml application/xml "$short_cache"

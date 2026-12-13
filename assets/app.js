@@ -442,7 +442,6 @@ function initApp() {
     buildSourcesIndex();
 
     const quick = [
-      ['curated', t('filter.curatedOnly', null, lang), 'seal'],
       ['unread', t('filter.unreadOnly', null, lang), 'book'],
       ['saved', t('filter.savedOnly', null, lang), 'star']
     ];

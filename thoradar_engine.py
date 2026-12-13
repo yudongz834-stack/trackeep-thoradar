@@ -15,7 +15,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 import thoradar_dualsource as dualbridge
 from engine import publication
@@ -342,7 +342,7 @@ STATUS_FILE = DATA_DIR / "status.json"
 
 RECHECK_INTERVAL_DAYS = 7      # 每篇已跟踪文献的最小回查间隔
 
-RECHECK_MAX_BATCH = 300        # 单次回查上限（控运行时长）
+RECHECK_MAX_BATCH = 600        # 默认最多三批 EFetch，0 表示查完全部到期项
 
 def load_status_db(*, strict: bool = False) -> Dict[str, Any]:
     if STATUS_FILE.exists():
@@ -361,49 +361,88 @@ def save_status_db(db: Dict[str, Any]) -> None:
     db["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M")
     atomic_write_text(STATUS_FILE, json.dumps(db, ensure_ascii=False, indent=1))
 
+def _sync_status_papers(tracked: dict, papers: Sequence[Dict[str, Any]], stamp: str) -> tuple[dict, int, int]:
+    """只保留公开 PMID。补登记沿用日档警示，不把登记时间当成核查时间。"""
+    active = {str(p["pmid"]).strip(): p for p in papers}
+    removed = tracked.keys() - active.keys()
+    for pmid in removed:
+        del tracked[pmid]
+    added = 0
+    for pmid, paper in active.items():
+        if pmid not in tracked:
+            embedded = paper.get("status") or {}
+            tracked[pmid] = dict(embedded, kind=embedded.get("kind") or "unknown",
+                                 first_seen=stamp, last_checked="")
+            added += 1
+    return active, len(removed), added
+
+
+def _status_window(records: dict) -> list:
+    window, anchor, _ = radar_window(records, I18N_WINDOW_DAYS)
+    if not anchor:
+        raise PaperI18nError("无可发布日档，保留原状态库")
+    return publication.official_publications(window)
+
+
 def recheck_stale_statuses(collector: "Collector", db: Dict[str, Any],
                            recheck_days: int = RECHECK_INTERVAL_DAYS,
-                           max_batch: int = RECHECK_MAX_BATCH) -> int:
-    """对已跟踪且临近过期的 PMID 批量回查状态；接口失败→保留旧状态并标 stale，不崩运行。"""
+                           max_batch: int = RECHECK_MAX_BATCH, *,
+                           active_papers: Sequence[Dict[str, Any]] | None = None) -> int:
+    """每轮只提交一次到期队列，由 Collector 分批。返回成功查到非 ok 状态的篇数。"""
+    if max_batch < 0:
+        raise ValueError("max_batch 必须非负")
     now = datetime.now()
+    stamp = now.strftime("%Y-%m-%d %H:%M")
+    tracked = db["papers"]
+    active = tracked
+    pruned = added = 0
+    if active_papers is not None:
+        active, pruned, added = _sync_status_papers(tracked, active_papers, stamp)
+
     due = []
-    for pmid, rec in db["papers"].items():
-        last = rec.get("last_checked", "")
+    oldest = 0
+    for pmid, rec in tracked.items():
         try:
-            age = (now - datetime.strptime(last, "%Y-%m-%d %H:%M")).days if last else 999
-        except ValueError:
-            age = 999
-        if age >= recheck_days:
-            due.append(pmid)
-    due = due[:max_batch]
-    if not due:
-        return 0
-    log(f"状态回查：{len(due)} 篇到期")
-    try:
-        arts = collector.efetch_articles(due)
-    except Exception as e:  # noqa: BLE001 接口失败
-        log(f"⚠ 状态回查接口失败（保留旧状态，标 stale）: {e}")
-        for pmid in due:
-            db["papers"][pmid]["stale"] = True
-        return 0
-    got = {a["pmid"]: a for a in arts}
-    for pmid in due:
-        rec = db["papers"].get(pmid, {})
-        if pmid in got:
-            st = got[pmid]["status"]
-            rec.update({
-                "kind": st["kind"], "notice_pmid": st["notice_pmid"],
-                "notice_ref": st["notice_ref"], "impact_known": st["impact_known"],
-                "note": st["note"], "last_checked": now.strftime("%Y-%m-%d %H:%M"),
-                "stale": False,
-            })
-        else:
-            rec["stale"] = True   # 单篇取不到：保旧标陈
-        db["papers"][pmid] = rec
-    changed = sum(1 for pmid in due
-                  if pmid in got and got[pmid]["status"]["kind"] != "ok"
-                  and db["papers"][pmid].get("kind", "ok") != "ok")
-    return changed
+            checked = datetime.strptime(rec.get("last_checked") or "", "%Y-%m-%d %H:%M")
+        except (TypeError, ValueError):
+            checked = None
+        stale = rec.get("stale") is True
+        if checked is not None:
+            age = (now - checked).days
+            oldest = max(oldest, age)
+            if age < recheck_days and not stale:
+                continue
+        # 未查或上次失败排最前。其余按实际核查时刻排序，避免按整天取整丢失先后。
+        priority = datetime.min if checked is None or stale else checked
+        paper = active[pmid]
+        due.append((priority, paper.get("curated") is not True, -float(paper.get("score_total") or 0), pmid))
+    due.sort()
+    batch = [key[-1] for key in due[:max_batch or None]]
+    articles = []
+    if batch:
+        try:
+            articles = collector.efetch_articles(batch)
+        except Exception as exc:  # 接口异常可能带有请求参数，只记录异常类型。
+            log(f"⚠ 状态回查接口失败（保留旧状态，标 stale）：{type(exc).__name__}")
+
+    got = {str(a["pmid"]): a.get("status") for a in articles or [] if isinstance(a, dict) and "pmid" in a}
+    success = flagged = 0
+    for pmid in batch:
+        rec, st = tracked[pmid], got.get(pmid)
+        if not isinstance(st, dict) or not st.get("kind") or st["kind"] == "unknown":
+            rec["stale"] = True
+            rec["stale_since"] = rec.get("stale_since") or stamp
+            continue
+        rec.update(kind=st["kind"], notice_pmid=st.get("notice_pmid", ""),
+                   notice_ref=st.get("notice_ref", ""), impact_known=st.get("impact_known"),
+                   note=st.get("note", ""), last_checked=stamp, stale=False)
+        rec.pop("stale_since", None)
+        success += 1
+        flagged += st["kind"] != "ok"
+    log(f"状态回查：公开={len(tracked)} 清理下架={pruned} 补缺={added} 到期={len(due)} "
+        f"本轮复查={len(batch)} 成功={success} 失败={len(batch) - success} "
+        f"剩余到期={len(due) - success} 最久未查={oldest}天")
+    return flagged
 
 def upsert_today_status(db: Dict[str, Any], papers: List[Dict[str, Any]]) -> None:
     """当日文献首次入库即登记状态（含 ok）。"""
@@ -430,6 +469,8 @@ def apply_status_overlay(papers: List[Dict[str, Any]],
         rec = overlay.get(pmid)
         embedded = p.get("status") if isinstance(p.get("status"), dict) else {}
         overlay_kind = rec.get("kind") if isinstance(rec, dict) else None
+        if not overlay_kind and isinstance(rec, dict) and rec.get("stale") is True:
+            overlay_kind = embedded.get("kind") or "unknown"
         if overlay_kind not in (None, ""):
             old = embedded if overlay_kind == embedded.get("kind") else {}
             p = dict(p)
@@ -440,6 +481,8 @@ def apply_status_overlay(papers: List[Dict[str, Any]],
                 "impact_known": rec.get("impact_known", old.get("impact_known")),
                 "note": rec.get("note", old.get("note", "")),
             }
+            if rec.get("stale") is True:
+                p["status"]["stale"] = True
             # 状态复查把篇打成暂停后，精选标记跟着收（解读暂停不入选）——Astra 2026-12-08 审出：
             # 覆盖只改状态不改精选，撤稿篇会带着 curated=True 上站。冷档不回改，这里只动热出口。
             if status_pauses_interpretation(p["status"]) and p.get("curated"):
@@ -781,7 +824,7 @@ def run_daily_pipeline(args, store, db):
     articles, suspended, checkpoint, has_toc, days, started = collect_articles(
         collector, cfg, args, day, seen, funnel,
     )
-    recheck_stale_statuses(collector, db)
+    recheck_stale_statuses(collector, db, active_papers=_status_window(previous) if previous else [])
     for article in articles:
         pid = article["pmid"]
         # A new explicit pause overrides an older healthy status before any model dispatch.
@@ -852,13 +895,15 @@ def run_daily_pipeline(args, store, db):
     for paper in papers:
         if store.papers.get(paper["pmid"], {}).pop("draft", None):
             store.dirty = True
-    store.prune(radar_window(records, I18N_WINDOW_DAYS)[1])
+    window, anchor, _ = radar_window(records, I18N_WINDOW_DAYS)
+    store.prune(anchor)
     store.save()
     new_status = [paper for paper in papers if paper["pmid"] not in db["papers"]]
     upsert_today_status(db, new_status)
-    save_status_db(db)
-    window, _, _ = radar_window(records, I18N_WINDOW_DAYS)
     public = publication.official_publications(apply_status_overlay(window, db))
+    # 当日新档可能移动窗口或改变合刊代表。落盘前对齐最终集合，不重复请求。
+    _sync_status_papers(db["papers"], public, datetime.now().strftime("%Y-%m-%d %H:%M"))
+    save_status_db(db)
     briefing = [p for p in public if p["briefing_date"] == day]
     write_briefing(briefing, store, day)
     if args.mesh_backstop:
@@ -904,11 +949,17 @@ def main(argv=None):
     mode.add_argument("--self-test", action="store_true")
     mode.add_argument("--backfill-i18n", action="store_true")
     mode.add_argument("--regenerate-i18n", "--build-archive", action="store_true")
+    mode.add_argument("--recheck-status-only", action="store_true",
+                      help="只向 PubMed 回查公开文献状态并重建 v2，不改日档、不调模型")
     mode.add_argument("--mesh-backstop", type=int, metavar="DAYS", default=0)
+    parser.add_argument("--status-max-batch", type=int, metavar="N",
+                        help=f"独立状态回查上限（默认 {RECHECK_MAX_BATCH}，0 查完全部到期项）")
     parser.add_argument("--briefing-date")
     parser.add_argument("--cached-abstracts-only", action="store_true")
     parser.add_argument("--i18n-max-minutes", type=float, default=100)
     args = parser.parse_args(argv)
+    if args.status_max_batch is not None and (args.status_max_batch < 0 or not args.recheck_status_only):
+        parser.error("--status-max-batch requires --recheck-status-only and a nonnegative limit")
     if args.briefing_date is not None:
         if not args.regenerate_i18n:
             parser.error("--briefing-date requires --regenerate-i18n")
@@ -930,9 +981,15 @@ def main(argv=None):
             db = load_status_db(strict=True)
             if args.backfill_i18n:
                 return backfill_paper_i18n(store, db, args.i18n_max_minutes, args.cached_abstracts_only)
-            if args.regenerate_i18n:
+            if args.regenerate_i18n or args.recheck_status_only:
                 cfg = json.loads(JOURNALS_FILE.read_text(encoding="utf-8"))
-                publish(read_daily_archives(DATA_DIR / "archive", strict=True), store, db, cfg, args.briefing_date,
+                records = read_daily_archives(DATA_DIR / "archive", strict=True)
+                if args.recheck_status_only:
+                    active = _status_window(records)
+                    limit = RECHECK_MAX_BATCH if args.status_max_batch is None else args.status_max_batch
+                    recheck_stale_statuses(Collector(), db, max_batch=limit, active_papers=active)
+                    save_status_db(db)
+                publish(records, store, db, cfg, args.briefing_date,
                         data_only=os.environ.get("THORADAR_DATA_ONLY") == "1")
                 return 0
             return run_daily_pipeline(args, store, db)

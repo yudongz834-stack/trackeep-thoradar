@@ -73,7 +73,7 @@ jobs:
         run: |
           git config user.name "thoradar-bot"
           git config user.email "bot@thoradar.local"
-          git add -A index.html data/ feed.xml api/v1/daily.json thoradar-skill/README.md
+          git add -A index.html data/ feed.xml api/v1/daily.json api/v1/recent-7d.json llms.txt agent.md thoradar-skill/README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(backfill): 90 天核心期刊历史缺口补抓与 DeepSeek Flash 双语重建 [skip ci]"
             git push

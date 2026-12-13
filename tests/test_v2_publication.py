@@ -164,14 +164,16 @@ def test_verifier_detects_corrupt_day_and_rejects_paused_leak_even_with_valid_ne
 
 
 def test_week_and_month_keep_subscription_shapes(workspace, monkeypatch):
-    dates = [DAY, "2026-11-29", "2026-11-14"]
+    # PI 2026-12-13 拍板 C14：11-30（周一）的上周是 11-23~29，上月是 10 月。
+    # 原来的 7/31 天滚动窗会把锚定日和本月文献也收入报告。
+    dates = [DAY, "2026-11-29", "2026-11-14", "2026-10-31", "2026-10-01"]
     for idx, day in enumerate(dates, 1):
         workspace.cold(day, [archived_paper(str(idx), day)])
     publish(workspace)
     calls = []
     monkeypatch.setattr(subscribe_build, "_push", lambda _title, _body, kind: calls.append(kind))
     root = workspace.data.parent
-    for mode, expected in (("weekly", ["1", "2"]), ("monthly", ["1", "2", "3"])):
+    for mode, expected in (("weekly", ["2"]), ("monthly", ["4", "5"])):
         assert subscribe_build.main(["--root", str(root), f"--{mode}"]) == 0
         payload = read_json(root / f"api/v1/{mode}.json")
         assert [paper["pmid"] for paper in payload["papers"]] == expected

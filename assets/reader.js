@@ -258,7 +258,6 @@ export function renderDirectoryItem(p, i, { currentId, readIds, savedIds, lang =
       <span class="itemfoot">
         <span class="mono" title="${esc(t('list.scanDate', null, lang))}">${esc(dateShort)}</span>·
         <span class="mini ${p.paused ? 'alert' : ''}">${esc(p.paused ? t('list.pausedAlert', null, lang) : kindLabel)}</span>
-        ${p.curated && !p.paused ? `<span class="mini pin">${icon('seal')} ${esc(t('list.pick', null, lang))}</span>` : ''}
         ${isRead ? icon('check') : ''}
         <b>${esc(p.score_total ?? '—')}</b>
       </span>
@@ -384,7 +383,6 @@ export function renderFolio({
     </div>`;
 
     const tagsHtml = `<div class="tags">
-      ${paper.curated ? `<span class="badge hot">${icon('seal')}${esc(t('detail.curated', null, lang))}</span>` : ''}
       <span class="badge" title="${esc(m.studyType)}">${esc(kindBadge)}</span>
       ${paper.nct_id ? `<a href="${esc(m.trialUrl)}" target="_blank" rel="noopener noreferrer" class="badge mono">${esc(paper.nct_id)}${icon('out')}</a>` : ''}
     </div>`;

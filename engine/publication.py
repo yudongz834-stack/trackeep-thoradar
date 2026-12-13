@@ -73,6 +73,8 @@ def project(paper, bilingual, paused):
         paused=paused, status_kind=status["kind"], status_note=status["note"],
         status_note_en=text(en.get("status_note")),
     )
+    if source.get("stale") is True:
+        row["status_stale"] = True
     detail = {key: text(paper.get(key)) for key in (
         "abstract_en", "authors", "affiliation_highlight", "doi", "url", "trial_url", "notice_url",
     )}

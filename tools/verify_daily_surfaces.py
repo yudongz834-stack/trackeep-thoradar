@@ -21,7 +21,7 @@ from engine.oncology import (
 )
 from engine.i18n import i18n_language_matches, source_is_english, status_pauses_interpretation
 from engine.publication import BOOT_END, BOOT_START, DETAIL_SECTIONS, WINDOWS, digest, range_key, sort_key, stored_boot
-from tools import subscribe_build as subscriptions
+from tools import agent_docs, subscribe_build as subscriptions
 
 INDEX_TEXT = set("""
 id pmid briefing_date pub_date title_en title_zh journal_abbr journal_full jcat zone_zh zone_en category
@@ -60,6 +60,8 @@ def archive_day(root):
         live = overlay.get(str(paper["pmid"]), {})
         if live.get("kind"):
             status = {**(status if status.get("kind") == live["kind"] else {}), **live}
+        elif live.get("stale") is True:
+            status = dict(status, stale=True)
         eligible.append(dict(paper, status=status))
     return day, {str(int(p["pmid"])): p for p in deduplicate_guidelines(eligible)}
 
@@ -103,7 +105,12 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
         if name == "1d":
             latest = rows
         for row in rows:
-            require(row.keys() == INDEX_TEXT | INDEX_BOOL | INDEX_LIST | INDEX_NUM, f"{name}: wrong index fields")
+            stale = (canonical.get(row.get("id"), {}).get("status") or {}).get("stale") is True
+            expected = INDEX_TEXT | INDEX_BOOL | INDEX_LIST | INDEX_NUM
+            if stale:
+                expected.add("status_stale")
+                require(row.get("status_stale") is True, f"{name}: missing stale status flag")
+            require(row.keys() == expected, f"{name}: wrong index fields")
             require(all(isinstance(row[key], str) for key in INDEX_TEXT), f"{name}: invalid text")
             require(all(type(row[key]) is bool for key in INDEX_BOOL), f"{name}: invalid flag")
             require(all(isinstance(row[key], list) and all(isinstance(value, str) for value in row[key])
@@ -194,6 +201,12 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
     require(ET.tostring(actual_feed) == ET.tostring(expected_feed), "RSS differs from v2 canonical projection")
     require((subscription_root / "thoradar-skill/README.md").read_text(encoding="utf-8") ==
             subscriptions.build_skill_readme(), "Skill README differs from subscription URLs")
+    require((subscription_root / "llms.txt").read_text(encoding="utf-8") ==
+            agent_docs.build_llms_txt(subscriptions.SITE), "llms.txt differs from canonical agent guidance")
+    require((subscription_root / "agent.md").read_text(encoding="utf-8") ==
+            agent_docs.build_agent_md(subscriptions.SITE), "agent.md differs from canonical agent manual")
+    require(subscriptions.read_json(subscription_root / "api/v1/recent-7d.json") ==
+            agent_docs.build_recent_7d_api(root), "Recent 7d API differs from v2 canonical projection")
     return {"day": day, "total_papers": len(ids), "index_counts": counts, "days": len(manifest["days"]),
             "paused": paused, "html_boot": html_matches, "raw_gzip": sizes}
 
