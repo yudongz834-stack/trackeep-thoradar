@@ -123,10 +123,15 @@ def test_real_snapshot_oncology_and_subscription_crosscheck(tmp_path):
     assert daily["count"] == receipt["index_counts"]["1d"]
     rss = (tmp_path / "feed.xml").read_text(encoding="utf-8")
     assert rss.count("<item>") == min(50, daily["count"] + receipt["index_counts"]["7d"])
-    assert "i18n" not in daily["papers"][0]
-    daily["papers"][0]["title_en"] = "Fabricated subscription title"
+    # The real snapshot rolls forward every day: compare against whatever day the release actually carries.
+    # 当日可以零篇（周末没有新收，或当天候选都没有可译的英文题摘）：这时没有「第一篇」可查，改查 count 并篡改 count。
+    if daily["papers"]:
+        assert "i18n" not in daily["papers"][0]
+        daily["papers"][0]["title_en"] = "Fabricated subscription title"
+    else:
+        assert daily["count"] == 0
+        daily["count"] = 1
     write_json(tmp_path / "api/v1/daily.json", daily)
-    # The real snapshot rolls forward every day: compare against whatever day the release actually carries
     with pytest.raises(ValueError, match="Daily API differs"):
         verify_daily_surfaces.verify(root, receipt["day"], subscription_root=tmp_path)
 

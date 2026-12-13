@@ -1,5 +1,6 @@
 """Provider rate limits and retry handling."""
 
+import http.client
 import random
 import threading
 import time
@@ -45,7 +46,8 @@ class TokenBucket:
 def retryable(exc):
     if isinstance(exc, HTTPError):
         return exc.code in (408, 429) or 500 <= exc.code < 600
-    return isinstance(exc, (URLError, TimeoutError, ConnectionError))
+    # http.client.HTTPException：应答读到半截（IncompleteRead）、对端半途断开（RemoteDisconnected）等，都是链路抖动。
+    return isinstance(exc, (URLError, TimeoutError, ConnectionError, http.client.HTTPException))
 
 
 def retry_delay(exc, attempt):

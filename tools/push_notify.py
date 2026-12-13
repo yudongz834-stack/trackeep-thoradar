@@ -31,7 +31,12 @@ def _compose_parts(radar: dict) -> tuple:
     """组装标题＋正文行（通道无关）。返回 (title, lines)。"""
     papers = radar.get("papers", [])
     gen_at = (radar.get("generated_at") or "")[:16]
-    days = papers and max((p.get("briefing_date") or "") for p in papers) or ""
+    days = (
+        radar.get("anchor_date")
+        or (papers and max((p.get("briefing_date") or "") for p in papers))
+        or (radar.get("generated_at") or "")[:10]
+        or ""
+    )
     todays = [p for p in papers if p.get("briefing_date") == days]
     title = f"🫁 胸科雷达 · {days} 日报"
 
@@ -47,7 +52,10 @@ def _compose_parts(radar: dict) -> tuple:
     else:
         lines.append(f"数据时间 {gen_at}（正常）")
 
-    lines.append(f"今日新收 **{len(todays)}** 篇（90 天池共 {radar.get('count', len(papers))} 篇）")
+    pool_total = radar.get("total_papers")
+    if pool_total is None:
+        pool_total = radar.get("count", len(papers))
+    lines.append(f"今日新收 **{len(todays)}** 篇（90 天池共 {pool_total} 篇）")
     cats = Counter(p.get("category_label") or p.get("category") or "其他" for p in todays)
     if cats:
         lines.append("分类速览：" + " ｜ ".join(f"{k} {v}" for k, v in cats.most_common(6)))

@@ -163,9 +163,15 @@ def read_daily_archives(archive_dir: Path, *,
     return records
 
 def radar_window(records: Dict[str, Dict[str, Any]], days: int) -> tuple[List[Dict[str, Any]], str, int]:
-    """跨日取最新行，同日按来源优先级选胜，以最新有效日期为锚。"""
+    """跨日取最新行，同日按来源优先级选胜，以最新有效日期为锚（含零入库日档）。"""
     by_pmid = {}
+    record_days = []
     for name, record in records.items():
+        if "briefing_date" in record:
+            try:
+                record_days.append(_briefing_day(record["briefing_date"]))
+            except ValueError:
+                pass
         for paper in record["papers"]:
             try:
                 pmid = _pmid_key(paper.get("pmid"))
@@ -176,9 +182,10 @@ def radar_window(records: Dict[str, Dict[str, Any]], days: int) -> tuple[List[Di
             rank = (paper_day, *_archive_precedence(name, paper_day))
             if pmid not in by_pmid or rank >= by_pmid[pmid][0]:
                 by_pmid[pmid] = rank, paper
-    if not by_pmid:
+    paper_days = [rank[0] for rank, _ in by_pmid.values()]
+    anchor = max(paper_days + record_days, default="")
+    if not anchor:
         return [], "", 0
-    anchor = max(rank[0] for rank, _ in by_pmid.values())
     cutoff = (date.fromisoformat(anchor) - timedelta(days=days - 1)).isoformat()
     latest = {}
     older = []

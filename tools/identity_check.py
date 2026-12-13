@@ -20,6 +20,7 @@ NCBI 检索式坑位（实测 2026-10-17）：
 """
 
 import argparse
+import http.client
 import json
 import os
 import sys
@@ -72,7 +73,7 @@ class NcbiClient:
                     body = resp.read()
                 self.fail_rounds = 0
                 return body
-            except (urllib.error.URLError, OSError, TimeoutError) as exc:
+            except (urllib.error.URLError, OSError, TimeoutError, http.client.HTTPException) as exc:
                 if attempt < RETRIES_PER_REQUEST:
                     time.sleep(0.5 * (2 ** (attempt - 1)))  # 0.5s / 1s 退避
                 else:

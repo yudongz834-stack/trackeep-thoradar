@@ -19,7 +19,7 @@ from engine.collection import journal_catalog_entries
 from engine.oncology import (
     CATEGORIES, DIRECTIONS, deduplicate_guidelines, is_official_thoracic_oncology, map_to_six_directions,
 )
-from engine.i18n import i18n_language_matches, status_pauses_interpretation
+from engine.i18n import i18n_language_matches, source_is_english, status_pauses_interpretation
 from engine.publication import BOOT_END, BOOT_START, DETAIL_SECTIONS, WINDOWS, digest, range_key, sort_key, stored_boot
 from tools import subscribe_build as subscriptions
 
@@ -52,7 +52,8 @@ def archive_day(root):
     overlay = subscriptions.read_json(status_path)["papers"] if status_path.is_file() else {}
     eligible = []
     for paper in rows:
-        if not is_official_thoracic_oncology(paper):
+        # Same two filters as publication.official_publications: official scope, and a translatable source.
+        if not is_official_thoracic_oncology(paper) or not source_is_english(paper):
             continue
         # Apply each edition's latest notice before merging co-published guidelines.
         status = paper.get("status") or {}

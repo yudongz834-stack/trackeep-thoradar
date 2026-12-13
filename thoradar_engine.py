@@ -541,7 +541,7 @@ def backfill_paper_i18n(store: PaperI18nStore, db: Dict[str, Any], max_minutes: 
     deadline = time.monotonic() + max_minutes * 60
     records = read_daily_archives(DATA_DIR / "archive", strict=True)
     window, anchor, _ = radar_window(records, I18N_WINDOW_DAYS)
-    window = [p for p in window if is_official_thoracic_oncology(p)]
+    window = [p for p in window if is_official_thoracic_oncology(p) and source_is_english(p)]
     store.prune(anchor)
     blocked: List[tuple[Dict[str, Any], str]] = []
     pending = missing_historical_translations(window, store, db, blocked)
@@ -700,8 +700,9 @@ def select_candidates(articles, matcher, suspended, seen_dois, records, day, day
                                   ("p_issn", "e_issn", "issn_linking", "nlm_id", "iso_abbr", "journal_title")))
         if journal.get("pool") != "official":
             continue
-        if not article["title_en"] or not (journal["whitelist_exempt"] or article["abstract_en"]
-                                          or thoracic_scope_gate({"title_en": article["title_en"]})):
+        # 没有可译的英文题摘（来信、评论、社论）不进库：精评环节本来就拒译这类来源，进了库也只会以空译文上首页
+        # （2026-12-13 两篇无摘要件实证）。刊级豁免不再放行无摘要件。
+        if not source_is_english(article):
             continue
         unique.add(pmid)
         if doi:

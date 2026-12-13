@@ -7,6 +7,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
+from engine.i18n import source_is_english
 from engine.oncology import (
     CATEGORIES, DIRECTIONS, deduplicate_guidelines, is_official_thoracic_oncology, map_to_six_directions,
 )
@@ -123,8 +124,12 @@ def timestamp(value, anchor):
 
 
 def official_publications(papers):
-    """Select once across the whole window before splitting into individual days."""
-    eligible = (p for p in papers if is_official_thoracic_oncology(p))
+    """Select once across the whole window before splitting into individual days.
+
+    A record without an English title and abstract (a letter, an editorial) has nothing to
+    translate or interpret. It never reaches readers, even when an older archive still holds it.
+    The release verifier recomputes the same set, so the two filters must stay identical."""
+    eligible = (p for p in papers if is_official_thoracic_oncology(p) and source_is_english(p))
     return deduplicate_guidelines(eligible)
 
 

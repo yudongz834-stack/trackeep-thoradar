@@ -1,5 +1,6 @@
 """PubMed discovery and record parsing. Europe PMC remains the fallback."""
 
+import http.client
 import json
 import os
 import re
@@ -89,7 +90,9 @@ class Collector:
             try:
                 with urllib.request.urlopen(request, timeout=60) as response:
                     return response.read()
-            except OSError as exc:
+            except (OSError, http.client.HTTPException) as exc:
+                # 读到半截（IncompleteRead）不是 OSError：按链路抖动重试；重试耗尽转 CollectionError，
+                # 由调用方按「这一批失败」处理，不让整个日报崩掉。
                 if attempt == 2 or not retryable(exc):
                     raise CollectionError(f"PubMed {endpoint}: {type(exc).__name__}") from None
                 time.sleep(retry_delay(exc, attempt))
