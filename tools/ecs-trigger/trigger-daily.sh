@@ -14,7 +14,7 @@ done
 
 repo=yudongz834-stack/trackeep-thoradar
 workflow=actions/workflows/daily_thoradar.yml
-options=(-qs --connect-timeout 10 --max-time 30)
+options=(-qs --connect-timeout 10 --max-time 30)   # 迟到提醒的 POST
 today=$(TZ=Asia/Shanghai date +%F)
 # 日报日期直接读存储桶里的那一份：和网站上是同一个文件，只是不经过加速节点。2026-12-14 实况：加速节点
 # 成片卡顿，阿里云广州的服务器连读 6 次都没连上，同一时段存储桶一直正常。读不到就不触发，所以最多读 6 次，
@@ -91,10 +91,18 @@ if [[ -z "$token" && -r "$file" ]]; then
   done < "$file"
 fi
 [[ -n "$token" ]] || { echo '未配置 THORADAR_GH_TOKEN' >&2; exit 2; }
-if ! status=$(curl "${options[@]}" -o /dev/null -w '%{http_code}' -X POST \
+# 触发只发一次、不重试（重发可能让同一天跑两遍）。大陆的服务器连 GitHub 时好时坏（2026-12-14 实况：
+# 阿里云广州的服务器连试 3 次都超时），所以连接等得久一些；连不上就明说是哪一种，由后面几次定时再试。
+rc=0
+status=$(curl -qs --connect-timeout 30 --max-time 60 -o /dev/null -w '%{http_code}' -X POST \
   -H @- -H 'Content-Type: application/json' --data '{"ref":"main"}' \
-  "https://api.github.com/repos/$repo/$workflow/dispatches" <<< "Authorization: Bearer $token") || [[ "$status" != 204 ]]; then
-  echo '触发失败，未收到 HTTP 204' >&2
+  "https://api.github.com/repos/$repo/$workflow/dispatches" <<< "Authorization: Bearer $token") || rc=$?
+if (( rc != 0 )); then
+  echo "触发失败：没连上 GitHub 接口（curl 退出码 $rc），这次没触发" >&2
+  exit 1
+fi
+if [[ "$status" != 204 ]]; then
+  echo "触发失败：GitHub 答了 HTTP $status（401＝令牌无效，403＝权限不够，404＝找不到工作流）" >&2
   exit 1
 fi
 echo '已触发日报（main，HTTP 204）'

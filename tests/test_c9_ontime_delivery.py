@@ -122,7 +122,7 @@ curl() {
       echo dispatch >> calls
       [[ "$*" == *'{"ref":"main"}'* && "$*" == *'-H @-'* ]] || return 92
       read -r auth && [[ "$auth" == "Authorization: Bearer $EXPECTED_TOKEN" ]] || return 93
-      echo "$HTTP" ;;
+      echo "$HTTP"; return "${DISPATCH_RC:-0}" ;;
     *"$FEISHU_WEBHOOK")
       echo alert >> calls; echo "$REPLY_JSON"; return "$ALERT_RC" ;;
     *) echo unexpected >> calls; return 94 ;;
@@ -321,8 +321,23 @@ def test_ecs_read_is_patient_but_posts_are_not_retried():
     assert "--connect-timeout 20 --max-time 45" in script
     assert "for attempt in 1 2 3 4 5 6" in script and READ_LIVE_ATTEMPTS == 6
     assert "sleep 10" in script and "--retry" not in script
-    assert script.count("--connect-timeout") == 2   # 只有读日报这一次用长等待
-    assert '"${options[@]}" -o /dev/null' in script   # 触发的 POST 仍是短等待、只发一次
+    assert script.count("--connect-timeout") == 3   # 读日报、迟到提醒、触发各一处
+    # 触发仍只发一次；但大陆的服务器连 GitHub 时好时坏（2026-12-14 阿里云广州连试 3 次都超时），所以连接等得更久。
+    assert script.count("/dispatches") == 1
+    assert '-qs --connect-timeout 30 --max-time 60 -o /dev/null' in script
+    assert '"${options[@]}" -o /dev/null' not in script
+    assert '--connect-timeout 10 --max-time 30' in script   # 迟到提醒的 POST 仍是短等待、只发一次
+
+
+def test_ecs_trigger_failure_names_the_kind(tmp_path):
+    # 触发失败分两种写进日志：没连上（带 curl 退出码），还是 GitHub 答了别的状态码。各只发一次 POST。
+    out = trigger(tmp_path, DISPATCH_RC="28", rc=1, calls=["get", "dispatch"])
+    assert "触发失败：没连上 GitHub 接口（curl 退出码 28），这次没触发" in out
+    out = trigger(tmp_path, DISPATCH_RC="7", rc=1, calls=["get", "dispatch"])
+    assert "没连上 GitHub 接口（curl 退出码 7）" in out
+    for code in ("401", "403", "404", "200"):
+        out = trigger(tmp_path, HTTP=code, rc=1, calls=["get", "dispatch"])
+        assert "触发失败：GitHub 答了 HTTP " + code in out
 
 
 @pytest.mark.parametrize("bad", ["timeout", "partial", "baddate"])
