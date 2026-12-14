@@ -44,6 +44,7 @@ STEPS = {step["name"]: step for step in RELEASE["steps"] if "name" in step}
 BEFORE = "Record live date before deploy"
 NOTIFY = "Notify daily after live verification"
 READ_ATTEMPTS = 8   # 部署前读公网日报日期的最多次数（读不到就不发通知，所以要多试）
+READ_LIVE_ATTEMPTS = 6   # 服务器脚本读公网日报日期的最多次数（读不到就不触发，所以要多试）
 
 
 def test_bash_syntax():
@@ -107,7 +108,15 @@ python3() {
 curl() {
   case "$*" in
     *https://thoradar.online/api/v1/daily.json)
-      echo get >> calls; echo "$LIVE"; return "$GET_RC" ;;
+      echo get >> calls
+      if [[ -n "${FAIL_FIRST:-}" ]] && (( $(wc -l < calls) <= FAIL_FIRST )); then
+        case "${BAD:-}" in
+          timeout) return 28 ;;
+          partial) printf '%s' '{"date":"2026-12-1'; return 0 ;;
+          baddate) printf '%s' '{"date":"2026-02-30"}'; return 0 ;;
+        esac
+      fi
+      echo "$LIVE"; return "$GET_RC" ;;
     *https://api.github.com/repos/yudongz834-stack/trackeep-thoradar/actions/workflows/daily_thoradar.yml/dispatches)
       echo dispatch >> calls
       [[ "$*" == *'{"ref":"main"}'* && "$*" == *'-H @-'* ]] || return 92
@@ -292,7 +301,36 @@ def test_ecs_token_file_permissions(tmp_path, mode):
     ('{"date":"20261212"}', "0"), ('{"date":"2026-W50-6"}', "0"), ('{"date":"2026-12-12"}', "28"),
 ])
 def test_ecs_invalid_or_failed_read_never_posts(tmp_path, live, rc):
-    trigger(tmp_path, LIVE=live, GET_RC=rc, rc=2, calls=["get"])
+    output = trigger(tmp_path, LIVE=live, GET_RC=rc, rc=2, calls=["get"] * READ_LIVE_ATTEMPTS)
+    assert output.count("未读到公网日报日期") == READ_LIVE_ATTEMPTS
+
+
+def test_ecs_read_is_patient_but_posts_are_not_retried():
+    script = TRIGGER.read_text(encoding="utf-8")
+    assert "03:05 补触发" in script and "05:05" not in script   # PI 2026-12-14 定：凌晨 3 点
+    # 2026-12-14 实况：网站阵发卡顿，GitHub 机房连试 4 次未成。读不到就不触发，所以要读得够久。
+    assert "--connect-timeout 20 --max-time 45" in script
+    assert "for attempt in 1 2 3 4 5 6" in script and READ_LIVE_ATTEMPTS == 6
+    assert "sleep 10" in script and "--retry" not in script
+    assert script.count("--connect-timeout") == 2   # 只有读日报这一次用长等待
+    assert '"${options[@]}" -o /dev/null' in script   # 触发的 POST 仍是短等待、只发一次
+
+
+@pytest.mark.parametrize("bad", ["timeout", "partial", "baddate"])
+@pytest.mark.parametrize("args,rc,done", [("", 0, ["dispatch"]), ("--dry-run", 0, []),
+                                          ("--check-0700", 1, ["alert"])])
+def test_ecs_keeps_reading_then_proceeds(tmp_path, args, rc, done, bad):
+    output = trigger(tmp_path, args, BAD=bad, FAIL_FIRST="3", rc=rc, calls=["get"] * 4 + done)
+    assert output.count("未读到公网日报日期") == 3
+    assert "停止操作" not in output
+
+
+def test_ecs_gives_up_after_the_last_read(tmp_path):
+    # 一直读不到：试满 READ_LIVE_ATTEMPTS 次就停，不触发、不提醒。
+    output = trigger(tmp_path, BAD="timeout", FAIL_FIRST="999", rc=2,
+                     calls=["get"] * READ_LIVE_ATTEMPTS)
+    assert output.count("未读到公网日报日期") == READ_LIVE_ATTEMPTS
+    assert "停止操作" in output
 
 
 def test_ecs_late_exit_codes(tmp_path):

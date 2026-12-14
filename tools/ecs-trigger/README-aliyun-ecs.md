@@ -1,6 +1,6 @@
 # 阿里云 ECS 日报补触发与巡检
 
-北京时间 05:03 GitHub Actions 定时运行。05:05 若公网日报日期仍与北京今天不同，ECS 向 `main` 发一次手动触发请求。工作流串行运行，手动触发仍可能重复构建。自动部署按上站前后的内容日期防止同日重复通知。
+北京时间 03:05 若公网日报日期仍与北京今天不同，ECS 向 `main` 发一次手动触发请求（PI 2026-12-14 定：日报提前到凌晨 3 点）。GitHub 自身的 05:03 定时此后才到，清单已是今日，定时任务自动跳过；GitHub 定时迟到时，这次手动触发就是当天首发。07:05 巡检。工作流串行运行，手动触发仍可能重复构建。自动部署按上站前后的内容日期防止同日重复通知。
 
 ## 1. 准备 GitHub 令牌
 
@@ -8,12 +8,12 @@
 
 ## 2. 安装脚本和配置
 
-在已合并版本的仓库根目录执行。先确认 Bash、curl 和 Python 3 可用，日期自检应打印 `2026-12-13`。
+在已合并版本的仓库根目录执行。先确认 Bash、curl 和 Python 3.6 以上可用，日期自检应打印 `2026-12-13`。
 
 ```bash
 bash --version
 curl --version
-python3 -c 'from datetime import date; print(date.fromisoformat("2026-12-13").isoformat())'
+python3 -c 'from datetime import datetime; print(datetime.strptime("2026-12-13", "%Y-%m-%d").date().isoformat())'
 sudo install -Dm755 tools/ecs-trigger/trigger-daily.sh /opt/thoradar/trigger-daily.sh
 sudo install -d -m700 /etc/thoradar
 sudo touch /var/log/thoradar-trigger.log
@@ -29,7 +29,7 @@ sudo /opt/thoradar/trigger-daily.sh --dry-run
 sudo /opt/thoradar/trigger-daily.sh --check-0700 --dry-run
 ```
 
-演练只读公网，不发 POST。日报已更新会打印跳过。读取失败、缺少日期或日期不是规范的 `YYYY-MM-DD` 时停止。正式补触发只认 HTTP 204。
+演练只读公网，不发 POST。日报已更新会打印跳过。读取最多 6 次（单次连接 20 秒、整体 45 秒，失败后隔 10 秒再试），试满仍读不到、缺少日期或日期不是规范的 `YYYY-MM-DD` 时停止。触发和提醒的 POST 只发一次。正式补触发只认 HTTP 204。
 
 `--check-0700` 只巡检。退出码 `0` 表示已更新，`1` 表示迟到（包括演练、未配提醒和提醒已发），`2` 表示读取或解析失败、提醒发送失败。
 
@@ -39,14 +39,14 @@ sudo /opt/thoradar/trigger-daily.sh --check-0700 --dry-run
 
 ```cron
 CRON_TZ=Asia/Shanghai
-5 5 * * * /opt/thoradar/trigger-daily.sh >> /var/log/thoradar-trigger.log 2>&1
+5 3 * * * /opt/thoradar/trigger-daily.sh >> /var/log/thoradar-trigger.log 2>&1
 5 7 * * * /opt/thoradar/trigger-daily.sh --check-0700 >> /var/log/thoradar-trigger.log 2>&1
 ```
 
 若 cron 不支持 `CRON_TZ` 且调度时区为 UTC，改用下面两行。两组只选一组。
 
 ```cron
-5 21 * * * /opt/thoradar/trigger-daily.sh >> /var/log/thoradar-trigger.log 2>&1
+5 19 * * * /opt/thoradar/trigger-daily.sh >> /var/log/thoradar-trigger.log 2>&1
 5 23 * * * /opt/thoradar/trigger-daily.sh --check-0700 >> /var/log/thoradar-trigger.log 2>&1
 ```
 

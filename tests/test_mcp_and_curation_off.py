@@ -182,7 +182,7 @@ def test_deploy_oss_cdn_objects_include_weekly_and_monthly():
 
 def test_architecture_map_documents_current_publication_flow():
     text = (ROOT / "docs/架构地图.md").read_text(encoding="utf-8").split("## 运行和发布", 1)[1]
-    for term in ("05:03", "05:05", "07:05", "tools/ecs-trigger/", "只读", "逐字节", "notify_daily"):
+    for term in ("05:03", "03:05", "07:05", "tools/ecs-trigger/", "只读", "逐字节", "notify_daily"):
         assert term in text
     assert "delivery_ledger" not in text and "[skip ci]" not in text
 
