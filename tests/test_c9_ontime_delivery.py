@@ -43,6 +43,7 @@ DEPLOY, RELEASE, DEPLOY_TEXT = workflow("deploy_oss")
 STEPS = {step["name"]: step for step in RELEASE["steps"] if "name" in step}
 BEFORE = "Record live date before deploy"
 NOTIFY = "Notify daily after live verification"
+READ_ATTEMPTS = 8   # 部署前读公网日报日期的最多次数（读不到就不发通知，所以要多试）
 
 
 def test_bash_syntax():
@@ -78,7 +79,10 @@ def test_deploy_read_only_and_ordered():
     verify = "Refresh CDN and verify public files"
     assert names.index(BEFORE) < names.index("Publish verified static files") < names.index(verify) < names.index(NOTIFY)
     assert STEPS[BEFORE]["if"] == "github.event_name == 'workflow_run'"
-    assert "--retry 3 --retry-delay 5" in STEPS[BEFORE]["run"]
+    # 2026-12-14 实况：公网连接卡顿，单条 curl 四连败，当天日报通知被跳过。现为放宽等待＋分散重试。
+    assert "--connect-timeout 20 --max-time 45" in STEPS[BEFORE]["run"]
+    assert "for attempt in {1..8}" in STEPS[BEFORE]["run"] and READ_ATTEMPTS == 8
+    assert "sleep 10" in STEPS[BEFORE]["run"] and "--retry" not in STEPS[BEFORE]["run"]
     assert 'cmp -s "$source"' in STEPS[verify]["run"]
     for kind in ("weekly", "monthly"):
         assert f"api/v1/{kind}.json" in STEPS[verify]["run"]
@@ -92,6 +96,7 @@ def test_deploy_read_only_and_ordered():
 STUBS = r"""
 date() { [[ "$TZ" == Asia/Shanghai && "$1" == +%F ]] || return 91; echo "$TODAY"; }
 stat() { echo "$MODE"; }
+sleep() { :; }
 python3() {
   case "$*" in
     '-B tools/push_notify.py') echo notify >> calls; return "$PUSH_RC" ;;
@@ -179,11 +184,15 @@ def test_period_end_from_frozen_beijing_day(tmp_path, day, weekly, monthly, call
 ])
 def test_automatic_notification_by_content_day(tmp_path, before, new, send):
     env = dict(RELEASE["env"], GITHUB_EVENT_NAME="workflow_run")
-    output = run_step(tmp_path, STEPS[BEFORE]["run"], LIVE=json.dumps({"date": before}), calls=["get"], **env)
+    unreadable = before in ("20261212", "2026-02-30")   # 日期格式不对：每次都读不成，试满为止
+    output = run_step(tmp_path, STEPS[BEFORE]["run"], LIVE=json.dumps({"date": before}),
+                      calls=["get"] * (READ_ATTEMPTS if unreadable else 1), **env)
     recorded = (tmp_path / "github.env").read_text().strip()
-    if before in ("20261212", "2026-02-30"):
+    if unreadable:
         assert "::warning::" in output and recorded == "LIVE_BEFORE_DATE="
+        assert output.count("未读到公网日报日期") == READ_ATTEMPTS
     else:
+        assert "::warning::" not in output and "未读到公网日报日期" not in output
         assert recorded == f"LIVE_BEFORE_DATE={before}"
     write_json(tmp_path / "api/v1/daily.json", date=new)
     run_step(tmp_path, STEPS[NOTIFY]["run"], LIVE_BEFORE_DATE=recorded.split("=")[1],
@@ -193,11 +202,60 @@ def test_automatic_notification_by_content_day(tmp_path, before, new, send):
 @pytest.mark.parametrize("live,rc", [('{"date":"2026-12-12"}', "28"), ("{}", "0"), ("bad json", "0")])
 def test_preflight_failure_skips_notification(tmp_path, live, rc):
     env = dict(RELEASE["env"], GITHUB_EVENT_NAME="workflow_run")
-    output = run_step(tmp_path, STEPS[BEFORE]["run"], LIVE=live, GET_RC=rc, calls=["get"], **env)
+    output = run_step(tmp_path, STEPS[BEFORE]["run"], LIVE=live, GET_RC=rc,
+                      calls=["get"] * READ_ATTEMPTS, **env)
     assert "::warning::" in output
+    assert output.count("未读到公网日报日期") == READ_ATTEMPTS
     assert (tmp_path / "github.env").read_text().strip() == "LIVE_BEFORE_DATE="
     write_json(tmp_path / "api/v1/daily.json", date=TODAY)
     run_step(tmp_path, STEPS[NOTIFY]["run"], LIVE_BEFORE_DATE="", **env)
+
+
+# The first FAIL_FIRST reads fail in one of three real-world ways, then the site answers.
+# (The counter lives in the calls log: a shell variable would not survive the command substitution.)
+TRANSIENT_CURL = r"""
+curl() {
+  case "$*" in
+    *https://thoradar.online/api/v1/daily.json) echo get >> calls ;;
+    *) echo unexpected >> calls; return 94 ;;
+  esac
+  n=$(wc -l < calls)
+  if (( n <= FAIL_FIRST )); then
+    case "$BAD" in
+      timeout) return 28 ;;
+      partial) printf '%s' '{"date":"2026-12-1'; return 18 ;;
+      baddate) printf '%s' '{"date":"2026-02-30"}' ;;
+    esac
+    return 0
+  fi
+  printf '%s' "$LIVE"
+}
+"""
+
+
+@pytest.mark.parametrize("bad", ["timeout", "partial", "baddate"])
+def test_preflight_keeps_trying_then_recovers(tmp_path, bad):
+    # 2026-12-14 实况：前几次读不到。读不到就不发通知，所以必须读到为止。
+    before = "2026-12-12"
+    env = dict(RELEASE["env"], GITHUB_EVENT_NAME="workflow_run", BAD=bad, FAIL_FIRST="3")
+    output = run_step(tmp_path, TRANSIENT_CURL + STEPS[BEFORE]["run"],
+                      LIVE=json.dumps({"date": before}), calls=["get"] * 4, **env)
+    assert "::warning::" not in output
+    assert output.count("未读到公网日报日期") == 3
+    recorded = (tmp_path / "github.env").read_text().strip()
+    assert recorded == f"LIVE_BEFORE_DATE={before}"
+    write_json(tmp_path / "api/v1/daily.json", date=TODAY)
+    run_step(tmp_path, STEPS[NOTIFY]["run"], LIVE_BEFORE_DATE=before, calls=["notify"], **env)
+
+
+def test_preflight_gives_up_after_the_last_attempt(tmp_path):
+    # 一直读不到：试满 READ_ATTEMPTS 次就停，不停地下。
+    env = dict(RELEASE["env"], GITHUB_EVENT_NAME="workflow_run", BAD="timeout", FAIL_FIRST="999")
+    output = run_step(tmp_path, TRANSIENT_CURL + STEPS[BEFORE]["run"],
+                      LIVE=json.dumps({"date": "2026-12-12"}), calls=["get"] * READ_ATTEMPTS, **env)
+    assert "::warning::" in output
+    assert output.count("未读到公网日报日期") == READ_ATTEMPTS
+    assert (tmp_path / "github.env").read_text().strip() == "LIVE_BEFORE_DATE="
 
 
 def test_manual_opt_in_can_resend_and_failure_only_warns(tmp_path):

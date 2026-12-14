@@ -80,10 +80,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! LIVE_BEFORE_DATE=$(curl -qfsS --compressed --retry 3 --retry-delay 5 --connect-timeout 5 --max-time 15 \
-            https://thoradar.online/api/v1/daily.json | python3 -c "$READ_DAILY_DATE" 2>/dev/null); then
-            echo "::warning::未能确认部署前的公网日报日期，本次跳过自动通知"
+          # 公网偶发连接卡顿可达数十秒；2026-12-14 单条 curl 四连败，日报通知因此被跳过。
+          # 现为放宽单次等待并分散重试：读不到就当天不发通知，所以宁可多等。
+          url=https://thoradar.online/api/v1/daily.json
+          LIVE_BEFORE_DATE=""
+          for attempt in {1..8}; do
+            if body=$(curl -qfsS --compressed --connect-timeout 20 --max-time 45 "$url") \
+              && LIVE_BEFORE_DATE=$(printf '%s' "$body" | python3 -c "$READ_DAILY_DATE" 2>/dev/null); then
+              break
+            fi
             LIVE_BEFORE_DATE=""
+            echo "第 $attempt 次未读到公网日报日期"
+            if (( attempt < 8 )); then sleep 10; fi
+          done
+          if [[ -z "$LIVE_BEFORE_DATE" ]]; then
+            echo "::warning::未能确认部署前的公网日报日期，本次跳过自动通知"
           fi
           echo "LIVE_BEFORE_DATE=$LIVE_BEFORE_DATE" >> "$GITHUB_ENV"
 
