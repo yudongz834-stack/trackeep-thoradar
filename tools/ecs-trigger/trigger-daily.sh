@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 北京时间 03:05 补触发，07:05 巡检。只读公网日报，不查询任务列表。
+# 北京时间 03:05 补触发，07:05 巡检。只读日报日期（存储桶里的那一份，不经加速节点），不查询任务列表。
 set +x
 set -euo pipefail
 dry=0
@@ -16,14 +16,17 @@ repo=yudongz834-stack/trackeep-thoradar
 workflow=actions/workflows/daily_thoradar.yml
 options=(-qs --connect-timeout 10 --max-time 30)
 today=$(TZ=Asia/Shanghai date +%F)
-# 读公网日报日期，最多 6 次。网站偶发连接卡顿可达数十秒（2026-12-14 实测，GitHub 机房连试 4 次未成），
-# 而读不到就不触发，所以每次多等、失败后隔 10 秒再试，试满仍读不到才停。触发与提醒的 POST 不重试。
+# 日报日期直接读存储桶里的那一份：和网站上是同一个文件，只是不经过加速节点。2026-12-14 实况：加速节点
+# 成片卡顿，阿里云广州的服务器连读 6 次都没连上，同一时段存储桶一直正常。读不到就不触发，所以最多读 6 次，
+# 失败后隔 10 秒再试，试满仍读不到才停，每次失败都记下原因。触发与提醒的 POST 不重试。
+daily=https://thoradar-online.oss-cn-shenzhen.aliyuncs.com/api/v1/daily.json
 read_live() {
-  local attempt
+  local attempt body rc why
   live=
   for attempt in 1 2 3 4 5 6; do
-    if live=$(curl -qs --connect-timeout 20 --max-time 45 -f --compressed https://thoradar.online/api/v1/daily.json |
-      python3 -c '
+    rc=0
+    body=$(curl -qs --connect-timeout 20 --max-time 45 -f --compressed "$daily" 2>/dev/null) || rc=$?
+    if (( rc == 0 )) && live=$(printf '%s' "$body" | python3 -c '
 import json, sys
 from datetime import datetime
 v = json.load(sys.stdin)["date"]
@@ -33,13 +36,15 @@ print(v)' 2>/dev/null); then
       return 0
     fi
     live=
-    echo "第 $attempt 次未读到公网日报日期" >&2
+    why="curl 退出码 $rc"
+    (( rc != 0 )) || why='内容里没有规范的日期'
+    echo "第 $attempt 次未读到日报日期（$why）" >&2
     [[ $attempt == 6 ]] || sleep 10
   done
   return 1
 }
 if ! read_live; then
-  echo '公网日报读取失败或日期无效，停止操作' >&2
+  echo '日报读取失败或日期无效，停止操作' >&2
   exit 2
 fi
 if [[ "$live" == "$today" ]]; then

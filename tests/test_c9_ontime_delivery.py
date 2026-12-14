@@ -44,7 +44,7 @@ STEPS = {step["name"]: step for step in RELEASE["steps"] if "name" in step}
 BEFORE = "Record live date before deploy"
 NOTIFY = "Notify daily after live verification"
 READ_ATTEMPTS = 8   # 部署前读公网日报日期的最多次数（读不到就不发通知，所以要多试）
-READ_LIVE_ATTEMPTS = 6   # 服务器脚本读公网日报日期的最多次数（读不到就不触发，所以要多试）
+READ_LIVE_ATTEMPTS = 6   # 服务器脚本读日报日期的最多次数（读不到就不触发，所以要多试）
 
 
 def test_bash_syntax():
@@ -107,7 +107,8 @@ python3() {
 }
 curl() {
   case "$*" in
-    *https://thoradar.online/api/v1/daily.json)
+    *https://thoradar.online/api/v1/daily.json) echo get >> calls; echo "$LIVE"; return "$GET_RC" ;;   # the deploy workflow reads the public site
+    *https://thoradar-online.oss-cn-shenzhen.aliyuncs.com/api/v1/daily.json)   # the server script reads the storage bucket
       echo get >> calls
       if [[ -n "${FAIL_FIRST:-}" ]] && (( $(wc -l < calls) <= FAIL_FIRST )); then
         case "${BAD:-}" in
@@ -302,13 +303,21 @@ def test_ecs_token_file_permissions(tmp_path, mode):
 ])
 def test_ecs_invalid_or_failed_read_never_posts(tmp_path, live, rc):
     output = trigger(tmp_path, LIVE=live, GET_RC=rc, rc=2, calls=["get"] * READ_LIVE_ATTEMPTS)
-    assert output.count("未读到公网日报日期") == READ_LIVE_ATTEMPTS
+    assert output.count("未读到日报日期") == READ_LIVE_ATTEMPTS
+    # 每次读不到都写明是哪一种：没连上，还是连上了但内容里没有规范的日期。
+    reason = "curl 退出码 " + rc if rc != "0" else "内容里没有规范的日期"
+    assert output.count("未读到日报日期（" + reason + "）") == READ_LIVE_ATTEMPTS
 
 
 def test_ecs_read_is_patient_but_posts_are_not_retried():
     script = TRIGGER.read_text(encoding="utf-8")
     assert "03:05 补触发" in script and "05:05" not in script   # PI 2026-12-14 定：凌晨 3 点
-    # 2026-12-14 实况：网站阵发卡顿，GitHub 机房连试 4 次未成。读不到就不触发，所以要读得够久。
+    # 2026-12-14 实况：加速节点成片卡顿（GitHub 机房连试 4 次未成；阿里云广州的服务器连读 6 次都没连上），
+    # 同一时段存储桶一直正常。所以日期直接读存储桶里的同一个文件，脚本里不再出现网站域名。
+    assert "https://thoradar-online.oss-cn-shenzhen.aliyuncs.com/api/v1/daily.json" in script
+    assert "thoradar.online" not in script
+    assert "curl 退出码" in script and "内容里没有规范的日期" in script   # 读不到时记下是哪一种
+    # 读不到就不触发，所以要读得够久。
     assert "--connect-timeout 20 --max-time 45" in script
     assert "for attempt in 1 2 3 4 5 6" in script and READ_LIVE_ATTEMPTS == 6
     assert "sleep 10" in script and "--retry" not in script
@@ -321,7 +330,9 @@ def test_ecs_read_is_patient_but_posts_are_not_retried():
                                           ("--check-0700", 1, ["alert"])])
 def test_ecs_keeps_reading_then_proceeds(tmp_path, args, rc, done, bad):
     output = trigger(tmp_path, args, BAD=bad, FAIL_FIRST="3", rc=rc, calls=["get"] * 4 + done)
-    assert output.count("未读到公网日报日期") == 3
+    assert output.count("未读到日报日期") == 3
+    reason = "curl 退出码 28" if bad == "timeout" else "内容里没有规范的日期"
+    assert output.count("未读到日报日期（" + reason + "）") == 3
     assert "停止操作" not in output
 
 
@@ -329,7 +340,7 @@ def test_ecs_gives_up_after_the_last_read(tmp_path):
     # 一直读不到：试满 READ_LIVE_ATTEMPTS 次就停，不触发、不提醒。
     output = trigger(tmp_path, BAD="timeout", FAIL_FIRST="999", rc=2,
                      calls=["get"] * READ_LIVE_ATTEMPTS)
-    assert output.count("未读到公网日报日期") == READ_LIVE_ATTEMPTS
+    assert output.count("未读到日报日期（curl 退出码 28）") == READ_LIVE_ATTEMPTS
     assert "停止操作" in output
 
 
