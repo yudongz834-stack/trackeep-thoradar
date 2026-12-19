@@ -1,7 +1,7 @@
 {
  "schema": "thoradar-gate-columns/1",
- "generated_at": "2026-12-12T15:35:26",
- "config_version": "v4.4-precision",
+ "generated_at": "2026-12-19T06:11:26",
+ "config_version": "v5.0-thoracic-oncology",
  "新刊计数": {
   "count": 0,
   "rows": [],
@@ -38,22 +38,10 @@
     "suspect": false
    },
    {
-    "name": "THORAX",
-    "tier_new": "B",
-    "vol_365": 1891978,
-    "suspect": true
-   },
-   {
     "name": "ENVIRONMENTAL RESEARCH",
     "tier_new": "C",
     "vol_365": 3472,
     "suspect": false
-   },
-   {
-    "name": "RESPIROLOGY",
-    "tier_new": "C",
-    "vol_365": 1891978,
-    "suspect": true
    },
    {
     "name": "Frontiers in Immunology",
@@ -66,15 +54,6 @@
     "tier_new": "C",
     "vol_365": 4213,
     "suspect": false
-   },
-   {
-    "name": "PEDIATRIC PULMONOLOGY",
-    "tier_new": "C",
-    "vol_365": 1891978,
-    "suspect": true
-   },
-   {
-    "suspect_note": "带 suspect=true 行年发文超常见上界，疑周检检索键漂移，先人工核再谈量控"
    }
   ],
   "低量线_降D建议列": [
@@ -82,11 +61,6 @@
     "name": "Therapeutic Advances in Pulmonary and Critical Care Medicine",
     "tier_new": "B",
     "vol_365": 4
-   },
-   {
-    "name": "Interactive CardioVascular and Thoracic Surgery",
-    "tier_new": "D",
-    "vol_365": 0
    }
   ],
   "口径": "B/C 档年发文≥3000 → 量控候选（改量控名单＝意志变更，唯 PI）；年发文<10 → 只出降 D 建议列；永不自动动档（四.5）",
