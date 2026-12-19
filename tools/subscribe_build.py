@@ -28,7 +28,7 @@ import push_notify as pn  # noqa: E402  复用 _clip/MSG_LIMIT/send_feishu/日�
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from engine.common import atomic_write_text
+from engine.common import BJ_TZ, atomic_write_text
 from engine.publication import DETAIL_SECTIONS, WINDOWS
 from engine.oncology import CATEGORIES, is_official_thoracic_oncology, map_to_six_directions
 
@@ -176,6 +176,11 @@ def compose_period(radar: dict, label: str, days: int) -> tuple:
 
 def build_feed(radar: dict) -> str:
     """RSS 2.0：近 7 天逐篇（阅读器订阅面）。"""
+    # 与日报共用内容生成时刻，确保同一版数据重建出的 RSS 一致。
+    generated_at = radar.get("generated_at")
+    built = datetime.fromisoformat(generated_at) if generated_at else datetime.now(BJ_TZ)
+    if built.tzinfo is None:
+        built = built.replace(tzinfo=BJ_TZ)
     end = _anchor(radar)
     span = f"{end - timedelta(days=6)}～{end}，" if end else ""
     rows = sorted(_window(radar, 7), key=lambda p: p.get("briefing_date") or "", reverse=True)[:50]
@@ -196,9 +201,12 @@ def build_feed(radar: dict) -> str:
                      f"      <description>{_xml(desc)}</description>\n      <pubDate>{pub}</pubDate>\n"
                      f"      <category>{_xml(p.get('category_label') or '')}</category>\n    </item>")
     return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-            "<rss version=\"2.0\"><channel>\n"
+            '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
             f"  <title>胸科雷达 ThorRadar</title>\n  <link>{SITE}</link>\n"
             f"  <description>胸科雷达 · 近 7 天（{span}最多 50 篇） · 103 本核心期刊的胸外科与胸部肿瘤文献</description>\n"
+            "  <language>zh-cn</language>\n"
+            f"  <lastBuildDate>{format_datetime(built)}</lastBuildDate>\n"
+            f'  <atom:link href="{SITE.rstrip("/")}/feed.xml" rel="self" type="application/rss+xml"/>\n'
             + "\n".join(items) + "\n</channel></rss>\n")
 
 

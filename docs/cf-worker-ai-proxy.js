@@ -3,9 +3,8 @@
 // ============================================================
 // 用途：部分 AI 服务商禁止网页直接调用（浏览器跨域限制）。
 //       本 Worker 部署在你自己的 Cloudflare 账号上（免费额度足够），
-//       作用＝把雷达发出的请求原样转发给你的 AI 服务商。
-//       你的 API Key 依然只存在你自己的浏览器里，Worker 全程
-//       转发、不落盘、不记录。
+//       测试连接时向你的 AI 服务商查询模型列表。深读时转发推理请求。
+//       请求中携带的 API Key 会经过 Worker，模板不保存它。
 //
 // 部署三步（约 5 分钟）：
 //   1. dash.cloudflare.com → Workers & Pages → Create Worker
@@ -19,8 +18,8 @@
 //   - 公共电脑不要填写任何 Key
 // ============================================================
 
-// 改这里：你的 AI 服务商接口根地址（以 /v1 或 /anthropic 结尾，按服务商文档）
-const TARGET = "https://your-ai-endpoint.example.com/anthropic";
+// 改这里：填写 OpenAI 兼容接口的根地址，不含 /chat/completions
+const TARGET = "https://your-ai-endpoint.example.com/v1";
 
 export default {
   async fetch(request, env) {
@@ -30,11 +29,12 @@ export default {
     if (request.method === "OPTIONS") {
       return withCors(new Response(null, { status: 204 }));
     }
-    if (request.method !== "POST") {
-      return withCors(new Response("POST only", { status: 405 }));
+    const url = new URL(request.url);
+    const models = request.method === "GET" && url.pathname === "/models";
+    if (!models && request.method !== "POST") {
+      return withCors(new Response("Method not allowed", { status: 405 }));
     }
 
-    const url = new URL(request.url);
     // 路径原样拼接：客户端 BaseURL 填 Worker 地址，路径部分由雷达自动补
     const upstream = base.replace(/\/+$/, "") + url.pathname + url.search;
 
@@ -45,9 +45,9 @@ export default {
     headers.delete("cookie");               // Cookie 不透传（无需也不该带）
 
     const resp = await fetch(upstream, {
-      method: "POST",
+      method: request.method,
       headers,
-      body: request.body,
+      body: models ? null : request.body,
     });
     return withCors(new Response(resp.body, resp));
   },
@@ -55,7 +55,7 @@ export default {
 
 function withCors(resp) {
   resp.headers.set("Access-Control-Allow-Origin", "*");
-  resp.headers.set("Access-Control-Allow-Headers", "*");
+  resp.headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type, *");
   resp.headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   resp.headers.set("Access-Control-Max-Age", "86400");
   return resp;

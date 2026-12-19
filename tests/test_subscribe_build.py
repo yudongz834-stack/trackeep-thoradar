@@ -4,7 +4,9 @@
 import json
 import sys
 import unittest
-from datetime import date, timedelta
+import xml.etree.ElementTree as ET
+from datetime import date, datetime, timedelta, timezone
+from email.utils import format_datetime, parsedate_to_datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -38,8 +40,37 @@ class PeriodTests(unittest.TestCase):
         r["papers"][0]["title_zh"] = "A<B>&C"
         xml = sb.build_feed(r)
         self.assertIn("A&lt;B&gt;&amp;C", xml)
-        self.assertIn("<rss version=\"2.0\">", xml)
+        self.assertIn('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">', xml)
         self.assertNotIn("窗外C", xml)
+
+    def test_feed_channel_metadata(self):
+        radar = _radar()
+        del radar["generated_at"]  # 无发布时刻时使用本次构建时间。
+        for papers in (radar["papers"], []):
+            with self.subTest(count=len(papers)):
+                start = datetime.now(timezone.utc).replace(microsecond=0)
+                xml = sb.build_feed(dict(radar, papers=papers))
+                end = datetime.now(timezone.utc)
+                channel = ET.fromstring(xml).find("channel")
+                self.assertEqual(channel.findtext("language"), "zh-cn")
+                stamp = channel.findtext("lastBuildDate")
+                self.assertIsNotNone(stamp)
+                built = parsedate_to_datetime(stamp)
+                self.assertIsNotNone(built.utcoffset())
+                self.assertEqual(stamp, format_datetime(built))
+                self.assertLessEqual(start, built)
+                self.assertLessEqual(built, end)
+                links = channel.findall("{http://www.w3.org/2005/Atom}link[@rel='self']")
+                self.assertEqual(len(links), 1)
+                self.assertEqual(links[0].get("href"), "https://thoradar.online/feed.xml")
+                self.assertEqual(links[0].get("type"), "application/rss+xml")
+
+    def test_feed_uses_release_generation_time(self):
+        radar = dict(_radar(), generated_at="2026-12-15 15:18")
+        xml = sb.build_feed(radar)
+        self.assertEqual(ET.fromstring(xml).findtext("channel/lastBuildDate"),
+                         "Tue, 15 Dec 2026 15:18:00 +0800")
+        self.assertEqual(sb.build_feed(radar), xml)
 
     def test_scope_and_empty_current_day(self):
         radar = _radar()

@@ -1,4 +1,4 @@
-import { CatalogEngine, normalizeText } from './catalog.js';
+import { CatalogEngine, normalizeText, windowStatus, validBoot, ReleaseChanged } from './catalog.js';
 import {
   initLang, getLang, setLang, t, STUDY_KINDS,
   formatPaperCount, formatDayLabel, categoryLabel
@@ -7,16 +7,16 @@ import {
   DIAL_CAPACITY, renderScope, renderInstrument, captureDialState, easeDial
 } from './radar.js';
 import {
-  ROW_HEIGHT, esc, icon, iconBtn, renderDirectory, renderVisibleRows,
+  ROW_HEIGHT, esc, icon, iconBtn, renderDirectory, renderShardBanner, renderVisibleRows,
   revealSelectedRow, renderFolio, renderAbstractsSection, renderStarButton,
   updateReadingMargin, jumpToSection
 } from './reader.js';
 import {
-  STORAGE_KEYS, readStorageJson, writeStorageJson,
-  loadPersonalDirs, savePersonalDirs, compilePersonalDirs,
-  loadMyJournals, saveMyJournals, loadExtJournals, saveExtJournals,
+  STORAGE_KEYS, parseView, mergeReaderState, withReaderLock, parseImport, requireJournalCatalog, hasJournalCatalog,
+  readStorageJson, topicValue, validateApiBaseUrl,
+  loadPersonalDirs, compilePersonalDirs, loadMyJournals, loadExtJournals,
   loadAIConfig, saveAIConfig, testAIConnection,
-  getDeepReviewEntry, getDeepReviewCached, runDeepReview,
+  getDeepReviewEntry, runDeepReview, acceptConnection, sameConnection, modelMessage,
   buildJournalSummary, renderJournalGrid, renderPreferencesView
 } from './personal.js';
 
@@ -35,14 +35,33 @@ export function mergeViewState(existing, patch) {
 }
 
 function readBootJson() {
-  const el = document.getElementById('thoradar-boot');
-  if (!el) return {};
   try {
-    const data = JSON.parse(el.textContent || '{}');
-    return data && typeof data === 'object' ? data : {};
-  } catch (_) {
-    return {};
+    const data = JSON.parse(document.getElementById('thoradar-boot')?.textContent || '{}');
+    if (validBoot(data)) return data;
+  } catch {
+    // A truncated inline script can still be recovered from the published copy.
   }
+  return null;
+}
+
+async function recoverBoot() {
+  const startup = document.getElementById('startup');
+  if (startup) {
+    startup.dataset.recovering = 'true';
+    startup.querySelector('button').hidden = true;
+    startup.querySelector('span').textContent = t('startup.loading');
+    startup.hidden = false;
+  }
+  try {
+    const response = await fetch('./data/v2/boot.json', { signal: AbortSignal.timeout(8000), cache: 'no-store' });
+    if (response.ok) {
+      const data = await response.json();
+      if (validBoot(data)) return data;
+    }
+  } catch {
+    // Fall through to the manifest and index loader, which has its own retry UI.
+  }
+  return {};
 }
 
 function formatDateDot(isoStr) {
@@ -63,16 +82,108 @@ function freshFilters() {
   return { curated: false, unread: false, saved: false, source: [], tier: [], kind: [] };
 }
 
-function initApp() {
-  const boot = readBootJson();
-  const catalog = new CatalogEngine(boot);
-  initLang();
+export function commitReaderView(state, { before, next, field, id, mark }, stored, writes, commit) {
+  const base = { ...before, read: [...state.readIds], favs: [...state.savedIds] };
+  const patch = { ...next, read: base.read, favs: base.favs };
+  if (field) {
+    const ids = new Set(base[field]);
+    if (!mark && ids.has(id)) ids.delete(id);
+    else ids.add(id);
+    patch[field] = [...ids];
+  }
+  const value = mergeReaderState(stored, base, patch);
+  writes.push([STORAGE_KEYS.VIEW, JSON.stringify(mergeViewState(value, {}))]);
+  commit(writes);
+  if (field === 'read') state.readIds = new Set(value.read);
+  if (field === 'favs') state.savedIds = new Set(value.favs);
+}
 
-  const savedView = readStorageJson(STORAGE_KEYS.VIEW);
+export function paintStars(buttons, savedIds, papers, lang) {
+  for (const el of buttons) {
+    const key = el.dataset.star;
+    const pressed = savedIds.has(key);
+    if (el.getAttribute('aria-pressed') === String(pressed)) continue;
+    const paper = papers.get(key)?.raw || { id: key };
+    el.outerHTML = renderStarButton(paper, pressed, lang);
+  }
+}
+
+// Coalesce equal pending requests, but only let the latest invocation update the panel.
+export function connectionTests(request, display) {
+  let latestTest = 0;
+  const inFlight = new Set();
+  return {
+    invalidate() { latestTest++; },
+    async run(config) {
+      const id = ++latestTest;
+      let address = '';
+      try {
+        address = validateApiBaseUrl(config.baseUrl).href.replace(/\/+$/, '');
+      } catch {
+        // The request returns the translated validation error. Never echo unsafe input.
+      }
+      const setApiStatus = message => display(address ?
+        t('prefs.testAddress', { url: address, message }, getLang()) : message);
+      setApiStatus(t('prefs.apiTesting', null, getLang()));
+      let task = [...inFlight].find(item => sameConnection(item.config, config));
+      if (!task) {
+        task = { config, result: request(config) };
+        inFlight.add(task);
+      }
+      let message;
+      try {
+        message = t(await task.result, null, getLang());
+      } catch (err) {
+        message = modelMessage(err, getLang());
+      } finally {
+        inFlight.delete(task);
+      }
+      if (acceptConnection(id, latestTest)) setApiStatus(message);
+    }
+  };
+}
+
+function showStartupFailure() {
+  const box = document.getElementById('startup');
+  // The first render removes the box; what is on screen after that is left as it is.
+  if (!box) return;
+  delete box.dataset.recovering;
+  box.dataset.failed = 'true';
+  const button = box.querySelector('button');
+  button.hidden = false;
+  button.onclick = () => location.reload();
+  box.querySelector('span').textContent = t('startup.failed');
+  button.textContent = t('startup.reload');
+  box.hidden = false;
+}
+
+async function initApp() {
+  try {
+    initLang();
+    await startApp();
+  } catch (error) {
+    // While the page is still starting, a crash must leave the reader a way to reload.
+    console.error('Startup failed', error);
+    showStartupFailure();
+  }
+}
+
+async function startApp() {
+  const boot = readBootJson() || await recoverBoot();
+  const catalog = new CatalogEngine(boot);
+  const journalsReady = hasJournalCatalog(catalog.journalCatalog);
+
+  let initialViewData;
+  try {
+    initialViewData = parseView(localStorage.getItem(STORAGE_KEYS.VIEW));
+  } catch {
+    initialViewData = { value: {}, unavailable: true };
+  }
+  const savedView = initialViewData.value;
   const initialDark = savedView?.v === 1 && savedView.dark === true;
   const restoredDays = savedView?.v === 1 ? normalizeSavedDays(savedView.days) : 1;
   const initialRead = Array.isArray(savedView?.read) ? savedView.read.map(String) : [];
-  const initialFavs = Array.isArray(savedView?.favs) ? savedView.favs.map(String) : [];
+  const initialFavs = !initialViewData.damaged && Array.isArray(savedView?.favs) ? savedView.favs.map(String) : [];
   const initialFilters = freshFilters();
   if (savedView?.v === 1 && Array.isArray(savedView.tiers)) {
     const validTiers = [...new Set(savedView.tiers.map(x => String(x).toUpperCase()).filter(x => ALL_TIERS.includes(x)))];
@@ -132,7 +243,9 @@ function initApp() {
   };
   applyTheme();
 
-  const showToast = msg => {
+  let failedOperation;
+  const showToast = (msg, failure) => {
+    failedOperation = failure;
     const el = $('#toast');
     if (!el) return;
     el.textContent = msg;
@@ -141,21 +254,147 @@ function initApp() {
     toastTimer = setTimeout(() => { el.hidden = true; }, 3000);
   };
 
-  const persistView = () => {
-    try {
-      const merged = mergeViewState(readStorageJson(STORAGE_KEYS.VIEW), {
-        dark: state.dark,
-        days: state.days,
-        view: state.view === 1 ? 1 : 0,
-        current: state.current || '',
-        tiers: state.filters.tier.length ? state.filters.tier.slice().sort() : ALL_TIERS.slice(),
-        read: Array.from(state.readIds),
-        favs: Array.from(state.savedIds)
-      });
-      if (!writeStorageJson(STORAGE_KEYS.VIEW, merged)) {
-        showToast(t('toast.storageErr', null, getLang()));
+  const viewSnapshot = () => ({
+    dark: state.dark,
+    days: state.days,
+    view: state.view === 1 ? 1 : 0,
+    current: state.current || '',
+    tiers: state.filters.tier.length ? state.filters.tier.slice().sort() : ALL_TIERS.slice(),
+    read: Array.from(state.readIds),
+    favs: Array.from(state.savedIds)
+  });
+  let lastView = viewSnapshot();
+
+  const clearFailure = operation => {
+    if (failedOperation === operation) {
+      failedOperation = undefined;
+      const toast = $('#toast');
+      if (toast) {
+        toast.hidden = true;
+        toast.textContent = '';
       }
-    } catch (_) {}
+    }
+  };
+
+  const saveLocal = async (change, options = {}) => {
+    const { operation = 'preferences' } = options;
+    try {
+      await withReaderLock(change, options);
+    } catch (err) {
+      const key = err instanceof AggregateError ? 'toast.rollbackErr' : 'toast.storageErr';
+      showToast(t(key, null, getLang()), operation);
+      return false;
+    }
+    clearFailure(operation);
+    return true;
+  };
+
+  const protectedView = (writes, repair = false) => {
+    const raw = localStorage.getItem(STORAGE_KEYS.VIEW);
+    const parsed = parseView(raw);
+    if (parsed.damaged) {
+      const prefix = STORAGE_KEYS.VIEW + '.backup';
+      let key = prefix;
+      for (let i = 1; ; i++) {
+        const backup = localStorage.getItem(key);
+        if (backup === null) {
+          writes.push([key, raw]);
+          break;
+        }
+        if (raw === backup || (!parsed.unreadable &&
+            JSON.stringify(parseView(backup).value.favs) === JSON.stringify(parsed.value.favs))) break;
+        key = prefix + '.' + i;
+      }
+      if (parsed.unreadable && !repair) throw new Error('unreadable');
+      parsed.backup = key;
+    }
+    return parsed;
+  };
+  const notifyBackup = key => showToast(t('toast.favsBackup', { key }, getLang()));
+  if (initialViewData.unavailable) showToast(t('toast.storageErr', null, getLang()));
+  if (initialViewData.damaged) saveLocal(commit => {
+    const writes = [];
+    const { backup } = protectedView(writes, true);
+    commit(writes);
+    if (backup) notifyBackup(backup);
+  }, { backupOnly: true });
+
+  // Settle each button intent against the last acknowledged membership sets.
+  // A failed click never becomes the starting point of a subsequent click.
+  const persistView = async (field, id, mark = false) => {
+    const before = lastView;
+    const next = viewSnapshot();
+    lastView = next;
+    const saved = await saveLocal(commit => {
+      const writes = [];
+      const parsed = protectedView(writes);
+      commitReaderView(state, { before, next, field, id, mark }, parsed.value, writes, commit);
+      if (parsed.backup) notifyBackup(parsed.backup);
+    }, { operation: field || 'view', viewOnly: mark });
+    if (!saved && lastView === next) lastView = before;
+    return saved;
+  };
+
+  // A reload can tear down this document while a mark-and-advance is still
+  // queued. Carry just those idempotent marks across the reload, never toggles.
+  const pendingMarks = new Set();
+  const resumeKey = STORAGE_KEYS.VIEW + '.advancing';
+  window.addEventListener('pagehide', event => {
+    if (event.persisted || !pendingMarks.size) return;
+    try {
+      sessionStorage.setItem(resumeKey, JSON.stringify({ ids: [...pendingMarks], current: state.current }));
+    } catch (error) {
+      console.warn('Cannot resume pending read progress', error?.name);
+    }
+  });
+
+  let resume;
+  try {
+    const raw = sessionStorage.getItem(resumeKey);
+    if (raw) {
+      sessionStorage.removeItem(resumeKey);
+      if (performance.getEntriesByType('navigation')[0]?.type === 'reload') resume = JSON.parse(raw);
+    }
+  } catch (error) {
+    console.warn('Cannot read pending progress', error?.name);
+  }
+  if (Array.isArray(resume?.ids) && resume.ids.every(id => typeof id === 'string') &&
+      typeof resume.current === 'string') {
+    for (const id of resume.ids) pendingMarks.add(id);
+    state.current = pendingRestoreId = resume.current;
+    // Resuming a mark only needs the view revision. Unrelated old settings must not delay first paint.
+    for (const id of pendingMarks) {
+      await persistView('read', id, true);
+      pendingMarks.delete(id);
+    }
+  }
+
+  // Capture the edited row by stable id. Re-read each affected collection only under the lock.
+  const savePreferences = (change, operation = 'journals') => {
+    if (operation === 'journals' && !journalsReady) {
+      showToast(t('prefs.catalogPending'));
+      return false;
+    }
+    return saveLocal(commit => {
+      const patch = change();
+      const writes = [];
+      if (patch.dirs) {
+        const { topics } = mergeReaderState({ topics: loadPersonalDirs() },
+          { topics: state.dirs }, { topics: patch.dirs });
+        patch.dirs = topics;
+        writes.push([STORAGE_KEYS.TOPICS, JSON.stringify(topicValue(topics))]);
+      }
+      if (patch.extJournals) {
+        patch.extJournals = mergeReaderState(loadExtJournals(), state.extJournals, patch.extJournals);
+        writes.push([STORAGE_KEYS.JOURNALS_EXT, JSON.stringify(patch.extJournals)]);
+      }
+      if (patch.myJournals) {
+        patch.myJournals = mergeReaderState(loadMyJournals(catalog.journalCatalog), state.myJournals, patch.myJournals);
+        writes.push([STORAGE_KEYS.MY_JOURNALS, JSON.stringify(patch.myJournals)]);
+      }
+      commit(writes);
+      Object.assign(state, patch);
+    }, { operation });
   };
 
   const buildAllowedJournalSet = () => {
@@ -284,7 +523,7 @@ function initApp() {
     if (!topEl) return;
     topEl.innerHTML = `<div class="identity">
       <div class="brand">
-        <svg class="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true">
+        <svg class="mark" width="43" height="43" viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true">
           <circle cx="22" cy="22" r="19" stroke-width="1.7"/>
           <circle cx="22" cy="22" r="12.5"/>
           <circle cx="22" cy="22" r="6.5" opacity=".65"/>
@@ -535,7 +774,7 @@ function initApp() {
     }
   };
 
-  const initVirtualList = () => {
+  const initVirtualList = directoryTop => {
     const sc = $('.vlist');
     if (!sc) return;
     sc.onscroll = () => renderVisibleRows({
@@ -545,7 +784,8 @@ function initApp() {
       savedIds: state.savedIds,
       lang: getLang()
     });
-    revealSelectedRow(queryResult.items, state.current);
+    if (directoryTop == null) revealSelectedRow(queryResult.items, state.current);
+    else sc.scrollTop = directoryTop;
     renderVisibleRows({
       list: queryResult.items,
       currentId: state.current,
@@ -588,7 +828,7 @@ function initApp() {
     preparePaperSurface();
   };
 
-  const loadSelectedDetail = async (paper, { prefetch = true } = {}) => {
+  const loadSelectedDetail = async (paper, { prefetch = true, retry = false } = {}) => {
     if (!paper) return;
     const cached = catalog.getCachedDetail(paper.id);
     if (cached) {
@@ -604,6 +844,7 @@ function initApp() {
     state.detailError = false;
     renderCurrentFolioOnly();
     try {
+      if (retry) await catalog.refreshManifest();
       await catalog.loadDetail(paper);
       if (state.current === paper.id) {
         state.detailLoading = false;
@@ -614,10 +855,10 @@ function initApp() {
           if (idx >= 0) catalog.prefetchNext(queryResult.items, idx);
         }
       }
-    } catch (_) {
+    } catch (error) {
       if (state.current === paper.id) {
         state.detailLoading = false;
-        state.detailError = true;
+        state.detailError = error instanceof ReleaseChanged ? 'changed' : true;
         renderCurrentFolioOnly();
       }
     }
@@ -638,7 +879,11 @@ function initApp() {
     return counts;
   };
 
-  const render = (redrawTop = true, { isBoot = false } = {}) => {
+  const render = (redrawTop = true, { isBoot = false, directoryTop } = {}) => {
+    if (!catalog.loadedShards.has('1d')) {
+      $('#app').innerHTML = renderShardBanner({ ...state, lang: getLang() });
+      return;
+    }
     const previousDial = state.view === 0 ? captureDialState(document) : null;
     rememberScrollPosition();
     recalc();
@@ -672,6 +917,7 @@ function initApp() {
         query: state.query,
         shardLoading: state.shardLoading,
         failedShards: state.failedShards,
+        releaseChanged: state.releaseChanged,
         days: state.days,
         lang
       });
@@ -725,6 +971,7 @@ function initApp() {
         query: state.query,
         shardLoading: state.shardLoading,
         failedShards: state.failedShards,
+        releaseChanged: state.releaseChanged,
         days: state.days,
         lang
       });
@@ -769,7 +1016,7 @@ function initApp() {
       });
     }
 
-    initVirtualList();
+    initVirtualList(directoryTop);
     preparePaperSurface();
     if (previousDial && state.view === 0) easeDial(previousDial, document);
     if (paper && state.view !== 2) {
@@ -791,35 +1038,47 @@ function initApp() {
     if ($('#pop') && !$('#pop').hidden) drawPop();
   };
 
-  const changeDays = async (nextDays, { persist = true } = {}) => {
+  let openSequence = 0;
+  const changeDays = async (nextDays, { persist = true, retry = false, opening } = {}) => {
     const target = Math.max(1, Math.min(90, Math.round(Number(nextDays) || 1)));
     state.days = target;
     if (persist) persistView();
-    updateWindowControls();
+    const bootMissing = !catalog.loadedShards.has('1d');
+    // Even a cache hit supersedes older in-flight selections.
+    const request = catalog.ensureWindow(target, catalog.fetcher, { retry });
+    const status = receipt => windowStatus(state.days, catalog.windowGeneration, catalog.loadedShards, receipt);
+    Object.assign(state, status());
     refresh();
+    if (!state.shardLoading) {
+      pendingRestoreId = '';
+      return;
+    }
 
-    const needed = catalog.loadedShards.size === 4
-      ? []
-      : (target <= 1 ? ['1d'] : target <= 7 ? ['1d', '7d'] : target <= 30 ? ['1d', '7d', '30d'] : ['1d', '7d', '30d', '90d'])
-          .filter(s => !catalog.loadedShards.has(s));
-    if (needed.length === 0) return;
+    const receipt = await request;
+    const next = status(receipt);
+    if (!next) return;
+    state.releaseChanged = receipt.results.some(r => r.error instanceof ReleaseChanged);
+    Object.assign(state, next);
+    if (pendingRestoreId && !state.failedShards.length) {
+      recalc();
+      if (queryResult.items.some(p => p.id === pendingRestoreId)) state.current = pendingRestoreId;
+      pendingRestoreId = '';
+    }
+    if (state.view === 2 && state.tab === 0) {
+      // Do not replace the live form while the reader is composing a topic.
+      const counts = computeDirMatchCounts();
+      $$('.pref-row .num').forEach((el, i) => { el.textContent = counts[state.dirs[i].id] ?? 0; });
+    } else if (state.view !== 2 || opening == null || opening === openSequence) {
+      // A superseded favorite must not rebuild the journal or model form under the reader.
+      render(bootMissing);
+    }
+    updateWindowControls();
+    if ($('#pop') && !$('#pop').hidden) drawPop();
+  };
 
-    state.shardLoading = true;
-    render(false);
-    const res = await catalog.ensureWindow(target);
-    if (!res.stale) {
-      state.shardLoading = false;
-      state.failedShards = res.failed;
-      if (pendingRestoreId) {
-        recalc();
-        if (queryResult.items.some(p => p.id === pendingRestoreId)) {
-          state.current = pendingRestoreId;
-        }
-        pendingRestoreId = '';
-      }
-      render(false);
-      updateWindowControls();
-      if ($('#pop') && !$('#pop').hidden) drawPop();
+  const revealMobileFolio = () => {
+    if (window.innerWidth <= (state.view === 1 ? 805 : 610)) {
+      $('.folio')?.scrollIntoView({ block: 'start' });
     }
   };
 
@@ -862,9 +1121,7 @@ function initApp() {
     });
     const paper = selectedPaper();
     if (paper) loadSelectedDetail(paper);
-    if (window.innerWidth <= (state.view === 1 ? 805 : 610)) {
-      $('.folio')?.scrollIntoView({ block: 'start' });
-    }
+    revealMobileFolio();
   };
 
   const resetFilters = (all = false) => {
@@ -882,15 +1139,26 @@ function initApp() {
   };
 
   const readInDesk = async (id, expandAll = false) => {
+    const sequence = ++openSequence;
     if (expandAll && !catalog.byId.has(String(id))) {
-      await changeDays(90);
+      await changeDays(90, { opening: sequence });
+      if (sequence !== openSequence) return;
     }
     if (expandAll && !queryResult.items.some(p => p.id === id)) {
       resetFilters(true);
-      await changeDays(90);
+      await changeDays(90, { opening: sequence });
+      if (sequence !== openSequence) return;
+    }
+    if (expandAll && !queryResult.items.some(p => p.id === id)) {
+      state.view = 2;
+      render(false);
+      showToast(t('prefs.savedUnavailable', null, getLang()));
+      return;
     }
     state.current = String(id);
+    pendingRestoreId = '';
     state.view = 1;
+    persistView();
     render();
     if (window.innerWidth <= 805) $('.folio')?.scrollIntoView({ block: 'start' });
   };
@@ -914,12 +1182,8 @@ function initApp() {
     render();
   };
 
-  const toggleRead = () => {
-    if (!state.current) return;
-    if (state.readIds.has(state.current)) state.readIds.delete(state.current);
-    else state.readIds.add(state.current);
-    persistView();
-    render(false);
+  const toggleRead = async () => {
+    if (state.current && await persistView('read', state.current)) render(false);
   };
 
   const advance = (delta, mark = false) => {
@@ -928,11 +1192,24 @@ function initApp() {
     const idx = queryResult.items.indexOf(cur);
     const next = queryResult.items[idx + delta];
     if (mark) {
-      state.readIds.add(state.current);
-      persistView();
-      if (next) state.current = next.id;
-      else showToast(t('toast.lastPaper', null, getLang()));
-      render(false);
+      const marked = state.current;
+      if (next) {
+        state.current = next.id;
+        pendingRestoreId = '';
+      } else {
+        showToast(t('toast.lastPaper', null, getLang()));
+        const button = $('[data-act="read-next"]');
+        if (button) button.disabled = true;
+      }
+      pendingMarks.add(marked);
+      persistView('read', marked, true).then(saved => {
+        pendingMarks.delete(marked);
+        if (state.view !== 2 && (saved || !next)) render(false);
+      });
+      if (next) {
+        render(false);
+        revealMobileFolio();
+      }
     } else if (next) {
       showPaper(next.id);
     }
@@ -957,51 +1234,62 @@ function initApp() {
     render();
   };
 
-  const toggleStar = id => {
+  const toggleStar = async id => {
     const sid = String(id);
-    const wasSaved = state.savedIds.has(sid);
-    if (wasSaved) state.savedIds.delete(sid);
-    else state.savedIds.add(sid);
-    persistView();
+    if (!await persistView('favs', sid)) return;
+    const saved = state.savedIds.has(sid);
     if (state.view === 2 || state.filters.saved) {
       render(false);
       return;
     }
-    const paper = catalog.byId.get(sid)?.raw || { id: sid };
     const lang = getLang();
-    $$('[data-star]').filter(el => el.dataset.star === sid).forEach(el => {
-      el.outerHTML = renderStarButton(paper, !wasSaved, lang);
-    });
-    showToast(wasSaved ? t('toast.starRemoved', null, lang) : t('toast.starAdded', null, lang));
+    const stars = $$('[data-star]');
+    const active = document.activeElement;
+    // Repainting swaps the button node for a new one, so keep keyboard focus on the same star.
+    const focused = stars.includes(active) ? active.parentElement : null;
+    paintStars(stars, state.savedIds, catalog.byId, lang);
+    if (focused) focused.querySelector('[data-star]')?.focus({ preventScroll: true });
+    showToast(!saved ? t('toast.starRemoved', null, lang) : t('toast.starAdded', null, lang));
   };
 
-  const togglePool = (poolName, on) => {
-    const keys = catalog.journalCatalog
-      .filter(j => j.pool === poolName)
-      .map(j => j.abbr.toUpperCase());
-    const set = new Set(state.myJournals.picks.map(k => k.toUpperCase()));
-    if (on) {
-      for (const k of keys) set.add(k);
-    } else {
-      for (const k of keys) set.delete(k);
-    }
-    state.myJournals.picks = Array.from(set);
-    saveMyJournals(state.myJournals);
+  const togglePool = async (poolName, on) => {
+    await savePreferences(() => {
+      const picks = new Set(state.myJournals.picks);
+      for (const j of catalog.journalCatalog.filter(j => j.pool === poolName)) {
+        const key = j.abbr.toUpperCase();
+        if (on) picks.add(key);
+        else picks.delete(key);
+      }
+      return { myJournals: { ...state.myJournals, picks: [...picks] } };
+    });
     render(false);
   };
 
-  const exportConfig = () => {
-    const payload = {
-      v: 3,
-      lang: getLang(),
-      dark: state.dark,
-      days: state.days,
-      read: Array.from(state.readIds),
-      favs: Array.from(state.savedIds),
-      dirs: state.dirs,
-      myJournals: state.myJournals,
-      extJournals: state.extJournals
-    };
+  const exportConfig = async () => {
+    let payload;
+    try {
+      await withReaderLock(() => {
+        const parsed = parseView(localStorage.getItem(STORAGE_KEYS.VIEW));
+        if (parsed.damaged) throw new Error('damaged view');
+        const view = parsed.value;
+        const my = readStorageJson(STORAGE_KEYS.MY_JOURNALS);
+        payload = {
+          v: 3,
+          lang: localStorage.getItem(STORAGE_KEYS.LANG) === 'en' ? 'en' : 'zh',
+          dark: view.dark === true,
+          days: normalizeSavedDays(view.days),
+          read: view.read || [],
+          favs: view.favs || [],
+          dirs: loadPersonalDirs(),
+          myJournals: my?.v === 1 && Array.isArray(my.picks) ? my : undefined,
+          // Earlier versions of the site stored the custom list in other shapes. Export what the page reads.
+          extJournals: loadExtJournals()
+        };
+      });
+    } catch {
+      showToast(t('prefs.exportBad', null, getLang()));
+      return;
+    }
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
@@ -1017,75 +1305,98 @@ function initApp() {
       e.target.value = '';
       if (!file) return;
       const lang = getLang();
+      let raw, plan;
       try {
         if (file.size > 1000000) throw new Error('too large');
-        const raw = JSON.parse(await file.text());
-        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('invalid');
-        if (raw.v !== undefined && (!Number.isInteger(raw.v) || raw.v < 1 || raw.v > 3)) throw new Error('bad version');
-        const recognized = ['dirs', 'myJournals', 'selected', 'extJournals', 'extra', 'read', 'favs', 'days', 'dark', 'lang'];
-        if (!recognized.some(k => k in raw)) throw new Error('empty config');
-        if (raw.dirs !== undefined && (!Array.isArray(raw.dirs) || !raw.dirs.every(d => d && typeof d === 'object' && typeof d.name === 'string' && typeof d.keys === 'string'))) {
-          throw new Error('bad dirs');
-        }
-        if (raw.myJournals !== undefined && (!raw.myJournals || typeof raw.myJournals !== 'object' || !Array.isArray(raw.myJournals.picks))) {
-          throw new Error('bad myJournals');
-        }
-        if (raw.read !== undefined && !Array.isArray(raw.read)) throw new Error('bad read');
-        if (raw.favs !== undefined && !Array.isArray(raw.favs)) throw new Error('bad favs');
-        if (!confirm(t('prefs.importConfirm', null, lang))) return;
-        if (raw.lang === 'en' || raw.lang === 'zh') {
-          setLang(raw.lang);
-          state.absLang = raw.lang;
-        }
-        if (typeof raw.dark === 'boolean') state.dark = raw.dark;
-        if (raw.days != null) state.days = normalizeSavedDays(raw.days);
-        if (Array.isArray(raw.read)) state.readIds = new Set(raw.read.map(String));
-        if (Array.isArray(raw.favs)) state.savedIds = new Set(raw.favs.map(String));
-        if (Array.isArray(raw.dirs)) {
-          state.dirs = raw.dirs
-            .map((d, i) => ({ id: d.id || `t_imp_${i}`, name: d.name.trim().slice(0, 20), keys: d.keys.trim().slice(0, 500) }))
-            .filter(d => d.name && d.keys);
-          savePersonalDirs(state.dirs);
-        }
-        if (raw.myJournals && Array.isArray(raw.myJournals.picks)) {
-          state.myJournals = {
-            v: 1,
-            picks: raw.myJournals.picks.map(k => String(k).trim().toUpperCase()).filter(Boolean),
-            filterOn: Boolean(raw.myJournals.filterOn)
-          };
-          saveMyJournals(state.myJournals);
-        } else if (Array.isArray(raw.selected)) {
-          state.myJournals = {
-            v: 1,
-            picks: raw.selected.map(k => String(k).trim().toUpperCase()).filter(Boolean),
-            filterOn: Boolean(raw.limit)
-          };
-          saveMyJournals(state.myJournals);
-        }
-        if (raw.extJournals && Array.isArray(raw.extJournals.journals)) {
-          state.extJournals = { v: 1, journals: raw.extJournals.journals };
-          saveExtJournals(state.extJournals.journals);
-        } else if (Array.isArray(raw.extra)) {
-          state.extJournals = { v: 1, journals: raw.extra.map(x => ({ k: String(x).toUpperCase(), title: String(x), nlm: '' })) };
-          saveExtJournals(state.extJournals.journals);
-        }
-        persistView();
-        perspectives.clear();
-        state.editIndex = -1;
-        state.page = 0;
-        state.section = '';
-        await changeDays(state.days);
-        render();
-        showToast(t('prefs.importOk', {
-          dirs: state.dirs.length,
-          picks: state.myJournals.picks.length,
-          favs: state.savedIds.size
-        }, getLang()));
-      } catch (_) {
-        showToast(t('prefs.importBad', null, lang));
+        raw = JSON.parse(await file.text());
+        requireJournalCatalog(raw, catalog.journalCatalog);
+        parseImport(raw, catalog.journalCatalog, state.extJournals.journals);
+      } catch (err) {
+        const key = err.message === 'catalog' ? 'prefs.catalogPending' :
+          err.message === 'journal' ? 'prefs.importJournalBad' : 'prefs.importBad';
+        showToast(t(key, null, lang));
+        return;
       }
+      if (!confirm(t('prefs.importConfirm', null, lang))) return;
+      const saved = await saveLocal(commit => {
+        plan = parseImport(raw, catalog.journalCatalog, loadExtJournals().journals,
+          loadMyJournals(catalog.journalCatalog));
+        const { view, dirs, myJournals, extJournals } = plan;
+        const writes = [];
+        if (dirs) writes.push([STORAGE_KEYS.TOPICS, JSON.stringify(topicValue(dirs))]);
+        if (extJournals) writes.push([STORAGE_KEYS.JOURNALS_EXT, JSON.stringify(extJournals)]);
+        if (myJournals) writes.push([STORAGE_KEYS.MY_JOURNALS, JSON.stringify(myJournals)]);
+        if (Object.keys(view).length) {
+          const merged = mergeViewState(protectedView(writes, 'favs' in view).value, view);
+          writes.push([STORAGE_KEYS.VIEW, JSON.stringify(merged)]);
+        }
+        if (plan.lang) writes.push([STORAGE_KEYS.LANG, plan.lang]);
+        if (writes.length) commit(writes);
+      }, { operation: 'import' });
+      if (!saved) return;
+      const { view, dirs, myJournals, extJournals, skipped, removed } = plan;
+      if (plan.lang) state.absLang = setLang(plan.lang, false);
+      if (dirs) state.dirs = dirs;
+      if (myJournals) state.myJournals = myJournals;
+      if (extJournals) state.extJournals = extJournals;
+      if ('dark' in view) state.dark = view.dark;
+      if (view.days) state.days = view.days;
+      if (view.read) state.readIds = new Set(view.read);
+      if (view.favs) state.savedIds = new Set(view.favs);
+      lastView = viewSnapshot();
+      perspectives.clear();
+      state.editIndex = -1;
+      state.page = 0;
+      state.section = '';
+      await changeDays(state.days, { persist: false });
+      render();
+      if (plan.unknown) {
+        const count = plan.unknown.length;
+        const reason = count ? t('prefs.unknownJournals', { count, names: plan.unknown.slice(0, 5).join(', ') })
+          : t('prefs.emptyPicks');
+        const imported = plan.lang || dirs || Object.keys(view).length;
+        showToast(reason + t('prefs.journalsKept') + (imported ? t('prefs.otherImported') : ''));
+        return;
+      }
+      const receipt = t('prefs.importOk', {
+        dirs: dirs?.length || 0, picks: removed ? 0 : myJournals?.picks.length || 0,
+        favs: view.favs?.length || 0, read: view.read?.length || 0, extra: extJournals?.journals.length || 0
+      }, getLang());
+      showToast(receipt +
+        (skipped.length ? t('prefs.importSkipped', { names: skipped.join(', ') }, getLang()) : '') +
+        (removed ? t('prefs.importRemoved', { names: removed.join(', ') }, getLang()) : ''));
     };
   }
+
+  const setApiStatus = message => {
+    state.aiStatus = message;
+    const node = $('#api-status');
+    if (node) node.textContent = message;
+  };
+  const connections = connectionTests(testAIConnection, setApiStatus);
+  const review = async force => {
+    const p = selectedPaper();
+    if (!p || p.paused === true) return;
+    const operation = 'review:' + p.id;
+    state.deepReviewRunning = true;
+    renderCurrentFolioOnly();
+    try {
+      const result = await runDeepReview(p, catalog.getCachedDetail(p.id), getLang(), { force });
+      if (result.cached) clearFailure(operation);
+      else showToast(t('detail.cacheFailed', null, getLang()), operation);
+    } catch (err) {
+      showToast(modelMessage(err, getLang()), operation);
+    } finally {
+      state.deepReviewRunning = false;
+      renderCurrentFolioOnly();
+    }
+  };
+
+  const focusFormTitle = () => {
+    const title = $('.form-title h3');
+    title.tabIndex = -1;
+    title.focus();
+  };
 
   const actions = {
     filters: () => {
@@ -1114,9 +1425,8 @@ function initApp() {
       state.view = 2;
       render();
     },
-    'clear-journal-limit': () => {
-      state.myJournals.filterOn = false;
-      saveMyJournals(state.myJournals);
+    'clear-journal-limit': async () => {
+      await savePreferences(() => ({ myJournals: { ...state.myJournals, filterOn: false } }));
       refresh();
     },
     'show-all': () => {
@@ -1132,12 +1442,17 @@ function initApp() {
       persistView();
       renderMasthead();
     },
-    lang: () => {
+    lang: async () => {
       const activeJump = $('.margin button.active')?.dataset?.jump || '';
-      const next = getLang() === 'zh' ? 'en' : 'zh';
-      setLang(next);
+      let next;
+      const saved = await saveLocal(commit => {
+        next = localStorage.getItem(STORAGE_KEYS.LANG) === 'en' ? 'zh' : 'en';
+        commit([[STORAGE_KEYS.LANG, next]]);
+      }, { operation: 'lang' });
+      if (!saved) return;
+      setLang(next, false);
       if (state.absLang !== 'both') state.absLang = next;
-      render();
+      render(true, { directoryTop: $('.vlist')?.scrollTop });
       if (state.view === 1 && activeJump) {
         jumpToSection(activeJump, document);
       }
@@ -1172,15 +1487,24 @@ function initApp() {
     directions: () => { state.view = 2; state.tab = 0; state.editIndex = -1; render(); },
     'my-radar': () => goMine(),
     'edit-dir': btn => {
+      const keyboard = btn.matches(':focus-visible');
       state.editIndex = Number(btn.dataset.index);
       render(false);
-      $('#topic-form input')?.focus();
+      if (keyboard) focusFormTitle();
+      else $('#topic-form input')?.focus();
     },
-    'new-dir': () => { state.editIndex = -1; render(false); },
-    'delete-dir': btn => {
+    'new-dir': btn => {
+      const keyboard = btn.matches(':focus-visible');
+      const edited = state.editIndex;
+      state.editIndex = -1;
+      render(false);
+      if (keyboard) focusFormTitle();
+      else $(`[data-act="edit-dir"][data-index="${edited}"]`)?.focus();
+    },
+    'delete-dir': async btn => {
       if (!confirm(t('prefs.deleteConfirm', null, getLang()))) return;
-      state.dirs.splice(Number(btn.dataset.index), 1);
-      savePersonalDirs(state.dirs);
+      const id = state.dirs[Number(btn.dataset.index)]?.id;
+      if (!await savePreferences(() => ({ dirs: state.dirs.filter(d => d.id !== id) }), 'topics')) return;
       perspectives.delete(true);
       state.editIndex = -1;
       if (state.mine) { state.page = 0; state.section = ''; }
@@ -1190,75 +1514,29 @@ function initApp() {
     'clear-core': () => togglePool('official', false),
     'select-ext': () => togglePool('extension', true),
     'clear-ext': () => togglePool('extension', false),
-    'remove-custom-journal': btn => {
+    'remove-custom-journal': async btn => {
       const key = String(btn.dataset.key || '').toUpperCase();
-      state.extJournals.journals = state.extJournals.journals.filter(j => j.k.toUpperCase() !== key);
-      state.myJournals.picks = state.myJournals.picks.filter(k => k.toUpperCase() !== key);
-      saveExtJournals(state.extJournals.journals);
-      saveMyJournals(state.myJournals);
+      await savePreferences(() => ({
+        extJournals: { v: 1, journals: state.extJournals.journals.filter(j => j.k !== key) },
+        myJournals: { ...state.myJournals, picks: state.myJournals.picks.filter(k => k !== key) }
+      }));
       render(false);
     },
     export: exportConfig,
     import: () => $('#import')?.click(),
-    'retry-shards': async () => {
-      state.shardLoading = true;
-      render(false);
-      const res = await catalog.retryFailedShards();
-      state.shardLoading = false;
-      state.failedShards = res.failed;
-      render(false);
-      if ($('#pop') && !$('#pop').hidden) drawPop();
-    },
+    'retry-shards': () => changeDays(state.days, { persist: false, retry: true }),
     'retry-detail': () => {
       const p = selectedPaper();
-      if (p) loadSelectedDetail(p);
+      if (p) loadSelectedDetail(p, { retry: true });
     },
-    'deep-review': async () => {
-      const p = selectedPaper();
-      if (!p || p.paused === true) return;
-      state.deepReviewRunning = true;
-      renderCurrentFolioOnly();
-      try {
-        const det = catalog.getCachedDetail(p.id);
-        await runDeepReview(p, det, getLang(), { force: false });
-      } catch (err) {
-        showToast(err?.message || 'AI error');
-      } finally {
-        state.deepReviewRunning = false;
-        renderCurrentFolioOnly();
-      }
-    },
-    'deep-review-regen': async () => {
-      const p = selectedPaper();
-      if (!p || p.paused === true) return;
-      state.deepReviewRunning = true;
-      renderCurrentFolioOnly();
-      try {
-        const det = catalog.getCachedDetail(p.id);
-        await runDeepReview(p, det, getLang(), { force: true });
-      } catch (err) {
-        showToast(err?.message || 'AI error');
-      } finally {
-        state.deepReviewRunning = false;
-        renderCurrentFolioOnly();
-      }
-    },
+    'deep-review': () => review(false),
+    'deep-review-regen': () => review(true),
     'test-api': async () => {
       const form = $('#api-form');
-      const statusEl = $('#api-status');
-      if (!form || !statusEl) return;
+      if (!form) return;
       const fd = new FormData(form);
-      const lang = getLang();
-      state.aiStatus = t('prefs.apiTesting', null, lang);
-      statusEl.textContent = state.aiStatus;
-      const res = await testAIConnection({
-        baseUrl: fd.get('url'),
-        apiKey: fd.get('apiKey'),
-        model: fd.get('model'),
-        lang
-      });
-      state.aiStatus = res.message;
-      statusEl.textContent = res.message;
+      const config = { baseUrl: fd.get('url'), apiKey: fd.get('apiKey'), model: fd.get('model') };
+      await connections.run(config);
     }
   };
 
@@ -1268,6 +1546,8 @@ function initApp() {
     const b = e.target.closest('button,[data-dir]');
     if (!b || b.disabled) return;
     const a = b.dataset;
+    // A newer command owns the screen even if an earlier favorite is still loading.
+    openSequence++;
 
     if (a.act && actions[a.act]) {
       actions[a.act](b);
@@ -1307,6 +1587,7 @@ function initApp() {
       toggleStar(a.star);
     } else if (a.dir) {
       selectDirection(a.dir);
+      if (e.detail === 0) $$('.legend-name').find(el => el.dataset.dir === a.dir)?.focus();
     } else if (a.id) {
       showPaper(a.id);
     } else if (a.abstract !== undefined) {
@@ -1339,6 +1620,10 @@ function initApp() {
     } else if (a.favorite) {
       readInDesk(a.favorite, true);
     }
+    if (e.detail === 0 && !b.isConnected) {
+      const key = ['view', 'tab', 'jtab'].find(k => a[k] !== undefined);
+      if (key) $(`[data-${key}="${a[key]}"]`)?.focus();
+    }
   });
 
   document.addEventListener('compositionstart', e => {
@@ -1353,9 +1638,10 @@ function initApp() {
     }
   });
 
-  document.addEventListener('input', e => {
+  document.addEventListener('input', async e => {
     const el = e.target;
     if (!el) return;
+    if (el.id === 'q' || el.id === 'days') openSequence++;
     if (el.id === 'q') {
       if (isComposing) return;
       state.query = el.value;
@@ -1381,22 +1667,25 @@ function initApp() {
         });
       }
     } else if (el.id === 'restrict') {
-      state.myJournals.filterOn = el.checked;
-      saveMyJournals(state.myJournals);
+      const checked = el.checked;
+      await savePreferences(() => ({ myJournals: { ...state.myJournals, filterOn: checked } }));
+      el.checked = state.myJournals.filterOn;
     } else if (el.dataset?.journal) {
       const key = el.dataset.journal.toUpperCase();
-      if (el.checked) {
-        if (!state.myJournals.picks.includes(key)) state.myJournals.picks.push(key);
-      } else {
-        state.myJournals.picks = state.myJournals.picks.filter(k => k.toUpperCase() !== key);
-      }
-      saveMyJournals(state.myJournals);
+      const checked = el.checked;
+      await savePreferences(() => {
+        const picks = new Set(state.myJournals.picks);
+        if (checked) picks.add(key);
+        else picks.delete(key);
+        return { myJournals: { ...state.myJournals, picks: [...picks] } };
+      });
+      el.checked = state.myJournals.picks.includes(key);
       const countEl = $('#journal-count');
       if (countEl) countEl.textContent = buildJournalSummary(catalog.journalCatalog, state.myJournals, state.extJournals, getLang());
     }
   });
 
-  document.addEventListener('submit', e => {
+  document.addEventListener('submit', async e => {
     const form = e.target;
     if (!form) return;
     e.preventDefault();
@@ -1410,12 +1699,15 @@ function initApp() {
         showToast(t('toast.fillTopic', null, lang));
         return;
       }
-      const idx = state.editIndex === -1 ? state.dirs.length : state.editIndex;
-      const existingId = state.dirs[idx]?.id || `t_${Date.now().toString(36)}`;
-      state.dirs[idx] = { id: existingId, name, keys };
+      const id = state.dirs[state.editIndex]?.id || 't_' + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36));
+      if (!await savePreferences(() => {
+        const dirs = state.dirs.slice();
+        const idx = dirs.findIndex(d => d.id === id);
+        dirs[idx < 0 ? dirs.length : idx] = { id, name, keys };
+        return { dirs };
+      }, 'topics')) return;
       state.editIndex = -1;
-      savePersonalDirs(state.dirs);
-      goMine(idx);
+      goMine(state.dirs.findIndex(d => d.id === id));
     } else if (form.id === 'add-journal') {
       const name = String(fd.get('journal') || '').trim();
       if (!name) return;
@@ -1430,24 +1722,25 @@ function initApp() {
         ? existingCatalog.abbr.toUpperCase()
         : (existingExt ? existingExt.k.toUpperCase() : name.toUpperCase());
 
-      if (!existingCatalog && !existingExt) {
-        state.extJournals.journals.push({ k: key, title: name, nlm: '' });
-        saveExtJournals(state.extJournals.journals);
-      }
-      if (!state.myJournals.picks.includes(key)) state.myJournals.picks.push(key);
-      saveMyJournals(state.myJournals);
+      if (!await savePreferences(() => {
+        const patch = { myJournals: { ...state.myJournals, picks: [...new Set([...state.myJournals.picks, key])] } };
+        if (!existingCatalog && !existingExt) {
+          patch.extJournals = { v: 1, journals: [...state.extJournals.journals, { k: key, title: name, nlm: '' }] };
+        }
+        return patch;
+      })) return;
       render(false);
       showToast(existingCatalog || existingExt ? t('toast.journalExists', null, lang) : t('toast.journalAdded', null, lang));
     } else if (form.id === 'api-form') {
-      saveAIConfig({
+      const saved = saveAIConfig({
         baseUrl: fd.get('url'),
         apiKey: fd.get('apiKey'),
         model: fd.get('model'),
         sessionOnly: fd.get('sessionOnly') === 'on'
       });
-      state.aiStatus = t('prefs.apiSaved', null, lang);
-      const st = $('#api-status');
-      if (st) st.textContent = state.aiStatus;
+      connections.invalidate();
+      if (saved) form.querySelector('#api-on-disk').hidden = !saved.apiKey;
+      setApiStatus(t(saved ? 'prefs.apiSaved' : 'toast.storageErr', null, lang));
     }
   });
 
@@ -1469,6 +1762,7 @@ function initApp() {
     }
     if ($('.folio') && $('#pop')?.hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'j' || e.key === 'k')) {
       e.preventDefault();
+      openSequence++;
       advance(e.key === 'ArrowUp' || e.key === 'k' ? -1 : 1);
     }
   });
@@ -1499,11 +1793,9 @@ function initApp() {
   });
 
   // Initial render (zero extra network calls when restoredDays === 1 and #thoradar-boot has 1d papers)
-  render(true, { isBoot: true });
-  if (state.days > 1) {
-    changeDays(state.days, { persist: false });
-  } else if (catalog.items.length === 0 && catalog.fetcher) {
-    catalog.ensureWindow(1).then(() => render(true)).catch(() => {});
+  if (catalog.loadedShards.has('1d')) render(true, { isBoot: true });
+  if (state.days > 1 || !catalog.loadedShards.has('1d')) {
+    await changeDays(state.days, { persist: false });
   }
 }
 

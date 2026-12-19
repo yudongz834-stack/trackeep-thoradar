@@ -27,6 +27,7 @@ const DEFAULT_DIRS = [
 ];
 
 let sessionApiKey = '';
+const pageReviews = new Map();
 
 export function readStorageJson(key) {
   try {
@@ -63,14 +64,348 @@ export function loadPersonalDirs() {
   return DEFAULT_DIRS.map(d => ({ ...d }));
 }
 
-export function savePersonalDirs(dirs) {
-  const clean = (Array.isArray(dirs) ? dirs : []).map((d, i) => ({
-    id: String(d.id || `t_${Date.now().toString(36)}_${i}`),
-    name: String(d.name || '').trim().slice(0, 20),
-    keys: String(d.keys || '').trim().slice(0, 500),
-    query: String(d.keys || '').trim().slice(0, 500)
-  })).filter(d => d.name && d.keys);
-  return writeStorageJson(STORAGE_KEYS.TOPICS, { version: 1, topics: clean });
+const record = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const name = x => typeof x === 'string' && x.trim().length > 0;
+const validIds = ids => Array.isArray(ids) && ids.every(x => name(x) || Number.isSafeInteger(x));
+
+export function parseView(raw) {
+  if (raw === null) return { value: {}, damaged: false };
+  let value;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return { value: {}, damaged: true, unreadable: true };
+  }
+  if (!record(value)) return { value: {}, damaged: true, unreadable: true };
+  return { value, damaged: 'favs' in value && !validIds(value.favs) };
+}
+
+// Apply only this tab's edits. Objects are keyed by stable IDs, not list positions.
+export function mergeReaderState(stored, before, after) {
+  const merged = { ...stored };
+  for (const [field, next] of Object.entries(after)) {
+    const prior = before[field];
+    const unchanged = JSON.stringify(prior) === JSON.stringify(next);
+    if (unchanged && field in stored) continue;
+    if (!Array.isArray(next) || field === 'tiers' || !Array.isArray(prior)) {
+      merged[field] = next;
+      continue;
+    }
+    const key = row => field === 'topics' ? row.id : field === 'journals' ? row.k : String(row);
+    const index = rows => new Map(rows.map(row => [key(row), row]));
+    const current = index(Array.isArray(stored[field]) ? stored[field] : prior);
+    const old = index(prior);
+    const edited = index(next);
+    for (const id of old.keys()) if (!edited.has(id)) current.delete(id);
+    for (const [id, row] of edited) {
+      if (JSON.stringify(old.get(id)) !== JSON.stringify(row)) current.set(id, row);
+    }
+    merged[field] = [...current.values()];
+  }
+  return merged;
+}
+
+// Web Locks order UI requests. They do not order localStorage propagation between
+// renderers. Keep the last committed revision per JSON key (and the two-valued
+// language) in one origin-wide IndexedDB record. No reader lists or API settings.
+const READER_LOCK = 'thoradar.reader';
+const versionedKeys = new Set([STORAGE_KEYS.VIEW, STORAGE_KEYS.TOPICS,
+  STORAGE_KEYS.MY_JOURNALS, STORAGE_KEYS.JOURNALS_EXT]);
+
+function openRevisions() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(READER_LOCK, 1);
+    let blocked = false;
+    request.onblocked = () => {
+      blocked = true;
+      reject(new Error('revision upgrade blocked'));
+    };
+    request.onupgradeneeded = () => request.result.createObjectStore('versions');
+    request.onsuccess = () => blocked ? request.result.close() : resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function missingRevisions(versions, viewOnly) {
+  const missing = new Map();
+  for (const [key, expected] of Object.entries(versions)) {
+    if (viewOnly && key !== STORAGE_KEYS.VIEW) continue;
+    const raw = localStorage.getItem(key);
+    const actual = key === STORAGE_KEYS.LANG ? raw : parseView(raw).value.readerRevision;
+    const visible = key === STORAGE_KEYS.LANG ? actual === expected :
+      Number.isSafeInteger(actual) && actual >= expected;
+    if (!visible) missing.set(key, { expected, raw });
+  }
+  return missing;
+}
+
+// A notification wakes a fresh transaction. Silence only identifies an unchanged
+// mismatch (e.g. a pre-upgrade writer). It cannot prove that propagation is done.
+function waitForVisibility(missing) {
+  return new Promise(resolve => {
+    const finish = quiet => {
+      clearTimeout(timer);
+      window.removeEventListener('storage', check);
+      resolve(quiet);
+    };
+    const check = event => {
+      if (!event?.key || missing.has(event.key)) finish(null);
+    };
+    const timer = setTimeout(() => finish(missing), 4000);
+    window.addEventListener('storage', check);
+    // A delivery may have raced the end of the previous transaction.
+    for (const [key, { raw }] of missing) {
+      if (localStorage.getItem(key) !== raw) return finish(null);
+    }
+  });
+}
+
+// Run inside the readwrite transaction's get callback. Only a synchronous
+// commit can publish a revision. An exception after commit cannot undo it.
+function applyReaderChange(versions, change, publish, quiet, viewOnly) {
+  const missing = missingRevisions(versions, viewOnly);
+  for (const [key, { expected, raw }] of missing) {
+    const prior = quiet?.get(key);
+    if (!prior || prior.expected !== expected || prior.raw !== raw) return missing;
+  }
+  change(entries => {
+    const next = { ...versions };
+    // Retire only orphaned markers, without rewriting unrelated reader data.
+    // For edited keys keep incrementing from the previous high-water mark.
+    for (const key of missing.keys()) delete next[key];
+    const stamped = entries.map(([key, raw]) => {
+      if (key === STORAGE_KEYS.LANG) next[key] = raw;
+      if (!versionedKeys.has(key)) return [key, raw];
+      const local = parseView(localStorage.getItem(key)).value.readerRevision;
+      next[key] = Math.max(versions[key] || 0, Number.isSafeInteger(local) ? local : 0) + 1;
+      return [key, JSON.stringify({ ...JSON.parse(raw), readerRevision: next[key] })];
+    });
+    commitStorage(stamped);
+    try {
+      publish(next);
+    } catch (error) {
+      console.warn('Reader data saved, revision unavailable', error?.name);
+    }
+  });
+  return null;
+}
+
+function attemptChange(db, change, quiet, viewOnly) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('versions', 'readwrite');
+    const store = tx.objectStore('versions');
+    const request = store.get('latest');
+    let pending;
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      try {
+        pending = applyReaderChange(request.result || {}, change, next => store.put(next, 'latest'), quiet, viewOnly);
+      } catch (error) {
+        reject(error);
+      }
+    };
+    tx.oncomplete = () => resolve(pending);
+    tx.onabort = () => reject(tx.error || new Error('transaction aborted'));
+  });
+}
+
+let pendingSave = Promise.resolve();
+export async function withReaderLock(action, { backupOnly = false, viewOnly = false } = {}) {
+  let started = false;
+  let committed = false;
+  const change = commit => {
+    started = true;
+    action(entries => {
+      commit(entries);
+      committed = true;
+    });
+  };
+  const run = async () => {
+    let db;
+    try {
+      if (!backupOnly && globalThis.indexedDB) {
+        db = await openRevisions();
+        let quiet;
+        for (;;) {
+          const pending = await attemptChange(db, change, quiet, viewOnly);
+          if (!pending) return;
+          quiet = await waitForVisibility(pending);
+        }
+      }
+    } catch (error) {
+      // Only failure to obtain a revision may fall back. Never replay the
+      // action, including a denied local write or a failed rollback.
+      if (started) throw error;
+      console.warn('Reader revisions unavailable', error?.name);
+    } finally {
+      db?.close();
+    }
+    applyReaderChange({}, change, () => {});
+  };
+  try {
+    if (globalThis.navigator?.locks) {
+      await navigator.locks.request(READER_LOCK, run);
+    } else {
+      // IndexedDB still serializes tabs. Keep later clicks behind a pending retry.
+      pendingSave = pendingSave.then(run, run);
+      await pendingSave;
+    }
+  } catch (error) {
+    if (!committed) throw error;
+    console.warn('Reader data saved, follow-up failed', error?.name);
+  }
+}
+
+// Values are serialized before the first write. Undo only writes that succeeded, in reverse order.
+export function commitStorage(entries, storage = localStorage) {
+  const old = entries.map(([key]) => [key, storage.getItem(key)]);
+  let written = 0;
+  try {
+    for (const [key, value] of entries) {
+      storage.setItem(key, value);
+      written++;
+    }
+  } catch (cause) {
+    const errors = [];
+    while (written > 0) {
+      const [key, value] = old[--written];
+      try {
+        if (value === null) storage.removeItem(key);
+        else storage.setItem(key, value);
+      } catch (err) {
+        errors.push(err);
+      }
+    }
+    if (errors.length) throw new AggregateError([cause, ...errors], 'rollback');
+    throw cause;
+  }
+}
+
+export function topicValue(dirs) {
+  return { version: 1, topics: dirs.map(d => ({ ...d, query: d.keys })) };
+}
+
+export function hasJournalCatalog(catalog) {
+  return catalog.some(j => j.pool === 'official' && name(j.abbr));
+}
+
+export function requireJournalCatalog(raw, catalog) {
+  if (record(raw) && !hasJournalCatalog(catalog) &&
+      ['myJournals', 'extJournals', 'selected', 'extra'].some(key => key in raw)) {
+    throw new Error('catalog');
+  }
+}
+
+export function parseImport(raw, catalog, existing = [], current = null) {
+  const invalid = () => { throw new Error('invalid'); };
+  const badJournal = () => { throw new Error('journal'); };
+  if (!record(raw) || ('v' in raw && ![1, 2, 3].includes(raw.v))) invalid();
+  const result = { view: {}, skipped: [] };
+  for (const field of ['read', 'favs']) {
+    if (!(field in raw)) continue;
+    if (!validIds(raw[field])) invalid();
+    result.view[field] = [...new Set(raw[field].map(x => String(x).trim()))];
+  }
+  if ('lang' in raw) {
+    if (!['zh', 'en'].includes(raw.lang)) invalid();
+    result.lang = raw.lang;
+  }
+  if ('dark' in raw) {
+    if (typeof raw.dark !== 'boolean') invalid();
+    result.view.dark = raw.dark;
+  }
+  if ('days' in raw) {
+    if (!Number.isInteger(raw.days) || raw.days < 1 || raw.days > 90) invalid();
+    result.view.days = raw.days;
+  }
+  if ('dirs' in raw) {
+    if (!Array.isArray(raw.dirs)) invalid();
+    const ids = new Set();
+    result.dirs = raw.dirs.map((d, i) => {
+      if (!record(d) || !name(d.name) || !name(d.keys) || !d.keys.replace(/[,，、；;\s]/g, '') ||
+          ('id' in d && !name(d.id) && !Number.isSafeInteger(d.id))) invalid();
+      const id = String(d.id ?? 't_imp_' + i);
+      if (ids.has(id)) invalid();
+      ids.add(id);
+      return { id, name: d.name.trim().slice(0, 20), keys: d.keys.trim().slice(0, 500) };
+    });
+  }
+  const names = xs => Array.isArray(xs) && xs.every(name);
+  const versioned = x => record(x) && (!('v' in x) || x.v === 1);
+  const my = raw.myJournals;
+  const ext = raw.extJournals;
+  if (('selected' in raw && !names(raw.selected)) || ('limit' in raw && typeof raw.limit !== 'boolean') ||
+      ('extra' in raw && !names(raw.extra)) ||
+      ('myJournals' in raw && (!versioned(my) || !names(my.picks) ||
+        ('filterOn' in my && typeof my.filterOn !== 'boolean'))) ||
+      ('extJournals' in raw && (!versioned(ext) || !Array.isArray(ext.journals)))) badJournal();
+
+  const aliases = new Map();
+  const register = (key, title) => {
+    aliases.set(normalizeText(key), key);
+    aliases.set(normalizeText(title), key);
+  };
+  for (const j of catalog) register(j.abbr.toUpperCase(), j.title || j.abbr);
+  const extras = ext?.journals ?? raw.extra?.map(title => ({ title }));
+  if (extras) {
+    const journals = [];
+    for (const j of extras) {
+      if (!record(j) || (!name(j.k) && !name(j.title)) || ('k' in j && typeof j.k !== 'string') ||
+          ('title' in j && !name(j.title)) || ('nlm' in j && typeof j.nlm !== 'string')) badJournal();
+      const k = (name(j.k) ? j.k : j.title).trim().toUpperCase().slice(0, 120);
+      const title = (j.title || j.k).trim().slice(0, 160);
+      const match = aliases.get(normalizeText(k)) || aliases.get(normalizeText(title));
+      if (match) {
+        result.skipped.push(normalizeText(k) === normalizeText(title) ? title : title + ' (' + k + ')');
+        if (!aliases.has(normalizeText(k))) aliases.set(normalizeText(k), match);
+        continue;
+      }
+      register(k, title);
+      journals.push({ k, title, nlm: (j.nlm || '').trim() });
+    }
+    result.extJournals = { v: 1, journals };
+  }
+  const selected = my?.picks ?? raw.selected;
+  if (selected) {
+    // A file may refer to a local custom journal by key or title even when it supplies its own list.
+    const local = new Map();
+    for (const j of existing) {
+      local.set(normalizeText(j.k), j);
+      local.set(normalizeText(j.title), j);
+    }
+    const resolve = p => aliases.get(normalizeText(p)) || local.get(normalizeText(p))?.k;
+    const lists = [my?.picks, raw.selected].filter(Array.isArray);
+    const unknown = new Map();
+    for (const p of lists.flat()) {
+      if (!resolve(p)) unknown.set(normalizeText(p), p);
+    }
+    if (lists.some(list => !list.length) || unknown.size) {
+      // Leave both journal keys untouched. Only the other sections can be committed.
+      return { ...result, extJournals: undefined, skipped: [], unknown: [...unknown.values()] };
+    }
+    const picks = new Set();
+    for (const p of selected) {
+      const k = resolve(p);
+      if (picks.has(k)) result.skipped.push(p);
+      else picks.add(k);
+    }
+    if (extras) {
+      for (const j of existing) {
+        if (picks.has(j.k) && !aliases.has(normalizeText(j.k))) result.extJournals.journals.push(j);
+      }
+    }
+    result.myJournals = { v: 1, picks: [...picks], filterOn: (my ? my.filterOn : raw.limit) === true };
+  }
+  if (!selected && extras && current) {
+    const oldKeys = new Set(existing.map(j => j.k));
+    const removed = current.picks.filter(p => oldKeys.has(p) && !aliases.has(normalizeText(p)));
+    if (removed.length) {
+      result.removed = removed;
+      result.myJournals = { ...current, picks: current.picks.filter(p => !removed.includes(p)) };
+    }
+  }
+  if (!result.lang && !result.dirs && !result.myJournals && !result.extJournals && !Object.keys(result.view).length) invalid();
+  return result;
 }
 
 export function compilePersonalDirs(dirs) {
@@ -100,14 +435,6 @@ export function loadMyJournals(catalogEntries = []) {
   return { v: 1, picks, filterOn: raw.filterOn === true };
 }
 
-export function saveMyJournals(state) {
-  return writeStorageJson(STORAGE_KEYS.MY_JOURNALS, {
-    v: 1,
-    picks: Array.from(new Set((state.picks || []).map(x => String(x || '').trim().toUpperCase()).filter(Boolean))),
-    filterOn: Boolean(state.filterOn)
-  });
-}
-
 export function loadExtJournals() {
   const raw = readStorageJson(STORAGE_KEYS.JOURNALS_EXT);
   if (!raw || raw.v !== 1 || !Array.isArray(raw.journals)) {
@@ -135,36 +462,20 @@ export function loadExtJournals() {
   return { v: 1, journals: list };
 }
 
-export function saveExtJournals(journals) {
-  return writeStorageJson(STORAGE_KEYS.JOURNALS_EXT, {
-    v: 1,
-    journals: (Array.isArray(journals) ? journals : []).map(j => ({
-      k: String(j.k || j.title || '').trim().toUpperCase().slice(0, 120),
-      title: String(j.title || j.k || '').trim().slice(0, 160),
-      nlm: String(j.nlm || '').trim()
-    })).filter(j => j.k)
-  });
-}
-
 export function loadAIConfig() {
   const raw = readStorageJson(STORAGE_KEYS.AI);
   const out = {
     baseUrl: String(raw?.baseUrl || '').trim().replace(/\/+$/, '').slice(0, 300),
     apiKey: String(raw?.apiKey || '').trim().slice(0, 400),
     model: String(raw?.model || '').trim().slice(0, 120),
-    sessionOnly: raw?.sessionOnly === true
+    sessionOnly: !raw?.apiKey || raw?.sessionOnly === true
   };
-  if (out.sessionOnly) {
-    if (out.apiKey) {
-      out.apiKey = '';
-      writeStorageJson(STORAGE_KEYS.AI, out);
-    }
-    return { ...out, effectiveKey: sessionApiKey };
-  }
+  out.onDisk = Boolean(out.apiKey);
+  if (out.sessionOnly) return { ...out, apiKey: '', effectiveKey: sessionApiKey };
   return { ...out, effectiveKey: out.apiKey };
 }
 
-export function saveAIConfig({ baseUrl, apiKey, model, sessionOnly }) {
+export function saveAIConfig({ baseUrl, apiKey, model, sessionOnly = true }) {
   const cleanKey = String(apiKey || '').trim().slice(0, 400);
   const clean = {
     baseUrl: String(baseUrl || '').trim().replace(/\/+$/, '').slice(0, 300),
@@ -172,14 +483,16 @@ export function saveAIConfig({ baseUrl, apiKey, model, sessionOnly }) {
     model: String(model || '').trim().slice(0, 120),
     sessionOnly: Boolean(sessionOnly)
   };
+  if (!writeStorageJson(STORAGE_KEYS.AI, clean)) return false;
   sessionApiKey = sessionOnly ? cleanKey : '';
-  writeStorageJson(STORAGE_KEYS.AI, clean);
   return { ...clean, effectiveKey: sessionOnly ? sessionApiKey : clean.apiKey };
 }
 
 export function getDeepReviewEntry(pmid, lang = 'zh') {
   const id = String(pmid || '').replace(/\D/g, '');
   if (!id) return null;
+  const live = pageReviews.get(lang + ':' + id);
+  if (live) return live;
   const key = lang === 'en' ? `${STORAGE_KEYS.DEEP_REVIEW}.en` : STORAGE_KEYS.DEEP_REVIEW;
   const raw = readStorageJson(key);
   const hit = raw?.v === 1 && raw?.items?.[id];
@@ -192,8 +505,12 @@ export function getDeepReviewCached(pmid, lang = 'zh') {
   return getDeepReviewEntry(pmid, lang)?.text || '';
 }
 
-function validateApiBaseUrl(rawUrl) {
-  const url = new URL(String(rawUrl || '').trim());
+export function validateApiBaseUrl(rawUrl) {
+  const input = String(rawUrl || '').trim();
+  // URL parsers can strip tabs and line breaks or encode spaces before exposing the host.
+  const authority = input.match(/^[^:]+:[/\\]*([^/\\?#]*)/)?.[1] || '';
+  if (/\s/.test(decodeURIComponent(authority))) throw new Error('invalid_url');
+  const url = new URL(input);
   const isLocal = url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1');
   if ((url.protocol !== 'https:' && !isLocal) || url.username || url.password || url.search || url.hash) {
     throw new Error('invalid_url');
@@ -201,61 +518,82 @@ function validateApiBaseUrl(rawUrl) {
   return url;
 }
 
-export async function testAIConnection({ baseUrl, apiKey = '', model = '', lang = 'zh' }) {
+export function acceptConnection(request, latest) {
+  return request === latest;
+}
+
+export function sameConnection(a, b) {
+  const base = x => String(x.baseUrl || '').trim().replace(/\/+$/, '');
+  return base(a) === base(b) && a.model === b.model && a.apiKey === b.apiKey;
+}
+
+class ModelError extends Error {
+  constructor(key, vars = null) {
+    super(key);
+    this.key = key;
+    this.vars = vars;
+  }
+}
+
+export function modelMessage(error, lang) {
+  return t(error instanceof ModelError ? error.key : 'prefs.apiNetErr', error?.vars, lang);
+}
+
+async function requestJson(url, init, timeout) {
+  const signal = globalThis.AbortSignal?.timeout?.(timeout);
+  let response, body;
+  try {
+    response = await fetch(url, { ...init, signal });
+    if (response.ok) body = await response.text();
+  } catch {
+    throw new ModelError('prefs.apiNetErr');
+  }
+  if (!response.ok) {
+    if ([401, 403].includes(response.status)) throw new ModelError('prefs.apiAuthReq');
+    throw new ModelError('prefs.apiServerErr', { status: response.status });
+  }
+  if (!body.trim()) throw new ModelError('prefs.apiEmpty');
+  try {
+    return JSON.parse(body);
+  } catch {
+    throw new ModelError('prefs.apiBadShape');
+  }
+}
+
+export async function testAIConnection({ baseUrl, apiKey = '', model = '' }) {
   let url;
   try {
     url = validateApiBaseUrl(baseUrl);
-  } catch (_) {
-    return { ok: false, message: t('prefs.apiUrlInvalid', null, lang) };
+  } catch {
+    throw new ModelError('prefs.apiUrlInvalid');
   }
   url.pathname = `${url.pathname.replace(/\/+$/, '')}/models`;
   const headers = {};
-  if (apiKey && String(apiKey).trim()) {
-    headers.Authorization = `Bearer ${String(apiKey).trim()}`;
-  }
-  try {
-    const r = await fetch(url, {
-      method: 'GET',
-      headers,
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(6500) : undefined
-    });
-    if (!r.ok) {
-      if (r.status === 401 || r.status === 403) {
-        return { ok: false, message: t('prefs.apiAuthReq', null, lang) };
-      }
-      if (r.status >= 500) {
-        return { ok: false, message: t('prefs.apiServerErr', { status: r.status }, lang) };
-      }
-      return { ok: false, message: `HTTP ${r.status}` };
-    }
-    const obj = await r.json();
-    const list = Array.isArray(obj?.data) ? obj.data : (Array.isArray(obj?.models) ? obj.models : null);
-    if (!list) {
-      return { ok: false, message: t('prefs.apiBadShape', null, lang) };
-    }
-    const wanted = String(model || '').trim();
-    if (wanted && !list.some(m => (m.id || m.name) === wanted)) {
-      return { ok: true, message: t('prefs.apiModelMissing', null, lang) };
-    }
-    return { ok: true, message: t('prefs.apiOk', null, lang) };
-  } catch (_) {
-    return { ok: false, message: t('prefs.apiNetErr', null, lang) };
-  }
+  if (apiKey && String(apiKey).trim()) headers.Authorization = `Bearer ${String(apiKey).trim()}`;
+  const obj = await requestJson(url, {
+    method: 'GET', headers, credentials: 'omit', referrerPolicy: 'no-referrer'
+  }, 6500);
+  const list = obj?.data ?? obj?.models;
+  if (!Array.isArray(list) || !list.every(m => name(m?.id) || name(m?.name))) throw new ModelError('prefs.apiBadShape');
+  if (!list.length) throw new ModelError('prefs.apiEmpty');
+  const wanted = String(model || '').trim();
+  return wanted && !list.some(m => (m.id || m.name) === wanted) ? 'prefs.apiModelMissing' : 'prefs.apiOk';
 }
 
 export async function runDeepReview(paper, detail, lang = 'zh', { force = false } = {}) {
   const pmid = String(paper?.pmid || paper?.id || '').replace(/\D/g, '');
-  if (!pmid) throw new Error('Missing PMID');
-  const cached = !force ? getDeepReviewCached(pmid, lang) : '';
-  if (cached) return cached;
+  if (!pmid) throw new ModelError('prefs.apiBadShape');
+  const cached = !force && getDeepReviewEntry(pmid, lang);
+  if (cached) return { ...cached, cached: true };
 
   const cfg = loadAIConfig();
-  if (!cfg.baseUrl || !cfg.effectiveKey || !cfg.model) {
-    throw new Error(t('prefs.apiMissing', null, lang));
+  if (!cfg.baseUrl || !cfg.effectiveKey || !cfg.model) throw new ModelError('prefs.apiMissing');
+  let url;
+  try {
+    url = validateApiBaseUrl(cfg.baseUrl);
+  } catch {
+    throw new ModelError('prefs.apiUrlInvalid');
   }
-  const url = validateApiBaseUrl(cfg.baseUrl);
   const system = lang === 'en'
     ? 'Write a concise English clinical deep review using only the supplied title and abstract with four headings: [Question], [Design], [Main findings], [Conclusion].'
     : '仅根据提供的标题和摘要撰写中文临床深度解读，分【研究问题】【设计】【主要发现】【结论】四段，每段一至两句，不虚构未提及数据。';
@@ -298,24 +636,28 @@ export async function runDeepReview(paper, detail, lang = 'zh', { force = false 
         ]
       };
 
-  const resp = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(payload) });
-  if (!resp.ok) {
-    if (resp.status >= 500) throw new Error(t('prefs.apiServerErr', { status: resp.status }, lang));
-    throw new Error(`HTTP ${resp.status}`);
+  const data = await requestJson(endpoint, { method: 'POST', headers, body: JSON.stringify(payload) }, 60000);
+  let text;
+  if (Array.isArray(data?.content)) {
+    if (!data.content.every(c => typeof c?.text === 'string')) throw new ModelError('prefs.apiBadShape');
+    text = data.content.map(c => c.text).join('\n');
+  } else {
+    if (Array.isArray(data?.choices) && !data.choices.length) throw new ModelError('prefs.apiEmpty');
+    text = data?.choices?.[0]?.message?.content;
   }
-  const data = await resp.json();
-  const text = Array.isArray(data?.content)
-    ? data.content.map(c => c?.text || '').join('\n').trim()
-    : (data?.choices?.[0]?.message?.content || '').trim();
-  if (!text) throw new Error('Empty AI response');
+  if (typeof text !== 'string') throw new ModelError('prefs.apiBadShape');
+  if (!text.trim()) throw new ModelError('prefs.apiEmpty');
 
   const key = lang === 'en' ? `${STORAGE_KEYS.DEEP_REVIEW}.en` : STORAGE_KEYS.DEEP_REVIEW;
   const store = readStorageJson(key) || { v: 1, items: {} };
-  if (!store.items || typeof store.items !== 'object') store.items = {};
+  if (!record(store.items)) store.items = {};
   store.v = 1;
-  store.items[pmid] = { text: text.slice(0, 3000), model: cfg.model, at: Date.now() };
-  writeStorageJson(key, store);
-  return text;
+  const entry = { text, model: cfg.model, at: Date.now() };
+  const marker = t('detail.truncated', null, lang);
+  const excerpt = text.length > 3000 ? text.slice(0, 3000 - marker.length).replace(/[\uD800-\uDBFF]$/, '') + marker : text;
+  store.items[pmid] = { ...entry, text: excerpt };
+  pageReviews.set(lang + ':' + pmid, entry);
+  return { ...entry, cached: writeStorageJson(key, store) };
 }
 
 export function buildJournalSummary(journalCatalog, myJournals, extJournals, lang = 'zh') {
@@ -376,10 +718,10 @@ export function renderJournalGrid({ journalCatalog, myJournals, extJournals, jta
   }
 
   return filtered.map(r => `<label>
-    <input type="checkbox" data-journal="${esc(r.key)}" ${picked.has(r.key) ? 'checked' : ''}>
+    <input type="checkbox" data-journal="${esc(r.key)}" ${r.custom ? `aria-label="${esc(r.name)}"` : ''} ${picked.has(r.key) ? 'checked' : ''}>
     <span>${esc(r.name)}${r.abbr && r.abbr !== r.name ? `<small>${esc(r.abbr)}${r.nlm ? ` · NLM ${esc(r.nlm)}` : ''}</small>` : ''}</span>
     ${r.tier ? `<b class="tier ${esc(r.tier)}">${esc(r.tier)}</b>` : ''}
-    ${r.custom ? `<button type="button" class="icon" data-act="remove-custom-journal" data-key="${esc(r.key)}" title="${esc(t('prefs.delete', null, lang))}" aria-label="${esc(t('prefs.delete', null, lang))}">${icon('close')}</button>` : ''}
+    ${r.custom ? `<button type="button" class="icon" data-act="remove-custom-journal" data-key="${esc(r.key)}" title="${esc(t('prefs.delete', null, lang))}" aria-label="${esc(t('prefs.delete', null, lang))} ${esc(r.name)}">${icon('close')}</button>` : ''}
   </label>`).join('');
 }
 
@@ -486,7 +828,7 @@ export function renderPreferencesView({
       const rec = catalog?.byId?.get(String(id))?.raw;
       if (!rec) {
         return `<div class="pref-row">
-          <div class="label"><div class="red mono">PMID ${esc(id)}</div><span>${esc(t('prefs.savedDesc', null, lang))}</span></div>
+          <button type="button" class="label" data-favorite="${esc(id)}"><div class="red mono">PMID ${esc(id)}</div><span>${esc(t('prefs.openSaved', null, lang))}</span></button>
           ${renderStarButton({ id }, true, lang)}
         </div>`;
       }
@@ -534,6 +876,8 @@ export function renderPreferencesView({
               <input type="checkbox" name="sessionOnly" ${ai.sessionOnly ? 'checked' : ''}>
               <span>${esc(t('prefs.apiSession', null, lang))}</span>
             </label>
+            <p class="note">${esc(t('prefs.apiStorageWarning', null, lang))}</p>
+            <p id="api-on-disk" class="note" ${ai.onDisk ? '' : 'hidden'}>${esc(t('prefs.apiOnDisk', null, lang))}</p>
             <div class="row">
               <button type="submit" class="btn accent">${esc(t('prefs.apiSave', null, lang))}</button>
               <button type="button" class="btn" data-act="test-api">${esc(t('prefs.apiTest', null, lang))}</button>

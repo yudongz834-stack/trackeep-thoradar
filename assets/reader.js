@@ -36,7 +36,7 @@ export function esc(v) {
 }
 
 export function icon(k) {
-  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[k] || ''}</svg>`;
+  return `<svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[k] || ''}</svg>`;
 }
 
 export function iconBtn(k, action, title, other = '') {
@@ -85,6 +85,18 @@ export function resolveStatusMeta(paper, detail = null, lang = 'zh') {
     note,
     noticeUrl: safeHttpsUrl(detail?.notice_url || '')
   };
+}
+
+function sourceUrl(value, fallback) {
+  const url = safeHttpsUrl(value);
+  // Check the raw authority too: some browsers accept (or strip) spaces and tabs.
+  const authority = /^https?:\/\/([^/?#]*)/i.exec(url)?.[1];
+  if (!authority || /[\s\x00-\x1f\x7f\\%@]/.test(authority) || !URL.canParse(url)) return fallback;
+  const host = new URL(url).hostname;
+  if (host.startsWith('[')) return url; // IPv6 was validated by the URL parser.
+  const labels = host.replace(/\.$/, '').split('.');
+  return host.length <= 254 && labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))
+    ? url : fallback;
 }
 
 export function buildDetailModel(paper, detail = null, lang = 'zh') {
@@ -139,9 +151,9 @@ export function buildDetailModel(paper, detail = null, lang = 'zh') {
     sections,
     studyType,
     zone,
-    paperUrl: safeHttpsUrl(detail?.url || (paper.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(paper.pmid)}/` : '')),
+    paperUrl: sourceUrl(detail?.url, /^[1-9]\d*$/.test(paper.pmid) ? `https://pubmed.ncbi.nlm.nih.gov/${paper.pmid}/` : ''),
     doiUrl: doi ? `https://doi.org/${encodeURIComponent(doi)}` : '',
-    trialUrl: safeHttpsUrl(detail?.trial_url || (paper.nct_id ? `https://clinicaltrials.gov/study/${encodeURIComponent(paper.nct_id)}` : '')),
+    trialUrl: sourceUrl(detail?.trial_url, /^NCT\d{8}$/.test(paper.nct_id) ? `https://clinicaltrials.gov/study/${paper.nct_id}` : ''),
     authors: detail?.authors || '',
     affiliation: detail?.affiliation_highlight || ''
   };
@@ -183,6 +195,14 @@ export function renderWarningCard(paper, detail = null, lang = 'zh') {
   return `<div class="warning" role="alert"><b>${icon('alert')}${esc(t('detail.pausedTitle', null, lang))}</b>${esc(note)}${link}</div>`;
 }
 
+export function renderShardBanner({ shardLoading, failedShards, releaseChanged, days, lang }) {
+  if (shardLoading) {
+    return `<div class="shard-banner" role="status"><span>${esc(t('shard.loading', { days }, lang))}</span></div>`;
+  }
+  if (!failedShards.length) return '';
+  return `<div class="shard-banner error" role="alert"><span>${esc(t(releaseChanged ? 'shard.changed' : 'shard.error', { shard: failedShards.join(', ') }, lang))}</span><button type="button" class="link" data-act="retry-shards">${esc(t('shard.retry', null, lang))}</button></div>`;
+}
+
 export function renderDirectory({
   desk = false,
   list = [],
@@ -197,6 +217,7 @@ export function renderDirectory({
   query = '',
   shardLoading = false,
   failedShards = [],
+  releaseChanged = false,
   days = 1,
   lang = 'zh'
 }) {
@@ -206,12 +227,7 @@ export function renderDirectory({
     ? `<button type="button" class="spaced current-dir" data-act="reset-dir">${esc(sectionName)} ${icon('close')}</button>`
     : '';
 
-  let shardBanner = '';
-  if (shardLoading) {
-    shardBanner = `<div class="shard-banner" role="status"><span>${esc(t('shard.loading', { days }, lang))}</span></div>`;
-  } else if (failedShards.length > 0) {
-    shardBanner = `<div class="shard-banner error" role="alert"><span>${esc(t('shard.error', { shard: failedShards.join(', ') }, lang))}</span><button type="button" class="link" data-act="retry-shards">${esc(t('shard.retry', null, lang))}</button></div>`;
-  }
+  const shardBanner = renderShardBanner({ shardLoading, failedShards, releaseChanged, days, lang });
 
   const folderHtml = desk
     ? `<div class="progress">
@@ -279,19 +295,47 @@ export function renderVisibleRows({
   const sc = root.querySelector('.vlist');
   const track = root.querySelector('.track');
   if (!sc || !track) return;
-  const first = Math.max(0, Math.floor((sc.scrollTop - 8) / ROW_HEIGHT));
-  const last = Math.min(list.length, Math.ceil((sc.scrollTop + (sc.clientHeight || 640) - 8) / ROW_HEIGHT));
+  const top = sc.scrollTop - 8;
+  const first = Math.max(0, Math.floor(top / ROW_HEIGHT));
+  const last = Math.min(list.length, Math.ceil((top + (sc.clientHeight || 640)) / ROW_HEIGHT));
   const start = Math.max(first - 2, 0);
   const end = Math.min(last + 2, list.length);
   const bounds = `${start}/${end}`;
+  const firstFull = Math.max(0, Math.ceil(top / ROW_HEIGHT));
   if (force || track.dataset.bounds !== bounds) {
-    track.innerHTML = list.slice(start, end)
-      .map((p, idx) => renderDirectoryItem(p, start + idx, { currentId, readIds, savedIds, lang }))
+    const rows = (from, to) => list.slice(from, to)
+      .map((p, idx) => renderDirectoryItem(p, from + idx, { currentId, readIds, savedIds, lang }))
       .join('');
+    const [prevStart, prevEnd] = (track.dataset.bounds || '0/0').split('/').map(Number);
+    // Mount replacements before retiring the old range, even across a large scroll jump.
+    const active = root.activeElement;
+    const old = Array.from(track.children);
+    const replace = force || start >= prevEnd || end <= prevStart;
+    const retiring = old.filter((_, i) => replace || prevStart + i < start || prevStart + i >= end);
+    if (replace) {
+      track.insertAdjacentHTML('beforeend', rows(start, end));
+    } else {
+      if (start < prevStart) track.insertAdjacentHTML('afterbegin', rows(start, prevStart));
+      if (end > prevEnd) track.insertAdjacentHTML('beforeend', rows(prevEnd, end));
+    }
+    if (retiring.some(row => row.contains(active))) {
+      const selector = active.matches('[data-star]') ? '[data-star]' : '.entry';
+      const mounted = Array.from(track.children).filter(row => !retiring.includes(row));
+      const oldIndex = prevStart + old.indexOf(active.closest('.item'));
+      // Keep the same visible slot on a jump, or the nearest full row on a gradual scroll.
+      const slot = oldIndex - Number(track.dataset.firstFull || 0);
+      const high = Math.min(end - 1, Math.floor((top + sc.clientHeight) / ROW_HEIGHT) - 1);
+      const target = Math.max(firstFull, Math.min(firstFull + slot, high));
+      mounted[target - start]?.querySelector(selector)?.focus({ preventScroll: true });
+    }
+    for (const row of retiring) row.remove();
     track.dataset.bounds = bounds;
   }
+  track.dataset.firstFull = firstFull;
   const pos = root.querySelector('#position');
-  if (pos) pos.textContent = `${Math.min(first + 1, list.length)} – ${Math.max(last, Math.min(1, list.length))} / ${list.length}`;
+  // Count the first row whose upper half has not scrolled out of view.
+  const legible = Math.max(0, Math.ceil(top / ROW_HEIGHT - 0.5));
+  if (pos) pos.textContent = `${Math.min(legible + 1, list.length)} – ${Math.max(last, Math.min(1, list.length))} / ${list.length}`;
 }
 
 export function revealSelectedRow(list, currentId, root = typeof document !== 'undefined' ? document : null) {
@@ -364,7 +408,10 @@ export function renderFolio({
     const kindBadge = t(`kind.${kindId}`, null, lang);
     const tier = esc(paper.tier || '');
     const meta = `<div class="jmeta">${esc(m.zone || '—')} <span>·</span> <span class="mono">IF ${esc(paper.if_val ?? '—')}</span></div>`;
-    const dateMeta = `<div class="pubmeta"><span title="${esc(t('detail.published', null, lang))}">${esc(paper.pub_date || paper.briefing_date || '—')}</span> · <a href="${esc(m.paperUrl)}" target="_blank" rel="noopener noreferrer">PMID ${esc(paper.pmid)}${icon('out')}</a></div>`;
+    const showLinks = Boolean(detail) || (!detailError && !detailLoading);
+    const pmidLink = showLinks && m.paperUrl && paper.pmid
+      ? ` · <a href="${esc(m.paperUrl)}" target="_blank" rel="noopener noreferrer">PMID ${esc(paper.pmid)}${icon('out')}</a>` : '';
+    const dateMeta = `<div class="pubmeta"><span title="${esc(t('detail.published', null, lang))}">${esc(paper.pub_date || paper.briefing_date || '—')}</span>${pmidLink}</div>`;
     const citationHtml = `<div class="citation">
       <div class="citation-top row">
         <div>
@@ -384,7 +431,7 @@ export function renderFolio({
 
     const tagsHtml = `<div class="tags">
       <span class="badge" title="${esc(m.studyType)}">${esc(kindBadge)}</span>
-      ${paper.nct_id ? `<a href="${esc(m.trialUrl)}" target="_blank" rel="noopener noreferrer" class="badge mono">${esc(paper.nct_id)}${icon('out')}</a>` : ''}
+      ${showLinks && paper.nct_id && m.trialUrl ? `<a href="${esc(m.trialUrl)}" target="_blank" rel="noopener noreferrer" class="badge mono">${esc(paper.nct_id)}${icon('out')}</a>` : ''}
     </div>`;
 
     const authorsHtml = m.authors ? `<p class="byline">${esc(m.authors)}</p>` : '';
@@ -394,11 +441,9 @@ export function renderFolio({
       interpHtml = renderWarningCard(paper, detail, lang);
     } else if (detailLoading && !detail) {
       interpHtml = `<div class="note" role="status">${esc(t('detail.loading', null, lang))}</div>`;
-    } else if (detailError && !detail) {
-      interpHtml = `<div class="note">${esc(t('detail.loadFail', null, lang))} <button type="button" class="link" data-act="retry-detail">${esc(t('detail.retry', null, lang))}</button></div>`;
-    } else if (!detail) {
+    } else if (!detail && !detailError) {
       interpHtml = `<div class="note">${esc(t('detail.citationOnly', null, lang))}</div>`;
-    } else {
+    } else if (detail) {
       const blocks = [
         ['pico_p', 'detail.picoP'],
         ['pico_ic', 'detail.picoIc'],
@@ -412,6 +457,10 @@ export function renderFolio({
       }).join('')}</div>`;
     }
 
+    if (detailError && !detail) {
+      interpHtml += `<div class="note" role="alert">${esc(t(detailError === 'changed' ? 'shard.changed' : 'detail.loadFail', null, lang))} <button type="button" class="link" data-act="retry-detail">${esc(t('detail.retry', null, lang))}</button></div>`;
+    }
+
     let deepHtml = '';
     if (!m.paused && detail) {
       if (deepReviewText) {
@@ -423,7 +472,7 @@ export function renderFolio({
     }
 
     const sourcesHtml = `<div class="sources">
-      <a href="${esc(m.paperUrl)}" target="_blank" rel="noopener noreferrer">PubMed ${icon('out')}</a>
+      ${showLinks && m.paperUrl ? `<a href="${esc(m.paperUrl)}" target="_blank" rel="noopener noreferrer">PubMed ${icon('out')}</a>` : ''}
       ${m.doiUrl ? `<a href="${esc(m.doiUrl)}" target="_blank" rel="noopener noreferrer">DOI ${icon('out')}</a>` : ''}
       ${m.status.noticeUrl ? `<a href="${esc(m.status.noticeUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('detail.notice', null, lang))} ${icon('out')}</a>` : ''}
     </div>`;

@@ -108,6 +108,43 @@ export function requiredShardsForDays(days) {
   return ['1d', '7d', '30d', '90d'];
 }
 
+// A completed request may warm the cache, but only its own selection can update the UI.
+export function windowStatus(days, generation, loaded, receipt = null) {
+  if (receipt && receipt.generation !== generation) return null;
+  const missing = requiredShardsForDays(days).filter(key => !loaded.has(key));
+  return { shardLoading: !receipt && missing.length > 0, failedShards: receipt ? missing : [] };
+}
+
+export function validIndex(data, name, manifest) {
+  const anchor = parseDateParts(manifest?.anchor_date);
+  const count = manifest?.index_shards?.[name]?.count;
+  if (!anchor || data?.schema !== 2 || data.range !== name || data.anchor_date !== manifest.anchor_date ||
+      !Array.isArray(data.papers) || data.papers.length !== count) return false;
+  const ids = new Set();
+  return data.papers.every(p => {
+    if (typeof p?.id !== 'string' || !p.id.trim() || ids.has(p.id)) return false;
+    ids.add(p.id);
+    const date = typeof p.briefing_date === 'string' && parseDateParts(p.briefing_date);
+    if (!date) return false;
+    const age = anchor.dayNum - date.dayNum;
+    return age >= 0 && age < 90 && requiredShardsForDays(age + 1).at(-1) === name;
+  });
+}
+
+export function validBoot(boot) {
+  const m = boot?.manifest;
+  return m?.schema === 2 && m.days && typeof m.days === 'object' && !Array.isArray(m.days) &&
+    typeof m.release_id === 'string' && !!m.release_id && boot.release_id === m.release_id &&
+    validIndex({ schema: boot.schema, range: '1d', anchor_date: boot.briefing_date, papers: boot.papers }, '1d', m) &&
+    (!boot.papers.length || boot.first_detail?.id === boot.papers[0].id) &&
+    Array.isArray(boot.journal_catalog) && boot.journal_catalog.length > 0 &&
+    boot.journal_catalog.every(j => typeof j?.abbr === 'string' && j.abbr.trim()) &&
+    Array.isArray(boot.directions) && boot.directions.length > 0 &&
+    boot.directions.every(d => typeof d?.id === 'string' && d.id.trim());
+}
+
+export class ReleaseChanged extends Error {}
+
 function normalizeJournalCatalog(boot) {
   if (Array.isArray(boot.journal_catalog) && boot.journal_catalog.length > 0) {
     return boot.journal_catalog.map(j => ({
@@ -138,11 +175,13 @@ function normalizeJournalCatalog(boot) {
 
 export class CatalogEngine {
   constructor(boot = {}, fetcher = null) {
-    this.fetcher = fetcher || (typeof fetch === 'function' ? (u => fetch(u).then(r => {
+    this.fetcher = fetcher || (typeof fetch === 'function' ? ((u, options) => fetch(u, options).then(r => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json();
     })) : null);
     this.manifest = boot.manifest || null;
+    this.releaseChanged = false;
+    this.pendingManifest = null;
     this.releaseId = boot.release_id || this.manifest?.release_id || '';
     this.generatedAt = boot.generated_at || this.manifest?.generated_at || '';
     this.funnel = boot.funnel || {};
@@ -177,10 +216,11 @@ export class CatalogEngine {
     this.loadedDayShards = new Set();
     this.pendingDayFetches = new Map();
 
-    if (Array.isArray(boot.papers)) {
+    if (validIndex({ schema: boot.schema, range: '1d', anchor_date: boot.briefing_date,
+      papers: boot.papers }, '1d', this.manifest)) {
       this.ingestRecords(boot.papers, '1d');
     }
-    if (boot.first_detail && boot.first_detail.id) {
+    if (this.loadedShards.has('1d') && boot.first_detail?.id && boot.first_detail.id === boot.papers[0]?.id) {
       this.detailCache.set(String(boot.first_detail.id), boot.first_detail);
     }
   }
@@ -245,14 +285,29 @@ export class CatalogEngine {
     return added;
   }
 
-  async fetchManifestIfMissing(fetcher = this.fetcher) {
-    if (this.manifest || !fetcher) return this.manifest;
-    const data = await fetcher('./data/v2/manifest.json');
-    this.manifest = data;
-    if (data.anchor_date) {
-      this.anchorDate = data.anchor_date;
-      this.anchorDay = parseDateParts(data.anchor_date)?.dayNum ?? this.anchorDay;
+  async refreshManifest(fetcher = this.fetcher) {
+    if (this.pendingManifest) return this.pendingManifest;
+    this.pendingManifest = this._fetchManifest(fetcher).finally(() => { this.pendingManifest = null; });
+    return this.pendingManifest;
+  }
+
+  async _fetchManifest(fetcher) {
+    const data = await fetcher('./data/v2/manifest.json', { signal: AbortSignal.timeout(8000), cache: 'no-store' });
+    if (data?.schema !== 2 || !parseDateParts(data.anchor_date) || !data.index_shards || !data.days ||
+        typeof data.release_id !== 'string' || !data.release_id) {
+      throw new Error('Invalid index manifest');
     }
+    // Never attach a different publication to records or pending requests from this page.
+    if (this.releaseId && (data.release_id !== this.releaseId || data.anchor_date !== this.anchorDate)) {
+      this.releaseChanged = true;
+      throw new ReleaseChanged();
+    }
+    this.releaseChanged = false;
+    this.releaseId = data.release_id;
+    this.generatedAt = data.generated_at;
+    this.manifest = data;
+    this.anchorDate = data.anchor_date;
+    this.anchorDay = parseDateParts(data.anchor_date).dayNum;
     return this.manifest;
   }
 
@@ -260,17 +315,20 @@ export class CatalogEngine {
     if (this.loadedShards.has(shardName)) return { shard: shardName, ok: true, cached: true };
     if (this.pendingShards.has(shardName)) return this.pendingShards.get(shardName);
     const meta = this.manifest?.index_shards?.[shardName];
-    if (!meta || !meta.path) {
+    if (typeof meta?.path !== 'string' || !meta.path) {
       this.failedShards.add(shardName);
       return { shard: shardName, ok: false, error: new Error(`Missing shard path: ${shardName}`) };
     }
     const url = meta.path.startsWith('./') || meta.path.startsWith('/') ? meta.path : `./${meta.path}`;
     const p = Promise.resolve()
-      .then(() => fetcher(url))
+      .then(() => fetcher(url, { signal: AbortSignal.timeout(8000) }))
       .then(data => {
-        const arr = Array.isArray(data?.papers) ? data.papers : [];
-        this.ingestRecords(arr, shardName);
-        return { shard: shardName, ok: true, count: arr.length };
+        if (this.releaseChanged) throw new ReleaseChanged();
+        if (!validIndex(data, shardName, this.manifest) || data.papers.some(p => this.byId.has(p.id))) {
+          throw new Error(`Invalid index: ${shardName}`);
+        }
+        this.ingestRecords(data.papers, shardName);
+        return { shard: shardName, ok: true, count: data.papers.length };
       })
       .catch(err => {
         this.failedShards.add(shardName);
@@ -283,7 +341,7 @@ export class CatalogEngine {
     return p;
   }
 
-  async ensureWindow(days, fetcher = this.fetcher) {
+  async ensureWindow(days, fetcher = this.fetcher, { retry = false } = {}) {
     const targetDays = Math.max(1, Math.min(90, Math.round(Number(days) || 1)));
     const gen = ++this.windowGeneration;
     this.activeWindowDays = targetDays;
@@ -291,7 +349,14 @@ export class CatalogEngine {
     if (needed.length === 0) {
       return { generation: gen, stale: false, results: [], failed: [] };
     }
-    if (!this.manifest) await this.fetchManifestIfMissing(fetcher);
+    if (retry || !this.manifest || this.pendingManifest || this.releaseChanged) {
+      try {
+        await this.refreshManifest(fetcher);
+      } catch (error) {
+        const results = needed.map(shard => ({ shard, ok: false, error }));
+        return { generation: gen, stale: gen !== this.windowGeneration, results, failed: needed };
+      }
+    }
     const results = await Promise.all(needed.map(s => this._loadShard(s, fetcher)));
     const failed = results.filter(r => !r.ok).map(r => r.shard);
     return {
@@ -527,32 +592,38 @@ export class CatalogEngine {
     const id = String(paper.id);
     if (this.detailCache.has(id)) return this.detailCache.get(id);
 
+    if (this.pendingManifest) await this.pendingManifest;
+    if (this.releaseChanged) throw new ReleaseChanged();
     const date = String(paper.briefing_date || '');
     const dayMeta = this.manifest?.days?.[date];
-    if (!dayMeta || !dayMeta.path || !fetcher) return null;
+    if (typeof dayMeta?.path !== 'string' || !dayMeta.path || !fetcher) throw new Error('Missing detail path');
 
     if (!this.pendingDayFetches.has(date)) {
       const url = dayMeta.path.startsWith('./') || dayMeta.path.startsWith('/') ? dayMeta.path : `./${dayMeta.path}`;
       const req = Promise.resolve()
-        .then(() => fetcher(url))
+        .then(() => fetcher(url, { signal: AbortSignal.timeout(8000) }))
         .then(data => {
-          const details = data?.details || {};
-          for (const key of Object.keys(details)) {
-            this.detailCache.set(String(key), details[key]);
+          if (this.releaseChanged) throw new ReleaseChanged();
+          const details = data?.details;
+          if (data?.schema !== 2 || data.date !== date || !details || typeof details !== 'object' || Array.isArray(details)) {
+            throw new Error('Invalid detail shard');
+          }
+          for (const [key, detail] of Object.entries(details)) {
+            if (detail?.id === key && this.byId.get(key)?.raw.briefing_date === date) {
+              this.detailCache.set(key, detail);
+            }
           }
           this.loadedDayShards.add(date);
-          return this.detailCache.get(id) || null;
         })
         .finally(() => {
           this.pendingDayFetches.delete(date);
         });
       this.pendingDayFetches.set(date, req);
-    } else {
-      await this.pendingDayFetches.get(date);
-      return this.detailCache.get(id) || null;
     }
-
-    return this.pendingDayFetches.get(date);
+    // A shared day request can succeed for one reader and miss a different paper.
+    await this.pendingDayFetches.get(date);
+    if (!this.detailCache.has(id)) throw new Error('Missing or mismatched detail');
+    return this.detailCache.get(id);
   }
 
   prefetchNext(items, currentIndex, fetcher = this.fetcher) {
