@@ -1,7 +1,7 @@
 {
  "window_days": 90,
- "cutoff": "2026-09-13",
- "computed_at": "2026-12-12",
+ "cutoff": "2026-09-20",
+ "computed_at": "2026-12-19",
  "journals": [
   {
    "ta": "BMC Pulm Med",
@@ -17,21 +17,21 @@
   },
   {
    "ta": "J Thorac Dis",
-   "kept": 74,
-   "sent": 98,
-   "yield": 0.755
+   "kept": 127,
+   "sent": 151,
+   "yield": 0.841
+  },
+  {
+   "ta": "Transl Lung Cancer Res",
+   "kept": 84,
+   "sent": 85,
+   "yield": 0.988
   },
   {
    "ta": "Front Pharmacol",
    "kept": 72,
    "sent": 733,
    "yield": 0.098
-  },
-  {
-   "ta": "Transl Lung Cancer Res",
-   "kept": 67,
-   "sent": 68,
-   "yield": 0.985
   },
   {
    "ta": "Int J Chron Obstruct Pulmon Dis",
@@ -44,6 +44,12 @@
    "kept": 59,
    "sent": 66,
    "yield": 0.894
+  },
+  {
+   "ta": "Lung Cancer",
+   "kept": 57,
+   "sent": 58,
+   "yield": 0.983
   },
   {
    "ta": "Respir Med",
@@ -71,15 +77,21 @@
   },
   {
    "ta": "Chest",
-   "kept": 44,
-   "sent": 53,
-   "yield": 0.83
+   "kept": 45,
+   "sent": 54,
+   "yield": 0.833
   },
   {
-   "ta": "Lung Cancer",
-   "kept": 40,
-   "sent": 41,
-   "yield": 0.976
+   "ta": "Nat Commun",
+   "kept": 35,
+   "sent": 1041,
+   "yield": 0.034
+  },
+  {
+   "ta": "Clin Lung Cancer",
+   "kept": 32,
+   "sent": 33,
+   "yield": 0.97
   },
   {
    "ta": "J Transl Med",
@@ -88,10 +100,52 @@
    "yield": 0.137
   },
   {
+   "ta": "J Thorac Oncol",
+   "kept": 29,
+   "sent": 30,
+   "yield": 0.967
+  },
+  {
    "ta": "Adv Sci (Weinh)",
    "kept": 28,
    "sent": 715,
    "yield": 0.039
+  },
+  {
+   "ta": "JTO Clin Res Rep",
+   "kept": 26,
+   "sent": 26,
+   "yield": 1.0
+  },
+  {
+   "ta": "Thorac Cancer",
+   "kept": 26,
+   "sent": 26,
+   "yield": 1.0
+  },
+  {
+   "ta": "Surg Endosc",
+   "kept": 25,
+   "sent": 115,
+   "yield": 0.217
+  },
+  {
+   "ta": "J Imaging Inform Med",
+   "kept": 24,
+   "sent": 166,
+   "yield": 0.145
+  },
+  {
+   "ta": "Clin Cancer Res",
+   "kept": 24,
+   "sent": 68,
+   "yield": 0.353
+  },
+  {
+   "ta": "J Immunother Cancer",
+   "kept": 23,
+   "sent": 59,
+   "yield": 0.39
   },
   {
    "ta": "Int Immunopharmacol",
@@ -100,10 +154,16 @@
    "yield": 0.133
   },
   {
-   "ta": "Nat Commun",
+   "ta": "Crit Rev Oncol Hematol",
+   "kept": 22,
+   "sent": 89,
+   "yield": 0.247
+  },
+  {
+   "ta": "Ann Surg Oncol",
    "kept": 21,
-   "sent": 1027,
-   "yield": 0.02
+   "sent": 98,
+   "yield": 0.214
   },
   {
    "ta": "Sleep Med",
@@ -142,12 +202,6 @@
    "yield": 0.864
   },
   {
-   "ta": "Clin Lung Cancer",
-   "kept": 19,
-   "sent": 20,
-   "yield": 0.95
-  },
-  {
    "ta": "iScience",
    "kept": 17,
    "sent": 453,
@@ -158,6 +212,18 @@
    "kept": 17,
    "sent": 265,
    "yield": 0.064
+  },
+  {
+   "ta": "JAMA Netw Open",
+   "kept": 17,
+   "sent": 211,
+   "yield": 0.081
+  },
+  {
+   "ta": "J Robot Surg",
+   "kept": 17,
+   "sent": 202,
+   "yield": 0.084
   },
   {
    "ta": "BMC Microbiol",
@@ -172,16 +238,34 @@
    "yield": 0.262
   },
   {
-   "ta": "J Imaging Inform Med",
-   "kept": 16,
-   "sent": 158,
-   "yield": 0.101
+   "ta": "Eur J Surg Oncol",
+   "kept": 17,
+   "sent": 18,
+   "yield": 0.944
   },
   {
-   "ta": "Surg Endosc",
+   "ta": "Esophagus",
+   "kept": 17,
+   "sent": 17,
+   "yield": 1.0
+  },
+  {
+   "ta": "Cancer Lett",
    "kept": 16,
-   "sent": 106,
-   "yield": 0.151
+   "sent": 72,
+   "yield": 0.222
+  },
+  {
+   "ta": "J Clin Oncol",
+   "kept": 16,
+   "sent": 55,
+   "yield": 0.291
+  },
+  {
+   "ta": "Ann Thorac Surg",
+   "kept": 16,
+   "sent": 48,
+   "yield": 0.333
   },
   {
    "ta": "Influenza Other Respir Viruses",
@@ -202,10 +286,10 @@
    "yield": 0.762
   },
   {
-   "ta": "J Thorac Oncol",
+   "ta": "Dis Esophagus",
    "kept": 16,
-   "sent": 17,
-   "yield": 0.941
+   "sent": 18,
+   "yield": 0.889
   },
   {
    "ta": "BMJ Open Respir Res",
@@ -220,16 +304,16 @@
    "yield": 0.101
   },
   {
-   "ta": "Crit Rev Oncol Hematol",
+   "ta": "Int J Radiat Oncol Biol Phys",
    "kept": 15,
-   "sent": 82,
-   "yield": 0.183
+   "sent": 81,
+   "yield": 0.185
   },
   {
-   "ta": "JTO Clin Res Rep",
+   "ta": "Cancer Res",
    "kept": 15,
-   "sent": 15,
-   "yield": 1.0
+   "sent": 53,
+   "yield": 0.283
   },
   {
    "ta": "Clin Chest Med",
@@ -238,16 +322,16 @@
    "yield": 1.0
   },
   {
-   "ta": "JAMA Netw Open",
-   "kept": 14,
-   "sent": 208,
-   "yield": 0.067
-  },
-  {
    "ta": "Front Oncol",
    "kept": 14,
    "sent": 73,
    "yield": 0.192
+  },
+  {
+   "ta": "Interdiscip Cardiovasc Thorac Surg",
+   "kept": 14,
+   "sent": 20,
+   "yield": 0.7
   },
   {
    "ta": "Ther Adv Respir Dis",
@@ -262,22 +346,10 @@
    "yield": 0.126
   },
   {
-   "ta": "Cancer Lett",
+   "ta": "J Thorac Cardiovasc Surg",
    "kept": 13,
-   "sent": 69,
-   "yield": 0.188
-  },
-  {
-   "ta": "Clin Cancer Res",
-   "kept": 13,
-   "sent": 57,
-   "yield": 0.228
-  },
-  {
-   "ta": "Ann Thorac Surg",
-   "kept": 13,
-   "sent": 45,
-   "yield": 0.289
+   "sent": 23,
+   "yield": 0.565
   },
   {
    "ta": "Lancet Respir Med",
@@ -298,12 +370,6 @@
    "yield": 0.02
   },
   {
-   "ta": "Int J Radiat Oncol Biol Phys",
-   "kept": 12,
-   "sent": 77,
-   "yield": 0.156
-  },
-  {
    "ta": "J Biochem Mol Toxicol",
    "kept": 12,
    "sent": 74,
@@ -316,16 +382,22 @@
    "yield": 0.188
   },
   {
-   "ta": "J Clin Oncol",
-   "kept": 12,
-   "sent": 51,
-   "yield": 0.235
-  },
-  {
    "ta": "NPJ Prim Care Respir Med",
    "kept": 12,
    "sent": 15,
    "yield": 0.8
+  },
+  {
+   "ta": "Radiother Oncol",
+   "kept": 12,
+   "sent": 13,
+   "yield": 0.923
+  },
+  {
+   "ta": "Mediastinum",
+   "kept": 12,
+   "sent": 12,
+   "yield": 1.0
   },
   {
    "ta": "Int J Pharm",
@@ -340,6 +412,12 @@
    "yield": 0.102
   },
   {
+   "ta": "Eur J Cancer",
+   "kept": 11,
+   "sent": 53,
+   "yield": 0.208
+  },
+  {
    "ta": "Pathol Res Pract",
    "kept": 11,
    "sent": 51,
@@ -352,10 +430,22 @@
    "yield": 0.13
   },
   {
-   "ta": "J Thorac Cardiovasc Surg",
+   "ta": "Signal Transduct Target Ther",
    "kept": 10,
-   "sent": 20,
-   "yield": 0.5
+   "sent": 43,
+   "yield": 0.233
+  },
+  {
+   "ta": "JTCVS Open",
+   "kept": 10,
+   "sent": 38,
+   "yield": 0.263
+  },
+  {
+   "ta": "Cancer Cell",
+   "kept": 10,
+   "sent": 24,
+   "yield": 0.417
   },
   {
    "ta": "Cancers (Basel)",
@@ -364,10 +454,16 @@
    "yield": 0.066
   },
   {
-   "ta": "Eur J Cancer",
+   "ta": "Cell Rep Med",
    "kept": 9,
-   "sent": 51,
-   "yield": 0.176
+   "sent": 69,
+   "yield": 0.13
+  },
+  {
+   "ta": "N Engl J Med",
+   "kept": 9,
+   "sent": 43,
+   "yield": 0.209
   },
   {
    "ta": "Genome Med",
@@ -376,10 +472,10 @@
    "yield": 0.231
   },
   {
-   "ta": "Cancer Cell",
+   "ta": "Oncogene",
    "kept": 9,
-   "sent": 23,
-   "yield": 0.391
+   "sent": 39,
+   "yield": 0.231
   },
   {
    "ta": "Ann Cardiothorac Surg",
@@ -394,10 +490,10 @@
    "yield": 0.08
   },
   {
-   "ta": "Ann Surg Oncol",
+   "ta": "EClinicalMedicine",
    "kept": 8,
-   "sent": 84,
-   "yield": 0.095
+   "sent": 75,
+   "yield": 0.107
   },
   {
    "ta": "Int J Biol Sci",
@@ -412,22 +508,16 @@
    "yield": 0.143
   },
   {
-   "ta": "J Immunother Cancer",
-   "kept": 8,
-   "sent": 44,
-   "yield": 0.182
-  },
-  {
-   "ta": "N Engl J Med",
-   "kept": 8,
-   "sent": 42,
-   "yield": 0.19
-  },
-  {
    "ta": "J Sleep Res",
    "kept": 8,
    "sent": 41,
    "yield": 0.195
+  },
+  {
+   "ta": "Cancer Discov",
+   "kept": 8,
+   "sent": 39,
+   "yield": 0.205
   },
   {
    "ta": "Heart Lung",
@@ -440,6 +530,24 @@
    "kept": 8,
    "sent": 31,
    "yield": 0.258
+  },
+  {
+   "ta": "J Am Coll Radiol",
+   "kept": 8,
+   "sent": 26,
+   "yield": 0.308
+  },
+  {
+   "ta": "Cancer Imaging",
+   "kept": 8,
+   "sent": 25,
+   "yield": 0.32
+  },
+  {
+   "ta": "Cancer Commun (Lond)",
+   "kept": 8,
+   "sent": 16,
+   "yield": 0.5
   },
   {
    "ta": "J Cyst Fibros",
@@ -478,16 +586,16 @@
    "yield": 0.012
   },
   {
-   "ta": "J Robot Surg",
-   "kept": 7,
-   "sent": 192,
-   "yield": 0.036
-  },
-  {
    "ta": "Cell Death Dis",
    "kept": 7,
    "sent": 110,
    "yield": 0.064
+  },
+  {
+   "ta": "J Clin Invest",
+   "kept": 7,
+   "sent": 66,
+   "yield": 0.106
   },
   {
    "ta": "Clin Infect Dis",
@@ -502,16 +610,10 @@
    "yield": 0.171
   },
   {
-   "ta": "Cancer Discov",
+   "ta": "Sci Transl Med",
    "kept": 7,
-   "sent": 38,
-   "yield": 0.184
-  },
-  {
-   "ta": "Dis Esophagus",
-   "kept": 7,
-   "sent": 9,
-   "yield": 0.778
+   "sent": 41,
+   "yield": 0.171
   },
   {
    "ta": "J Med Chem",
@@ -526,40 +628,46 @@
    "yield": 1.0
   },
   {
+   "ta": "JTCVS Tech",
+   "kept": 7,
+   "sent": 7,
+   "yield": 1.0
+  },
+  {
+   "ta": "Nature",
+   "kept": 6,
+   "sent": 214,
+   "yield": 0.028
+  },
+  {
+   "ta": "NPJ Digit Med",
+   "kept": 6,
+   "sent": 123,
+   "yield": 0.049
+  },
+  {
    "ta": "Acad Radiol",
    "kept": 6,
    "sent": 70,
    "yield": 0.086
   },
   {
-   "ta": "J Clin Invest",
+   "ta": "J Nucl Med",
    "kept": 6,
-   "sent": 65,
-   "yield": 0.092
-  },
-  {
-   "ta": "Cancer Res",
-   "kept": 6,
-   "sent": 44,
-   "yield": 0.136
-  },
-  {
-   "ta": "Signal Transduct Target Ther",
-   "kept": 6,
-   "sent": 39,
-   "yield": 0.154
-  },
-  {
-   "ta": "Oncogene",
-   "kept": 6,
-   "sent": 36,
-   "yield": 0.167
+   "sent": 49,
+   "yield": 0.122
   },
   {
    "ta": "Heart Lung Circ",
    "kept": 6,
    "sent": 36,
    "yield": 0.167
+  },
+  {
+   "ta": "Nat Med",
+   "kept": 6,
+   "sent": 34,
+   "yield": 0.176
   },
   {
    "ta": "Drugs",
@@ -574,28 +682,22 @@
    "yield": 0.222
   },
   {
-   "ta": "J Am Coll Radiol",
+   "ta": "Cancer Treat Rev",
    "kept": 6,
-   "sent": 24,
-   "yield": 0.25
+   "sent": 25,
+   "yield": 0.24
   },
   {
-   "ta": "Cancer Imaging",
+   "ta": "Ann Surg",
    "kept": 6,
    "sent": 23,
    "yield": 0.261
   },
   {
-   "ta": "Cancer Commun (Lond)",
+   "ta": "JAMA Oncol",
    "kept": 6,
-   "sent": 14,
-   "yield": 0.429
-  },
-  {
-   "ta": "PEDIATRIC PULMONOLOGY",
-   "kept": 6,
-   "sent": 6,
-   "yield": 1.0
+   "sent": 22,
+   "yield": 0.273
   },
   {
    "ta": "J Clin Med",
@@ -610,22 +712,16 @@
    "yield": 1.0
   },
   {
+   "ta": "PEDIATRIC PULMONOLOGY",
+   "kept": 6,
+   "sent": 6,
+   "yield": 1.0
+  },
+  {
    "ta": "Environ Res",
    "kept": 5,
    "sent": 329,
    "yield": 0.015
-  },
-  {
-   "ta": "NPJ Digit Med",
-   "kept": 5,
-   "sent": 122,
-   "yield": 0.041
-  },
-  {
-   "ta": "EClinicalMedicine",
-   "kept": 5,
-   "sent": 72,
-   "yield": 0.069
   },
   {
    "ta": "Emerg Microbes Infect",
@@ -634,22 +730,28 @@
    "yield": 0.156
   },
   {
-   "ta": "Ann Surg",
+   "ta": "Nat Cancer",
    "kept": 5,
    "sent": 22,
    "yield": 0.227
   },
   {
-   "ta": "JAMA Oncol",
+   "ta": "Radiology",
    "kept": 5,
-   "sent": 21,
-   "yield": 0.238
+   "sent": 19,
+   "yield": 0.263
   },
   {
    "ta": "BMC Cancer",
    "kept": 5,
    "sent": 19,
    "yield": 0.263
+  },
+  {
+   "ta": "Target Oncol",
+   "kept": 5,
+   "sent": 15,
+   "yield": 0.333
   },
   {
    "ta": "Ann Oncol",
@@ -664,7 +766,7 @@
    "yield": 0.714
   },
   {
-   "ta": "Pulmonology",
+   "ta": "Eur J Nucl Med Mol Imaging",
    "kept": 5,
    "sent": 6,
    "yield": 0.833
@@ -674,6 +776,18 @@
    "kept": 5,
    "sent": 6,
    "yield": 0.833
+  },
+  {
+   "ta": "Pulmonology",
+   "kept": 5,
+   "sent": 6,
+   "yield": 0.833
+  },
+  {
+   "ta": "Zhongguo Fei Ai Za Zhi",
+   "kept": 5,
+   "sent": 5,
+   "yield": 1.0
   },
   {
    "ta": "Am J Cancer Res",
@@ -688,28 +802,16 @@
    "yield": 1.0
   },
   {
-   "ta": "Tuberc Respir Dis (Seoul)",
-   "kept": 5,
-   "sent": 5,
-   "yield": 1.0
-  },
-  {
    "ta": "Ther Adv Pulm Crit Care Med",
    "kept": 5,
    "sent": 5,
    "yield": 1.0
   },
   {
-   "ta": "Zhongguo Fei Ai Za Zhi",
+   "ta": "Tuberc Respir Dis (Seoul)",
    "kept": 5,
    "sent": 5,
    "yield": 1.0
-  },
-  {
-   "ta": "Nature",
-   "kept": 4,
-   "sent": 212,
-   "yield": 0.019
   },
   {
    "ta": "BMC Med",
@@ -724,31 +826,19 @@
    "yield": 0.062
   },
   {
-   "ta": "Cell Rep Med",
-   "kept": 4,
-   "sent": 63,
-   "yield": 0.063
-  },
-  {
    "ta": "Cochrane Database Syst Rev",
    "kept": 4,
    "sent": 53,
    "yield": 0.075
   },
   {
-   "ta": "J Nucl Med",
-   "kept": 4,
-   "sent": 47,
-   "yield": 0.085
-  },
-  {
-   "ta": "Sci Transl Med",
-   "kept": 4,
-   "sent": 38,
-   "yield": 0.105
-  },
-  {
    "ta": "Ann Intern Med",
+   "kept": 4,
+   "sent": 35,
+   "yield": 0.114
+  },
+  {
+   "ta": "Lancet Reg Health Eur",
    "kept": 4,
    "sent": 35,
    "yield": 0.114
@@ -772,28 +862,10 @@
    "yield": 0.148
   },
   {
-   "ta": "Cancer Treat Rev",
-   "kept": 4,
-   "sent": 22,
-   "yield": 0.182
-  },
-  {
    "ta": "Jpn J Radiol",
    "kept": 4,
    "sent": 21,
    "yield": 0.19
-  },
-  {
-   "ta": "Nat Cancer",
-   "kept": 4,
-   "sent": 21,
-   "yield": 0.19
-  },
-  {
-   "ta": "Radiology",
-   "kept": 4,
-   "sent": 18,
-   "yield": 0.222
   },
   {
    "ta": "Sci Signal",
@@ -802,13 +874,13 @@
    "yield": 0.267
   },
   {
-   "ta": "Target Oncol",
+   "ta": "Radiol Cardiothorac Imaging",
    "kept": 4,
-   "sent": 14,
-   "yield": 0.286
+   "sent": 7,
+   "yield": 0.571
   },
   {
-   "ta": "Radiol Cardiothorac Imaging",
+   "ta": "J Thorac Imaging",
    "kept": 4,
    "sent": 7,
    "yield": 0.571
@@ -826,10 +898,22 @@
    "yield": 1.0
   },
   {
+   "ta": "Endoscopy",
+   "kept": 4,
+   "sent": 4,
+   "yield": 1.0
+  },
+  {
    "ta": "Science",
    "kept": 3,
    "sent": 253,
    "yield": 0.012
+  },
+  {
+   "ta": "NEJM AI",
+   "kept": 3,
+   "sent": 176,
+   "yield": 0.017
   },
   {
    "ta": "Cell",
@@ -862,22 +946,16 @@
    "yield": 0.083
   },
   {
-   "ta": "Lancet Reg Health Eur",
+   "ta": "Lancet Oncol",
    "kept": 3,
-   "sent": 34,
-   "yield": 0.088
+   "sent": 28,
+   "yield": 0.107
   },
   {
-   "ta": "Nat Med",
+   "ta": "IEEE Trans Med Imaging",
    "kept": 3,
-   "sent": 31,
-   "yield": 0.097
-  },
-  {
-   "ta": "Sleep",
-   "kept": 3,
-   "sent": 24,
-   "yield": 0.125
+   "sent": 28,
+   "yield": 0.107
   },
   {
    "ta": "Lancet Reg Health Am",
@@ -892,6 +970,18 @@
    "yield": 0.125
   },
   {
+   "ta": "Sleep",
+   "kept": 3,
+   "sent": 24,
+   "yield": 0.125
+  },
+  {
+   "ta": "Nat Biomed Eng",
+   "kept": 3,
+   "sent": 18,
+   "yield": 0.167
+  },
+  {
    "ta": "Intensive Care Med",
    "kept": 3,
    "sent": 17,
@@ -904,6 +994,12 @@
    "yield": 0.188
   },
   {
+   "ta": "Trends Cancer",
+   "kept": 3,
+   "sent": 15,
+   "yield": 0.2
+  },
+  {
    "ta": "J Natl Compr Canc Netw",
    "kept": 3,
    "sent": 15,
@@ -914,12 +1010,6 @@
    "kept": 3,
    "sent": 15,
    "yield": 0.2
-  },
-  {
-   "ta": "J Thorac Imaging",
-   "kept": 3,
-   "sent": 6,
-   "yield": 0.5
   },
   {
    "ta": "Curr Opin Pulm Med",
@@ -940,7 +1030,7 @@
    "yield": 1.0
   },
   {
-   "ta": "Anal Chem",
+   "ta": "COPD",
    "kept": 3,
    "sent": 3,
    "yield": 1.0
@@ -952,10 +1042,16 @@
    "yield": 1.0
   },
   {
-   "ta": "COPD",
+   "ta": "Anal Chem",
    "kept": 3,
    "sent": 3,
    "yield": 1.0
+  },
+  {
+   "ta": "Nat Methods",
+   "kept": 2,
+   "sent": 55,
+   "yield": 0.036
   },
   {
    "ta": "J Cardiothorac Surg",
@@ -970,10 +1066,10 @@
    "yield": 0.059
   },
   {
-   "ta": "IEEE Trans Med Imaging",
+   "ta": "Sci Immunol",
    "kept": 2,
-   "sent": 27,
-   "yield": 0.074
+   "sent": 21,
+   "yield": 0.095
   },
   {
    "ta": "Lancet Digit Health",
@@ -988,19 +1084,19 @@
    "yield": 0.118
   },
   {
-   "ta": "Trends Cancer",
+   "ta": "JAMA Surg",
    "kept": 2,
-   "sent": 14,
-   "yield": 0.143
+   "sent": 16,
+   "yield": 0.125
   },
   {
-   "ta": "Biomol Ther (Seoul)",
+   "ta": "JAMA Intern Med",
    "kept": 2,
    "sent": 13,
    "yield": 0.154
   },
   {
-   "ta": "JAMA Intern Med",
+   "ta": "Biomol Ther (Seoul)",
    "kept": 2,
    "sent": 13,
    "yield": 0.154
@@ -1024,19 +1120,13 @@
    "yield": 0.25
   },
   {
-   "ta": "Interdiscip Cardiovasc Thorac Surg",
-   "kept": 2,
-   "sent": 8,
-   "yield": 0.25
-  },
-  {
-   "ta": "Gen Thorac Cardiovasc Surg",
+   "ta": "J Bronchology Interv Pulmonol",
    "kept": 2,
    "sent": 3,
    "yield": 0.667
   },
   {
-   "ta": "J Bronchology Interv Pulmonol",
+   "ta": "Gen Thorac Cardiovasc Surg",
    "kept": 2,
    "sent": 3,
    "yield": 0.667
@@ -1060,79 +1150,7 @@
    "yield": 1.0
   },
   {
-   "ta": "Am Surg",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
-   "ta": "Respir Investig",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
-   "ta": "Clin Ter",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
-   "ta": "Asia Pac J Clin Oncol",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
-   "ta": "Thorac Cancer",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
-   "ta": "Transl Cancer Res",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
-   "ta": "Environ Sci Technol",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
-   "ta": "Advanced Healthcare Materials",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
-   "ta": "Res Sq",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
-   "ta": "Mediastinum",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
    "ta": "Am J Transl Res",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
-   "ta": "Chem Biol Drug Des",
-   "kept": 2,
-   "sent": 2,
-   "yield": 1.0
-  },
-  {
-   "ta": "Eur J Med Chem",
    "kept": 2,
    "sent": 2,
    "yield": 1.0
@@ -1144,16 +1162,64 @@
    "yield": 1.0
   },
   {
-   "ta": "NEJM AI",
-   "kept": 1,
-   "sent": 174,
-   "yield": 0.006
+   "ta": "Chem Biol Drug Des",
+   "kept": 2,
+   "sent": 2,
+   "yield": 1.0
   },
   {
-   "ta": "Nat Methods",
-   "kept": 1,
-   "sent": 53,
-   "yield": 0.019
+   "ta": "Res Sq",
+   "kept": 2,
+   "sent": 2,
+   "yield": 1.0
+  },
+  {
+   "ta": "Am Surg",
+   "kept": 2,
+   "sent": 2,
+   "yield": 1.0
+  },
+  {
+   "ta": "Clin Ter",
+   "kept": 2,
+   "sent": 2,
+   "yield": 1.0
+  },
+  {
+   "ta": "Respir Investig",
+   "kept": 2,
+   "sent": 2,
+   "yield": 1.0
+  },
+  {
+   "ta": "Environ Sci Technol",
+   "kept": 2,
+   "sent": 2,
+   "yield": 1.0
+  },
+  {
+   "ta": "Transl Cancer Res",
+   "kept": 2,
+   "sent": 2,
+   "yield": 1.0
+  },
+  {
+   "ta": "Eur J Med Chem",
+   "kept": 2,
+   "sent": 2,
+   "yield": 1.0
+  },
+  {
+   "ta": "Advanced Healthcare Materials",
+   "kept": 2,
+   "sent": 2,
+   "yield": 1.0
+  },
+  {
+   "ta": "Asia Pac J Clin Oncol",
+   "kept": 2,
+   "sent": 2,
+   "yield": 1.0
   },
   {
    "ta": "Nat Nanotechnol",
@@ -1174,12 +1240,6 @@
    "yield": 0.037
   },
   {
-   "ta": "Lancet Oncol",
-   "kept": 1,
-   "sent": 26,
-   "yield": 0.038
-  },
-  {
    "ta": "Front Physiol",
    "kept": 1,
    "sent": 26,
@@ -1192,13 +1252,13 @@
    "yield": 0.043
   },
   {
-   "ta": "Arch Toxicol",
+   "ta": "Nat Biotechnol",
    "kept": 1,
    "sent": 21,
    "yield": 0.048
   },
   {
-   "ta": "Nat Biotechnol",
+   "ta": "Arch Toxicol",
    "kept": 1,
    "sent": 21,
    "yield": 0.048
@@ -1210,10 +1270,10 @@
    "yield": 0.05
   },
   {
-   "ta": "Sci Immunol",
+   "ta": "Front Surg",
    "kept": 1,
-   "sent": 20,
-   "yield": 0.05
+   "sent": 17,
+   "yield": 0.059
   },
   {
    "ta": "Med Phys",
@@ -1222,31 +1282,13 @@
    "yield": 0.059
   },
   {
-   "ta": "Front Surg",
+   "ta": "J Glob Health",
    "kept": 1,
-   "sent": 17,
-   "yield": 0.059
-  },
-  {
-   "ta": "Nat Biomed Eng",
-   "kept": 1,
-   "sent": 16,
-   "yield": 0.062
+   "sent": 15,
+   "yield": 0.067
   },
   {
    "ta": "Front Genet",
-   "kept": 1,
-   "sent": 15,
-   "yield": 0.067
-  },
-  {
-   "ta": "JAMA Surg",
-   "kept": 1,
-   "sent": 15,
-   "yield": 0.067
-  },
-  {
-   "ta": "J Glob Health",
    "kept": 1,
    "sent": 15,
    "yield": 0.067
@@ -1264,13 +1306,13 @@
    "yield": 0.083
   },
   {
-   "ta": "BMC Surg",
+   "ta": "J Clin Sleep Med",
    "kept": 1,
    "sent": 12,
    "yield": 0.083
   },
   {
-   "ta": "J Clin Sleep Med",
+   "ta": "BMC Surg",
    "kept": 1,
    "sent": 12,
    "yield": 0.083
@@ -1288,13 +1330,13 @@
    "yield": 0.091
   },
   {
-   "ta": "Cell Mol Life Sci",
+   "ta": "Nat Immunol",
    "kept": 1,
    "sent": 10,
    "yield": 0.1
   },
   {
-   "ta": "Nat Immunol",
+   "ta": "Cell Mol Life Sci",
    "kept": 1,
    "sent": 10,
    "yield": 0.1
@@ -1312,13 +1354,13 @@
    "yield": 0.111
   },
   {
-   "ta": "Funct Integr Genomics",
+   "ta": "Redox Biol",
    "kept": 1,
    "sent": 9,
    "yield": 0.111
   },
   {
-   "ta": "Commun Biol",
+   "ta": "Funct Integr Genomics",
    "kept": 1,
    "sent": 9,
    "yield": 0.111
@@ -1330,7 +1372,7 @@
    "yield": 0.111
   },
   {
-   "ta": "Redox Biol",
+   "ta": "Commun Biol",
    "kept": 1,
    "sent": 9,
    "yield": 0.111
@@ -1342,43 +1384,7 @@
    "yield": 0.125
   },
   {
-   "ta": "Aliment Pharmacol Ther",
-   "kept": 1,
-   "sent": 7,
-   "yield": 0.143
-  },
-  {
    "ta": "Clin Transl Med",
-   "kept": 1,
-   "sent": 7,
-   "yield": 0.143
-  },
-  {
-   "ta": "Int J Infect Dis",
-   "kept": 1,
-   "sent": 7,
-   "yield": 0.143
-  },
-  {
-   "ta": "One Health",
-   "kept": 1,
-   "sent": 7,
-   "yield": 0.143
-  },
-  {
-   "ta": "Clin Transl Radiat Oncol",
-   "kept": 1,
-   "sent": 7,
-   "yield": 0.143
-  },
-  {
-   "ta": "Paediatr Respir Rev",
-   "kept": 1,
-   "sent": 7,
-   "yield": 0.143
-  },
-  {
-   "ta": "Biomark Res",
    "kept": 1,
    "sent": 7,
    "yield": 0.143
@@ -1390,10 +1396,58 @@
    "yield": 0.143
   },
   {
+   "ta": "Paediatr Respir Rev",
+   "kept": 1,
+   "sent": 7,
+   "yield": 0.143
+  },
+  {
+   "ta": "One Health",
+   "kept": 1,
+   "sent": 7,
+   "yield": 0.143
+  },
+  {
+   "ta": "Biomark Res",
+   "kept": 1,
+   "sent": 7,
+   "yield": 0.143
+  },
+  {
+   "ta": "Clin Transl Radiat Oncol",
+   "kept": 1,
+   "sent": 7,
+   "yield": 0.143
+  },
+  {
+   "ta": "Int J Infect Dis",
+   "kept": 1,
+   "sent": 7,
+   "yield": 0.143
+  },
+  {
    "ta": "Nat Rev Dis Primers",
    "kept": 1,
    "sent": 7,
    "yield": 0.143
+  },
+  {
+   "ta": "Aliment Pharmacol Ther",
+   "kept": 1,
+   "sent": 7,
+   "yield": 0.143
+  },
+  {
+   "ta": "Cancer Immunol Res",
+   "kept": 1,
+   "sent": 6,
+   "yield": 0.167
+  },
+  {
+   "ta": "JMIR Hum Factors",
+   "kept": 1,
+   "sent": 6,
+   "yield": 0.167
   },
   {
    "ta": "Int J Cancer",
@@ -1414,19 +1468,13 @@
    "yield": 0.167
   },
   {
-   "ta": "Cancer Immunol Res",
-   "kept": 1,
-   "sent": 6,
-   "yield": 0.167
-  },
-  {
-   "ta": "JMIR Hum Factors",
-   "kept": 1,
-   "sent": 6,
-   "yield": 0.167
-  },
-  {
    "ta": "Lab Invest",
+   "kept": 1,
+   "sent": 5,
+   "yield": 0.2
+  },
+  {
+   "ta": "BMC Med Inform Decis Mak",
    "kept": 1,
    "sent": 5,
    "yield": 0.2
@@ -1444,73 +1492,13 @@
    "yield": 0.2
   },
   {
-   "ta": "BMC Med Inform Decis Mak",
+   "ta": "Mol Cell Proteomics",
    "kept": 1,
-   "sent": 5,
-   "yield": 0.2
+   "sent": 4,
+   "yield": 0.25
   },
   {
    "ta": "Phenomics",
-   "kept": 1,
-   "sent": 4,
-   "yield": 0.25
-  },
-  {
-   "ta": "Prev Med",
-   "kept": 1,
-   "sent": 4,
-   "yield": 0.25
-  },
-  {
-   "ta": "Mod Pathol",
-   "kept": 1,
-   "sent": 4,
-   "yield": 0.25
-  },
-  {
-   "ta": "Sci China Life Sci",
-   "kept": 1,
-   "sent": 4,
-   "yield": 0.25
-  },
-  {
-   "ta": "Int J Epidemiol",
-   "kept": 1,
-   "sent": 4,
-   "yield": 0.25
-  },
-  {
-   "ta": "Environ Int",
-   "kept": 1,
-   "sent": 4,
-   "yield": 0.25
-  },
-  {
-   "ta": "Cell Oncol (Dordr)",
-   "kept": 1,
-   "sent": 4,
-   "yield": 0.25
-  },
-  {
-   "ta": "J Natl Cancer Inst",
-   "kept": 1,
-   "sent": 4,
-   "yield": 0.25
-  },
-  {
-   "ta": "Front Radiol",
-   "kept": 1,
-   "sent": 4,
-   "yield": 0.25
-  },
-  {
-   "ta": "Biochim Biophys Acta Mol Basis Dis",
-   "kept": 1,
-   "sent": 4,
-   "yield": 0.25
-  },
-  {
-   "ta": "Int J Nanomedicine",
    "kept": 1,
    "sent": 4,
    "yield": 0.25
@@ -1522,43 +1510,73 @@
    "yield": 0.25
   },
   {
+   "ta": "J Natl Cancer Inst",
+   "kept": 1,
+   "sent": 4,
+   "yield": 0.25
+  },
+  {
+   "ta": "Biochim Biophys Acta Mol Basis Dis",
+   "kept": 1,
+   "sent": 4,
+   "yield": 0.25
+  },
+  {
+   "ta": "Int J Epidemiol",
+   "kept": 1,
+   "sent": 4,
+   "yield": 0.25
+  },
+  {
+   "ta": "Int J Nanomedicine",
+   "kept": 1,
+   "sent": 4,
+   "yield": 0.25
+  },
+  {
+   "ta": "Cell Oncol (Dordr)",
+   "kept": 1,
+   "sent": 4,
+   "yield": 0.25
+  },
+  {
+   "ta": "Front Radiol",
+   "kept": 1,
+   "sent": 4,
+   "yield": 0.25
+  },
+  {
+   "ta": "Mod Pathol",
+   "kept": 1,
+   "sent": 4,
+   "yield": 0.25
+  },
+  {
+   "ta": "Prev Med",
+   "kept": 1,
+   "sent": 4,
+   "yield": 0.25
+  },
+  {
    "ta": "JNCI Cancer Spectr",
    "kept": 1,
    "sent": 4,
    "yield": 0.25
   },
   {
-   "ta": "Mol Cell Proteomics",
+   "ta": "Environ Int",
    "kept": 1,
    "sent": 4,
    "yield": 0.25
   },
   {
-   "ta": "BJR Open",
+   "ta": "Sci China Life Sci",
    "kept": 1,
-   "sent": 3,
-   "yield": 0.333
+   "sent": 4,
+   "yield": 0.25
   },
   {
-   "ta": "J Exp Clin Cancer Res",
-   "kept": 1,
-   "sent": 3,
-   "yield": 0.333
-  },
-  {
-   "ta": "J Drug Target",
-   "kept": 1,
-   "sent": 3,
-   "yield": 0.333
-  },
-  {
-   "ta": "Cell Commun Signal",
-   "kept": 1,
-   "sent": 3,
-   "yield": 0.333
-  },
-  {
-   "ta": "Am J Transplant",
+   "ta": "Lancet Planet Health",
    "kept": 1,
    "sent": 3,
    "yield": 0.333
@@ -1570,7 +1588,19 @@
    "yield": 0.333
   },
   {
-   "ta": "Lancet Planet Health",
+   "ta": "BJR Open",
+   "kept": 1,
+   "sent": 3,
+   "yield": 0.333
+  },
+  {
+   "ta": "Am J Transplant",
+   "kept": 1,
+   "sent": 3,
+   "yield": 0.333
+  },
+  {
+   "ta": "J Exp Clin Cancer Res",
    "kept": 1,
    "sent": 3,
    "yield": 0.333
@@ -1588,19 +1618,25 @@
    "yield": 0.333
   },
   {
+   "ta": "Cell Commun Signal",
+   "kept": 1,
+   "sent": 3,
+   "yield": 0.333
+  },
+  {
    "ta": "Br J Surg",
    "kept": 1,
    "sent": 3,
    "yield": 0.333
   },
   {
-   "ta": "Colloids Surf B Biointerfaces",
+   "ta": "J Drug Target",
    "kept": 1,
-   "sent": 2,
-   "yield": 0.5
+   "sent": 3,
+   "yield": 0.333
   },
   {
-   "ta": "Clin Oncol (R Coll Radiol)",
+   "ta": "Resuscitation",
    "kept": 1,
    "sent": 2,
    "yield": 0.5
@@ -1612,13 +1648,7 @@
    "yield": 0.5
   },
   {
-   "ta": "Cancer Chemother Pharmacol",
-   "kept": 1,
-   "sent": 2,
-   "yield": 0.5
-  },
-  {
-   "ta": "Resuscitation",
+   "ta": "Pneumonia (Nathan)",
    "kept": 1,
    "sent": 2,
    "yield": 0.5
@@ -1630,13 +1660,19 @@
    "yield": 0.5
   },
   {
+   "ta": "Clin Oncol (R Coll Radiol)",
+   "kept": 1,
+   "sent": 2,
+   "yield": 0.5
+  },
+  {
    "ta": "Drug Resist Updat",
    "kept": 1,
    "sent": 2,
    "yield": 0.5
   },
   {
-   "ta": "Br J Cancer",
+   "ta": "Colloids Surf B Biointerfaces",
    "kept": 1,
    "sent": 2,
    "yield": 0.5
@@ -1648,25 +1684,7 @@
    "yield": 0.5
   },
   {
-   "ta": "Pneumonia (Nathan)",
-   "kept": 1,
-   "sent": 2,
-   "yield": 0.5
-  },
-  {
-   "ta": "Drug Des Devel Ther",
-   "kept": 1,
-   "sent": 2,
-   "yield": 0.5
-  },
-  {
-   "ta": "Strahlenther Onkol",
-   "kept": 1,
-   "sent": 2,
-   "yield": 0.5
-  },
-  {
-   "ta": "Value Health",
+   "ta": "Cancer Chemother Pharmacol",
    "kept": 1,
    "sent": 2,
    "yield": 0.5
@@ -1678,13 +1696,19 @@
    "yield": 0.5
   },
   {
+   "ta": "Br J Cancer",
+   "kept": 1,
+   "sent": 2,
+   "yield": 0.5
+  },
+  {
    "ta": "Respirology",
    "kept": 1,
    "sent": 2,
    "yield": 0.5
   },
   {
-   "ta": "Radiother Oncol",
+   "ta": "Strahlenther Onkol",
    "kept": 1,
    "sent": 2,
    "yield": 0.5
@@ -1696,91 +1720,19 @@
    "yield": 0.5
   },
   {
-   "ta": "Case Rep Ophthalmol",
+   "ta": "Drug Des Devel Ther",
    "kept": 1,
-   "sent": 1,
-   "yield": 1.0
+   "sent": 2,
+   "yield": 0.5
   },
   {
-   "ta": "Cancer Manag Res",
+   "ta": "Value Health",
    "kept": 1,
-   "sent": 1,
-   "yield": 1.0
+   "sent": 2,
+   "yield": 0.5
   },
   {
-   "ta": "Expert Opin Pharmacother",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "ACS Appl Mater Interfaces",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Future Oncol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "mBio",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Clin Respir J",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Immunother",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Int J Med Sci",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Clin Exp Metastasis",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Health Psychol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Jpn J Clin Oncol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Extracell Vesicles",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Respirol Case Rep",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Cachexia Sarcopenia Muscle",
+   "ta": "J Gastrointest Cancer",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
@@ -1792,199 +1744,13 @@
    "yield": 1.0
   },
   {
-   "ta": "Chron Respir Dis",
+   "ta": "Thorax",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
   },
   {
-   "ta": "Kidney Dis (Basel)",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Phytomedicine",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Mayo Clin Proc Innov Qual Outcomes",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Clin Radiol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Environ Health (Wash)",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Eur J Health Econ",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Toxicol Environ Health B Crit Rev",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Am Pharm Assoc (2003)",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Mol Biotechnol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Integr Biol (Camb)",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Integr Cancer Ther",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Clin J Gastroenterol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Radiol Case Rep",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Bioelectrochemistry",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Addict Health",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Chirurgie (Heidelb)",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Minim Access Surg",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Arch Biochem Biophys",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Chin J Integr Med",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Cell Discov",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Proteomes",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Chin Med J (Engl)",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Clinics (Sao Paulo)",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Biochim Biophys Acta Gen Subj",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Cancer",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Pulm Pharmacol Ther",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Epigenomics",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Hlife",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Monaldi Arch Chest Dis",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Epidemiol Serv Saude",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Rev Med Virol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Mater Sci Mater Med",
+   "ta": "Jpn J Clin Oncol",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
@@ -1996,187 +1762,19 @@
    "yield": 1.0
   },
   {
-   "ta": "Mol Pharm",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Epidemiol Rev",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Eur J Surg Oncol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Middle East J Dig Dis",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Can Liver J",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
    "ta": "RSC Adv",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
   },
   {
-   "ta": "AAPS PharmSciTech",
+   "ta": "Kidney Dis (Basel)",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
   },
   {
-   "ta": "Clin Transl Immunology",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Open Respir Arch",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Mol Ther Adv",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Subst Use Addctn J",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "JMIR Cancer",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Histol Histopathol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Surg Case Rep",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Chem Res Toxicol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Mater Today Bio",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Respir Med Case Rep",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Mutat Res",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Phys Chem B",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "JCEM Case Rep",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Biomed Opt Express",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Neuro Oncol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Vis Surg",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Cancer Cytopathol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Ann Med Surg (Lond)",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "IGIE",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Front Artif Intell",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Front Microbiol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Cancer Control",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "Int J Surg Pathol",
-   "kept": 1,
-   "sent": 1,
-   "yield": 1.0
-  },
-  {
-   "ta": "J Racial Ethn Health Disparities",
+   "ta": "Cell Discov",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
@@ -2188,19 +1786,31 @@
    "yield": 1.0
   },
   {
-   "ta": "SCIENCE",
+   "ta": "Mol Carcinog",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
   },
   {
-   "ta": "Cell Biochem Biophys",
+   "ta": "Mol Ther Adv",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
   },
   {
-   "ta": "Front Cell Dev Biol",
+   "ta": "Hlife",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Chin J Integr Med",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Histol Histopathol",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
@@ -2212,25 +1822,91 @@
    "yield": 1.0
   },
   {
-   "ta": "Asian J Endosc Surg",
+   "ta": "Int J Surg Pathol",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
   },
   {
-   "ta": "J Surg Case Rep",
+   "ta": "Cancer Control",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
   },
   {
-   "ta": "J Oncol Pharm Pract",
+   "ta": "Chin Med J (Engl)",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
   },
   {
-   "ta": "Quant Imaging Med Surg",
+   "ta": "Mol Biotechnol",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "AAPS PharmSciTech",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Chron Respir Dis",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Case Rep Ophthalmol",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "mBio",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Minim Access Surg",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Environ Health (Wash)",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Clin Transl Immunology",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Integr Biol (Camb)",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Mater Sci Mater Med",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Clin Exp Metastasis",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Int J Med Sci",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
@@ -2242,19 +1918,271 @@
    "yield": 1.0
   },
   {
-   "ta": "J Gastrointest Cancer",
+   "ta": "Clin J Gastroenterol",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
   },
   {
-   "ta": "Mol Carcinog",
+   "ta": "J Health Psychol",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
   },
   {
-   "ta": "Neurohospitalist",
+   "ta": "JCEM Case Rep",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Can Liver J",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Clinics (Sao Paulo)",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Respirol Case Rep",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Mutat Res",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Surg Case Rep",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Bioelectrochemistry",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Surg Case Rep",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Cancer Cytopathol",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Proteomes",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Toxicol Environ Health B Crit Rev",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Addict Health",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Vis Surg",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Subst Use Addctn J",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Mayo Clin Proc Innov Qual Outcomes",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Front Microbiol",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "ACS Appl Mater Interfaces",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Neuro Oncol",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Cell Biochem Biophys",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Epigenomics",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Front Artif Intell",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Oncol Pharm Pract",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Monaldi Arch Chest Dis",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Mater Today Bio",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Racial Ethn Health Disparities",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Eur J Health Econ",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Phytomedicine",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Expert Opin Pharmacother",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Epidemiol Rev",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Rev Med Virol",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Mol Pharm",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Ann Med Surg (Lond)",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Cancer",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Future Oncol",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Respir Med Case Rep",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Integr Cancer Ther",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Am Pharm Assoc (2003)",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Immunother",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "SCIENCE",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Radiol Case Rep",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "JMIR Cancer",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Pulm Pharmacol Ther",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Chem Res Toxicol",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
@@ -2266,7 +2194,115 @@
    "yield": 1.0
   },
   {
+   "ta": "Clin Respir J",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Cachexia Sarcopenia Muscle",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Open Respir Arch",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Biochim Biophys Acta Gen Subj",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "IGIE",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Middle East J Dig Dis",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
    "ta": "Biomacromolecules",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Asian J Endosc Surg",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Clin Radiol",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Front Cell Dev Biol",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Chirurgie (Heidelb)",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Neurohospitalist",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Cancer Manag Res",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Arch Biochem Biophys",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Epidemiol Serv Saude",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Phys Chem B",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "J Extracell Vesicles",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Quant Imaging Med Surg",
+   "kept": 1,
+   "sent": 1,
+   "yield": 1.0
+  },
+  {
+   "ta": "Biomed Opt Express",
    "kept": 1,
    "sent": 1,
    "yield": 1.0
@@ -2404,13 +2440,13 @@
    "yield": 0.0
   },
   {
-   "ta": "Injury",
+   "ta": "J Med Internet Res",
    "kept": 0,
    "sent": 42,
    "yield": 0.0
   },
   {
-   "ta": "J Med Internet Res",
+   "ta": "Injury",
    "kept": 0,
    "sent": 42,
    "yield": 0.0
@@ -2476,12 +2512,6 @@
    "yield": 0.0
   },
   {
-   "ta": "JTCVS Open",
-   "kept": 0,
-   "sent": 28,
-   "yield": 0.0
-  },
-  {
    "ta": "BMJ Open",
    "kept": 0,
    "sent": 27,
@@ -2500,13 +2530,13 @@
    "yield": 0.0
   },
   {
-   "ta": "Nat Aging",
+   "ta": "Biochem Pharmacol",
    "kept": 0,
    "sent": 24,
    "yield": 0.0
   },
   {
-   "ta": "Biochem Pharmacol",
+   "ta": "Nat Aging",
    "kept": 0,
    "sent": 24,
    "yield": 0.0
@@ -2518,13 +2548,13 @@
    "yield": 0.0
   },
   {
-   "ta": "J Nurs Manag",
+   "ta": "BMC Health Serv Res",
    "kept": 0,
    "sent": 22,
    "yield": 0.0
   },
   {
-   "ta": "BMC Health Serv Res",
+   "ta": "J Nurs Manag",
    "kept": 0,
    "sent": 22,
    "yield": 0.0
@@ -2542,21 +2572,15 @@
    "yield": 0.0
   },
   {
-   "ta": "Environ Geochem Health",
-   "kept": 0,
-   "sent": 21,
-   "yield": 0.0
-  },
-  {
    "ta": "Trop Med Infect Dis",
    "kept": 0,
    "sent": 21,
    "yield": 0.0
   },
   {
-   "ta": "FASEB J",
+   "ta": "Environ Geochem Health",
    "kept": 0,
-   "sent": 20,
+   "sent": 21,
    "yield": 0.0
   },
   {
@@ -2566,13 +2590,13 @@
    "yield": 0.0
   },
   {
-   "ta": "Mayo Clin Proc",
+   "ta": "FASEB J",
    "kept": 0,
-   "sent": 19,
+   "sent": 20,
    "yield": 0.0
   },
   {
-   "ta": "J Imaging",
+   "ta": "Front Mol Biosci",
    "kept": 0,
    "sent": 19,
    "yield": 0.0
@@ -2584,7 +2608,7 @@
    "yield": 0.0
   },
   {
-   "ta": "Front Mol Biosci",
+   "ta": "Kyobu Geka",
    "kept": 0,
    "sent": 19,
    "yield": 0.0
@@ -2596,9 +2620,21 @@
    "yield": 0.0
   },
   {
-   "ta": "Kyobu Geka",
+   "ta": "J Imaging",
    "kept": 0,
    "sent": 19,
+   "yield": 0.0
+  },
+  {
+   "ta": "Mayo Clin Proc",
+   "kept": 0,
+   "sent": 19,
+   "yield": 0.0
+  },
+  {
+   "ta": "Sci Bull (Beijing)",
+   "kept": 0,
+   "sent": 18,
    "yield": 0.0
   },
   {
@@ -2614,19 +2650,13 @@
    "yield": 0.0
   },
   {
-   "ta": "Sci Bull (Beijing)",
-   "kept": 0,
-   "sent": 18,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Biol",
+   "ta": "Surgery",
    "kept": 0,
    "sent": 17,
    "yield": 0.0
   },
   {
-   "ta": "Surgery",
+   "ta": "Curr Biol",
    "kept": 0,
    "sent": 17,
    "yield": 0.0
@@ -2644,6 +2674,12 @@
    "yield": 0.0
   },
   {
+   "ta": "PLOS Digit Health",
+   "kept": 0,
+   "sent": 15,
+   "yield": 0.0
+  },
+  {
    "ta": "Natl Sci Rev",
    "kept": 0,
    "sent": 15,
@@ -2653,30 +2689,6 @@
    "ta": "BMC Med Imaging",
    "kept": 0,
    "sent": 15,
-   "yield": 0.0
-  },
-  {
-   "ta": "PLOS Digit Health",
-   "kept": 0,
-   "sent": 15,
-   "yield": 0.0
-  },
-  {
-   "ta": "Soc Sci Med",
-   "kept": 0,
-   "sent": 14,
-   "yield": 0.0
-  },
-  {
-   "ta": "Bioact Mater",
-   "kept": 0,
-   "sent": 14,
-   "yield": 0.0
-  },
-  {
-   "ta": "Multimed Man Cardiothorac Surg",
-   "kept": 0,
-   "sent": 14,
    "yield": 0.0
   },
   {
@@ -2698,31 +2710,31 @@
    "yield": 0.0
   },
   {
-   "ta": "PLoS Biol",
+   "ta": "Bioact Mater",
    "kept": 0,
-   "sent": 13,
+   "sent": 14,
    "yield": 0.0
   },
   {
-   "ta": "J Vasc Surg",
+   "ta": "Multimed Man Cardiothorac Surg",
    "kept": 0,
-   "sent": 13,
+   "sent": 14,
    "yield": 0.0
   },
   {
-   "ta": "J Am Heart Assoc",
+   "ta": "Soc Sci Med",
    "kept": 0,
-   "sent": 13,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biosens Bioelectron",
-   "kept": 0,
-   "sent": 13,
+   "sent": 14,
    "yield": 0.0
   },
   {
    "ta": "BMC Gastroenterol",
+   "kept": 0,
+   "sent": 13,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nat Metab",
    "kept": 0,
    "sent": 13,
    "yield": 0.0
@@ -2740,13 +2752,43 @@
    "yield": 0.0
   },
   {
+   "ta": "J Vasc Surg",
+   "kept": 0,
+   "sent": 13,
+   "yield": 0.0
+  },
+  {
    "ta": "Adv Healthc Mater",
    "kept": 0,
    "sent": 13,
    "yield": 0.0
   },
   {
-   "ta": "Nat Metab",
+   "ta": "Biosens Bioelectron",
+   "kept": 0,
+   "sent": 13,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Am Heart Assoc",
+   "kept": 0,
+   "sent": 13,
+   "yield": 0.0
+  },
+  {
+   "ta": "PLoS Biol",
+   "kept": 0,
+   "sent": 13,
+   "yield": 0.0
+  },
+  {
+   "ta": "Resusc Plus",
+   "kept": 0,
+   "sent": 12,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Trop Med Hyg",
    "kept": 0,
    "sent": 12,
    "yield": 0.0
@@ -2758,7 +2800,7 @@
    "yield": 0.0
   },
   {
-   "ta": "Resusc Plus",
+   "ta": "Biomaterials",
    "kept": 0,
    "sent": 12,
    "yield": 0.0
@@ -2776,31 +2818,7 @@
    "yield": 0.0
   },
   {
-   "ta": "Am J Trop Med Hyg",
-   "kept": 0,
-   "sent": 12,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biomaterials",
-   "kept": 0,
-   "sent": 12,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ann N Y Acad Sci",
-   "kept": 0,
-   "sent": 11,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Cell Biol",
-   "kept": 0,
-   "sent": 11,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Pediatr Nurs",
+   "ta": "Brief Bioinform",
    "kept": 0,
    "sent": 11,
    "yield": 0.0
@@ -2812,13 +2830,31 @@
    "yield": 0.0
   },
   {
-   "ta": "Int J Neonatal Screen",
+   "ta": "J Cell Biol",
+   "kept": 0,
+   "sent": 11,
+   "yield": 0.0
+  },
+  {
+   "ta": "Appl Microbiol Biotechnol",
+   "kept": 0,
+   "sent": 11,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Pediatr Nurs",
    "kept": 0,
    "sent": 11,
    "yield": 0.0
   },
   {
    "ta": "J Surg Res",
+   "kept": 0,
+   "sent": 11,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ann N Y Acad Sci",
    "kept": 0,
    "sent": 11,
    "yield": 0.0
@@ -2836,19 +2872,7 @@
    "yield": 0.0
   },
   {
-   "ta": "Autophagy",
-   "kept": 0,
-   "sent": 11,
-   "yield": 0.0
-  },
-  {
-   "ta": "Brief Bioinform",
-   "kept": 0,
-   "sent": 11,
-   "yield": 0.0
-  },
-  {
-   "ta": "Appl Microbiol Biotechnol",
+   "ta": "Int J Neonatal Screen",
    "kept": 0,
    "sent": 11,
    "yield": 0.0
@@ -2860,13 +2884,13 @@
    "yield": 0.0
   },
   {
-   "ta": "Ann Rheum Dis",
+   "ta": "Autophagy",
    "kept": 0,
-   "sent": 10,
+   "sent": 11,
    "yield": 0.0
   },
   {
-   "ta": "Pediatrics",
+   "ta": "Implement Sci Commun",
    "kept": 0,
    "sent": 10,
    "yield": 0.0
@@ -2878,7 +2902,7 @@
    "yield": 0.0
   },
   {
-   "ta": "JMIR Med Inform",
+   "ta": "Pediatrics",
    "kept": 0,
    "sent": 10,
    "yield": 0.0
@@ -2890,31 +2914,25 @@
    "yield": 0.0
   },
   {
+   "ta": "JMIR Med Inform",
+   "kept": 0,
+   "sent": 10,
+   "yield": 0.0
+  },
+  {
    "ta": "JACC Cardiovasc Interv",
    "kept": 0,
    "sent": 10,
    "yield": 0.0
   },
   {
-   "ta": "Implement Sci Commun",
+   "ta": "Ann Rheum Dis",
    "kept": 0,
    "sent": 10,
    "yield": 0.0
   },
   {
-   "ta": "Biophys Rev",
-   "kept": 0,
-   "sent": 9,
-   "yield": 0.0
-  },
-  {
-   "ta": "Plast Reconstr Surg Glob Open",
-   "kept": 0,
-   "sent": 9,
-   "yield": 0.0
-  },
-  {
-   "ta": "Front Allergy",
+   "ta": "BJS Open",
    "kept": 0,
    "sent": 9,
    "yield": 0.0
@@ -2926,13 +2944,13 @@
    "yield": 0.0
   },
   {
-   "ta": "Gastroenterol Clin North Am",
+   "ta": "Front Allergy",
    "kept": 0,
    "sent": 9,
    "yield": 0.0
   },
   {
-   "ta": "ASAIO J",
+   "ta": "Biophys Rev",
    "kept": 0,
    "sent": 9,
    "yield": 0.0
@@ -2944,61 +2962,13 @@
    "yield": 0.0
   },
   {
-   "ta": "IEEE J Biomed Health Inform",
-   "kept": 0,
-   "sent": 9,
-   "yield": 0.0
-  },
-  {
-   "ta": "JMIR AI",
-   "kept": 0,
-   "sent": 9,
-   "yield": 0.0
-  },
-  {
-   "ta": "Addiction",
-   "kept": 0,
-   "sent": 9,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biodegradation",
-   "kept": 0,
-   "sent": 9,
-   "yield": 0.0
-  },
-  {
-   "ta": "Surg Clin North Am",
-   "kept": 0,
-   "sent": 9,
-   "yield": 0.0
-  },
-  {
    "ta": "ACS Chem Biol",
    "kept": 0,
    "sent": 9,
    "yield": 0.0
   },
   {
-   "ta": "Cardiol Young",
-   "kept": 0,
-   "sent": 9,
-   "yield": 0.0
-  },
-  {
-   "ta": "Environ Toxicol Pharmacol",
-   "kept": 0,
-   "sent": 9,
-   "yield": 0.0
-  },
-  {
-   "ta": "BJS Open",
-   "kept": 0,
-   "sent": 9,
-   "yield": 0.0
-  },
-  {
-   "ta": "PLoS One",
+   "ta": "ASAIO J",
    "kept": 0,
    "sent": 9,
    "yield": 0.0
@@ -3010,51 +2980,63 @@
    "yield": 0.0
   },
   {
-   "ta": "Biophys J",
+   "ta": "Addiction",
    "kept": 0,
-   "sent": 8,
+   "sent": 9,
    "yield": 0.0
   },
   {
-   "ta": "EuroIntervention",
+   "ta": "Cardiol Young",
    "kept": 0,
-   "sent": 8,
+   "sent": 9,
    "yield": 0.0
   },
   {
-   "ta": "J Appl Clin Med Phys",
+   "ta": "Surg Clin North Am",
    "kept": 0,
-   "sent": 8,
+   "sent": 9,
    "yield": 0.0
   },
   {
-   "ta": "Int J Cardiol",
+   "ta": "JMIR AI",
    "kept": 0,
-   "sent": 8,
+   "sent": 9,
    "yield": 0.0
   },
   {
-   "ta": "J Physiol",
+   "ta": "Plast Reconstr Surg Glob Open",
    "kept": 0,
-   "sent": 8,
+   "sent": 9,
    "yield": 0.0
   },
   {
-   "ta": "J Thromb Haemost",
+   "ta": "Environ Toxicol Pharmacol",
    "kept": 0,
-   "sent": 8,
+   "sent": 9,
    "yield": 0.0
   },
   {
-   "ta": "Circ Cardiovasc Interv",
+   "ta": "PLoS One",
    "kept": 0,
-   "sent": 8,
+   "sent": 9,
    "yield": 0.0
   },
   {
-   "ta": "Am J Epidemiol",
+   "ta": "Gastroenterol Clin North Am",
    "kept": 0,
-   "sent": 8,
+   "sent": 9,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biodegradation",
+   "kept": 0,
+   "sent": 9,
+   "yield": 0.0
+  },
+  {
+   "ta": "IEEE J Biomed Health Inform",
+   "kept": 0,
+   "sent": 9,
    "yield": 0.0
   },
   {
@@ -3076,37 +3058,7 @@
    "yield": 0.0
   },
   {
-   "ta": "J Urban Health",
-   "kept": 0,
-   "sent": 8,
-   "yield": 0.0
-  },
-  {
-   "ta": "BMC Palliat Care",
-   "kept": 0,
-   "sent": 8,
-   "yield": 0.0
-  },
-  {
    "ta": "J Pediatr Gastroenterol Nutr",
-   "kept": 0,
-   "sent": 8,
-   "yield": 0.0
-  },
-  {
-   "ta": "Toxicol Res",
-   "kept": 0,
-   "sent": 8,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Cardiol",
-   "kept": 0,
-   "sent": 8,
-   "yield": 0.0
-  },
-  {
-   "ta": "Drug Dev Res",
    "kept": 0,
    "sent": 8,
    "yield": 0.0
@@ -3118,25 +3070,13 @@
    "yield": 0.0
   },
   {
-   "ta": "JPEN J Parenter Enteral Nutr",
+   "ta": "J Thromb Haemost",
    "kept": 0,
    "sent": 8,
    "yield": 0.0
   },
   {
-   "ta": "Transplantation",
-   "kept": 0,
-   "sent": 8,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biotechnol Bioeng",
-   "kept": 0,
-   "sent": 8,
-   "yield": 0.0
-  },
-  {
-   "ta": "NEJM Evid",
+   "ta": "Int J Cardiol",
    "kept": 0,
    "sent": 8,
    "yield": 0.0
@@ -3148,37 +3088,97 @@
    "yield": 0.0
   },
   {
-   "ta": "Am J Otolaryngol",
+   "ta": "BMC Palliat Care",
    "kept": 0,
-   "sent": 7,
+   "sent": 8,
    "yield": 0.0
   },
   {
-   "ta": "Medicina (Kaunas)",
+   "ta": "Am J Epidemiol",
    "kept": 0,
-   "sent": 7,
+   "sent": 8,
    "yield": 0.0
   },
   {
-   "ta": "Rev Paul Pediatr",
+   "ta": "Drug Dev Res",
    "kept": 0,
-   "sent": 7,
+   "sent": 8,
    "yield": 0.0
   },
   {
-   "ta": "Ann Surg Treat Res",
+   "ta": "Am J Cardiol",
    "kept": 0,
-   "sent": 7,
+   "sent": 8,
    "yield": 0.0
   },
   {
-   "ta": "World J Surg",
+   "ta": "Toxicol Res",
    "kept": 0,
-   "sent": 7,
+   "sent": 8,
    "yield": 0.0
   },
   {
-   "ta": "J Cell Mol Med",
+   "ta": "JPEN J Parenter Enteral Nutr",
+   "kept": 0,
+   "sent": 8,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Urban Health",
+   "kept": 0,
+   "sent": 8,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biotechnol Bioeng",
+   "kept": 0,
+   "sent": 8,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Physiol",
+   "kept": 0,
+   "sent": 8,
+   "yield": 0.0
+  },
+  {
+   "ta": "EuroIntervention",
+   "kept": 0,
+   "sent": 8,
+   "yield": 0.0
+  },
+  {
+   "ta": "NEJM Evid",
+   "kept": 0,
+   "sent": 8,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Appl Clin Med Phys",
+   "kept": 0,
+   "sent": 8,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biophys J",
+   "kept": 0,
+   "sent": 8,
+   "yield": 0.0
+  },
+  {
+   "ta": "Circ Cardiovasc Interv",
+   "kept": 0,
+   "sent": 8,
+   "yield": 0.0
+  },
+  {
+   "ta": "Transplantation",
+   "kept": 0,
+   "sent": 8,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Prev Med",
    "kept": 0,
    "sent": 7,
    "yield": 0.0
@@ -3190,61 +3190,7 @@
    "yield": 0.0
   },
   {
-   "ta": "Ultrasound Med Biol",
-   "kept": 0,
-   "sent": 7,
-   "yield": 0.0
-  },
-  {
    "ta": "Mol Med Rep",
-   "kept": 0,
-   "sent": 7,
-   "yield": 0.0
-  },
-  {
-   "ta": "Hum Mutat",
-   "kept": 0,
-   "sent": 7,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Treat Res Commun",
-   "kept": 0,
-   "sent": 7,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Am Geriatr Soc",
-   "kept": 0,
-   "sent": 7,
-   "yield": 0.0
-  },
-  {
-   "ta": "ESMO Open",
-   "kept": 0,
-   "sent": 7,
-   "yield": 0.0
-  },
-  {
-   "ta": "Semin Nucl Med",
-   "kept": 0,
-   "sent": 7,
-   "yield": 0.0
-  },
-  {
-   "ta": "Drug Alcohol Depend",
-   "kept": 0,
-   "sent": 7,
-   "yield": 0.0
-  },
-  {
-   "ta": "FEBS J",
-   "kept": 0,
-   "sent": 7,
-   "yield": 0.0
-  },
-  {
-   "ta": "BMC Emerg Med",
    "kept": 0,
    "sent": 7,
    "yield": 0.0
@@ -3256,7 +3202,49 @@
    "yield": 0.0
   },
   {
+   "ta": "J Cell Mol Med",
+   "kept": 0,
+   "sent": 7,
+   "yield": 0.0
+  },
+  {
+   "ta": "Drug Alcohol Depend",
+   "kept": 0,
+   "sent": 7,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Otolaryngol",
+   "kept": 0,
+   "sent": 7,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Am Geriatr Soc",
+   "kept": 0,
+   "sent": 7,
+   "yield": 0.0
+  },
+  {
    "ta": "Scand J Prim Health Care",
+   "kept": 0,
+   "sent": 7,
+   "yield": 0.0
+  },
+  {
+   "ta": "ESMO Open",
+   "kept": 0,
+   "sent": 7,
+   "yield": 0.0
+  },
+  {
+   "ta": "Rev Paul Pediatr",
+   "kept": 0,
+   "sent": 7,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cancer Treat Res Commun",
    "kept": 0,
    "sent": 7,
    "yield": 0.0
@@ -3268,85 +3256,55 @@
    "yield": 0.0
   },
   {
-   "ta": "Am J Prev Med",
+   "ta": "Ultrasound Med Biol",
    "kept": 0,
    "sent": 7,
    "yield": 0.0
   },
   {
-   "ta": "J Gastrointest Surg",
+   "ta": "BMC Emerg Med",
    "kept": 0,
-   "sent": 6,
+   "sent": 7,
    "yield": 0.0
   },
   {
-   "ta": "J Gen Intern Med",
+   "ta": "Medicina (Kaunas)",
    "kept": 0,
-   "sent": 6,
+   "sent": 7,
    "yield": 0.0
   },
   {
-   "ta": "Braz J Cardiovasc Surg",
+   "ta": "Ann Surg Treat Res",
    "kept": 0,
-   "sent": 6,
+   "sent": 7,
    "yield": 0.0
   },
   {
-   "ta": "Magn Reson Imaging",
+   "ta": "Hum Mutat",
    "kept": 0,
-   "sent": 6,
+   "sent": 7,
    "yield": 0.0
   },
   {
-   "ta": "Cancer Res Commun",
+   "ta": "FEBS J",
    "kept": 0,
-   "sent": 6,
+   "sent": 7,
    "yield": 0.0
   },
   {
-   "ta": "World J Surg Oncol",
+   "ta": "World J Surg",
    "kept": 0,
-   "sent": 6,
+   "sent": 7,
+   "yield": 0.0
+  },
+  {
+   "ta": "Semin Nucl Med",
+   "kept": 0,
+   "sent": 7,
    "yield": 0.0
   },
   {
    "ta": "Genetics",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nat Rev Clin Oncol",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Plast Reconstr Aesthet Surg",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Clin Pharmacol",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Nutr Rep",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Emerg Nurs",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Mol Ther",
    "kept": 0,
    "sent": 6,
    "yield": 0.0
@@ -3358,115 +3316,13 @@
    "yield": 0.0
   },
   {
-   "ta": "Innov Aging",
+   "ta": "Curr Nutr Rep",
    "kept": 0,
    "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Acta Anaesthesiol Scand",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Health Aff Sch",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "PLoS Genet",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Radiol",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Langenbecks Arch Surg",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Immunol Immunother",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Hosp Med",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Acta Paediatr",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nutr Rev",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Orphanet J Rare Dis",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Adv Radiat Oncol",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Glob Health Action",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Age Ageing",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Emerg Med Australas",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nat Mach Intell",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "Physiother Theory Pract",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Res Nurs",
-   "kept": 0,
-   "sent": 6,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Clin Anesth",
+   "ta": "J Plast Reconstr Aesthet Surg",
    "kept": 0,
    "sent": 6,
    "yield": 0.0
@@ -3478,199 +3334,181 @@
    "yield": 0.0
   },
   {
-   "ta": "Comput Methods Programs Biomed",
+   "ta": "J Gastrointest Surg",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Biochimie",
+   "ta": "Nat Mach Intell",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Prev Chronic Dis",
+   "ta": "Cancer Res Commun",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Gene",
+   "ta": "PLoS Genet",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Regen Ther",
+   "ta": "Mol Ther",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "J Surg Educ",
+   "ta": "Magn Reson Imaging",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Surg Radiol Anat",
+   "ta": "Nutr Rev",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "J Pediatr Surg",
+   "ta": "Acta Paediatr",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Annu Rev Microbiol",
+   "ta": "Eur J Clin Pharmacol",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Am J Med Genet A",
+   "ta": "Emerg Med Australas",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Nat Cell Biol",
+   "ta": "Eur J Radiol",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "JPRAS Open",
+   "ta": "World J Surg Oncol",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Circulation",
+   "ta": "J Res Nurs",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Mem Inst Oswaldo Cruz",
+   "ta": "Glob Health Action",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Free Radic Biol Med",
+   "ta": "J Hosp Med",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "BMC Biotechnol",
+   "ta": "Nat Rev Clin Oncol",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "JMIR Mhealth Uhealth",
+   "ta": "J Emerg Nurs",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Am J Infect Control",
+   "ta": "Orphanet J Rare Dis",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "J Biomed Inform",
+   "ta": "Innov Aging",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "J Am Med Inform Assoc",
+   "ta": "Age Ageing",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Front Toxicol",
+   "ta": "Cancer Immunol Immunother",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Microb Cell Fact",
+   "ta": "J Gen Intern Med",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Mol Cancer Ther",
+   "ta": "Adv Radiat Oncol",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "J Inflamm Res",
+   "ta": "Acta Anaesthesiol Scand",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Front Fungal Biol",
+   "ta": "J Clin Anesth",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "RNA",
+   "ta": "Langenbecks Arch Surg",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Dig Liver Dis",
+   "ta": "Physiother Theory Pract",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "Autoimmun Rev",
+   "ta": "Health Aff Sch",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "J Environ Pathol Toxicol Oncol",
+   "ta": "Braz J Cardiovasc Surg",
    "kept": 0,
-   "sent": 5,
+   "sent": 6,
    "yield": 0.0
   },
   {
-   "ta": "J Transcult Nurs",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Trends Immunol",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Genome Biol",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biomed Eng Online",
+   "ta": "J Expo Sci Environ Epidemiol",
    "kept": 0,
    "sent": 5,
    "yield": 0.0
@@ -3682,91 +3520,19 @@
    "yield": 0.0
   },
   {
-   "ta": "Am J Public Health",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Expo Sci Environ Epidemiol",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Abdom Radiol (NY)",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Nurs Stud Adv",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Adv Neonatal Care",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biotechnol Adv",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Comput Struct Biotechnol J",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Drug Policy",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Exp Rheumatol",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Insights Imaging",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Res Pract Thromb Haemost",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pediatr Blood Cancer",
-   "kept": 0,
-   "sent": 5,
-   "yield": 0.0
-  },
-  {
    "ta": "Am Heart J",
    "kept": 0,
    "sent": 5,
    "yield": 0.0
   },
   {
-   "ta": "Acta Trop",
+   "ta": "J Environ Pathol Toxicol Oncol",
    "kept": 0,
    "sent": 5,
    "yield": 0.0
   },
   {
-   "ta": "BMC Med Genomics",
+   "ta": "J Pediatr Surg",
    "kept": 0,
    "sent": 5,
    "yield": 0.0
@@ -3778,19 +3544,301 @@
    "yield": 0.0
   },
   {
+   "ta": "Int J Nurs Stud Adv",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Exp Rheumatol",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "BMC Med Genomics",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Adv Neonatal Care",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Acta Trop",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "RNA",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Regen Ther",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Free Radic Biol Med",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Res Pract Thromb Haemost",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Drug Policy",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "JPRAS Open",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pediatr Blood Cancer",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Microb Cell Fact",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Genome Biol",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Autoimmun Rev",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Insights Imaging",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Prev Chronic Dis",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Inflamm Res",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Annu Rev Microbiol",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Dig Liver Dis",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biomed Eng Online",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
    "ta": "J Cancer Res Clin Oncol",
    "kept": 0,
    "sent": 5,
    "yield": 0.0
   },
   {
-   "ta": "Biometals",
+   "ta": "Abdom Radiol (NY)",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Front Fungal Biol",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Mem Inst Oswaldo Cruz",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Comput Methods Programs Biomed",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "BMC Biotechnol",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nat Cell Biol",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Transcult Nurs",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Surg Educ",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "JMIR Mhealth Uhealth",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biotechnol Adv",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Mol Cancer Ther",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Infect Control",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Public Health",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Med Genet A",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Comput Struct Biotechnol J",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Gene",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Circulation",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Am Med Inform Assoc",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Trends Immunol",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Front Toxicol",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Surg Radiol Anat",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Biomed Inform",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biochimie",
+   "kept": 0,
+   "sent": 5,
+   "yield": 0.0
+  },
+  {
+   "ta": "Interv Cardiol Clin",
    "kept": 0,
    "sent": 4,
    "yield": 0.0
   },
   {
-   "ta": "Surg Today",
+   "ta": "PNAS Nexus",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Exp Pediatr",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Arch Acad Emerg Med",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "NPJ Precis Oncol",
    "kept": 0,
    "sent": 4,
    "yield": 0.0
@@ -3802,43 +3850,31 @@
    "yield": 0.0
   },
   {
-   "ta": "Int J Pharm X",
+   "ta": "Biomater Res",
    "kept": 0,
    "sent": 4,
    "yield": 0.0
   },
   {
-   "ta": "Transplant Cell Ther",
+   "ta": "Palliat Med",
    "kept": 0,
    "sent": 4,
    "yield": 0.0
   },
   {
-   "ta": "Hereditas",
+   "ta": "Am J Physiol Gastrointest Liver Physiol",
    "kept": 0,
    "sent": 4,
    "yield": 0.0
   },
   {
-   "ta": "Med Sci (Basel)",
+   "ta": "Aust N Z J Public Health",
    "kept": 0,
    "sent": 4,
    "yield": 0.0
   },
   {
-   "ta": "Stem Cell Res Ther",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Nutr",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Glob Public Health",
+   "ta": "mSystems",
    "kept": 0,
    "sent": 4,
    "yield": 0.0
@@ -3850,7 +3886,109 @@
    "yield": 0.0
   },
   {
-   "ta": "J Med Case Rep",
+   "ta": "Gut Microbes",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Glob Public Health",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Virol J",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cell Mol Gastroenterol Hepatol",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Prim Health Care Res Dev",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Clin Epidemiol",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Med Sci (Basel)",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Inflamm Res",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biometals",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Oncol Rep",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Trends Biotechnol",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "G3 (Bethesda)",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Opin Rheumatol",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Med Inform",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Otolaryngol Head Neck Surg",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Burn Care Res",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Harm Reduct J",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Mycoses",
    "kept": 0,
    "sent": 4,
    "yield": 0.0
@@ -3868,229 +4006,7 @@
    "yield": 0.0
   },
   {
-   "ta": "Curr Opin Rheumatol",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Stem Cells Int",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Antimicrob Agents Chemother",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Oncol Rep",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Burn Care Res",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Med Inform",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Infect Drug Resist",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Ther",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Clin Epidemiol",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Mol Gastroenterol Hepatol",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Circ Cardiovasc Imaging",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Trends Biotechnol",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Expert Rev Cardiovasc Ther",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Interv Cardiol Clin",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Bacteriol",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Virol J",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Arch Acad Emerg Med",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Mol Ther Oncol",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Physiol Gastrointest Liver Physiol",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Mycoses",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "PNAS Nexus",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Inflamm Res",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Exp Pediatr",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Physiol Sci",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "mSystems",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "NPJ Precis Oncol",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Allergy",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Gan To Kagaku Ryoho",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Palliat Med",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "G3 (Bethesda)",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Otolaryngol Head Neck Surg",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Exp Hematol Oncol",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Mol Immunol",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ann Emerg Med",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biomater Res",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Prim Health Care Res Dev",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Virchows Arch",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "Gut Microbes",
+   "ta": "Int J Pharm X",
    "kept": 0,
    "sent": 4,
    "yield": 0.0
@@ -4102,7 +4018,127 @@
    "yield": 0.0
   },
   {
-   "ta": "Harm Reduct J",
+   "ta": "Mol Ther Oncol",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Transplant Cell Ther",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Allergy",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Virchows Arch",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Circ Cardiovasc Imaging",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Gan To Kagaku Ryoho",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ann Emerg Med",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Hereditas",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Surg Today",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Stem Cells Int",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Exp Hematol Oncol",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Nutr",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Physiol Sci",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Stem Cell Res Ther",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cell Mol Immunol",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Ther",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Infect Drug Resist",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Expert Rev Cardiovasc Ther",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "Antimicrob Agents Chemother",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Bacteriol",
+   "kept": 0,
+   "sent": 4,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Med Case Rep",
    "kept": 0,
    "sent": 4,
    "yield": 0.0
@@ -4114,289 +4150,13 @@
    "yield": 0.0
   },
   {
-   "ta": "Aust N Z J Public Health",
-   "kept": 0,
-   "sent": 4,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Leukoc Biol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Hyg Environ Health",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Crit Rev Biotechnol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Mol Genet Genomics",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Adv Nurs",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Lipid Res",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Comput Assist Radiol Surg",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "JCO Clin Cancer Inform",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "BioDrugs",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nanomedicine",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Intern Emerg Med",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Health Place",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Transl Res",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Immunother Adv",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "mSphere",
+   "ta": "Nurs Res Pract",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
   },
   {
    "ta": "Clin Transl Sci",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Pain Symptom Manage",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Proc Nutr Soc",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Front Endocrinol (Lausanne)",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "JAMA Health Forum",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Rural Health",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Hum Genomics",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Exp Med",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Cardiothorac Surg",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Commun Med (Lond)",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Virulence",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Public Health",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Phys Ther",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Acad Pediatr",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "HIV Med",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "IEEE Trans Biomed Eng",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Trop Med Int Health",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Microbiol Mol Biol Rev",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Circ Popul Health Outcomes",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Zoonoses Public Health",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Laryngoscope",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Magn Reson Imaging",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "SSM Popul Health",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Sleep Health",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Gastric Cancer",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "JMIR Public Health Surveill",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Genet Genomics",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Virol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Drug Deliv",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Drug Discov Today",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Med Res Rev",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Clin Nutr",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
@@ -4414,7 +4174,79 @@
    "yield": 0.0
   },
   {
-   "ta": "J Clin Monit Comput",
+   "ta": "Digestion",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Public Health Rep",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Virulence",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Phys Ther",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Transplant Direct",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Epidemiology",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Case Rep",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Pain Symptom Manage",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Adv Nurs",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nurs Outlook",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Crit Rev Biotechnol",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Protoc",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Microbiol Mol Biol Rev",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
@@ -4426,7 +4258,235 @@
    "yield": 0.0
   },
   {
+   "ta": "BMC Med Educ",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Expert Rev Anti Infect Ther",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Gastric Cancer",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Disabil Rehabil",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
    "ta": "Lancet Healthy Longev",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "IEEE Trans Biomed Eng",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Microbiol Spectr",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Cardiol",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "JMIR Public Health Surveill",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Synth Syst Biotechnol",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Trop Med Int Health",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Shock",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Exp Med",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Comput Assist Radiol Surg",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Drug Discov Today",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Open Forum Infect Dis",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Neoplasia",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pediatr Res",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Hyg Environ Health",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Occup Health",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Circ Popul Health Outcomes",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Acad Pediatr",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Proc Nutr Soc",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Trials",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Clin Nutr",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Immunol",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Immunother Adv",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "mSphere",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Clin Monit Comput",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Front Endocrinol (Lausanne)",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Precis Radiat Oncol",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Hum Genomics",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Lipid Res",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Clin Invest",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nat Chem Biol",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Allergol Int",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Phys Med Rehabil",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "JAMA Health Forum",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Public Health",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
@@ -4444,223 +4504,7 @@
    "yield": 0.0
   },
   {
-   "ta": "J Antimicrob Chemother",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Public Health Rep",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Neoplasia",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Occup Health",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Disabil Rehabil",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Phys Med Rehabil",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Dev Biol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Expert Rev Anti Infect Ther",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Shock",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Protoc",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "BMC Med Educ",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nat Chem Biol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Annu Rev Physiol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Open Forum Infect Dis",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Can J Anaesth",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Immunol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Case Rep",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Allergol Int",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Transplant",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Carcinogenesis",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Function (Oxf)",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Appl Immunohistochem Mol Morphol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Anesth Analg",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Microbiol Spectr",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Vasc Endovasc Surg",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "G Ital Cardiol (Rome)",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Antimicrob Agents",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pediatr Res",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Epidemiology",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Synth Syst Biotechnol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Epidemiol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Clin Invest",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Digestion",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Thorac Cardiovasc Surg",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Minerva Anestesiol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
    "ta": "Ann Allergy Asthma Immunol",
-   "kept": 0,
-   "sent": 3,
-   "yield": 0.0
-  },
-  {
-   "ta": "Trials",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
@@ -4672,13 +4516,67 @@
    "yield": 0.0
   },
   {
-   "ta": "Biochim Biophys Acta Rev Cancer",
+   "ta": "Appl Immunohistochem Mol Morphol",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
   },
   {
-   "ta": "Nurs Outlook",
+   "ta": "J Virol",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Dev Biol",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Genet Genomics",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "G Ital Cardiol (Rome)",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Med Res Rev",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Antimicrob Agents",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Intern Emerg Med",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Sleep Health",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "SSM Popul Health",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Minerva Anestesiol",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
@@ -4690,163 +4588,169 @@
    "yield": 0.0
   },
   {
+   "ta": "Laryngoscope",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Cardiothorac Surg",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Leukoc Biol",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cell Transplant",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Vasc Endovasc Surg",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "HIV Med",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nanomedicine",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Transl Res",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Carcinogenesis",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Magn Reson Imaging",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cancer Epidemiol",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biochim Biophys Acta Rev Cancer",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Antimicrob Chemother",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "JCO Clin Cancer Inform",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Mol Genet Genomics",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "BioDrugs",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Zoonoses Public Health",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Anesth Analg",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Rural Health",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Can J Anaesth",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
+   "ta": "Drug Deliv",
+   "kept": 0,
+   "sent": 3,
+   "yield": 0.0
+  },
+  {
    "ta": "Trends Microbiol",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
   },
   {
-   "ta": "Clin Cardiol",
+   "ta": "Function (Oxf)",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
   },
   {
-   "ta": "Precis Radiat Oncol",
+   "ta": "Health Place",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
   },
   {
-   "ta": "Transplant Direct",
+   "ta": "Thorac Cardiovasc Surg",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
   },
   {
-   "ta": "Nurs Res Pract",
+   "ta": "Annu Rev Physiol",
    "kept": 0,
    "sent": 3,
    "yield": 0.0
   },
   {
-   "ta": "Prev Sci",
+   "ta": "Commun Med (Lond)",
    "kept": 0,
-   "sent": 2,
+   "sent": 3,
    "yield": 0.0
   },
   {
-   "ta": "Annu Rev Public Health",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pediatr Crit Care Med",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Adv Drug Deliv Rev",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Opin Pharmacol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Transpl Int",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Trends Cell Biol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Am Coll Cardiol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Trauma Emerg Surg",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Precis Clin Med",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Radiol Artif Intell",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Immun Ageing",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Annu Rev Med",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Gen Physiol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Am Med Dir Assoc",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Exp Cell Res",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Opin Organ Transplant",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pain Med Case Rep",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nurs Clin North Am",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Arch Phys Med Rehabil",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Lancet Reg Health Southeast Asia",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Perianesth Nurs",
+   "ta": "Scand Cardiovasc J",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
@@ -4858,493 +4762,7 @@
    "yield": 0.0
   },
   {
-   "ta": "Popul Health Metr",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Anesthesiol Res Pract",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Genet",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Front Genome Ed",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pleura Peritoneum",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Adv Gerontol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Circ J",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biodes Res",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Crit Care Med",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Early Hum Dev",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pediatr Neurol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Scand J Caring Sci",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cir Pediatr",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Surg Pathol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "One Health Outlook",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ann R Coll Surg Engl",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Mycopathologia",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "AMB Express",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Genes Dis",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Toxicol Sci",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int Med Case Rep J",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Semin Ultrasound CT MR",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Crit Care Explor",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Diagn Pathol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Compr Physiol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Biotechnol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Res Microb Sci",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ann Thorac Cardiovasc Surg",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Antimicrob Resist Infect Control",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Cardiol Rep",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pain Manag Nurs",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cells",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Muscle Nerve",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ann Cardiol Angeiol (Paris)",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Pediatr Health Care",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int Heart J",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Medicine (Baltimore)",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Genomics",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Equity Health",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Pathog Ther",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Open Access Rheumatol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Radiographics",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Infect Public Health",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nat Protoc",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Vis Exp",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "JAMA Pediatr",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Am Coll Surg",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "World J Emerg Surg",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Cell Int",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "JSLS",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Soc Determinants Health Health Serv",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Hum Vaccin Immunother",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Scand Cardiovasc J",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Intern Med",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Mol Immunol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Future Cardiol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Phys Med Biol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Microbiol Rev",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Metabolomics",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Soft Robot",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Epidemiol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "IJID Reg",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Geriatr Gerontol Int",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Lipids Health Dis",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Braz J Otorhinolaryngol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Med Mycol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "NPJ Syst Biol Appl",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Clin Oncol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ann Otol Rhinol Laryngol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
    "ta": "Infect Dis Ther",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Syst",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Dis Model Mech",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Radiat Oncol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nurs Health Sci",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Healthc Inform Res",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Exp Allergy",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Hum Pathol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Med Care",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "Microbiologyopen",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Hematol Oncol",
-   "kept": 0,
-   "sent": 2,
-   "yield": 0.0
-  },
-  {
-   "ta": "PET Clin",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
@@ -5356,61 +4774,121 @@
    "yield": 0.0
   },
   {
-   "ta": "Nurs Res",
+   "ta": "Arch Phys Med Rehabil",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
   },
   {
-   "ta": "Nat Rev Rheumatol",
+   "ta": "Crit Care Med",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
   },
   {
-   "ta": "Cardiovasc Diabetol",
+   "ta": "Am J Surg Pathol",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
   },
   {
-   "ta": "J Mol Biol",
+   "ta": "Scand J Caring Sci",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
   },
   {
-   "ta": "Biology (Basel)",
+   "ta": "Pain Med Case Rep",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
   },
   {
-   "ta": "Ann Ital Chir",
+   "ta": "Geriatr Gerontol Int",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
   },
   {
-   "ta": "Trop Med Health",
+   "ta": "Mycopathologia",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
   },
   {
-   "ta": "Anaesthesia",
+   "ta": "J Perianesth Nurs",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
   },
   {
-   "ta": "Health Res Policy Syst",
+   "ta": "Compr Physiol",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
   },
   {
-   "ta": "J Infect",
+   "ta": "Eur J Trauma Emerg Surg",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Microbiologyopen",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Intern Med",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Dis Model Mech",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Front Genome Ed",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Soc Determinants Health Health Serv",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cells",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Equity Health",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cancer Genet",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pediatr Neurol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Radiographics",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
@@ -5422,499 +4900,565 @@
    "yield": 0.0
   },
   {
+   "ta": "Nurs Health Sci",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Hum Vaccin Immunother",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Radiol Artif Intell",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Med Mycol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pleura Peritoneum",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cir Pediatr",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Pediatr Health Care",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Genomics",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Transpl Int",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Open Access Rheumatol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "World J Emerg Surg",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Opin Pharmacol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Am Med Dir Assoc",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Clin Oncol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Am Coll Surg",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int Heart J",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "One Health Outlook",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Antimicrob Resist Infect Control",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Hematol Oncol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Infect Public Health",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "AMB Express",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Exp Cell Res",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Trends Cell Biol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Exp Allergy",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pediatr Crit Care Med",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ann R Coll Surg Engl",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nurs Res",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Popul Health Metr",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nurs Clin North Am",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Circ J",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Lipids Health Dis",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "JAMA Pediatr",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int Med Case Rep J",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Am Coll Cardiol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Adv Drug Deliv Rev",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Microbiol Rev",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Medicine (Baltimore)",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Annu Rev Med",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Lancet Reg Health Southeast Asia",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Crit Care Explor",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Braz J Otorhinolaryngol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Precis Clin Med",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Toxicol Sci",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Mol Biol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ann Cardiol Angeiol (Paris)",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Metabolomics",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "PET Clin",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Semin Ultrasound CT MR",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Hum Pathol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Prev Sci",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biodes Res",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ann Otol Rhinol Laryngol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Opin Organ Transplant",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Med Care",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Adv Gerontol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Res Microb Sci",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Diagn Pathol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "NPJ Syst Biol Appl",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nat Rev Rheumatol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Vis Exp",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Future Cardiol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Gen Physiol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Phys Med Biol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ann Ital Chir",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cancer",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cardiovasc Diabetol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "JSLS",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Genes Dis",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Radiat Oncol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Biotechnol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Soft Robot",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biology (Basel)",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Trop Med Health",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cancer Pathog Ther",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nat Protoc",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Anesthesiol Res Pract",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pain Manag Nurs",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Cardiol Rep",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ann Thorac Cardiovasc Surg",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Anaesthesia",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Healthc Inform Res",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Health Res Policy Syst",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Muscle Nerve",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Early Hum Dev",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cancer Cell Int",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Epidemiol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Annu Rev Public Health",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "IJID Reg",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Infect",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cell Syst",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
+   "ta": "Mol Immunol",
+   "kept": 0,
+   "sent": 2,
+   "yield": 0.0
+  },
+  {
    "ta": "Cancer Causes Control",
    "kept": 0,
    "sent": 2,
    "yield": 0.0
   },
   {
-   "ta": "Ann Clin Microbiol Antimicrob",
+   "ta": "Immun Ageing",
    "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Physiol Heart Circ Physiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Khirurgiia (Mosk)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Expert Opin Drug Deliv",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Sci Prog",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "NAR Cancer",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pediatr Emerg Med Pract",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Semin Immunol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Niger J Clin Pract",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Pediatr",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Med Screen",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Crit Care Sci",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Actas Esp Psiquiatr",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Acta Cardiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ther Adv Drug Saf",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Thromb J",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Phys Imaging Radiat Oncol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Artif Organs",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Radiother",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nutrition",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int Health",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pediatr Allergy Immunol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Biosci",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "World J Pediatr Surg",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Bull Cancer",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int Arch Occup Environ Health",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Rev Bras Enferm",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Stress Biol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "BMC Pregnancy Childbirth",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Trends Mol Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Genomics Proteomics Bioinformatics",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Vet Med Sci",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Anticancer Res",
-   "kept": 0,
-   "sent": 1,
+   "sent": 2,
    "yield": 0.0
   },
   {
    "ta": "Hosp Pediatr",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Exp Pharmacol Physiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "JMIR Perioper Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Aust Crit Care",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "JAMA Otolaryngol Head Neck Surg",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Environ Health Prev Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "JAMA Cardiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Metab Eng",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Vet Radiol Ultrasound",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Radiat Biol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Opin Virol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Sleep Med Rep",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biomed Chromatogr",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Zhejiang Da Xue Xue Bao Yi Xue Ban",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur Ann Otorhinolaryngol Head Neck Dis",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Crit Care Nurse",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Inj Epidemiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Nippon Med Sch",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Otolaryngol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Scientifica (Cairo)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Drug Deliv Transl Res",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "BMC Res Notes",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Tob Prev Cessat",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "RMD Open",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Asian Cardiovasc Thorac Ann",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Gen Virol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Physiol Meas",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Health Policy",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Clin Virol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Cardiovasc Electrophysiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Travel Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Gerontol A Biol Sci Med Sci",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pflugers Arch",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Cardiovasc Imaging",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Surg Oncol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Respir Res Clin Pract",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Obstet Gynaecol Res",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "OTO Open",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Glob Antimicrob Resist",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pituitary",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Geohealth",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Aging Clin Exp Res",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ann Transplant",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "WIREs Mech Dis",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Prehosp Disaster Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Perinatol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ther Adv Cardiovasc Dis",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Intern Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Gen Physiol Biophys",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
@@ -5926,613 +5470,7 @@
    "yield": 0.0
   },
   {
-   "ta": "Zhonghua Zhong Liu Za Zhi",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Health Inf Sci Syst",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Photoacoustics",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pharm Res",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Vasc Health Risk Manag",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Stat Methods Med Res",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Can J Surg",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cardiovasc J Afr",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Epidemiol Biomarkers Prev",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int Nurs Rev",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Infect Control Hosp Epidemiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Innovations (Phila)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Circ Arrhythm Electrophysiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Exp Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Artif Organs",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Zhonghua Yi Xue Za Zhi",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Prev (2022)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Vestn Otorinolaringol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Semin Oncol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Acta Psychol (Amst)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Hum Gene Ther",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Div",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Arthritis Rheumatol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Head Neck Pathol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ital J Pediatr",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Comput Med Imaging Graph",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biomed Pharmacother",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Proteomics",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nurs Open",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Transl Oncol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Infect Dis Clin North Am",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Prev Res (Phila)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Health Promot Int",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Lab Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Manag Care",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Cardiovasc Transl Res",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Epidemiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Magn Reson Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Surg Pathol Clin",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Arq Neuropsiquiatr",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Paediatr Perinat Epidemiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Gastroenterology",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ren Fail",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "World J Urol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Expert Opin Ther Targets",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Laeknabladid",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cryobiology",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cranio",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Invest New Drugs",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Rheumatol Int",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "NEJM Catal Innov Care Deliv",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Arch Gerontol Geriatr",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Epidemiol Infect",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biomed J",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Acta Otolaryngol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nucleic Acid Ther",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Rev Esp Cardiol (Engl Ed)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Front Neurol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pract Radiat Oncol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nat Rev Immunol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Einstein (Sao Paulo)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pharmazie",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Neurogastroenterol Motil",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Hosp Palliat Care",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "NPJ Regen Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Prehosp Emerg Care",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "BJC Rep",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Bio Protoc",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Hum Mol Genet",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Crit Care",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Pediatr",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Methods Mol Biol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "CEN Case Rep",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "An Sist Sanit Navar",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "JCO Precis Oncol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Protein Cell",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Environ Epidemiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Biomed Sci",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Lancet Rheumatol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Emerg Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Heart Fail Rep",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Pediatr Surg",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Orv Hetil",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Tissue Bank",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "A A Pract",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Environ Epigenet",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Public Health",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Occup Ther",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cesk Patol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Transpl Infect Dis",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Metastasis Rev",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Drug Alcohol Depend Rep",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Lancet Infect Dis",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Oncologist",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Health Policy Plan",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Biomed Phys Eng Express",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ann Noninvasive Electrocardiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Am Coll Emerg Physicians Open",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ann Intensive Care",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Kathmandu Univ Med J (KUMJ)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Chem Commun (Camb)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Blood Adv",
+   "ta": "Microb Genom",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
@@ -6544,97 +5482,25 @@
    "yield": 0.0
   },
   {
-   "ta": "Histopathology",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Immunol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur Surg Res",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
    "ta": "Wiley Interdiscip Rev Nanomed Nanobiotechnol",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Asia Pac J Oncol Nurs",
+   "ta": "J Antibiot (Tokyo)",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Gynecol Oncol",
+   "ta": "Nat Rev Immunol",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Eur J Nucl Med Mol Imaging",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Prolif",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Clin Neuromuscul Dis",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Biol Ther",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Am Chem Soc",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "eGastroenterology",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pediatr Radiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur Arch Otorhinolaryngol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Nurs Pract",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pediatr Rev",
+   "ta": "Rev Esp Anestesiol Reanim (Engl Ed)",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
@@ -6646,115 +5512,103 @@
    "yield": 0.0
   },
   {
-   "ta": "Sci Rep",
+   "ta": "Annu Rev Biophys",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Tech Vasc Interv Radiol",
+   "ta": "Am J Physiol Heart Circ Physiol",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Fam Pract",
+   "ta": "A A Pract",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "J Hosp Infect",
+   "ta": "Ann Clin Microbiol Antimicrob",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "APL Bioeng",
+   "ta": "Am J Ind Med",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "J Child Health Care",
+   "ta": "Scientifica (Cairo)",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Crit Rev Toxicol",
+   "ta": "Laeknabladid",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Korean J Radiol",
+   "ta": "Pediatr Allergy Immunol Pulmonol",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Clin Rev Allergy Immunol",
+   "ta": "J Healthc Leadersh",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "J Hum Genet",
+   "ta": "Health Policy Plan",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Xenotransplantation",
+   "ta": "WIREs Mech Dis",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "JMIR Nurs",
+   "ta": "Methods Mol Biol",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Circ Heart Fail",
+   "ta": "Cell Chem Biol",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "EJNMMI Res",
+   "ta": "Physiol Rep",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "J Anesth",
+   "ta": "Indian J Pediatr",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Clin Microbiol Infect",
+   "ta": "Aust Crit Care",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "BMC Glob Public Health",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Inflamm Regen",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pharmacoecon Open",
+   "ta": "Infect Dis Clin North Am",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
@@ -6766,7 +5620,133 @@
    "yield": 0.0
   },
   {
-   "ta": "Curr Opin Immunol",
+   "ta": "Int Health",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Prev (2022)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Biomed Sci",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Sleep Med Rep",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "APL Bioeng",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ann Transplant",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Acta Cardiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Semin Cancer Biol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Mol Oncol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "OTO Open",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Epidemiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "NPJ Regen Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nutrition",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Stress Biol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Pediatr",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Pediatr",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Mol Cell Cardiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Rev Saude Publica",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Issues Mol Biol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Acad Emerg Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Hosp Infect",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Epidemiol Infect",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
@@ -6784,607 +5764,13 @@
    "yield": 0.0
   },
   {
-   "ta": "Rev Saude Publica",
+   "ta": "World J Urol",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "West J Emerg Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "DNA Res",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Oncol Nurs",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Lancet HIV",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Hyperthermia",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Cell Biol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Bioinformatics",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Complement Ther Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cytotherapy",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Physiol Rep",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "MMWR Morb Mortal Wkly Rep",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Inn Med (Heidelb)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Chem Biol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Med Syst",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Gastrointest Endosc",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pediatr Infect Dis J",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Tob Induc Dis",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Oncol Nurs Forum",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Georgian Med News",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Surf",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Expert Opin Investig Drugs",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Trends Biochem Sci",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Drug Saf",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Oncol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Intensive Care Med Exp",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Mol Oncol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cancer Rep (Hoboken)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Infection",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Eur J Pharm Biopharm",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Gene Ther",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Semin Pediatr Surg",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Best Pract Res Clin Rheumatol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ultrason Imaging",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Pediatr",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Health Qual Life Outcomes",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Clim Chang Health",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cells Tissues Organs",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Neuromuscul Dis",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Med Econ",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Gastroenterol Rep (Oxf)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Croat Med J",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Nano Lett",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Antibiot (Tokyo)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Methodist Debakey Cardiovasc J",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Oncogenesis",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cytokine",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Microb Genom",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Semin Oncol Nurs",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Rev Assoc Med Bras (1992)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Opin Crit Care",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cell Res",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Rev Esp Anestesiol Reanim (Engl Ed)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Travel Med Infect Dis",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Liver Dis",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Antioxid Redox Signal",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pharmacogenomics J",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Clin Exp Otorhinolaryngol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Rev Port Cardiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Microcirculation",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Toxicol Environ Health A",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cardiovasc Eng Technol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Pathol Int",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Tunis Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Zhonghua Er Bi Yan Hou Tou Jing Wai Ke Za Zhi",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Exp Physiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Ann Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Older People Nurs",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Burns Trauma",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Korean Med Sci",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Zhongguo Yi Liao Qi Xie Za Zhi",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Vet J",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Spectrochim Acta A Mol Biomol Spectrosc",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Arch Public Health",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Indian J Pediatr",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "BMC Nephrol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Gastroenterol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Acad Emerg Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Visc Surg",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "ESC Heart Fail",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Int J Med Robot",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Br Med Bull",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Turk Kardiyol Dern Ars",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Nurs Scholarsh",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Health Data Sci",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Can J Cardiol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Intensive Crit Care Nurs",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Surg Innov",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Semin Diagn Pathol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Am J Clin Pathol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Life Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "PLoS Comput Biol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Daru",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Cardiol J",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Curr Issues Mol Biol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "BMC Endocr Disord",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Smart Med",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Epigenetics",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Praxis (Bern 1994)",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "Semin Cancer Biol",
-   "kept": 0,
-   "sent": 1,
-   "yield": 0.0
-  },
-  {
-   "ta": "J Mol Cell Cardiol",
+   "ta": "Fam Pract",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
@@ -7396,79 +5782,145 @@
    "yield": 0.0
   },
   {
-   "ta": "Thromb Haemost",
+   "ta": "Travel Med Infect Dis",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Tokai J Exp Clin Med",
+   "ta": "MMWR Morb Mortal Wkly Rep",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Matrix Biol",
+   "ta": "Cancer Prev Res (Phila)",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "J Gastroenterol Hepatol",
+   "ta": "Phys Imaging Radiat Oncol",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Pediatr Allergy Immunol Pulmonol",
+   "ta": "Inj Epidemiol",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "J Neuroimmunol",
+   "ta": "Surg Pathol Clin",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Immunology",
+   "ta": "Clin Lab Med",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "JCO Glob Oncol",
+   "ta": "Circ Arrhythm Electrophysiol",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Annu Rev Biophys",
+   "ta": "Daru",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Mayo Clin Proc Digit Health",
+   "ta": "Cancer Metastasis Rev",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Am J Med Genet C Semin Med Genet",
+   "ta": "J Clim Chang Health",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Curr Opin Cell Biol",
+   "ta": "Ital J Pediatr",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "Am J Ind Med",
+   "ta": "West J Emerg Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Can J Cardiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Radiat Biol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Arq Neuropsiquiatr",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Anesth",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Med Robot",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Gen Physiol Biophys",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Vet Med Sci",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Praxis (Bern 1994)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Opin Virol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Invest New Drugs",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Inflamm Regen",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
@@ -7480,13 +5932,1237 @@
    "yield": 0.0
   },
   {
+   "ta": "Anticancer Res",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Turk Kardiyol Dern Ars",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Gynecol Oncol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Antioxid Redox Signal",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Protein Cell",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Arch Public Health",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Rheumatol Int",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Innovations (Phila)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "BMC Endocr Disord",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Asian Cardiovasc Thorac Ann",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Nurs Scholarsh",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nurs Open",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cardiovasc Eng Technol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cesk Patol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cryobiology",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Front Neurol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Crit Care Nurse",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Microbiol Infect",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cell Prolif",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "World J Pediatr Surg",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "JMIR Nurs",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Einstein (Sao Paulo)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biomed Phys Eng Express",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Lancet Rheumatol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nano Lett",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Visc Surg",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Environ Epigenet",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Heart Fail Rep",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Gastrointest Endosc",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Semin Pediatr Surg",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Gastroenterol Rep (Oxf)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pharmacogenomics J",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Exp Physiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Med Genet C Semin Med Genet",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Nurs Pract",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Exp Otorhinolaryngol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Thromb Haemost",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cancer Epidemiol Biomarkers Prev",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cytokine",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Rev Allergy Immunol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Oncologist",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Intensive Crit Care Nurs",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Hosp Palliat Care",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "JCO Precis Oncol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cell Res",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Semin Oncol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Health Inf Sci Syst",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Health Promot Int",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Geohealth",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Khirurgiia (Mosk)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Methodist Debakey Cardiovasc J",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Environ Epidemiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Artif Organs",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Korean J Radiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Artif Organs",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Hum Gene Ther",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "JAMA Otolaryngol Head Neck Surg",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Zhongguo Yi Liao Qi Xie Za Zhi",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Neurogastroenterol Motil",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Chem Commun (Camb)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Glob Antimicrob Resist",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pharmacoecon Open",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Zhonghua Zhong Liu Za Zhi",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Bioinformatics",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Respir Res Clin Pract",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Rev Bras Enferm",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Manag Care",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Acta Psychol (Amst)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Acta Otolaryngol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Drug Saf",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Georgian Med News",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Health Policy",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Gene Ther",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Older People Nurs",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Neuroimmunol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Thromb J",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Med Econ",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Opin Immunol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cell Surf",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Lancet Infect Dis",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Drug Deliv Transl Res",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ther Adv Drug Saf",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Korean Med Sci",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Xenotransplantation",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Intensive Care Med Exp",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Sci Prog",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Public Health",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Genomics Proteomics Bioinformatics",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Child Health Care",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pract Radiat Oncol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Health Qual Life Outcomes",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pediatr Infect Dis J",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Transpl Infect Dis",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Exp Pharmacol Physiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Liver Dis",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Clin Virol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "JCO Glob Oncol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biomed Pharmacother",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Tech Vasc Interv Radiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "EJNMMI Res",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Paediatr Perinat Epidemiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Pharm Biopharm",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Actas Esp Psiquiatr",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Surg Oncol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Expert Opin Investig Drugs",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Vestn Otorinolaringol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Matrix Biol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Semin Oncol Nurs",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "NEJM Catal Innov Care Deliv",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "BJC Rep",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Vet Radiol Ultrasound",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Mayo Clin Proc Digit Health",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Cardiovasc Electrophysiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cells Tissues Organs",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pharmazie",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Infection",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ren Fail",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pflugers Arch",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Otolaryngol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cell Div",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Trends Biochem Sci",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Bio Protoc",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Prehosp Emerg Care",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Croat Med J",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Nucleic Acid Ther",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Oncogenesis",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "NAR Cancer",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Rev Assoc Med Bras (1992)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Tob Prev Cessat",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Semin Diagn Pathol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Occup Ther",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Oncol Nurs Forum",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Crit Care",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "CEN Case Rep",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Med Screen",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Gerontol A Biol Sci Med Sci",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Zhonghua Er Bi Yan Hou Tou Jing Wai Ke Za Zhi",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Tob Induc Dis",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Stat Methods Med Res",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Asia Pac J Oncol Nurs",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Pediatr Surg",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cancer Radiother",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Toxicol Environ Health A",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Hyperthermia",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Niger J Clin Pract",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Neuromuscul Dis",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Br Med Bull",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Physiol Meas",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Nippon Med Sch",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Drug Alcohol Depend Rep",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Vasc Health Risk Manag",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Immunology",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pituitary",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pediatr Allergy Immunol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "eGastroenterology",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Inn Med (Heidelb)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Gen Virol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "JMIR Perioper Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Photoacoustics",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Orv Hetil",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pediatr Emerg Med Pract",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cancer Rep (Hoboken)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Am Coll Emerg Physicians Open",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Aging Clin Exp Res",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
    "ta": "Int J Obstet Anesth",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
   },
   {
-   "ta": "J Healthc Leadersh",
+   "ta": "J Med Syst",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Vet J",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Rev Esp Cardiol (Engl Ed)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur Ann Otorhinolaryngol Head Neck Dis",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Smart Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Expert Opin Drug Deliv",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Circ Heart Fail",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biomed Chromatogr",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "An Sist Sanit Navar",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Blood Adv",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Exp Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Comput Med Imaging Graph",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Gastroenterol Hepatol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Biomed J",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cell Tissue Bank",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Complement Ther Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int Arch Occup Environ Health",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cancer Biol Ther",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Opin Cell Biol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Head Neck Pathol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "PLoS Comput Biol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Tunis Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Bull Cancer",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int Nurs Rev",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Lancet HIV",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cytotherapy",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Clin Neuromuscul Dis",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Hum Mol Genet",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "BMC Glob Public Health",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Environ Health Prev Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "BMC Nephrol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cardiovasc J Afr",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Clin Transl Oncol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur Arch Otorhinolaryngol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Pediatr",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Gastroenterol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ther Adv Cardiovasc Dis",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Prehosp Disaster Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Can J Surg",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "ESC Heart Fail",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ann Noninvasive Electrocardiol",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
@@ -7498,7 +7174,355 @@
    "yield": 0.0
   },
   {
+   "ta": "JAMA Cardiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pharm Res",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Crit Care Sci",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Rev Port Cardiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pediatr Rev",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Curr Opin Crit Care",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Epigenetics",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Travel Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Gastroenterology",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pediatr Radiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur Surg Res",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Kathmandu Univ Med J (KUMJ)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Zhejiang Da Xue Xue Bao Yi Xue Ban",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Oncol Nurs",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cardiol J",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Microcirculation",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Best Pract Res Clin Rheumatol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Obstet Gynaecol Res",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Cardiovasc Transl Res",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Expert Opin Ther Targets",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cell Immunol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Surg Innov",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Arthritis Rheumatol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Proteomics",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Spectrochim Acta A Mol Biomol Spectrosc",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Hum Genet",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Sci Rep",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Histopathology",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Infect Control Hosp Epidemiol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "BMC Pregnancy Childbirth",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Health Data Sci",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Life Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Clin Pathol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ann Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Crit Rev Toxicol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Burns Trauma",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Eur J Cell Biol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Arch Gerontol Geriatr",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Intern Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Tokai J Exp Clin Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cell Biosci",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Zhonghua Yi Xue Za Zhi",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Metab Eng",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "RMD Open",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Am J Perinatol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Oncol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Pathol Int",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ultrason Imaging",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "BMC Res Notes",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Emerg Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Cranio",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Semin Immunol",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "J Am Chem Soc",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Ann Intensive Care",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
    "ta": "Physiology (Bethesda)",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Int J Cardiovasc Imaging",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Magn Reson Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "Trends Mol Med",
+   "kept": 0,
+   "sent": 1,
+   "yield": 0.0
+  },
+  {
+   "ta": "DNA Res",
    "kept": 0,
    "sent": 1,
    "yield": 0.0
