@@ -19,7 +19,7 @@ on:
         default: false
         type: boolean
   workflow_run:
-    workflows: ["ThorRadar Daily Pipeline"]
+    workflows: ["Thoradar Daily Pipeline"]
     types: [completed]
 
 permissions:
@@ -212,7 +212,13 @@ jobs:
         shell: bash
         env:
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
-          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          MAIL_REPLY_TO: ${{ secrets.MAIL_REPLY_TO }}
           INPUT_NOTIFY_DAILY: ${{ inputs.notify_daily }}
           INPUT_NOTIFY_WEEKLY: ${{ inputs.notify_weekly }}
           INPUT_NOTIFY_MONTHLY: ${{ inputs.notify_monthly }}

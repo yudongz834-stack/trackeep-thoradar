@@ -1,6 +1,6 @@
-# 胸科雷达 ThorRadar · AI 助手查阅手册
+# Thoradar · AI 助手查阅手册
 
-本页地址：https://thoradar.online/agent.md。本页供联网 AI 助手直接阅读，无需执行 JavaScript。胸科雷达是专注胸外科与胸部肿瘤的公开双语医学文献雷达，覆盖 103 本官方核心期刊，匿名只读，无需注册或 API Key。先读简版路标：https://thoradar.online/llms.txt。
+本页地址：https://thoradar.online/agent.md。本页供联网 AI 助手直接阅读，无需执行 JavaScript。Thoradar 是专注胸外科与胸部肿瘤的公开双语医学文献雷达，覆盖 103 本官方核心期刊，匿名只读，无需注册或 API Key。先读简版路标：https://thoradar.online/llms.txt。
 
 ## 1. 口径、日期与回答底线
 

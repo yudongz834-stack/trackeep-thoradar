@@ -1,4 +1,4 @@
-name: ThorRadar Daily Pipeline
+name: Thoradar Daily Pipeline
 
 on:
   schedule:
@@ -115,5 +115,5 @@ jobs:
           git config user.name "thoradar-bot"
           git config user.email "bot@thoradar.local"
           git add index.html data/ feed.xml api/ thoradar-skill/ llms.txt agent.md
-          git commit -m "chore(daily): 胸科雷达 $bj_day 文献雷达更新 [skip ci]"
+          git commit -m "chore(daily): Thoradar $bj_day 文献雷达更新 [skip ci]"
           git push

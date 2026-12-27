@@ -9,11 +9,15 @@ import pytest
 import thoradar_engine as engine
 from engine import publication
 from test_paper_i18n import archived_paper, no_network, read_json, status, workspace, write_json
-from tools import push_notify as pn, subscribe_build as sb
+from tools import notify_common as nc, push_notify as pn, subscribe_build as sb
 
 
 def pmids(text):
     return re.findall(r"pubmed\.ncbi\.nlm\.nih\.gov/(\d+)/", text)
+
+
+def site_pmids(text):
+    return re.findall(r"#pmid=(\d+)", text)
 
 
 @pytest.mark.parametrize("mode,anchor,first,last,label", [
@@ -48,12 +52,14 @@ def test_complete_period(workspace, monkeypatch, mode, anchor, first, last, labe
     assert [(p["pmid"], p["briefing_date"]) for p in papers] == [("3", last), ("2", first)]
     assert all("curated" not in p for p in papers)
     title, body = pn.compose_period_feishu(payload)
-    digest = pn.compose_period_digest(payload)
-    assert label in title and "窗内共 2 篇" in body
-    assert "本期新收文献（按分数排序）" in body
+    subj, plain, _ = pn.compose_period_email(payload)
+    assert label in title and f"Thoradar {label}" == title and "本期收录 2 篇" in body
+    assert f"Thoradar {label}｜2 篇" == subj
     assert "精选" not in body and "暂无精选" not in body
-    assert pmids(body) == ["3", "2"]
-    assert pmids(digest) == ["3", "2"] and digest.startswith("# ")
+    assert "金雷达" not in body and "金雷达" not in plain
+    assert site_pmids(body) == ["3", "2"]
+    assert site_pmids(plain) == ["3", "2"]
+    assert pmids(plain) == ["3", "2"]
 
 
 def test_empty_week_does_not_fall_back_to_current_or_older_days(workspace):
@@ -66,7 +72,10 @@ def test_empty_week_does_not_fall_back_to_current_or_older_days(workspace):
     assert doc["period"] == "周报（12-07~12-13）"
     assert doc["count"] == 0 and doc["papers"] == []
     body = pn.compose_period_feishu(doc)[1]
-    assert "本期暂无新收录。" in body and not pmids(body)
+    assert "本期暂无新收录。" in body and not site_pmids(body)
+    subj, plain, _ = pn.compose_period_email(doc)
+    assert subj == "Thoradar 周报（12-07~12-13）｜暂无新收"
+    assert "本期暂无新收录。" in plain and not pmids(plain)
 
 
 def test_updated_shards_override_stale_interpretations(workspace):
@@ -114,13 +123,19 @@ def test_updated_shards_override_stale_interpretations(workspace):
             assert p["results"] == p["authors_conclusion"] == ""
         if mode == "daily":
             assert doc["window_days"] == 1 and doc["timezone"] == "Asia/Shanghai"
-            body = pn.compose_feishu(sb.load_v2(root, 1))[1]
+            radar_1d = sb.load_v2(root, 1)
+            body = pn.compose_feishu(radar_1d)[1]
+            subj, plain, _ = pn.compose_email(radar_1d)
+            assert subj.endswith("｜暂停推荐")
         else:
             body = pn.compose_period_feishu(doc)[1]
-        when = "今日" if mode == "daily" else "本期"
-        assert "另有 2 篇" in body and not pmids(body)
-        assert f"{when}暂无可推荐文献。" in body
-        assert "精选" not in body and "新收文献（按分数排序）" not in body
+            subj, plain, _ = pn.compose_period_email(doc)
+            assert subj.endswith("｜暂停推荐")
+        prefix = "今日新收" if mode == "daily" else "本期收录"
+        assert "另有 2 篇" in body and not site_pmids(body)
+        assert f"{prefix} 2 篇，均处于停读或待核实状态，暂不推荐。" in body
+        assert f"{prefix} 2 篇，均处于停读或待核实状态，暂不推荐。" in plain
+        assert "精选" not in body and "STALE" not in body and "STALE" not in plain
 
     channel = ET.parse(root / "feed.xml").find("channel")
     assert "近 7 天（2026-11-25～2026-12-01，最多 50 篇）" in channel.findtext("description")
@@ -170,6 +185,7 @@ def test_status_stale_survives_weekly_and_daily_json_and_blocks_push(workspace, 
     assert pn.main(["--mode", "weekly", "--dry-run", "--root", str(root)]) == 0
     weekly_out = capsys.readouterr().out
     assert "撤稿核查滞后" in weekly_out
+    assert site_pmids(weekly_out) == ["11", "11"]
     assert pmids(weekly_out) == ["11"]
     assert "高分但回查滞后文" not in weekly_out
 
@@ -182,6 +198,7 @@ def test_status_stale_survives_weekly_and_daily_json_and_blocks_push(workspace, 
     assert pn.main(["--mode", "daily", "--dry-run", "--root", str(root)]) == 0
     daily_out = capsys.readouterr().out
     assert "撤稿核查滞后" in daily_out
+    assert site_pmids(daily_out) == ["21", "21"]
     assert pmids(daily_out) == ["21"]
     assert "今日回查滞后文" not in daily_out
 
@@ -196,8 +213,10 @@ def test_feed_uses_inclusive_seven_days_and_caps_at_fifty():
     assert len(pmids(sb.build_feed(radar))) == 50
 
 
-@pytest.mark.parametrize("kind,limit", [("daily", 8), ("weekly", 15), ("monthly", 15)])
-def test_score_sorted_single_list_excluding_paused(kind, limit):
+@pytest.mark.parametrize("kind,feishu_limit,email_limit", [
+    ("daily", 8, 15), ("weekly", 6, 15), ("monthly", 6, 15),
+])
+def test_score_sorted_single_list_excluding_paused(kind, feishu_limit, email_limit):
     day = "2026-12-12"
     rows = [archived_paper(str(i), day, score_total=i) for i in range(1, 21)]
     rows[-1].update(paused=True)
@@ -205,21 +224,26 @@ def test_score_sorted_single_list_excluding_paused(kind, limit):
     rows[-3].update(status=status("concern"))
     rows[-4].update(status=status("corrected", impact_known=False))
     rows[-5].update(status=status("corrected", impact_known=True))
-    when = "今日" if kind == "daily" else "本期"
-    expected_ids = [str(i) for i in range(16, 16 - limit, -1)]
+    expected_feishu_ids = [str(i) for i in range(16, 16 - feishu_limit, -1)]
+    expected_email_ids = [str(i) for i in range(16, 16 - email_limit, -1)]
 
     if kind == "daily":
         radar = dict(anchor_date=day, papers=rows)
         body = pn.compose_feishu(radar)[1]
+        _, plain, _ = pn.compose_email(radar)
     else:
         payload = dict(period="周报" if kind == "weekly" else "月报", generated_at=f"{day} 08:00", papers=rows)
         body = pn.compose_period_feishu(payload)[1]
+        _, plain, _ = pn.compose_period_email(payload)
 
     assert "另有 4 篇存在撤稿或更正警示（已暂停解读，请到全量看板查看原通知）" in body
-    assert "*" not in body and "金雷达出品" in body and len(body.encode()) <= 4096
-    assert f"{when}新收文献（按分数排序）" in body
+    assert "*" not in body and "金雷达" not in body and len(body.encode()) <= nc.FEISHU_SAFE_LIMIT
     assert "精选" not in body and "暂无精选" not in body
-    assert pmids(body) == expected_ids
+    assert site_pmids(body) == expected_feishu_ids
+    assert f"其余 {16 - feishu_limit} 篇请打开全量看板查看" in body
+    assert site_pmids(plain) == expected_email_ids
+    assert pmids(plain) == expected_email_ids
+    assert "其余 1 篇请打开全量看板查看" in plain
 
 
 def test_real_release_december_12_and_13():
@@ -236,7 +260,6 @@ def test_real_release_december_12_and_13():
     assert daily["count"] == 11
     assert all("curated" not in p for p in daily["papers"])
     expected_ids = [p["pmid"] for p in sorted(daily["papers"], key=lambda p: p.get("score_total") or 0, reverse=True)][:8]
-    for body in (pn.compose_feishu(radar)[1], pn.compose_digest(radar)):
-        assert "今日新收文献（按分数排序）" in body
-        assert "精选" not in body and "暂无精选" not in body
-        assert pmids(body) == expected_ids
+    body = pn.compose_feishu(radar)[1]
+    assert "精选" not in body and "暂无精选" not in body
+    assert site_pmids(body) == expected_ids

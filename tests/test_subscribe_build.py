@@ -55,12 +55,20 @@ class SubscribeBuildTests(unittest.TestCase):
         self.assertIn("今日A", body)
         self.assertIn("本周B", body)
         self.assertNotIn("窗外C", body)
-        self.assertIn("周报（测试）", title)
+        self.assertEqual(title, "Thoradar 周报（测试）")
+        subj, plain, _ = pn.compose_period_email(payload)
+        self.assertEqual(subj, "Thoradar 周报（测试）｜2 篇")
+        self.assertIn("今日A", plain)
+        self.assertIn("本周B", plain)
+        self.assertNotIn("窗外C", plain)
 
     def test_feed_escapes_and_lists_recent(self):
         r = _radar()
         r["papers"][0]["title_zh"] = "A<B>&C"
         xml = sb.build_feed(r)
+        self.assertIn("<title>Thoradar</title>", xml)
+        self.assertNotIn("ThorRadar", xml)
+        self.assertNotIn("胸科雷达", xml)
         self.assertIn("A&lt;B&gt;&amp;C", xml)
         self.assertIn('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">', xml)
         self.assertNotIn("窗外C", xml)

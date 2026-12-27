@@ -101,10 +101,10 @@ def inject_boot(html, boot):
     if BOOT_START not in html and BOOT_END not in html:
         return None
     if html.count(BOOT_START) != 1 or html.count(BOOT_END) != 1:
-        raise ValueError("Expected exactly one ThorRadar boot marker pair")
+        raise ValueError("Expected exactly one Thoradar boot marker pair")
     before, rest = html.split(BOOT_START)
     if BOOT_END not in rest:
-        raise ValueError("ThorRadar boot markers are reversed")
+        raise ValueError("Thoradar boot markers are reversed")
     _, after = rest.split(BOOT_END)
     payload = json_text(boot).replace("<", r"\u003c")
     block = f'\n<script id="thoradar-boot" type="application/json">{payload}</script>\n'
@@ -115,10 +115,10 @@ def inject_boot(html, boot):
         updated = re.sub(r'src="\./assets/app\.js(?:\?v=[^"]*)?"', f'src="./assets/app.js?v={rel}"', updated)
         if IMPORTMAP_START in updated or IMPORTMAP_END in updated:
             if updated.count(IMPORTMAP_START) != 1 or updated.count(IMPORTMAP_END) != 1:
-                raise ValueError("Expected exactly one ThorRadar importmap marker pair")
+                raise ValueError("Expected exactly one Thoradar importmap marker pair")
             im_before, im_rest = updated.split(IMPORTMAP_START)
             if IMPORTMAP_END not in im_rest:
-                raise ValueError("ThorRadar importmap markers are reversed")
+                raise ValueError("Thoradar importmap markers are reversed")
             _, im_after = im_rest.split(IMPORTMAP_END)
             imports = {module: f"{module}?v={rel}" for module in IMPORTMAP_MODULES}
             im_payload = json_text({"imports": imports}).replace("<", r"\u003c")
@@ -129,12 +129,12 @@ def inject_boot(html, boot):
 
 def stored_boot(html):
     if html.count(BOOT_START) != 1 or html.count(BOOT_END) != 1:
-        raise ValueError("Expected exactly one ThorRadar boot marker pair")
+        raise ValueError("Expected exactly one Thoradar boot marker pair")
     block = html.partition(BOOT_START)[2].partition(BOOT_END)[0]
     match = re.fullmatch(r'\s*<script id="thoradar-boot" type="application/json">(.*?)</script>\s*',
                          block, re.S)
     if not match:
-        raise ValueError("Invalid ThorRadar boot script")
+        raise ValueError("Invalid Thoradar boot script")
     return json.loads(match[1])
 
 

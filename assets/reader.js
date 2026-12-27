@@ -25,7 +25,11 @@ export const ICON_PATHS = {
   add: '<path d="M12 4v16M4 12h16"/>',
   edit: '<path d="m4 16-1 5 5-1L21 7l-4-4L4 16Zm10-10 4 4"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3M1 12h3m16 0h3M12 20v3"/>',
-  arc: '<path d="M3 17A9 9 0 0 1 21 17M7 17a5 5 0 0 1 10 0" stroke-width="2.4"/>'
+  arc: '<path d="M3 17A9 9 0 0 1 21 17M7 17a5 5 0 0 1 10 0" stroke-width="2.4"/>',
+  rss: '<circle cx="6" cy="18" r="1.5" fill="currentColor" stroke="none"/><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11 4.9M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1L13 19.1"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  flag: '<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>'
 };
 
 export function esc(v) {
@@ -55,34 +59,251 @@ export function displayTitle(paper, lang = 'zh') {
   return zh || en || '—';
 }
 
-export function isPausedPaper(paper, detail = null) {
-  if (paper?.paused === true || detail?.paused === true) return true;
-  const kind = detail?.status?.kind || paper?.status_kind || 'ok';
-  if (kind === 'retracted' || kind === 'concern') return true;
-  if (kind === 'corrected') {
-    const known = detail?.status ? detail.status.impact_known === true : false;
-    return !known;
+function evaluateStatusSide(record, peerStatus = null) {
+  if (!record || typeof record !== 'object') {
+    return { paused: false, kind: '', noteZh: '', noteEn: '' };
   }
-  return false;
+  const statusObj = record.status && typeof record.status === 'object' ? record.status : null;
+  const kind = String(statusObj?.kind || record.status_kind || '').trim();
+  const noteZh = String(statusObj?.note || record.status_note || '').trim();
+  const noteEn = String(record.status_note_en || '').trim();
+
+  let paused = record.paused === true || record.publish_state === 'degraded';
+  if (kind === 'retracted' || kind === 'concern') {
+    paused = true;
+  } else if (kind === 'corrected') {
+    if (statusObj) {
+      if (statusObj.impact_known !== true) paused = true;
+    } else if (peerStatus?.kind === 'corrected') {
+      if (peerStatus.impact_known !== true) paused = true;
+    } else {
+      paused = true;
+    }
+  }
+  return { paused, kind, noteZh, noteEn };
+}
+
+export function isPausedPaper(paper, detail = null) {
+  const detailStatus = detail?.status && typeof detail.status === 'object' ? detail.status : null;
+  const paperStatus = paper?.status && typeof paper.status === 'object' ? paper.status : null;
+  const paperSide = evaluateStatusSide(paper, detailStatus);
+  const detailSide = evaluateStatusSide(detail, paperStatus);
+  return paperSide.paused || detailSide.paused;
 }
 
 export function resolveStatusMeta(paper, detail = null, lang = 'zh') {
-  const kind = detail?.status?.kind || paper?.status_kind || 'ok';
-  const paused = isPausedPaper(paper, detail);
+  const detailStatus = detail?.status && typeof detail.status === 'object' ? detail.status : null;
+  const paperStatus = paper?.status && typeof paper.status === 'object' ? paper.status : null;
+  const paperSide = evaluateStatusSide(paper, detailStatus);
+  const detailSide = evaluateStatusSide(detail, paperStatus);
+  const paused = paperSide.paused || detailSide.paused;
+
+  let kind = 'ok';
+  let noteZh = '';
+  let noteEn = '';
+  if (paused) {
+    if (paperSide.paused && !detailSide.paused) {
+      kind = paperSide.kind || 'ok';
+      noteZh = paperSide.noteZh || detailSide.noteZh;
+      noteEn = paperSide.noteEn || detailSide.noteEn;
+    } else if (detailSide.paused && !paperSide.paused) {
+      kind = detailSide.kind || 'ok';
+      noteZh = detailSide.noteZh || paperSide.noteZh;
+      noteEn = detailSide.noteEn || paperSide.noteEn;
+    } else {
+      const rank = k => (k === 'retracted' ? 3 : k === 'concern' ? 2 : k === 'corrected' ? 1 : 0);
+      const preferPaper = rank(paperSide.kind) > rank(detailSide.kind);
+      kind = (preferPaper ? paperSide.kind : detailSide.kind) || paperSide.kind || detailSide.kind || 'ok';
+      noteZh = (preferPaper ? (paperSide.noteZh || detailSide.noteZh) : (detailSide.noteZh || paperSide.noteZh));
+      noteEn = (preferPaper ? (paperSide.noteEn || detailSide.noteEn) : (detailSide.noteEn || paperSide.noteEn));
+    }
+  } else {
+    kind = detailSide.kind || paperSide.kind || 'ok';
+    noteZh = detailSide.noteZh || paperSide.noteZh;
+    noteEn = paperSide.noteEn || detailSide.noteEn;
+  }
+
   let labelKey = 'status.ok';
   if (kind === 'retracted') labelKey = 'status.retracted';
   else if (kind === 'concern') labelKey = 'status.concern';
   else if (kind === 'corrected') labelKey = paused ? 'status.corrected' : 'status.correctedOk';
+  else if (paused) labelKey = 'list.pausedAlert';
 
-  const noteZh = detail?.status?.note || paper?.status_note || '';
-  const noteEn = paper?.status_note_en || '';
   const note = lang === 'en' ? (noteEn || noteZh) : (noteZh || noteEn);
   return {
     kind,
     paused,
     label: t(labelKey, null, lang),
     note,
-    noticeUrl: safeHttpsUrl(detail?.notice_url || '')
+    noticeUrl: safeHttpsUrl(detail?.notice_url || paper?.notice_url || '')
+  };
+}
+
+export const SITE_ORIGIN = 'https://thoradar.online';
+
+export function extractPmid(paper) {
+  const rawPmid = String(paper?.pmid ?? '').trim();
+  if (/^\d+$/.test(rawPmid)) return rawPmid;
+  const rawId = String(paper?.id ?? '').trim().replace(/^pmid_/i, '');
+  if (/^\d+$/.test(rawId)) return rawId;
+  return '';
+}
+
+export function canonicalPaperUrl(paper) {
+  const id = extractPmid(paper) || String(paper?.id ?? '').trim();
+  return id ? `${SITE_ORIGIN}/#pmid=${encodeURIComponent(id)}` : `${SITE_ORIGIN}/`;
+}
+
+function firstTakeawaySentence(text, maxLen = 220) {
+  const cleaned = String(text || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(?:关键结果|结果|作者结论|结论|Key findings|Results|Authors['’]?\s*conclusions?|Conclusions?)[：:]\s*/i, '');
+  if (!cleaned) return '';
+
+  // Split only at CJK sentence endings or ASCII .!? not inside decimals or common abbreviations.
+  const sentences = [];
+  const endRe = /[。！？]|(?<!\b(?:vs|al|Fig|No|Dr|St|Mr|Ms|Prof|etc|e\.g|i\.e))[.!?](?=\s|$)/gi;
+  let start = 0;
+  let m;
+  while ((m = endRe.exec(cleaned)) !== null) {
+    const end = m.index + m[0].length;
+    const part = cleaned.slice(start, end).trim();
+    if (part) sentences.push(part);
+    start = end;
+    if (sentences.length >= 2) break;
+  }
+  if (sentences.length < 2 && start < cleaned.length) {
+    const tail = cleaned.slice(start).trim();
+    if (tail) sentences.push(tail);
+  }
+
+  let out = sentences[0] || cleaned;
+  // If the first sentence is a very brief sample-size lead-in (e.g. "共570例患者接受治疗。"), attach sentence 2 when it fits.
+  if (out.length < 24 && sentences[1] && out.length + sentences[1].length + 1 <= maxLen) {
+    const joiner = /[\u4e00-\u9fff。！？]$/.test(out) ? '' : ' ';
+    out = `${out}${joiner}${sentences[1]}`;
+  }
+  if (out.length > maxLen) {
+    out = `${out.slice(0, maxLen - 1).trimEnd()}…`;
+  }
+  return out;
+}
+
+export function buildPaperBriefText(paper, detail = null, lang = 'zh') {
+  if (!paper) return '';
+  const m = buildDetailModel(paper, detail, lang);
+  const pmid = extractPmid(paper) || String(paper.id || '').trim();
+  const pubmedUrl = m.paperUrl || (/^\d+$/.test(pmid) ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : '');
+
+  if (m.paused) {
+    const note = m.status.note || t('detail.pausedFallback', null, lang);
+    const lines = [
+      `[Thoradar] ${m.title}`,
+      lang === 'en'
+        ? `Publication alert (paused): ${m.status.label}${note ? ` — ${note}` : ''}`
+        : `停读警示：${m.status.label}${note ? ` — ${note}` : ''}`
+    ];
+    if (pubmedUrl) lines.push(lang === 'en' ? `PubMed: ${pubmedUrl}` : `原文：${pubmedUrl}`);
+    if (m.status.noticeUrl) lines.push(lang === 'en' ? `Notice: ${m.status.noticeUrl}` : `通知：${m.status.noticeUrl}`);
+    return lines.join('\n');
+  }
+
+  const journal = String(paper.journal_abbr || paper.journal_full || '—').trim();
+  const tier = String(paper.tier || '').trim().toUpperCase();
+  const dateStr = String(paper.briefing_date || paper.pub_date || '—').trim();
+  const rawTakeaway = m.sections.find(s => s.key === 'results')?.text
+    || m.sections.find(s => s.key === 'conclusion')?.text
+    || '';
+  const takeaway = firstTakeawaySentence(rawTakeaway);
+  const shareUrl = canonicalPaperUrl(paper);
+
+  if (lang === 'en') {
+    const lines = [
+      `[Thoradar] ${m.title}`,
+      `Journal: ${journal}${tier ? ` (Tier ${tier})` : ''} | Scanned: ${dateStr}${pmid ? ` | PMID ${pmid}` : ''}`
+    ];
+    if (takeaway) lines.push(`Key point: ${takeaway}`);
+    lines.push(`Read: ${shareUrl}`);
+    if (pubmedUrl) lines.push(`PubMed: ${pubmedUrl}`);
+    return lines.join('\n');
+  }
+
+  const lines = [
+    `【Thoradar】${m.title}`,
+    `期刊：${journal}${tier ? `（${tier} 档）` : ''}｜收录日：${dateStr}${pmid ? `｜PMID ${pmid}` : ''}`
+  ];
+  if (takeaway) lines.push(`要点：${takeaway}`);
+  lines.push(`精读：${shareUrl}`);
+  if (pubmedUrl) lines.push(`原文：${pubmedUrl}`);
+  return lines.join('\n');
+}
+
+export function buildIssueReportText(paper, lang = 'zh') {
+  const pmid = extractPmid(paper) || String(paper?.id || 'unknown').trim();
+  const journal = String(paper?.journal_abbr || paper?.journal_full || '—').trim();
+  const dateStr = String(paper?.briefing_date || paper?.pub_date || '—').trim();
+  if (lang === 'en') {
+    return `[Thoradar Report] PMID:${pmid} | ${journal} | ${dateStr} | Issue (translation/category/retraction): `;
+  }
+  return `[Thoradar 报错] PMID:${pmid} | ${journal} | ${dateStr} | 问题（错译/错分类/撤稿漏标）：`;
+}
+
+export function isStaleReportPaper(paper) {
+  return paper?.status_stale === true
+    || paper?.status_kind === 'unknown'
+    || paper?.status?.stale === true
+    || paper?.status?.kind === 'unknown';
+}
+
+export function summarizeReportPayload(payload) {
+  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.papers)) return null;
+  const papers = payload.papers.filter(p => p && typeof p === 'object');
+  const dirCounts = Object.create(null);
+  let pausedCount = 0;
+  let staleCount = 0;
+  const eligible = [];
+
+  for (const p of papers) {
+    const cat = String(p.category || 'other');
+    dirCounts[cat] = (dirCounts[cat] || 0) + 1;
+    if (isPausedPaper(p)) {
+      pausedCount++;
+      continue;
+    }
+    const hasStatusField = p.paused === false
+      || (p.status && typeof p.status.kind === 'string' && p.status.kind.trim() !== '')
+      || (typeof p.status_kind === 'string' && p.status_kind.trim() !== '');
+    if (isStaleReportPaper(p) || !hasStatusField) {
+      staleCount++;
+      continue;
+    }
+    eligible.push(p);
+  }
+
+  eligible.sort((a, b) => {
+    const sa = Number.isFinite(Number(a.score_total)) ? Number(a.score_total) : -Infinity;
+    const sb = Number.isFinite(Number(b.score_total)) ? Number(b.score_total) : -Infinity;
+    if (sb !== sa) return sb - sa;
+    const da = String(a.briefing_date || '');
+    const db = String(b.briefing_date || '');
+    if (da !== db) return da < db ? 1 : -1;
+    const pa = extractPmid(a) || String(a.id || '');
+    const pb = extractPmid(b) || String(b.id || '');
+    return pa < pb ? -1 : (pa > pb ? 1 : 0);
+  });
+
+  const countNum = Number(payload.count);
+  return {
+    period: String(payload.period || ''),
+    periodStart: String(payload.period_start || ''),
+    periodEnd: String(payload.period_end || ''),
+    generatedAt: String(payload.generated_at || ''),
+    totalCount: Number.isFinite(countNum) ? countNum : papers.length,
+    pausedCount,
+    staleCount,
+    dirCounts,
+    topPapers: eligible.slice(0, 10)
   };
 }
 
@@ -470,10 +691,18 @@ export function renderFolio({
       }
     }
 
+    const externalSources = [
+      showLinks && m.paperUrl ? `<a href="${esc(m.paperUrl)}" target="_blank" rel="noopener noreferrer">PubMed ${icon('out')}</a>` : '',
+      m.doiUrl ? `<a href="${esc(m.doiUrl)}" target="_blank" rel="noopener noreferrer">DOI ${icon('out')}</a>` : '',
+      m.status.noticeUrl ? `<a href="${esc(m.status.noticeUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('detail.notice', null, lang))} ${icon('out')}</a>` : ''
+    ].filter(Boolean);
+
     const sourcesHtml = `<div class="sources">
-      ${showLinks && m.paperUrl ? `<a href="${esc(m.paperUrl)}" target="_blank" rel="noopener noreferrer">PubMed ${icon('out')}</a>` : ''}
-      ${m.doiUrl ? `<a href="${esc(m.doiUrl)}" target="_blank" rel="noopener noreferrer">DOI ${icon('out')}</a>` : ''}
-      ${m.status.noticeUrl ? `<a href="${esc(m.status.noticeUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('detail.notice', null, lang))} ${icon('out')}</a>` : ''}
+      ${externalSources.join('')}
+      ${externalSources.length ? '<span class="sources-sep" aria-hidden="true"></span>' : ''}
+      <button type="button" class="source-act" data-act="copy-link">${icon('link')}${esc(t('detail.copyLink', null, lang))}</button>
+      <button type="button" class="source-act" data-act="copy-brief">${icon('copy')}${esc(t('detail.copyBrief', null, lang))}</button>
+      <button type="button" class="source-act muted-act" data-act="report-issue">${icon('flag')}${esc(t('detail.reportIssue', null, lang))}</button>
     </div>`;
 
     const isLast = idx >= list.length - 1;

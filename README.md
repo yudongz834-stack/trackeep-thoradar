@@ -1,12 +1,12 @@
-# 胸科雷达 ThorRadar
+# Thoradar
 
-胸部肿瘤与胸外科文献每日雷达：每日自动扫描 103 本官方核心期刊在 PubMed 新入库的英文文献（含 Europe PMC 双源回退），完成六大官方研究方向映射、并发预筛、单次结构化双语精评（默认 DeepSeek Flash）与出版状态复查，发布为 v2 静态单页网站、RSS / REST API / AI 助手查阅文档及飞书/企微推送。
+胸部肿瘤与胸外科文献每日雷达：每日自动扫描 103 本官方核心期刊在 PubMed 新入库的英文文献（含 Europe PMC 双源回退），完成六大官方研究方向映射、并发预筛、单次结构化双语精评（默认 DeepSeek Flash）与出版状态复查，发布为 v2 静态单页网站、RSS / REST API / AI 助手查阅文档及飞书 / SMTP 邮件推送。
 
 > **离线双源核验入口**：`tests/managed_dualsource.py` 经 `E:/Trackeep-Builds/Start-Lab.ps1` 受管调用（完全离线、不触发模型与发布）；本地直接运行双源单测可用 `python -m unittest test_dualsource test_thoradar_dualsource`。
 
 ## 快速使用
 
-- **访问网站**：联网打开 [胸科雷达](https://thoradar.online/)。
+- **访问网站**：联网打开 [Thoradar](https://thoradar.online/)。
 - **本地运行与核验**：
   ```bash
   python thoradar_engine.py --self-test                  # 离线自测
@@ -19,7 +19,7 @@
 - **全自动流水线**：
   - 每天北京时间 **05:03** 由 `.github/workflows/daily_thoradar.yml` 运行（阿里云服务器 `tools/ecs-trigger/` 于 **03:05** 检查并补触发、**07:05** 迟到巡检）。
   - 日报主流程完成采集精评、15 分钟自动补翻、重建 v2、清理孤儿日分片与订阅件生成（周一 / 每月 1 日同步生成周报 / 月报 JSON），在 `git commit` 前通过 `verify_daily_surfaces.py --require-html` 与前端契约检查。
-  - 随后由只读工作流 `.github/workflows/deploy_oss.yml` 复核并上传阿里云 OSS、刷新 CDN、逐字节核验公网核心入口，确认上线后再由 `tools/push_notify.py` 统一推送日报 / 周报 / 月报（飞书 / 企微双通道）。
+  - 随后由只读工作流 `.github/workflows/deploy_oss.yml` 复核并上传阿里云 OSS、刷新 CDN、逐字节核验公网核心入口，确认上线后再由 `tools/push_notify.py` 统一推送日报 / 周报 / 月报（飞书 + SMTP 邮件双通道）。
 
 ## 环境变量（GitHub Secrets 或本地环境变量）
 
@@ -30,7 +30,10 @@
 | `LLM_PRICE_IN` / `LLM_PRICE_OUT` | 否 | 每百万 token 单价（美元），用于成本估算 |
 | `MAX_DAILY_COST_USD` | 否 | LLM 成本熔断上限（美元），默认 `0`（不封顶） |
 | `NCBI_API_KEY` | 否 | [免费申请](https://www.ncbi.nlm.nih.gov/account/)，限速 3→10 req/s |
-| `FEISHU_WEBHOOK` / `WECOM_WEBHOOK` | 否 | 飞书 / 企微群机器人地址；配哪个发哪个，均配双发 |
+| `FEISHU_WEBHOOK` | 否 | 飞书群机器人 Webhook 地址；未配置时自动跳过 |
+| `SMTP_HOST` / `SMTP_PORT` | 否 | SMTP 邮件服务器主机与端口（默认 `465` 走 SSL，`587` 走 STARTTLS） |
+| `SMTP_USER` / `SMTP_PASS` | 否 | SMTP 登录账号与授权码/密码 |
+| `MAIL_FROM` / `MAIL_TO` / `MAIL_REPLY_TO` | 否 | 发件地址（默认同 `SMTP_USER`）、收件列表（逗号/分号分隔，多人自动 Bcc 隐私投递）与可选回复地址 |
 
 密钥永不入库（`.gitignore` 已挡 `.env`）；GitHub Actions 通过 Secrets 注入。
 
@@ -73,7 +76,7 @@ thoradar_engine.py                      每日流水线主入口
 engine/                                 采集、双语、预筛精评、归档、六方向与 v2 发布模块
 config/journals_taxonomy.json           208 本期刊字典（103 官方核心池 + 105 扩展池）
 tools/notify_common.py                  推送与订阅公共底座（停读判据、排序、发送、核心刊静默提醒）
-tools/push_notify.py                    日报 / 周报 / 月报统一推送（飞书 + 企微双通道）
+tools/push_notify.py                    日报 / 周报 / 月报统一推送（飞书 + SMTP 邮件双通道）
 tools/subscribe_build.py                RSS / daily / weekly / monthly / AI 文档生成
 tools/agent_docs.py                     llms.txt / agent.md / recent-7d.json / Skill 说明生成
 tools/verify_daily_surfaces.py          v2 静态发布面、HTML boot/importmap 与订阅件一致性校验

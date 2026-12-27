@@ -193,8 +193,8 @@ def build_feed(radar: dict) -> str:
                      f"      <category>{_xml(p.get('category_label') or '')}</category>\n    </item>")
     return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
-            f"  <title>胸科雷达 ThorRadar</title>\n  <link>{SITE}</link>\n"
-            f"  <description>胸科雷达 · 近 7 天（{span}最多 50 篇） · 103 本核心期刊的胸外科与胸部肿瘤文献</description>\n"
+            f"  <title>Thoradar</title>\n  <link>{SITE}</link>\n"
+            f"  <description>Thoradar · 近 7 天（{span}最多 50 篇） · 103 本核心期刊的胸外科与胸部肿瘤文献</description>\n"
             "  <language>zh-cn</language>\n"
             f"  <lastBuildDate>{format_datetime(built)}</lastBuildDate>\n"
             f'  <atom:link href="{SITE.rstrip("/")}/feed.xml" rel="self" type="application/rss+xml"/>\n'
@@ -218,13 +218,13 @@ def build_skill_readme() -> str:
     return agent_docs.build_skill_readme(SITE)
 
 
-INSTALL_PROMPT = """请安装胸科雷达 Skill：{site}/thoradar-skill/README.md
+INSTALL_PROMPT = """请安装 Thoradar Skill：{site}/thoradar-skill/README.md
 装完在你平时执行命令的环境里请求一次 {site}/api/v1/daily.json；连不上的话，告诉我要怎么给你开联网。
 装完告诉我是否需要开启新会话。"""
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Build ThorRadar v2 subscription files")
+    parser = argparse.ArgumentParser(description="Build Thoradar v2 subscription files")
     mode_group = parser.add_mutually_exclusive_group()
     mode_group.add_argument("--weekly", action="store_true")
     mode_group.add_argument("--monthly", action="store_true")

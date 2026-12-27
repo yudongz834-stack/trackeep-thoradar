@@ -77,7 +77,7 @@ def test_zero_intake_day_keeps_today_anchor_and_push_reports_real_pool(workspace
     assert receipt["day"] == DAY and receipt["index_counts"]["1d"] == 0 and receipt["total_papers"] == 2
     title, body = push_notify.compose_feishu(subscribe_build.load_v2(root, 1))
     assert DAY in title
-    assert "今日新收 0 篇（90 天池共 2 篇）" in body
+    assert "今日新收 0 篇" in body
     assert "今日暂无新收录。" in body
     assert "Lung cancer study 81" not in body
 

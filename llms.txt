@@ -1,4 +1,4 @@
-# 胸科雷达 ThorRadar
+# Thoradar
 
 > 专注胸外科与胸部肿瘤的公开双语医学文献雷达，覆盖 103 本官方核心期刊。匿名只读，无需注册，无需 API Key。本站提供文献检索与阅读线索，不提供诊断或治疗建议。
 
@@ -25,7 +25,7 @@
 - [月报 JSON](https://thoradar.online/api/v1/monthly.json)：读 `period`，以及存在时的 `period_start`、`period_end`。
 - [v2 发布清单](https://thoradar.online/data/v2/manifest.json)：定位互斥时间段索引（`1d.json` 与 `7d.json` 互斥，只读 `7d.json` 会漏掉最新一天）和不可变日分片。
 - [RSS 提醒](https://thoradar.online/feed.xml)：最多 50 条，只作提醒，不代表完整近 7 天。
-- [ThorRadar Skill 说明](https://thoradar.online/thoradar-skill/README.md)：匿名只读接入说明。
+- [Thoradar Skill 说明](https://thoradar.online/thoradar-skill/README.md)：匿名只读接入说明。
 
 ## AI 助手必须遵守
 

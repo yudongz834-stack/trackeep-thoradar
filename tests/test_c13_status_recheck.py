@@ -123,33 +123,39 @@ def test_legacy_default_rotates_six_hundred_then_unlimited():
 @pytest.mark.parametrize("period", [False, True])
 def test_only_explicitly_unverified_skipped_in_both_groups(period):
     rows = [
-        dict(title_en="stale index", score_total=100, curated=True, status_stale=True),
-        dict(title_en="stale detail", score_total=99, status={"kind": "ok", "stale": True}),
-        dict(title_en="unknown index", score_total=98, curated=True, status_kind="unknown"),
-        dict(title_en="unknown detail", score_total=97, status={"kind": "unknown"}),
-        dict(title_en="paused", score_total=96, paused=True),
-        dict(title_en="verified", score_total=20, curated=True, status=status()),
-        dict(title_en="legacy", score_total=10),
+        dict(pmid="101", title_en="stale index", score_total=100, status_stale=True),
+        dict(pmid="102", title_en="stale detail", score_total=99, status={"kind": "ok", "stale": True}),
+        dict(pmid="103", title_en="unknown index", score_total=98, status_kind="unknown"),
+        dict(pmid="104", title_en="unknown detail", score_total=97, status={"kind": "unknown"}),
+        dict(pmid="105", title_en="paused", score_total=96, paused=True),
+        dict(pmid="106", title_en="verified", score_total=20, status=status()),
+        dict(pmid="107", title_en="legacy", score_total=10),
     ]
     assert [pn.status_unverified(p) for p in rows] == [True] * 4 + [False] * 3
-    lines = pn.recommendation_lines(rows, period=period)
-    assert "另有 4 篇撤稿核查滞后（状态待核实，暂不入推荐，将在下次复查优先补齐）" in lines
-    assert any(line.startswith("另有 1 篇存在撤稿或更正警示") for line in lines)
-    text = "\n".join(lines)
-    heading = "**本期新收文献（按分数排序）**" if period else "**今日新收文献（按分数排序）**"
-    assert heading in lines and "精选" not in text and "暂无精选" not in text
-    assert "[verified]" in text and "[legacy]" in text
-    assert text.index("[verified]") < text.index("[legacy]")
-    assert text.count("](") == 2
+    if period:
+        payload = {"period": "周报（12-01~12-07）", "generated_at": "2026-12-08 00:15", "papers": rows}
+        _, body = pn.compose_period_feishu(payload)
+    else:
+        radar = {"anchor_date": "2026-12-08", "generated_at": "2026-12-08 00:15",
+                 "papers": [dict(r, briefing_date="2026-12-08") for r in rows]}
+        _, body = pn.compose_feishu(radar)
+    assert "另有 4 篇撤稿核查滞后（状态待核实，暂不入推荐，将在下次复查优先补齐）" in body
+    assert "另有 1 篇存在撤稿或更正警示" in body
+    assert "精选" not in body and "暂无精选" not in body
+    assert "[verified](https://thoradar.online/#pmid=106)" in body
+    assert "[legacy](https://thoradar.online/#pmid=107)" in body
+    assert body.index("verified") < body.index("legacy")
+    for blocked in ("#pmid=101", "#pmid=102", "#pmid=103", "#pmid=104", "#pmid=105"):
+        assert blocked not in body
 
 
 def test_stale_retraction_keeps_both_warnings_without_implying_two_papers():
-    paper = {"status": dict(status("retracted"), stale=True), "curated": True}
-    lines = pn.recommendation_lines([paper])
-    assert "另有 1 篇存在撤稿" in lines[0] and "另有 1 篇撤稿核查滞后" in lines[1]
-    assert "其中 1 篇也计入了上方暂停解读的篇数。" in lines
-    assert "今日暂无可推荐文献。" in lines and "精选" not in "\n".join(lines)
-    assert not any("](" in line for line in lines)
+    paper = {"pmid": "201", "briefing_date": "2026-12-08", "status": dict(status("retracted"), stale=True)}
+    _, body = pn.compose_feishu({"anchor_date": "2026-12-08", "generated_at": "2026-12-08 00:15", "papers": [paper]})
+    assert "另有 1 篇存在撤稿" in body and "另有 1 篇撤稿核查滞后" in body
+    assert "其中 1 篇同时存在出版警示与核查滞后（共排除 1 篇）。" in body
+    assert "均处于停读或待核实状态，暂不推荐。" in body and "精选" not in body
+    assert "#pmid=201" not in body
 
 
 def test_sparse_record_failure_keeps_embedded_kind_and_marks_stale():
@@ -182,7 +188,7 @@ def test_status_only_failure_reaches_v2_push_then_recovers(workspace, monkeypatc
     radar = subscribe_build.load_v2(root, 1)
     assert radar["papers"][0]["status_stale"] is True
     body = pn.compose_feishu(radar)[1]
-    assert "另有 1 篇撤稿核查滞后" in body and "/1/" not in body and "/2/" in body
+    assert "另有 1 篇撤稿核查滞后" in body and "#pmid=1" not in body and "#pmid=2" in body
     assert subscribe_build.main(["--root", str(root)]) == 0
     verify_daily_surfaces.verify(root, require_html=True)
 
@@ -206,8 +212,8 @@ def test_status_only_failure_reaches_v2_push_then_recovers(workspace, monkeypatc
     assert current["days"][day]["path"] != manifest["days"][day]["path"]
     details = read_json(root / current["days"][day]["path"])["details"]
     assert details["2"]["paused"] is True and details["2"]["status"]["kind"] == "retracted"
-    body = pn.compose_digest(subscribe_build.load_v2(root, 1))
-    assert "撤稿核查滞后" not in body and "/1/" in body and "/2/" not in body
+    _, body, _ = pn.compose_email(subscribe_build.load_v2(root, 1))
+    assert "撤稿核查滞后" not in body and "#pmid=1" in body and "#pmid=2" not in body
     assert archive.read_bytes() == original and not workspace.store.exists()
 
 

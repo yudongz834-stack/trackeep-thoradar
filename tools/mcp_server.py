@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""胸科雷达 MCP 订阅（stdio 版·照搬 AIHOT「填一个地址多出一排工具」的工具面）。
+"""Thoradar MCP 订阅（stdio 版）。
 
 匿名只读，不要 Key。读的与 RSS/API/Skill 同一份数据。
 接法（Claude Code 等支持 MCP 的客户端）：
@@ -14,11 +14,11 @@ import urllib.request
 API = "https://thoradar.online/api/v1"
 
 TOOLS = [
-    {"name": "thoradar_daily", "description": "胸科雷达今日日报：今日新收文献（中文标题/期刊/档次/分数/分类/PubMed 链接）。",
+    {"name": "thoradar_daily", "description": "Thoradar 今日日报：今日新收文献（中文标题/期刊/档次/分数/分类/PubMed 链接）。",
      "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "thoradar_weekly", "description": "胸科雷达周报（每周一更新）：上一完整自然周（周一至周日）按分数排序 Top20＋分类分布。",
+    {"name": "thoradar_weekly", "description": "Thoradar 周报（每周一更新）：上一完整自然周（周一至周日）按分数排序 Top20＋分类分布。",
      "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "thoradar_monthly", "description": "胸科雷达月报（每月 1 日更新）：上一完整自然月按分数排序 Top20＋分类分布。",
+    {"name": "thoradar_monthly", "description": "Thoradar 月报（每月 1 日更新）：上一完整自然月按分数排序 Top20＋分类分布。",
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "thoradar_search", "description": "在近 7 天池里按关键词查文献（题名/分类/期刊模糊匹配）。",
      "inputSchema": {"type": "object", "properties": {"query": {"type": "string", "description": "关键词，如 肺癌 / esophageal / EGFR"}},

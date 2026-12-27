@@ -72,6 +72,24 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(out["authors_conclusion"], "")
         self.assertEqual(out["abstract_en"], "Original abstract.")
 
+    def test_public_preserves_brief_fields_and_status_stale_for_notifications(self):
+        record = {
+            "pmid": "42",
+            "title_en": "Phase III lung trial",
+            "title_zh": "三期肺癌试验",
+            "status_stale": True,
+            "status": {"kind": "ok", "note": "", "impact_known": True},
+            "pico": {"p": "NSCLC", "ic": "随机对照试验（300 例）"},
+            "results": "中位OS为20.1个月（95% CI 17.5-22.8）。",
+            "authors_conclusion": "生存获益显著。",
+        }
+        out = sb._public([record])[0]
+        self.assertTrue(out.get("status_stale"))
+        self.assertEqual(out["title_en"], "Phase III lung trial")
+        self.assertEqual(out["pico"], {"p": "NSCLC", "ic": "随机对照试验（300 例）"})
+        self.assertEqual(out["results"], "中位OS为20.1个月（95% CI 17.5-22.8）。")
+        self.assertEqual(out["authors_conclusion"], "生存获益显著。")
+
 
 if __name__ == "__main__":
     unittest.main()

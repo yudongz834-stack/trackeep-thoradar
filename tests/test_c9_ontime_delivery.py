@@ -67,6 +67,9 @@ def test_daily_workflow_gates_all_work_after_the_check():
     assert DAILY_TEXT.count("date +") == 1
     assert "3 21 * * *" in DAILY_TEXT and "previous_period" in DAILY_TEXT
     assert "actions/setup-node@v4" in DAILY_TEXT and "node-version: '22'" in DAILY_TEXT
+    assert DAILY["name"] == "Thoradar Daily Pipeline"
+    assert "ThorRadar" not in DAILY_TEXT
+    assert "胸科雷达" not in DAILY_TEXT
     assert DAILY["concurrency"] == DEPLOY["concurrency"]
     assert DAILY["concurrency"]["cancel-in-progress"] is False
     runs = [s for s in PIPELINE["steps"] if "run" in s]
@@ -111,6 +114,15 @@ def test_deploy_read_only_fast_and_ordered():
     for kind in ("weekly", "monthly"):
         assert f"api/v1/{kind}.json" in verify_run
     events = DEPLOY.get("on", DEPLOY.get(True))
+    assert events["workflow_run"]["workflows"] == [DAILY["name"]] == ["Thoradar Daily Pipeline"]
+    assert "WECOM_WEBHOOK" not in DEPLOY_TEXT
+    assert "ThorRadar" not in DEPLOY_TEXT
+    notify_env = STEPS[NOTIFY]["env"]
+    for key in (
+        "FEISHU_WEBHOOK", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS",
+        "MAIL_FROM", "MAIL_TO", "MAIL_REPLY_TO",
+    ):
+        assert key in notify_env
     inputs = events["workflow_dispatch"]["inputs"]
     for key in ("notify_daily", "notify_weekly", "notify_monthly"):
         assert inputs[key]["default"] is False and inputs[key]["type"] == "boolean"
@@ -366,6 +378,8 @@ def test_ecs_invalid_or_failed_read_never_posts(tmp_path, live, rc):
 
 def test_ecs_read_is_patient_but_posts_are_not_retried():
     script = TRIGGER.read_text(encoding="utf-8")
+    assert "金雷达" not in script
+    assert "Thoradar" in script
     assert "03:05 补触发" in script and "05:05" not in script
     assert "https://thoradar-online.oss-cn-shenzhen.aliyuncs.com/api/v1/daily.json" in script
     assert "thoradar.online" not in script

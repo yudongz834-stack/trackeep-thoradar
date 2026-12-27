@@ -1,4 +1,4 @@
-# 胸科雷达 ThorRadar · Agent Skill
+# Thoradar · Agent Skill
 
 匿名只读，无需注册，无需 API Key。把本页地址交给可联网的 AI 助手即可按静态 JSON 查阅；详细规则以 [agent.md](https://thoradar.online/agent.md) 为准，简版路标见 [llms.txt](https://thoradar.online/llms.txt)。
 

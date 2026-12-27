@@ -50,7 +50,7 @@ def _directions() -> str:
 def build_llms_txt(site: str) -> str:
     """Return the concise llms.txt road map for connected AI assistants."""
     site = site.rstrip("/")
-    return f"""# 胸科雷达 ThorRadar
+    return f"""# Thoradar
 
 > 专注胸外科与胸部肿瘤的公开双语医学文献雷达，覆盖 {OFFICIAL_JOURNAL_COUNT} 本官方核心期刊。匿名只读，无需注册，无需 API Key。本站提供文献检索与阅读线索，不提供诊断或治疗建议。
 
@@ -72,7 +72,7 @@ def build_llms_txt(site: str) -> str:
 - [月报 JSON]({site}/api/v1/monthly.json)：读 `period`，以及存在时的 `period_start`、`period_end`。
 - [v2 发布清单]({site}/data/v2/manifest.json)：定位互斥时间段索引（`1d.json` 与 `7d.json` 互斥，只读 `7d.json` 会漏掉最新一天）和不可变日分片。
 - [RSS 提醒]({site}/feed.xml)：最多 50 条，只作提醒，不代表完整近 7 天。
-- [ThorRadar Skill 说明]({site}/thoradar-skill/README.md)：匿名只读接入说明。
+- [Thoradar Skill 说明]({site}/thoradar-skill/README.md)：匿名只读接入说明。
 
 ## AI 助手必须遵守
 
@@ -89,9 +89,9 @@ def build_llms_txt(site: str) -> str:
 def build_agent_md(site: str) -> str:
     """Return the complete no-JavaScript agent reading manual."""
     site = site.rstrip("/")
-    return f"""# 胸科雷达 ThorRadar · AI 助手查阅手册
+    return f"""# Thoradar · AI 助手查阅手册
 
-本页地址：{site}/agent.md。本页供联网 AI 助手直接阅读，无需执行 JavaScript。胸科雷达是专注胸外科与胸部肿瘤的公开双语医学文献雷达，覆盖 {OFFICIAL_JOURNAL_COUNT} 本官方核心期刊，匿名只读，无需注册或 API Key。先读简版路标：{site}/llms.txt。
+本页地址：{site}/agent.md。本页供联网 AI 助手直接阅读，无需执行 JavaScript。Thoradar 是专注胸外科与胸部肿瘤的公开双语医学文献雷达，覆盖 {OFFICIAL_JOURNAL_COUNT} 本官方核心期刊，匿名只读，无需注册或 API Key。先读简版路标：{site}/llms.txt。
 
 ## 1. 口径、日期与回答底线
 
@@ -182,7 +182,7 @@ def build_agent_md(site: str) -> str:
 def build_skill_readme(site: str) -> str:
     """Return the new Skill README; integration can delegate the old builder here."""
     site = site.rstrip("/")
-    return f"""# 胸科雷达 ThorRadar · Agent Skill
+    return f"""# Thoradar · Agent Skill
 
 匿名只读，无需注册，无需 API Key。把本页地址交给可联网的 AI 助手即可按静态 JSON 查阅；详细规则以 [agent.md]({site}/agent.md) 为准，简版路标见 [llms.txt]({site}/llms.txt)。
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ThorRadar daily collection, backfill and static publication entry points."""
+"""Thoradar daily collection, backfill and static publication entry points."""
 
 from __future__ import annotations
 
@@ -870,12 +870,12 @@ def run_self_test():
     llm_smoke = LLMClient()
     if callable(getattr(llm_smoke, "summary", None)):
         log(f"LLM 配置：{llm_smoke.summary()}")
-    log("ThorRadar v2 smoke test passed")
+    log("Thoradar v2 smoke test passed")
     return 0
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="ThorRadar daily pipeline")
+    parser = argparse.ArgumentParser(description="Thoradar daily pipeline")
     parser.add_argument("--days-back", type=int, default=3)
     parser.add_argument("--min-final", type=int, default=3)
     mode = parser.add_mutually_exclusive_group()

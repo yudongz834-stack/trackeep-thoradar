@@ -186,6 +186,7 @@ def test_architecture_map_documents_current_publication_flow():
     for term in ("05:03", "03:05", "07:05", "tools/ecs-trigger/", "只读", "逐字节", "notify_daily"):
         assert term in text
     assert "delivery_ledger" not in text and "[skip ci]" not in text
+    assert "企微" not in text and "SMTP" in text
 
 
 def test_frontend_removes_curation_ui_and_filter():

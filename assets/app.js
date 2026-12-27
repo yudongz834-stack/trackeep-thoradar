@@ -1,4 +1,4 @@
-import { CatalogEngine, normalizeText, windowStatus, validBoot, ReleaseChanged } from './catalog.js';
+import { CatalogEngine, normalizeText, parseDateParts, windowStatus, validBoot, ReleaseChanged } from './catalog.js';
 import {
   initLang, getLang, setLang, t, STUDY_KINDS,
   formatPaperCount, formatDayLabel, categoryLabel
@@ -7,10 +7,12 @@ import {
   DIAL_CAPACITY, renderScope, renderInstrument, captureDialState, easeDial
 } from './radar.js';
 import {
-  ROW_HEIGHT, esc, icon, iconBtn, renderDirectory, renderShardBanner, renderVisibleRows,
+  ROW_HEIGHT, SITE_ORIGIN, esc, icon, iconBtn, renderDirectory, renderShardBanner, renderVisibleRows,
   revealSelectedRow, renderFolio, renderAbstractsSection, renderStarButton,
-  updateReadingMargin, jumpToSection
+  updateReadingMargin, jumpToSection, displayTitle, isPausedPaper, extractPmid,
+  canonicalPaperUrl, buildPaperBriefText, buildIssueReportText, summarizeReportPayload
 } from './reader.js';
+export { buildPaperBriefText, buildIssueReportText };
 import {
   STORAGE_KEYS, loadViewState, saveViewState, persistPreferencesBatch, buildExportPayload, sanitizeIds,
   parseImport, requireJournalCatalog, hasJournalCatalog, validateApiBaseUrl,
@@ -28,6 +30,42 @@ export function normalizeSavedDays(rawDays) {
   if (!Number.isFinite(n) || n <= 1) return 1;
   if (n >= 90) return 90;
   return Math.round(n);
+}
+
+export function parsePmidHash(hash) {
+  const raw = String(hash ?? '').trim();
+  const m = /^#?pmid=(\d+)$/i.exec(raw);
+  return m ? m[1] : null;
+}
+
+async function copyText(text) {
+  const str = String(text ?? '');
+  if (!str) return false;
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(str);
+      return true;
+    }
+  } catch {
+    // Fallback to textarea + execCommand when Clipboard API is blocked or unavailable.
+  }
+  try {
+    if (typeof document === 'undefined') return false;
+    const ta = document.createElement('textarea');
+    ta.value = str;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
 }
 
 function readBootJson() {
@@ -197,7 +235,11 @@ async function startApp() {
     detailLoading: false,
     detailError: false,
     deepReviewRunning: false,
-    aiStatus: ''
+    aiStatus: '',
+    missingPmid: '',
+    connectOpen: false,
+    connectTab: 'push',
+    reportKind: 'weekly'
   };
 
   let queryResult = { items: [], poolItems: [], baseItems: [], windowItems: [], totalInWindow: 0, facets: {}, dirCounts: {} };
@@ -205,6 +247,9 @@ async function startApp() {
   let sourcesIndex = [];
   let toastTimer = 0;
   let isComposing = false;
+  let pmidRouteSeq = 0;
+  let connectTrigger = null;
+  const reportsState = { status: 'idle', weekly: null, monthly: null, weeklyError: false, monthlyError: false };
   const scrollPositions = new Map();
   const perspectives = new Map();
 
@@ -440,10 +485,299 @@ async function startApp() {
       <button type="button" class="btn ${state.mine ? 'on' : ''}" id="lens" data-act="lens" title="${esc(state.mine ? t('lens.toOfficial', null, lang) : t('lens.toMine', null, lang))}">${icon('swap')}${esc(state.mine ? t('lens.mine', null, lang) : t('lens.official', null, lang))}</button>
       ${iconBtn(state.dark ? 'sun' : 'moon', 'theme', state.dark ? t('theme.light', null, lang) : t('theme.dark', null, lang))}
       <button type="button" class="icon" data-act="lang" title="${esc(t('lang.tip', null, lang))}">${esc(t('lang.btn', null, lang))}</button>
+      ${iconBtn('rss', 'connect', t('connect.openTip', null, lang))}
     </div>`;
 
+    const footLink = $('.foot-link');
+    if (footLink) footLink.textContent = t('connect.footBtn', null, lang);
     updateWindowControls();
     updateFilterBadge();
+    renderRouteBanner();
+    if (state.connectOpen) renderConnectModal();
+  };
+
+  const syncPaperHash = paper => {
+    const id = String(paper?.id || '').trim();
+    if (!id || typeof history === 'undefined' || typeof location === 'undefined') return;
+    const target = '#pmid=' + encodeURIComponent(id);
+    if (location.hash === target) return;
+    try {
+      history.replaceState(null, '', target);
+    } catch {
+      // Compatible with file:// and restricted history origins.
+    }
+  };
+
+  const renderRouteBanner = () => {
+    const el = $('#route-banner');
+    if (!el) return;
+    const pmid = state.missingPmid;
+    if (!pmid) {
+      el.hidden = true;
+      el.replaceChildren();
+      return;
+    }
+    const lang = getLang();
+    const pubmedUrl = `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`;
+    el.innerHTML = `<div class="route-banner-inner">
+      <span>${esc(t('route.pmidMissing', { pmid }, lang))}</span>
+      <a class="link" href="${esc(pubmedUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('route.openPubmed', null, lang))} ${icon('out')}</a>
+      ${iconBtn('close', 'close-banner', t('route.dismiss', null, lang))}
+    </div>`;
+    el.hidden = false;
+  };
+
+  const clearMissingPmid = () => {
+    if (!state.missingPmid) return;
+    state.missingPmid = '';
+    renderRouteBanner();
+  };
+
+  const isWithinCatalogWindow = paper => {
+    const pmid = extractPmid(paper);
+    if (!pmid) return false;
+    if (catalog.byId.has(pmid)) return true;
+    const parts = parseDateParts(paper?.briefing_date);
+    if (!parts || catalog.anchorDay < 0) return true;
+    const age = catalog.anchorDay - parts.dayNum;
+    return age >= 0 && age < 90;
+  };
+
+  const fetchReportJson = async url => {
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const summary = summarizeReportPayload(data);
+    if (!summary) throw new Error('Invalid report payload');
+    return summary;
+  };
+
+  const loadReports = async (force = false) => {
+    if (!force && (reportsState.status === 'loading' || reportsState.status === 'loaded')) return;
+    const needWeekly = !force || !reportsState.weekly || reportsState.weeklyError;
+    const needMonthly = !force || !reportsState.monthly || reportsState.monthlyError;
+    if (!needWeekly && !needMonthly) return;
+    if (!reportsState.weekly && !reportsState.monthly) reportsState.status = 'loading';
+    if (needWeekly) reportsState.weeklyError = false;
+    if (needMonthly) reportsState.monthlyError = false;
+    if (state.connectOpen && state.connectTab === 'reports') renderConnectModal();
+
+    const [wRes, mRes] = await Promise.allSettled([
+      needWeekly ? fetchReportJson('./api/v1/weekly.json') : Promise.resolve(reportsState.weekly),
+      needMonthly ? fetchReportJson('./api/v1/monthly.json') : Promise.resolve(reportsState.monthly)
+    ]);
+    reportsState.weekly = wRes.status === 'fulfilled' ? wRes.value : null;
+    reportsState.monthly = mRes.status === 'fulfilled' ? mRes.value : null;
+    reportsState.weeklyError = wRes.status !== 'fulfilled';
+    reportsState.monthlyError = mRes.status !== 'fulfilled';
+    reportsState.status = (reportsState.weekly || reportsState.monthly) ? 'loaded' : 'error';
+    if (!reportsState.weekly && reportsState.monthly) state.reportKind = 'monthly';
+    else if (reportsState.weekly && !reportsState.monthly) state.reportKind = 'weekly';
+    if (state.connectOpen && state.connectTab === 'reports') renderConnectModal();
+  };
+
+  const renderConnectModal = () => {
+    const el = $('#connect-modal');
+    if (!el || !state.connectOpen) return;
+    const lang = getLang();
+    const dirs = catalog.getDirections();
+    const feedUrl = `${SITE_ORIGIN}/feed.xml`;
+
+    let bodyHtml = '';
+    if (state.connectTab === 'push') {
+      bodyHtml = `<div class="connect-stack">
+        <section class="connect-block">
+          <h3>${esc(t('connect.feishuTitle', null, lang))}</h3>
+          <ol class="connect-steps">
+            <li>${esc(t('connect.feishuStep1', null, lang))}</li>
+            <li>${esc(t('connect.feishuStep2', null, lang))}</li>
+            <li>${esc(t('connect.feishuStep3', null, lang))}</li>
+          </ol>
+          <div class="copy-box">
+            <code class="mono">${esc(feedUrl)}</code>
+            <button type="button" class="btn" data-act="copy-url" data-url="${esc(feedUrl)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
+          </div>
+        </section>
+        <section class="connect-block">
+          <h3>${esc(t('connect.emailTitle', null, lang))}</h3>
+          <ol class="connect-steps">
+            <li>${esc(t('connect.emailStep1', null, lang))}</li>
+            <li>${esc(t('connect.emailStep2', null, lang))}</li>
+          </ol>
+        </section>
+        <section class="connect-block connect-quiet">
+          <h3>${esc(t('connect.wechatTitle', null, lang))}</h3>
+          <p>${esc(t('connect.wechatBody', null, lang))}</p>
+        </section>
+      </div>`;
+    } else if (state.connectTab === 'ai') {
+      const resources = [
+        ['llms.txt', 'connect.resLlms'],
+        ['agent.md', 'connect.resAgent'],
+        ['thoradar-skill/README.md', 'connect.resSkill'],
+        ['api/v1/daily.json', 'connect.resDaily'],
+        ['api/v1/recent-7d.json', 'connect.resRecent7d'],
+        ['api/v1/weekly.json', 'connect.resWeekly'],
+        ['api/v1/monthly.json', 'connect.resMonthly']
+      ];
+      bodyHtml = `<div class="connect-stack">
+        <p class="muted">${esc(t('connect.aiIntro', null, lang))}</p>
+        <div class="prompt-box">
+          <p class="prompt-text">${esc(t('connect.aiPrompt', null, lang))}</p>
+          <div class="prompt-actions">
+            <button type="button" class="btn primary" data-act="copy-prompt">${icon('copy')}${esc(t('connect.copyPrompt', null, lang))}</button>
+          </div>
+        </div>
+        <section class="connect-block">
+          <h3>${esc(t('connect.aiResourcesTitle', null, lang))}</h3>
+          <div class="endpoint-list">
+            ${resources.map(([rel, descKey]) => {
+              const fullUrl = `${SITE_ORIGIN}/${rel}`;
+              return `<div class="endpoint-row">
+                <div class="endpoint-main">
+                  <code class="mono">${esc(rel)}</code>
+                  <span class="muted">${esc(t(descKey, null, lang))}</span>
+                </div>
+                <div class="endpoint-acts">
+                  <a class="link" href="./${esc(rel)}" target="_blank" rel="noopener noreferrer">${esc(t('connect.open', null, lang))}${icon('out')}</a>
+                  <button type="button" class="link" data-act="copy-url" data-url="${esc(fullUrl)}">${esc(t('connect.copy', null, lang))}</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </section>
+      </div>`;
+    } else {
+      let reportContent = '';
+      if (reportsState.status === 'loading' || reportsState.status === 'idle') {
+        reportContent = `<div class="note" role="status">${esc(t('connect.reportsLoading', null, lang))}</div>`;
+      } else if (reportsState.status === 'error') {
+        reportContent = `<div class="note" role="alert">${esc(t('connect.reportsFailed', null, lang))} <button type="button" class="link" data-act="retry-reports">${esc(t('connect.reportsRetry', null, lang))}</button></div>`;
+      } else {
+        const w = reportsState.weekly;
+        const m = reportsState.monthly;
+        const active = state.reportKind === 'monthly' ? (m || w) : (w || m);
+        const activeKind = active === m ? 'monthly' : 'weekly';
+
+        const switchHtml = `<div class="report-switch">
+          ${[
+            ['weekly', t('connect.weeklyLabel', null, lang), w, reportsState.weeklyError],
+            ['monthly', t('connect.monthlyLabel', null, lang), m, reportsState.monthlyError]
+          ].map(([kind, label, rep, failed]) => rep
+            ? `<button type="button" class="report-card ${activeKind === kind ? 'on' : ''}" data-report-kind="${kind}">
+                <span class="eyebrow">${esc(label)}</span>
+                <b>${esc(rep.period || label)}</b>
+                <small class="mono">${esc(formatPaperCount(rep.totalCount, lang))}</small>
+              </button>`
+            : `<div class="report-card is-error">
+                <span class="eyebrow">${esc(label)}</span>
+                <b>${esc(t('connect.reportUnavailable', null, lang))}</b>
+                ${failed ? `<button type="button" class="link report-retry" data-act="retry-reports">${esc(t('connect.reportsRetry', null, lang))}</button>` : '<small class="mono">—</small>'}
+              </div>`
+          ).join('')}
+        </div>`;
+
+        if (active) {
+          const metaLine = active.staleCount > 0
+            ? t('connect.reportMetaStale', { total: active.totalCount, paused: active.pausedCount, stale: active.staleCount, at: active.generatedAt || '—' }, lang)
+            : t('connect.reportMeta', { total: active.totalCount, paused: active.pausedCount, at: active.generatedAt || '—' }, lang);
+          const rangeLine = active.periodStart && active.periodEnd
+            ? t('connect.reportRange', { start: active.periodStart, end: active.periodEnd }, lang)
+            : '';
+          const dirEntries = Object.entries(active.dirCounts)
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+          const topHtml = active.topPapers.length
+            ? `<ol class="report-list">${active.topPapers.map(p => {
+                const pmid = extractPmid(p);
+                const title = displayTitle(p, lang);
+                const tier = esc(p.tier || '');
+                const inWin = isWithinCatalogWindow(p);
+                const pubmedUrl = pmid ? `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/` : '';
+                const titleNode = inWin && pmid
+                  ? `<button type="button" class="report-item-title" data-open-pmid="${esc(pmid)}">${esc(title)}</button>`
+                  : (pubmedUrl
+                    ? `<a class="report-item-title" href="${esc(pubmedUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(t('connect.reportOutOfWindow', null, lang))}">${esc(title)} ${icon('out')}</a>`
+                    : `<span class="report-item-title">${esc(title)}</span>`);
+                return `<li class="report-item">
+                  <div class="report-item-meta">
+                    ${tier ? `<span class="tier ${tier}">${tier}</span>` : ''}
+                    <strong>${esc(p.journal_abbr || p.journal_full || '—')}</strong>
+                    <span class="mono muted">${esc(p.briefing_date || '—')}</span>
+                    <b class="mono">${esc(p.score_total ?? '—')}</b>
+                  </div>
+                  ${titleNode}
+                </li>`;
+              }).join('')}</ol>`
+            : `<p class="muted">${esc(t('connect.reportEmpty', null, lang))}</p>`;
+
+          reportContent = `${switchHtml}
+            <div class="report-detail">
+              <div class="report-meta">
+                <span>${esc(metaLine)}</span>
+                ${rangeLine ? `<span class="mono muted">${esc(rangeLine)}</span>` : ''}
+              </div>
+              <div class="report-dirs" aria-label="${esc(t('connect.reportDirsTitle', null, lang))}">
+                ${dirEntries.map(([catId, cnt]) => `<span class="report-pill">${esc(categoryLabel(catId, '', lang, dirs))}<b class="mono">${cnt}</b></span>`).join('')}
+              </div>
+              <h4>${esc(t('connect.reportTopTitle', { n: active.topPapers.length }, lang))}</h4>
+              ${topHtml}
+            </div>`;
+        } else {
+          reportContent = switchHtml;
+        }
+      }
+
+      bodyHtml = `<div class="connect-stack">
+        ${reportContent}
+        <section class="scope-notes">
+          <h4>${esc(t('connect.scopeTitle', null, lang))}</h4>
+          <ul>
+            <li>${esc(t('connect.scopeLine1', null, lang))}</li>
+            <li>${esc(t('connect.scopeLine2', null, lang))}</li>
+            <li>${esc(t('connect.scopeLine3', null, lang))}</li>
+          </ul>
+        </section>
+      </div>`;
+    }
+
+    el.innerHTML = `<div class="modal-card" role="document">
+      <div class="modal-head">
+        <h2 id="connect-title">${esc(t('connect.title', null, lang))}</h2>
+        ${iconBtn('close', 'close-connect', t('connect.close', null, lang))}
+      </div>
+      <div class="modal-tabs" role="tablist">
+        ${[
+          ['push', 'connect.tabPush'],
+          ['ai', 'connect.tabAi'],
+          ['reports', 'connect.tabReports']
+        ].map(([tabId, key]) => `<button type="button" role="tab" data-connect-tab="${tabId}" aria-selected="${state.connectTab === tabId}" class="${state.connectTab === tabId ? 'on' : ''}">${esc(t(key, null, lang))}</button>`).join('')}
+      </div>
+      <div class="modal-body">${bodyHtml}</div>
+    </div>`;
+  };
+
+  const toggleConnectModal = (open, trigger = null) => {
+    const el = $('#connect-modal');
+    if (!el) return;
+    if (open) {
+      connectTrigger = trigger || document.activeElement;
+      togglePop(false);
+      state.connectOpen = true;
+      el.hidden = false;
+      renderConnectModal();
+      if (state.connectTab === 'reports') loadReports(false);
+      el.querySelector('[data-act="close-connect"]')?.focus({ preventScroll: true });
+    } else {
+      if (!state.connectOpen && el.hidden) return;
+      state.connectOpen = false;
+      el.hidden = true;
+      el.replaceChildren();
+      if (connectTrigger?.isConnected) {
+        connectTrigger.focus({ preventScroll: true });
+      }
+      connectTrigger = null;
+    }
   };
 
   const buildSourcesIndex = () => {
@@ -912,7 +1246,8 @@ async function startApp() {
   };
 
   let openSequence = 0;
-  const changeDays = async (nextDays, { persist = true, retry = false, opening } = {}) => {
+  const changeDays = async (nextDays, { persist = true, retry = false, opening, fromPmidRoute = false } = {}) => {
+    if (!fromPmidRoute) pmidRouteSeq++;
     const target = Math.max(1, Math.min(90, Math.round(Number(nextDays) || 1)));
     state.days = target;
     if (persist) persistView();
@@ -959,9 +1294,11 @@ async function startApp() {
 
   const showPaper = id => {
     if (!queryResult.items.some(p => p.id === id)) return;
+    pmidRouteSeq++;
     rememberScrollPosition();
     state.current = id;
     pendingRestoreId = '';
+    clearMissingPmid();
     persistView();
     state.detailLoading = false;
     state.detailError = false;
@@ -995,8 +1332,116 @@ async function startApp() {
       force: true
     });
     const paper = selectedPaper();
-    if (paper) loadSelectedDetail(paper);
+    if (paper) {
+      syncPaperHash(paper);
+      loadSelectedDetail(paper);
+    }
     revealMobileFolio();
+  };
+
+  const findPaperByPmid = pmid => {
+    const key = String(pmid || '').trim();
+    if (!key) return null;
+    const direct = catalog.byId.get(key);
+    if (direct) return direct.raw;
+    return catalog.items.find(it => extractPmid(it.raw) === key)?.raw || null;
+  };
+
+  const openPmidRoute = async (rawPmid, { fromBoot = false } = {}) => {
+    const clean = /^\d+$/.test(String(rawPmid ?? '').trim())
+      ? String(rawPmid).trim()
+      : parsePmidHash(rawPmid);
+    if (!clean) return;
+    const seq = ++pmidRouteSeq;
+    openSequence++;
+    const prevDays = state.days;
+    toggleConnectModal(false);
+    togglePop(false);
+
+    if (!catalog.loadedShards.has('1d')) {
+      const bootReceipt = await catalog.ensureWindow(1, catalog.fetcher);
+      if (seq !== pmidRouteSeq) return;
+      state.releaseChanged = bootReceipt.results.some(r => r.error instanceof ReleaseChanged);
+      const bootStatus = windowStatus(1, catalog.windowGeneration, catalog.loadedShards, bootReceipt);
+      if (bootStatus) Object.assign(state, bootStatus);
+    }
+
+    let hit = findPaperByPmid(clean);
+    let searchedFullWindow = false;
+    if (!hit) {
+      searchedFullWindow = true;
+      state.days = 90;
+      updateWindowControls();
+      const loadingStatus = windowStatus(90, catalog.windowGeneration, catalog.loadedShards);
+      if (loadingStatus) Object.assign(state, loadingStatus);
+      if (!fromBoot || catalog.loadedShards.has('1d')) render(false);
+      const receipt = await catalog.ensureWindow(90, catalog.fetcher);
+      if (seq !== pmidRouteSeq) return;
+      state.releaseChanged = receipt.results.some(r => r.error instanceof ReleaseChanged);
+      const nextStatus = windowStatus(90, catalog.windowGeneration, catalog.loadedShards, receipt);
+      if (nextStatus) Object.assign(state, nextStatus);
+      hit = findPaperByPmid(clean);
+    }
+
+    if (!hit) {
+      const hasShardFailure = state.failedShards.length > 0 || !catalog.loadedShards.has('1d');
+      state.days = prevDays;
+      updateWindowControls();
+      if (hasShardFailure) {
+        // Keep shard failure/retry banner visible; never falsely claim the PMID is absent.
+        clearMissingPmid();
+        render(true);
+      } else {
+        state.missingPmid = clean;
+        render(true);
+        renderRouteBanner();
+      }
+      return;
+    }
+
+    clearMissingPmid();
+
+    // Always surface the target in the official full catalog without overwriting persisted user prefs.
+    state.mine = false;
+    const compiled = catalog.byId.get(hit.id);
+    if (compiled && catalog.anchorDay >= 0 && compiled.dayNum >= 0) {
+      const ageDays = catalog.anchorDay - compiled.dayNum + 1;
+      if (ageDays > state.days) state.days = Math.min(90, Math.max(state.days, ageDays));
+    }
+    const needed = searchedFullWindow
+      ? null
+      : windowStatus(state.days, catalog.windowGeneration, catalog.loadedShards);
+    if (!fromBoot && needed?.shardLoading) {
+      const receipt = await catalog.ensureWindow(state.days, catalog.fetcher);
+      if (seq !== pmidRouteSeq) return;
+      state.releaseChanged = receipt.results.some(r => r.error instanceof ReleaseChanged);
+      const nextStatus = windowStatus(state.days, catalog.windowGeneration, catalog.loadedShards, receipt);
+      if (nextStatus) Object.assign(state, nextStatus);
+    }
+
+    recalc();
+    if (!queryResult.items.some(p => p.id === hit.id)) {
+      state.query = '';
+      state.section = '';
+      state.filters = freshFilters();
+      state.journalTab = 'hot';
+      state.journalSearch = '';
+      state.page = 0;
+    }
+
+    state.current = hit.id;
+    pendingRestoreId = '';
+    state.view = 1;
+    state.detailLoading = false;
+    state.detailError = false;
+    state.deepReviewRunning = false;
+    syncPaperHash(hit);
+    render(true);
+    if (window.innerWidth <= 805) $('.folio')?.scrollIntoView({ block: 'start' });
+    if (fromBoot && !searchedFullWindow && needed?.shardLoading) {
+      pendingRestoreId = hit.id;
+      await changeDays(state.days, { persist: false, fromPmidRoute: true });
+    }
   };
 
   const resetFilters = (all = false) => {
@@ -1014,6 +1459,7 @@ async function startApp() {
   };
 
   const readInDesk = async (id, expandAll = false) => {
+    pmidRouteSeq++;
     const sequence = ++openSequence;
     if (expandAll && !catalog.byId.has(String(id))) {
       await changeDays(90, { opening: sequence });
@@ -1030,10 +1476,13 @@ async function startApp() {
       showToast(t('prefs.savedUnavailable', null, getLang()));
       return;
     }
+    clearMissingPmid();
     state.current = String(id);
     pendingRestoreId = '';
     state.view = 1;
     persistView();
+    const targetPaper = catalog.byId.get(state.current)?.raw;
+    if (targetPaper) syncPaperHash(targetPaper);
     render();
     if (window.innerWidth <= 805) $('.folio')?.scrollIntoView({ block: 'start' });
   };
@@ -1090,6 +1539,10 @@ async function startApp() {
         return;
       }
       if (!next) showToast(t('toast.lastPaper', null, getLang()));
+      else {
+        clearMissingPmid();
+        syncPaperHash(next);
+      }
       render(false);
       if (next) revealMobileFolio();
     } else if (next) {
@@ -1384,7 +1837,13 @@ async function startApp() {
     },
     export: exportConfig,
     import: () => $('#import')?.click(),
-    'retry-shards': () => changeDays(state.days, { persist: false, retry: true }),
+    'retry-shards': () => {
+      const failedMax = state.failedShards.includes('90d') ? 90
+        : state.failedShards.includes('30d') ? 30
+        : state.failedShards.includes('7d') ? 7
+        : state.days;
+      changeDays(Math.max(state.days, failedMax), { persist: false, retry: true });
+    },
     'retry-detail': () => {
       const p = selectedPaper();
       if (p) loadSelectedDetail(p, { retry: true });
@@ -1397,20 +1856,129 @@ async function startApp() {
       const fd = new FormData(form);
       const config = { baseUrl: fd.get('url'), apiKey: fd.get('apiKey'), model: fd.get('model') };
       await connections.run(config);
+    },
+    connect: btn => toggleConnectModal(true, btn),
+    'close-connect': () => toggleConnectModal(false),
+    'close-banner': clearMissingPmid,
+    'retry-reports': () => loadReports(true),
+    'copy-link': async () => {
+      const p = selectedPaper();
+      if (!p) return;
+      const lang = getLang();
+      const ok = await copyText(canonicalPaperUrl(p));
+      showToast(t(ok ? 'toast.linkCopied' : 'toast.copyFailed', null, lang));
+    },
+    'copy-brief': async () => {
+      const p = selectedPaper();
+      if (!p) return;
+      const lang = getLang();
+      const targetId = p.id;
+      const cached = catalog.getCachedDetail(targetId);
+      if (cached) {
+        const text = buildPaperBriefText(p, cached, lang);
+        const ok = await copyText(text);
+        const key = ok
+          ? (isPausedPaper(p, cached) ? 'toast.briefPausedCopied' : 'toast.briefCopied')
+          : 'toast.copyFailed';
+        showToast(t(key, null, lang));
+        return;
+      }
+
+      if (typeof ClipboardItem === 'function' && typeof navigator !== 'undefined' && typeof navigator.clipboard?.write === 'function') {
+        let resolvedDetail = null;
+        let switched = false;
+        let writePromise = null;
+        try {
+          const blobPromise = catalog.loadDetail(p)
+            .catch(() => null)
+            .then(detail => {
+              resolvedDetail = detail;
+              if (state.current !== targetId) {
+                switched = true;
+                throw new Error('paper-switched');
+              }
+              return new Blob([buildPaperBriefText(p, detail, lang)], { type: 'text/plain' });
+            });
+          blobPromise.catch(() => {});
+          const item = new ClipboardItem({ 'text/plain': blobPromise });
+          writePromise = navigator.clipboard.write([item]);
+        } catch {
+          writePromise = null;
+        }
+        if (writePromise) {
+          try {
+            await writePromise;
+            if (state.current !== targetId) return;
+            const key = isPausedPaper(p, resolvedDetail)
+              ? 'toast.briefPausedCopied'
+              : (resolvedDetail ? 'toast.briefCopied' : 'toast.briefCitationCopied');
+            showToast(t(key, null, lang));
+          } catch {
+            if (switched || state.current !== targetId) return;
+            showToast(t('toast.copyFailed', null, lang));
+          }
+          return;
+        }
+      }
+
+      // Synchronous gesture fallback when ClipboardItem(Promise) is unsupported.
+      const text = buildPaperBriefText(p, null, lang);
+      const ok = await copyText(text);
+      const key = ok
+        ? (isPausedPaper(p, null) ? 'toast.briefPausedCopied' : 'toast.briefCitationCopied')
+        : 'toast.copyFailed';
+      showToast(t(key, null, lang));
+    },
+    'report-issue': async () => {
+      const p = selectedPaper();
+      if (!p) return;
+      const lang = getLang();
+      const ok = await copyText(buildIssueReportText(p, lang));
+      showToast(t(ok ? 'toast.reportCopied' : 'toast.copyFailed', null, lang));
+    },
+    'copy-url': async btn => {
+      const lang = getLang();
+      const ok = await copyText(btn.dataset.url || '');
+      showToast(t(ok ? 'toast.copied' : 'toast.copyFailed', null, lang));
+    },
+    'copy-prompt': async () => {
+      const lang = getLang();
+      const ok = await copyText(t('connect.aiPrompt', null, lang));
+      showToast(t(ok ? 'toast.copied' : 'toast.copyFailed', null, lang));
     }
   };
 
   // Global delegated event handlers
   document.addEventListener('click', e => {
+    if (e.target?.id === 'connect-modal') {
+      toggleConnectModal(false);
+      return;
+    }
     if (!e.target.closest('.searchset')) togglePop(false);
     const b = e.target.closest('button,[data-dir]');
     if (!b || b.disabled) return;
     const a = b.dataset;
-    // A newer command owns the screen even if an earlier favorite is still loading.
-    openSequence++;
+    // A newer command owns the screen even if an earlier favorite or #pmid route is still loading.
+    if (!b.closest('#connect-modal')) {
+      openSequence++;
+      if (!a.openPmid && !['theme', 'lang', 'connect', 'close-connect', 'close-banner', 'copy-link', 'copy-brief', 'report-issue', 'copy-url', 'copy-prompt'].includes(a.act)) {
+        pmidRouteSeq++;
+      }
+    }
 
     if (a.act && actions[a.act]) {
       actions[a.act](b);
+    } else if (a.connectTab) {
+      state.connectTab = a.connectTab;
+      renderConnectModal();
+      if (e.detail === 0) $(`[data-connect-tab="${state.connectTab}"]`)?.focus({ preventScroll: true });
+      if (state.connectTab === 'reports') loadReports(false);
+    } else if (a.reportKind) {
+      state.reportKind = a.reportKind;
+      renderConnectModal();
+      if (e.detail === 0) $(`[data-report-kind="${state.reportKind}"]`)?.focus({ preventScroll: true });
+    } else if (a.openPmid) {
+      openPmidRoute(a.openPmid);
     } else if (a.view !== undefined) {
       const targetView = Number(a.view);
       if (state.view !== targetView) {
@@ -1498,6 +2066,7 @@ async function startApp() {
   document.addEventListener('compositionend', e => {
     if (e.target?.id === 'q') {
       isComposing = false;
+      pmidRouteSeq++;
       state.query = e.target.value;
       state.current = '';
       refresh();
@@ -1507,7 +2076,10 @@ async function startApp() {
   document.addEventListener('input', e => {
     const el = e.target;
     if (!el) return;
-    if (el.id === 'q' || el.id === 'days') openSequence++;
+    if (el.id === 'q' || el.id === 'days') {
+      openSequence++;
+      pmidRouteSeq++;
+    }
     if (el.id === 'q') {
       if (isComposing) return;
       state.query = el.value;
@@ -1604,9 +2176,36 @@ async function startApp() {
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (state.connectOpen) {
+        toggleConnectModal(false);
+        return;
+      }
       if ($('#pop') && !$('#pop').hidden) {
         togglePop(false);
         $('#filters')?.focus();
+      }
+      return;
+    }
+    if (state.connectOpen) {
+      if (e.key === 'Tab') {
+        const modal = $('#connect-modal');
+        const focusables = modal ? Array.from(modal.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter(el => el.offsetParent !== null) : [];
+        if (focusables.length) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          const active = document.activeElement;
+          if (!modal.contains(active) || (e.shiftKey && active === first)) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && active === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        } else {
+          e.preventDefault();
+        }
       }
       return;
     }
@@ -1621,6 +2220,7 @@ async function startApp() {
     if ($('.folio') && $('#pop')?.hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'j' || e.key === 'k')) {
       e.preventDefault();
       openSequence++;
+      pmidRouteSeq++;
       advance(e.key === 'ArrowUp' || e.key === 'k' ? -1 : 1);
     }
   });
@@ -1771,9 +2371,19 @@ async function startApp() {
     }
   });
 
+  window.addEventListener('hashchange', () => {
+    const pmid = parsePmidHash(typeof location !== 'undefined' ? location.hash : '');
+    if (pmid) openPmidRoute(pmid);
+  });
+
   // Initial render (zero extra network calls when restoredDays === 1 and #thoradar-boot has 1d papers)
-  if (catalog.loadedShards.has('1d')) render(true, { isBoot: true });
-  if (state.days > 1 || !catalog.loadedShards.has('1d')) {
+  const initialPmid = parsePmidHash(typeof location !== 'undefined' ? location.hash : '');
+  if (catalog.loadedShards.has('1d') && (!initialPmid || !findPaperByPmid(initialPmid))) {
+    render(true, { isBoot: true });
+  }
+  if (initialPmid) {
+    await openPmidRoute(initialPmid, { fromBoot: true });
+  } else if (state.days > 1 || !catalog.loadedShards.has('1d')) {
     await changeDays(state.days, { persist: false });
   }
 }

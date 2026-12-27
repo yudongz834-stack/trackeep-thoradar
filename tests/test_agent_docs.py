@@ -88,8 +88,9 @@ def test_agent_documents_use_current_scope_and_safety_rules(builder):
         assert direction["id"] in text
         assert direction["zh"] in text
         assert direction["en"] in text
-    for retired in ("睡眠呼吸", "呼吸危重", "胸部影像", "装一次，以后不用再更新", "curated", "精选"):
+    for retired in ("睡眠呼吸", "呼吸危重", "胸部影像", "装一次，以后不用再更新", "curated", "精选", "ThorRadar", "金雷达"):
         assert retired not in text
+    assert "Thoradar" in text
     assert "`score_total` 表示阅读优先级分数，不是疗效判断、证据等级，也不是临床治疗建议" in text
     assert "paused=true" in text
     assert "retracted" in text and "concern" in text and "corrected" in text and "impact_known" in text
@@ -302,7 +303,7 @@ def test_verify_daily_surfaces_validates_new_contract_and_importmap(tmp_path):
     # Spoofed data-type="importmap" or src= attribute on importmap script must fail.
     for bad_tag in ('<script data-type="importmap">', '<script type="importmap" src="./x.js">'):
         html_path.write_text(original_html.replace('<script type="importmap">', bad_tag, 1), encoding="utf-8")
-        with pytest.raises(ValueError, match="Invalid ThorRadar importmap script"):
+        with pytest.raises(ValueError, match="Invalid Thoradar importmap script"):
             verify_daily_surfaces.verify(root, require_html=True)
 
     # Importmap placed after dynamic import() or after module script must fail.

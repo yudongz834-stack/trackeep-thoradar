@@ -1,1 +1,1 @@
-"""ThorRadar collection, review and publication components."""
+"""Thoradar collection, review and publication components."""

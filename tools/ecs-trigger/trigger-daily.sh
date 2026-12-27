@@ -53,7 +53,7 @@ if [[ "$live" == "$today" ]]; then
 fi
 
 if (( check )); then
-  message="07:05 日报迟到提醒，线上为 $live，今天是 $today。请核查 https://github.com/$repo/$workflow ｜ 金雷达出品"
+  message="Thoradar 07:05 日报迟到提醒，线上为 $live，今天是 $today。请核查 https://github.com/$repo/$workflow"
   echo "$message"
   if (( dry )) || [[ -z "${FEISHU_WEBHOOK:-}" ]]; then exit 1; fi
   if curl "${options[@]}" -f -H 'Content-Type: application/json' \

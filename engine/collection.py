@@ -82,7 +82,7 @@ class Collector:
             params["api_key"] = self.api_key
         encoded = urllib.parse.urlencode(params).encode("ascii")
         request = urllib.request.Request(f"{self.EUTILS}/{endpoint}.fcgi", data=encoded,
-                                         headers={"User-Agent": "ThorRadar/4.0"})
+                                         headers={"User-Agent": "Thoradar/4.0"})
         for attempt in range(3):
             self.bucket.acquire()
             with self._lock:

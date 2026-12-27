@@ -50,10 +50,10 @@ def iso_day(value):
 
 def stored_importmap(html):
     if html.count(IMPORTMAP_START) != 1 or html.count(IMPORTMAP_END) != 1:
-        raise ValueError("Expected exactly one ThorRadar importmap marker pair")
+        raise ValueError("Expected exactly one Thoradar importmap marker pair")
     _, rest = html.split(IMPORTMAP_START)
     if IMPORTMAP_END not in rest:
-        raise ValueError("ThorRadar importmap markers are reversed")
+        raise ValueError("Thoradar importmap markers are reversed")
     block = rest.partition(IMPORTMAP_END)[0]
     match = re.fullmatch(
         r'\s*<script(?:\s+(?:id=["\'][^"\']+["\']|nonce=["\'][^"\']*["\']))*'
@@ -62,10 +62,10 @@ def stored_importmap(html):
         block, re.S,
     )
     if not match:
-        raise ValueError("Invalid ThorRadar importmap script")
+        raise ValueError("Invalid Thoradar importmap script")
     data = json.loads(match[1])
     if not isinstance(data, dict) or not isinstance(data.get("imports"), dict):
-        raise ValueError("Invalid ThorRadar importmap payload")
+        raise ValueError("Invalid Thoradar importmap payload")
     return data["imports"]
 
 

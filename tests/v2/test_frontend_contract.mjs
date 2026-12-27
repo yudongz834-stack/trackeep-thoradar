@@ -8,7 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { CatalogEngine, validBoot, validIndex, windowStatus } from '../../assets/catalog.js';
 import { DICT, OFFICIAL_DIRECTIONS, getLang, setLang, t } from '../../assets/i18n.js';
 import { aggregateTrends } from '../../assets/radar.js';
-import { buildDetailModel, displayTitle, isPausedPaper, renderFolio } from '../../assets/reader.js';
+import {
+  buildDetailModel, displayTitle, isPausedPaper, resolveStatusMeta, renderFolio,
+  buildPaperBriefText, buildIssueReportText, isStaleReportPaper, summarizeReportPayload
+} from '../../assets/reader.js';
 import {
   STORAGE_KEYS,
   loadViewState, saveViewState,
@@ -19,7 +22,7 @@ import {
   persistPreferencesBatch, buildExportPayload, sanitizeIds,
   parseImport, requireJournalCatalog, validateApiBaseUrl
 } from '../../assets/personal.js';
-import { normalizeSavedDays } from '../../assets/app.js';
+import { normalizeSavedDays, parsePmidHash } from '../../assets/app.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -595,6 +598,152 @@ async function runTests() {
   }
   execFileSync(process.execPath, ['--check', path.join(REPO_ROOT, 'sw-retire.js')], { stdio: 'pipe' });
   console.log(`[PASS] j) node --check passed for ${assetFiles.length} assets/*.js + sw-retire.js`);
+
+  // (k) Deep-link #pmid=, reader copy/report strip, paused zero-leak brief, connect modal & brand hygiene
+  assert.equal(parsePmidHash('#pmid=43241737'), '43241737');
+  assert.equal(parsePmidHash('pmid=12345678'), '12345678');
+  assert.equal(parsePmidHash('#PMID=987654'), '987654');
+  for (const invalidHash of ['', '#', '#pmid=', '#pmid=abc', '#pmid=123abc', '#pmid=123&x=1', '#pmid=-1', '#id=12345', '43241737', null, undefined]) {
+    assert.equal(parsePmidHash(invalidHash), null, `parsePmidHash must reject ${String(invalidHash)}`);
+  }
+
+  // Normal paper brief (ZH + EN)
+  const sampleNormal = boot.papers[0] || all90.items.find(p => !p.paused);
+  const sampleNormalDetail = sampleNormal.id === boot.first_detail?.id
+    ? boot.first_detail
+    : await catalog.loadDetail(sampleNormal);
+  const briefZh = buildPaperBriefText(sampleNormal, sampleNormalDetail, 'zh');
+  assert.ok(briefZh.includes('【Thoradar】'), 'ZH brief must start with 【Thoradar】');
+  assert.ok(briefZh.includes(`https://thoradar.online/#pmid=${sampleNormal.pmid}`), 'ZH brief must include canonical #pmid link');
+  assert.ok(briefZh.includes(`https://pubmed.ncbi.nlm.nih.gov/${sampleNormal.pmid}/`), 'ZH brief must include PubMed link');
+  assert.ok(briefZh.includes('要点：'), 'Normal ZH brief with detail must include key point');
+  const briefEn = buildPaperBriefText(sampleNormal, sampleNormalDetail, 'en');
+  assert.ok(briefEn.includes('[Thoradar]'), 'EN brief must include [Thoradar]');
+  assert.ok(briefEn.includes(`https://thoradar.online/#pmid=${sampleNormal.pmid}`), 'EN brief must include canonical #pmid link');
+  assert.ok(briefEn.includes('Key point:'), 'Normal EN brief with detail must include key point');
+
+  // Paused paper brief: STRICT zero leak even when detail contains tampered interpretation/abstract
+  const pausedForBrief = {
+    id: '88888888',
+    pmid: '88888888',
+    briefing_date: '2026-12-27',
+    journal_abbr: 'Lung Cancer',
+    tier: 'C',
+    title_zh: '停读测试标题',
+    title_en: 'Paused Test Title',
+    paused: true,
+    status_kind: 'retracted',
+    status_note: '该文已撤稿，请核对撤稿声明',
+    status_note_en: 'Retracted — check notice'
+  };
+  const tamperedBriefDetail = {
+    id: '88888888',
+    paused: true,
+    notice_url: 'https://pubmed.ncbi.nlm.nih.gov/99999999/',
+    status: { kind: 'retracted', note: '该文已撤稿，请核对撤稿声明', impact_known: false },
+    pico_p_zh: 'LEAK_PICO_P',
+    pico_ic_zh: 'LEAK_PICO_IC',
+    results_zh: 'LEAK_RESULTS_ZH',
+    conclusion_zh: 'LEAK_CONCLUSION_ZH',
+    pico_p_en: 'LEAK_PICO_P_EN',
+    results_en: 'LEAK_RESULTS_EN',
+    conclusion_en: 'LEAK_CONCLUSION_EN',
+    abstract_zh: 'LEAK_ABSTRACT_ZH',
+    abstract_en: 'LEAK_ABSTRACT_EN'
+  };
+  for (const lang of ['zh', 'en']) {
+    const pausedBrief = buildPaperBriefText(pausedForBrief, tamperedBriefDetail, lang);
+    assert.ok(pausedBrief.includes('[Thoradar]'), `Paused brief (${lang}) must carry [Thoradar]`);
+    assert.ok(pausedBrief.includes('https://pubmed.ncbi.nlm.nih.gov/88888888/'), `Paused brief (${lang}) must carry PubMed URL`);
+    assert.ok(pausedBrief.includes('https://pubmed.ncbi.nlm.nih.gov/99999999/'), `Paused brief (${lang}) must carry notice URL`);
+    assert.ok(!pausedBrief.includes('LEAK_'), `Paused brief (${lang}) MUST NOT leak any interpretation or abstract`);
+    assert.ok(!pausedBrief.includes('要点：') && !pausedBrief.includes('Key point:'), `Paused brief (${lang}) must not emit takeaway line`);
+  }
+
+  // P0-2 regression: index retracted + detail ok must STILL be paused with zero leak & retracted status preserved
+  const indexRetracted = {
+    id: '77777777', pmid: '77777777', briefing_date: '2026-12-27',
+    journal_abbr: 'Thorax', tier: 'B', title_zh: '索引撤稿测试', title_en: 'Index Retracted Test',
+    paused: false, status_kind: 'retracted', status_note: '索引侧已标记撤稿'
+  };
+  const detailSaysOk = {
+    id: '77777777', paused: false,
+    status: { kind: 'ok', note: '', impact_known: true },
+    pico_p_zh: 'LEAK_SHOULD_NOT_APPEAR', results_zh: 'LEAK_RESULTS', results_en: 'LEAK_RESULTS_EN'
+  };
+  assert.equal(isPausedPaper(indexRetracted, detailSaysOk), true, 'Index retracted must NOT be masked by detail ok');
+  assert.equal(resolveStatusMeta(indexRetracted, detailSaysOk, 'zh').kind, 'retracted');
+  assert.deepEqual(buildDetailModel(indexRetracted, detailSaysOk, 'zh').sections, []);
+  const maskedAttemptBrief = buildPaperBriefText(indexRetracted, detailSaysOk, 'zh');
+  assert.ok(maskedAttemptBrief.includes('已撤稿') && !maskedAttemptBrief.includes('LEAK_'));
+  // Confirmed correction (detail confirms impact_known=true) must remain readable
+  assert.equal(
+    isPausedPaper(
+      { id: '77777778', paused: false, status_kind: 'corrected' },
+      { id: '77777778', paused: false, status: { kind: 'corrected', impact_known: true } }
+    ),
+    false,
+    'Confirmed-impact correction should remain readable'
+  );
+
+  // P2 regression: English abbreviations (vs., et al., Fig.) must not prematurely truncate sentence
+  const abbrPaper = {
+    id: '66666666', pmid: '66666666', briefing_date: '2026-12-27',
+    journal_abbr: 'J Clin Oncol', tier: 'A', title_en: 'Abbreviation Sentence Test', paused: false, status_kind: 'ok'
+  };
+  const abbrDetail = {
+    id: '66666666', paused: false, status: { kind: 'ok', impact_known: true },
+    results_en: 'Median OS was 16.0 months vs. 12.0 months (HR 0.77, P = 0.011; Smith et al. Fig. 2). Follow-up continues.'
+  };
+  const abbrBriefEn = buildPaperBriefText(abbrPaper, abbrDetail, 'en');
+  assert.ok(abbrBriefEn.includes('vs. 12.0 months (HR 0.77, P = 0.011; Smith et al. Fig. 2).'),
+    `English vs./et al./Fig. must not truncate takeaway early: ${abbrBriefEn}`);
+  assert.ok(!abbrBriefEn.includes('Follow-up continues.'), 'Takeaway must still stop at first full sentence');
+
+  // Issue report template (ZH + EN)
+  const repZh = buildIssueReportText(sampleNormal, 'zh');
+  assert.ok(repZh.startsWith(`[Thoradar 报错] PMID:${sampleNormal.pmid} | ${sampleNormal.journal_abbr} | ${sampleNormal.briefing_date} | `));
+  const repEn = buildIssueReportText(sampleNormal, 'en');
+  assert.ok(repEn.startsWith(`[Thoradar Report] PMID:${sampleNormal.pmid} | ${sampleNormal.journal_abbr} | ${sampleNormal.briefing_date} | `));
+
+  // P0-1 regression: Weekly/Monthly report summarizer handles nested status.kind='unknown', status.stale=true, and prioritizes paused/degraded
+  assert.equal(isStaleReportPaper({ status: { kind: 'unknown' } }), true);
+  assert.equal(isStaleReportPaper({ status: { stale: true, kind: 'ok' } }), true);
+  const syntheticReport = summarizeReportPayload({
+    period: '周报（测试）',
+    period_start: '2026-12-14',
+    period_end: '2026-12-20',
+    generated_at: '2026-12-21 00:15',
+    count: 6,
+    papers: [
+      { id: 'pmid_101', pmid: '101', category: 'esophageal', score_total: 90, briefing_date: '2026-12-20', status: { kind: 'retracted', impact_known: false }, publish_state: 'degraded' },
+      { id: 'pmid_102', pmid: '102', category: 'esophageal', score_total: 95, briefing_date: '2026-12-20', publish_state: 'degraded' },
+      { id: 'pmid_105', pmid: '105', category: 'esophageal', score_total: 92, briefing_date: '2026-12-20', status: { kind: 'unknown' }, publish_state: 'full' },
+      { id: 'pmid_106', pmid: '106', category: 'esophageal', score_total: 91, briefing_date: '2026-12-20', status: { stale: true, kind: 'ok' }, publish_state: 'full' },
+      { id: 'pmid_103', pmid: '103', category: 'nodule_early', score_total: 70, briefing_date: '2026-12-19', status: { kind: 'ok', impact_known: true }, publish_state: 'full' },
+      { id: 'pmid_104', pmid: '104', category: 'lung_advanced_sclc', score_total: 80, briefing_date: '2026-12-20', status: { kind: 'ok', impact_known: true }, publish_state: 'full' }
+    ]
+  });
+  assert.equal(syntheticReport.pausedCount, 2, 'retracted + publish_state=degraded must be counted as paused');
+  assert.equal(syntheticReport.staleCount, 2, 'nested status.kind=unknown + status.stale=true must be counted as stale');
+  assert.deepEqual(syntheticReport.topPapers.map(p => p.pmid), ['104', '103']);
+
+  // Reader folio carries copy-link / copy-brief / report-issue action buttons
+  const sampleFolioHtml = renderFolio({ paper: sampleNormal, detail: sampleNormalDetail, list: [sampleNormal], lang: 'zh' });
+  assert.ok(sampleFolioHtml.includes('data-act="copy-link"'), 'Reader folio must render copy-link button');
+  assert.ok(sampleFolioHtml.includes('data-act="copy-brief"'), 'Reader folio must render copy-brief button');
+  assert.ok(sampleFolioHtml.includes('data-act="report-issue"'), 'Reader folio must render report-issue button');
+  assert.ok(sampleFolioHtml.includes('class="sources-sep"'), 'Reader folio must render .sources-sep separator');
+
+  // HTML + frontend entry points for Subscribe & Connect modal + zero 金雷达 / 胸科雷达 / ThorRadar brand residue
+  assert.ok(indexHtml.includes('data-act="connect"'), 'index.html must contain data-act="connect" trigger');
+  assert.ok(indexHtml.includes('id="connect-modal"'), 'index.html must contain #connect-modal dialog backdrop');
+  assert.ok(sourcesByName.app.includes("iconBtn('rss', 'connect'"), 'Top bar must expose rss icon connect button');
+  const frontendSurface = indexHtml + appCss + Object.values(sourcesByName).join('\n');
+  assert.ok(!frontendSurface.includes('金雷达'), 'Frontend files must contain zero 金雷达 brand residue');
+  assert.ok(!frontendSurface.includes('胸科雷达'), 'Frontend files must contain zero 胸科雷达 legacy brand residue');
+  assert.ok(!/thorradar/i.test(frontendSurface), 'Frontend files must contain zero ThorRadar misspelling');
+  console.log('[PASS] k) #pmid= parser, brief/report builders (P0 paused OR + stale order), connect modal & zero brand residue');
 }
 
 runTests().catch(err => {
