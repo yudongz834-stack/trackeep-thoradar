@@ -102,14 +102,11 @@ def test_deploy_read_only_fast_and_ordered():
     assert "thoradar.online" not in STEPS[BEFORE]["run"]
     for key in ("LIVE_BEFORE_DATE", "LIVE_BEFORE_WEEKLY_END", "LIVE_BEFORE_MONTHLY_END"):
         assert key in STEPS[BEFORE]["run"]
-    # 公网逐字节核验覆盖核心入口 + 全量带参 assets/*.css 与 assets/*.js + www 301/308 跳转
+    # 公网逐字节核验由并发校验器覆盖核心入口、周月报、全量带参 assets/*.css 与 assets/*.js 及 www 301/308 跳转
     verify_run = STEPS[VERIFY]["run"]
-    assert 'cmp -s "$source"' in verify_run
     assert 'data/v2/boot.json' in verify_run
     assert 'versioned_assets+=("$asset?v=$release_id")' in verify_run
-    assert 'verify_bytes "$site/$asset?v=$release_id" "$asset"' in verify_run
-    assert 'for path in index.html data/v2/manifest.json data/v2/boot.json api/v1/daily.json sw.js; do' in verify_run
-    assert 'verify_bytes "$site/" index.html' in verify_run
+    assert 'python3 -B tools/verify_cdn.py --site "$site" --release-id "$release_id"' in verify_run
     assert 'for path in "${objects[@]}"; do' not in verify_run
     for kind in ("weekly", "monthly"):
         assert f"api/v1/{kind}.json" in verify_run

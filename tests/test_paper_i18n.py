@@ -248,21 +248,25 @@ def test_backfill_saves_progress_when_fake_client_is_interrupted(workspace, monk
         finished.append(source)
         return translated_response(requests)
 
-    save = eng.PaperI18nStore.save
+    checkpoint = eng.PaperI18nStore.checkpoint
 
-    def save_before_interrupt(store):
-        save(store)
+    def checkpoint_before_interrupt(store, pmid):
+        checkpoint(store, pmid)
         if len(store.papers) == len(complete):
             release.set()
 
-    monkeypatch.setattr(eng.PaperI18nStore, "save", save_before_interrupt)
+    monkeypatch.setattr(eng.PaperI18nStore, "checkpoint", checkpoint_before_interrupt)
     app.set_llm(FakeLLM(respond))
     with pytest.raises(KeyboardInterrupt):
         eng.main(["--backfill-i18n"])
-    saved = read_json(app.store)
+    reloaded = eng.PaperI18nStore(app.store)
     assert sorted(finished) == complete
+    assert set(reloaded.papers) == {"201", "202", "203", "204"}
+    assert not reloaded.failures
+    reloaded.save()
+    saved = read_json(app.store)
     assert set(saved["papers"]) == {"201", "202", "203", "204"}
-    assert not saved["failures"]
+    assert not reloaded.journal_path.exists()
     print(f"INTERRUPTED BACKFILL; completed={len(finished)}; persisted={len(saved['papers'])}; JSON valid")
 
 

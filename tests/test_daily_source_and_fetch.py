@@ -140,7 +140,13 @@ class _Response:
 
 
 def _no_sleep(monkeypatch):
-    monkeypatch.setattr(transport.time, "sleep", lambda seconds: None)
+    clock = [transport.time.monotonic()]
+    monkeypatch.setattr(transport.time, "monotonic", lambda: clock[0])
+
+    def _advance(seconds):
+        clock[0] += max(1e-6, float(seconds))
+
+    monkeypatch.setattr(transport.time, "sleep", _advance)
 
 
 def test_truncated_response_counts_as_retryable():

@@ -246,3 +246,26 @@ def test_same_day_error_and_recovery_preserve_original_ids(workspace, monkeypatc
     monkeypatch.setattr(engine, "_merge_daily_papers", merge)
     assert workspace.run_daily() == 0
     assert [row["pmid"] for row in workspace.home()["papers"]] == ["12", "13"]
+
+
+def test_frontend_asset_edit_bumps_release_id_and_importmap(workspace):
+    root = workspace.data.parent
+    assets = root / "assets"
+    assets.mkdir(parents=True, exist_ok=True)
+    for rel in ("app.css", "app.js", "catalog.js", "i18n.js", "personal.js", "radar.js", "reader.js"):
+        (assets / rel).write_text(f"/* {rel} v1 */\n", encoding="utf-8")
+    workspace.index.write_text(
+        f'<html><head><link rel="stylesheet" href="./assets/app.css?v=old">'
+        f'{publication.IMPORTMAP_START}<script type="importmap">{{"imports":{{}}}}</script>{publication.IMPORTMAP_END}'
+        f'</head><body>{publication.BOOT_START}<script id="thoradar-boot" type="application/json">{{}}</script>{publication.BOOT_END}'
+        f'<script type="module" src="./assets/app.js?v=old"></script></body></html>',
+        encoding="utf-8",
+    )
+    workspace.cold(DAY, [archived_paper("1", DAY)])
+    first = publish(workspace)
+    (assets / "app.js").write_text("/* app.js v2 */\n", encoding="utf-8")
+    second = publish(workspace)
+    assert second["release_id"] != first["release_id"]
+    html = workspace.index.read_text(encoding="utf-8")
+    assert f'./assets/app.js?v={second["release_id"]}' in html
+    assert f'./assets/catalog.js?v={second["release_id"]}' in html

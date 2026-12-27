@@ -501,7 +501,7 @@ def translate_historical_papers(pending: List[tuple[Dict[str, Any], Dict[str, st
                 except TranslationDeadline:
                     if progress:   # 本轮到点：这一篇到点前收下的字段留下，下一轮只补缺的
                         store.record_success(paper, requests, progress, settled=False)
-                        store.save()
+                        store.checkpoint(paper["pmid"])
                     continue
                 if values:
                     store.record_success(paper, requests, values, settled=not reason)   # 收到的字段先存下
@@ -510,7 +510,7 @@ def translate_historical_papers(pending: List[tuple[Dict[str, Any], Dict[str, st
                     failed += 1
                 else:
                     completed += 1
-                store.save()
+                store.checkpoint(paper["pmid"])
                 if deadline is not None and (completed + failed) % 50 == 0:
                     log(f"补历史进度：本轮已补 {completed} 篇、失败 {failed} 篇、"
                         f"剩余 {len(pending) - completed - failed} 篇")
@@ -814,7 +814,7 @@ def run_daily_pipeline(args, store, db):
             entry = store.papers[paper["pmid"]]
             entry["draft"] = paper
             store.dirty = True
-            store.save()
+            store.checkpoint(paper["pmid"])
     stage("精评双语", started, llm.http_requests - llm_before, len(resumed))
 
     incoming = strict_pmid_index(papers, day)

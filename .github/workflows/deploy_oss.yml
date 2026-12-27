@@ -167,47 +167,7 @@ jobs:
             --ObjectPath "$site/"$'\n'"$refresh" |
             python3 -c 'import json, sys; task = json.load(sys.stdin)["RefreshTaskId"]; assert task; print(task)'
 
-          verify_bytes() {
-            local url=$1 source=$2
-            for attempt in {1..12}; do
-              if curl -qfsS --compressed --connect-timeout 5 --max-time 15 "$url" -o "$RUNNER_TEMP/public-body" \
-                && cmp -s "$source" "$RUNNER_TEMP/public-body"; then
-                printf 'Verified %s\n' "$url"
-                return
-              fi
-              if (( attempt < 12 )); then sleep 30; fi
-            done
-            printf 'Public bytes differ: %s\n' "$url" >&2
-            return 1
-          }
-          for path in index.html data/v2/manifest.json data/v2/boot.json api/v1/daily.json sw.js; do
-            source=$path
-            if [[ "$path" == sw.js ]]; then source=sw-retire.js; fi
-            verify_bytes "$site/$path" "$source"
-          done
-          for period_path in api/v1/weekly.json api/v1/monthly.json; do
-            if [[ -f "$period_path" ]]; then
-              verify_bytes "$site/$period_path" "$period_path"
-            fi
-          done
-          verify_bytes "$site/" index.html
-          for asset in assets/*.css assets/*.js; do
-            if [[ -f "$asset" ]]; then
-              verify_bytes "$site/$asset?v=$release_id" "$asset"
-            fi
-          done
-          redirect_ok=false
-          for attempt in {1..6}; do
-            if redirect=$(curl -qfsS --connect-timeout 10 --max-time 20 -o /dev/null -w '%{http_code} %{redirect_url}' https://www.thoradar.online/); then
-              if [[ "$redirect" == "301 $site/" || "$redirect" == "308 $site/" ]]; then
-                printf 'Verified redirect %s\n' "$redirect"
-                redirect_ok=true
-                break
-              fi
-            fi
-            if (( attempt < 6 )); then sleep 15; fi
-          done
-          [[ "$redirect_ok" == true ]]
+          python3 -B tools/verify_cdn.py --site "$site" --release-id "$release_id" --workers 8
 
       - name: Notify after live verification
         if: >-

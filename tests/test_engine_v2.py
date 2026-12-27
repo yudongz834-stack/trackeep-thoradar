@@ -182,30 +182,33 @@ def test_daily_persists_a_fast_review_before_slow_review_finishes(workspace, mon
 
     fast_saved = Event()
     workspace.articles = [source_article("51"), source_article("52")]
-    real_save = engine.PaperI18nStore.save
+    real_checkpoint = engine.PaperI18nStore.checkpoint
 
     class OrderedLLM(FakeLLM):
         def chat(self, system, user, max_tokens, **kwargs):
             if system == review.REVIEW_SYSTEM and json.loads(user)["title"].endswith("51"):
-                assert fast_saved.wait(5), "Second review must save before the first finishes"
+                assert fast_saved.wait(5), "Second review must checkpoint before the first finishes"
                 raise KeyboardInterrupt
             return super().chat(system, user, max_tokens, **kwargs)
 
-    def save_progress(store):
-        real_save(store)
-        if "52" in store.papers:
+    def checkpoint_progress(store, pmid):
+        real_checkpoint(store, pmid)
+        if str(pmid) == "52" and "52" in store.papers:
             fast_saved.set()
 
-    monkeypatch.setattr(engine.PaperI18nStore, "save", save_progress)
+    monkeypatch.setattr(engine.PaperI18nStore, "checkpoint", checkpoint_progress)
     workspace.set_llm(OrderedLLM())
     with pytest.raises(KeyboardInterrupt):
         workspace.run_daily()
-    assert "draft" in read_json(workspace.store)["papers"]["52"]
+    reloaded = engine.PaperI18nStore(workspace.store)
+    assert "draft" in reloaded.papers["52"]
+    assert reloaded.journal_path.is_file()
     llm = FakeLLM()
     workspace.set_llm(llm)
     assert workspace.run_daily() == 0
     assert [call[0]["title"] for call in llm.reviews] == [workspace.articles[0]["title_en"]]
     assert workspace.home()["manifest"]["total_papers"] == 2
+    assert not reloaded.journal_path.exists()
 
 
 def test_retry_after_and_exponential_backoff_are_background_only(monkeypatch):

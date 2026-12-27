@@ -155,6 +155,20 @@ def official_publications(papers):
     return deduplicate_guidelines(eligible)
 
 
+def _frontend_asset_hashes(html_path):
+    """Hash live frontend JS/CSS files so editing assets always bumps release_id and ?v= URLs."""
+    if not html_path:
+        return {}
+    base = Path(html_path).parent
+    rel_paths = ("assets/app.css", "assets/app.js", *(m.lstrip("./") for m in IMPORTMAP_MODULES))
+    hashes = {}
+    for rel in rel_paths:
+        target = base / rel
+        if target.is_file():
+            hashes[rel] = digest(target.read_bytes())[:16]
+    return hashes
+
+
 def build(data_dir, html_path, papers, anchor, generated_at, funnel,
           prepare, pauses, write, *, journal_catalog):
     """Build every candidate before publishing, and retain existing immutable bytes."""
@@ -191,7 +205,11 @@ def build(data_dir, html_path, papers, anchor, generated_at, funnel,
     rows = buckets["1d"]
     funnel = {k: v for k, v in funnel.items() if k != "curated"}
     funnel["final"] = len(rows)
-    identity = json_text([indices, days, generated_at, funnel, DIRECTIONS, journal_catalog])
+    asset_hashes = _frontend_asset_hashes(html_path)
+    identity_parts = [indices, days, generated_at, funnel, DIRECTIONS, journal_catalog]
+    if asset_hashes:
+        identity_parts.append(asset_hashes)
+    identity = json_text(identity_parts)
     release = f"{anchor}-{digest(identity)[:8]}"
     manifest = dict(schema=2, release_id=release, anchor_date=anchor, generated_at=generated_at,
                     window_days=90, total_papers=len(ids), index_shards=indices, days=days)

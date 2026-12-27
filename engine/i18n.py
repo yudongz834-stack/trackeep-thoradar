@@ -2,7 +2,9 @@
 
 import hashlib
 import json
+import os
 import re
+import tempfile
 import time
 import threading
 import unicodedata
@@ -207,6 +209,60 @@ class PaperI18nStore:
                for rec in self.failures.values()):
             raise PaperI18nError("paper_i18n.json 的失败记录格式错误，保留现有文件")
         self.dirty = False
+        journal_key = translation_source_hash(os.path.normcase(str(self.path.resolve())))[:24]
+        self.journal_path = Path(tempfile.gettempdir()) / f"thoradar-i18n-{journal_key}.journal.jsonl"
+        self._replay_journal()
+
+    def _replay_journal(self) -> None:
+        """回放上次中断遗留的逐篇追加日志（忽略崩溃截断的半行尾记录），保住快篇断点恢复。"""
+        if not self.journal_path.is_file():
+            return
+        try:
+            raw = self.journal_path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            return
+        replayed = False
+        for line in raw.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(rec, dict) or not isinstance(rec.get("pmid"), str):
+                continue
+            pmid = rec["pmid"]
+            if "paper" in rec:
+                if rec["paper"] is None:
+                    self.papers.pop(pmid, None)
+                elif isinstance(rec["paper"], dict):
+                    self.papers[pmid] = rec["paper"]
+                replayed = True
+            if "failure" in rec:
+                if rec["failure"] is None:
+                    self.failures.pop(pmid, None)
+                elif isinstance(rec["failure"], dict):
+                    self.failures[pmid] = rec["failure"]
+                replayed = True
+        if replayed:
+            self.dirty = True
+
+    def checkpoint(self, pmid: str) -> None:
+        """单篇增量持久化（约 5 KB 追加写＋落盘），替代每篇全量重写 16 MB 主文件。"""
+        key = str(pmid)
+        rec = {
+            "pmid": key,
+            "paper": self.papers.get(key),
+            "failure": self.failures.get(key),
+        }
+        line = json.dumps(rec, ensure_ascii=False, separators=(",", ":")) + "\n"
+        self.journal_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.journal_path.open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write(line)
+            fh.flush()
+            os.fsync(fh.fileno())
+        self.dirty = True
 
     def prepare(self, paper: Dict[str, Any]) -> tuple[Dict[str, Any], Dict[str, str]]:
         i18n, requests = paper_i18n_parts(paper)
@@ -284,9 +340,16 @@ class PaperI18nStore:
 
     def save(self) -> None:
         if self.dirty:
-            atomic_write_text(self.path, json.dumps({"papers": self.papers, "failures": self.failures},
-                                                    ensure_ascii=False, indent=1))
+            atomic_write_text(
+                self.path,
+                json.dumps({"papers": self.papers, "failures": self.failures},
+                           ensure_ascii=False, indent=1),
+            )
             self.dirty = False
+            try:
+                self.journal_path.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 MISPLACED_COMPLETE = re.compile(r'\s*\{\s*"translations"\s*:\s*(\{.*\})\}\s*,\s*"complete"\s*:\s*(true|false)\s*\}\s*$', re.S)
 

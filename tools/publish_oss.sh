@@ -1,17 +1,26 @@
 #!/usr/bin/env bash
 # Upload the verified static release from the checked-out repository root.
+# Strictly ordered in 3 waves:
+#   Wave 1 (bounded parallel): immutable day shards, frontend assets, static metadata, SW retire
+#   Wave 2 (bounded parallel): mutable indexes, APIs, feeds, agent docs, boot.json, manifest.json
+#   Wave 3 (strictly last, sequential): index.html
 set -euo pipefail
 ossutil=$1
 bucket=$2
+max_jobs=${THORADAR_OSS_JOBS:-6}
+if ! [[ "$max_jobs" =~ ^[1-9][0-9]*$ ]]; then
+  max_jobs=6
+fi
 staging=$(mktemp -d)
-trap 'rm -f -- "$staging"/*; rmdir -- "$staging"' EXIT
+trap 'rm -rf -- "$staging"' EXIT
 short_cache='public, max-age=60, s-maxage=300'
 immutable='public, max-age=31536000, immutable'
 
 upload_compressed() {
   local source=$1 target=$2 type=$3 cache=$4
   shift 4
-  local packed="$staging/$(basename "$target").gz"
+  local safe_name=${target//\//__}
+  local packed="$staging/${safe_name}.gz"
   gzip -n -9 -c "$source" > "$packed"
   "$ossutil" cp -f "$@" \
     --meta "Content-Encoding:gzip#Content-Type:$type#Cache-Control:$cache" \
@@ -19,6 +28,25 @@ upload_compressed() {
 }
 upload_plain() {
   "$ossutil" cp -f --meta "Content-Type:$3#Cache-Control:$4" "$1" "$bucket/$2"
+}
+
+wave_pids=()
+wait_wave() {
+  local rc=0 pid
+  for pid in "${wave_pids[@]}"; do
+    if ! wait "$pid"; then
+      rc=1
+    fi
+  done
+  wave_pids=()
+  return "$rc"
+}
+run_bg() {
+  "$@" &
+  wave_pids+=("$!")
+  if (( ${#wave_pids[@]} >= max_jobs )); then
+    wait_wave
+  fi
 }
 
 "${THORADAR_PYTHON:-python3}" -c '
@@ -44,44 +72,53 @@ else
   printf 'Warning: ossutil ls failed for %s/data/v2/days/, falling back to upload all day shards\n' "$bucket" >&2
 fi
 
+# Wave 1: immutable day shards, frontend assets, static metadata, SW retire
 while IFS= read -r shard; do
   if grep -Fxq -- "$shard" "$remote_days"; then
     printf 'Existing immutable object %s\n' "$shard"
     continue
   fi
-  upload_compressed "$shard" "$shard" application/json "$immutable" --update
+  run_bg upload_compressed "$shard" "$shard" application/json "$immutable" --update
 done < "$staging/day-paths"
 
 for asset in assets/*; do
+  [[ -f "$asset" ]] || continue
   case "$asset" in
-    *.css) upload_compressed "$asset" "$asset" text/css "$short_cache" ;;
-    *.js) upload_compressed "$asset" "$asset" application/javascript "$short_cache" ;;
-    *.json) upload_compressed "$asset" "$asset" application/json "$short_cache" ;;
-    *.html) upload_compressed "$asset" "$asset" text/html "$short_cache" ;;
-    *) "$ossutil" cp -f "$asset" "$bucket/$asset" ;;
+    *.css) run_bg upload_compressed "$asset" "$asset" text/css "$short_cache" ;;
+    *.js) run_bg upload_compressed "$asset" "$asset" application/javascript "$short_cache" ;;
+    *.json) run_bg upload_compressed "$asset" "$asset" application/json "$short_cache" ;;
+    *.html) run_bg upload_compressed "$asset" "$asset" text/html "$short_cache" ;;
+    *) run_bg "$ossutil" cp -f "$asset" "$bucket/$asset" ;;
   esac
 done
+run_bg upload_plain favicon.ico favicon.ico image/x-icon "$short_cache"
+run_bg upload_plain robots.txt robots.txt text/plain "$short_cache"
+run_bg upload_plain sitemap.xml sitemap.xml application/xml "$short_cache"
+for file in google*.html; do
+  if [[ -f "$file" ]]; then run_bg upload_compressed "$file" "$file" text/html "$short_cache"; fi
+done
+run_bg upload_compressed sw-retire.js sw-retire.js application/javascript no-store
+run_bg upload_compressed sw-retire.js sw.js application/javascript no-store
+wait_wave
+
+# Wave 2: mutable indexes, APIs, feeds, agent docs, boot.json, manifest.json
 for name in 1d 7d 30d 90d; do
   shard="data/v2/index/$name.json"
-  upload_compressed "$shard" "$shard" application/json "$short_cache"
+  run_bg upload_compressed "$shard" "$shard" application/json "$short_cache"
 done
-upload_plain llms.txt llms.txt "text/plain; charset=utf-8" no-cache
-upload_plain agent.md agent.md "text/markdown; charset=utf-8" no-cache
+run_bg upload_plain llms.txt llms.txt "text/plain; charset=utf-8" no-cache
+run_bg upload_plain agent.md agent.md "text/markdown; charset=utf-8" no-cache
 for file in api/v1/*.json; do
-  upload_compressed "$file" "$file" application/json no-cache
+  [[ -f "$file" ]] || continue
+  run_bg upload_compressed "$file" "$file" application/json no-cache
 done
-upload_plain feed.xml feed.xml application/rss+xml no-cache
-upload_plain thoradar-skill/README.md thoradar-skill/README.md "text/markdown; charset=utf-8" no-cache
-upload_plain favicon.ico favicon.ico image/x-icon "$short_cache"
-upload_plain robots.txt robots.txt text/plain "$short_cache"
-upload_plain sitemap.xml sitemap.xml application/xml "$short_cache"
-for file in google*.html; do
-  if [[ -f "$file" ]]; then upload_compressed "$file" "$file" text/html "$short_cache"; fi
-done
-upload_compressed sw-retire.js sw-retire.js application/javascript no-store
-upload_compressed sw-retire.js sw.js application/javascript no-store
-upload_compressed data/v2/boot.json data/v2/boot.json application/json "$short_cache"
-upload_compressed data/v2/manifest.json data/v2/manifest.json application/json "$short_cache"
+run_bg upload_plain feed.xml feed.xml application/rss+xml no-cache
+run_bg upload_plain thoradar-skill/README.md thoradar-skill/README.md "text/markdown; charset=utf-8" no-cache
+run_bg upload_compressed data/v2/boot.json data/v2/boot.json application/json "$short_cache"
+run_bg upload_compressed data/v2/manifest.json data/v2/manifest.json application/json "$short_cache"
+wait_wave
+
+# Wave 3: index.html MUST be switched strictly last
 upload_compressed index.html index.html text/html no-store
 
 # 桶站点配置（首页与错误页都指到 index.html）：仅核对 IndexDocument/Suffix 与 ErrorDocument/Key，

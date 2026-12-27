@@ -70,6 +70,13 @@ if [[ $1 == website ]]; then
   printf 'unexpected website call\n' >&2
   exit 1
 fi
+if [[ $1 == cp ]]; then
+  target=${@: -1}
+  if [[ -n "${OSS_MOCK_FAIL_TARGET:-}" && "$target" == *"$OSS_MOCK_FAIL_TARGET"* ]]; then
+    printf 'simulated upload failure for %s\n' "$target" >&2
+    exit 1
+  fi
+fi
 [[ $1 == cp ]]
 target=${@: -1}
 source=${@: -2:1}
@@ -80,12 +87,13 @@ cp "$source" "uploaded/$relative"
 """)
     mock.chmod(0o755)
 
-    def run(*, ls_fail=False):
+    def run(*, ls_fail=False, fail_target=""):
         return subprocess.run(
             [str(bash), (ROOT / "tools/publish_oss.sh").as_posix(), "./ossutil", "oss://test"],
             cwd=tmp_path,
             env={**os.environ, "THORADAR_PYTHON": sys.executable.replace("\\", "/"),
-                 "OSS_MOCK_LS_FAIL": "1" if ls_fail else "0"},
+                 "OSS_MOCK_LS_FAIL": "1" if ls_fail else "0",
+                 "OSS_MOCK_FAIL_TARGET": fail_target},
             capture_output=True, text=True, timeout=90,
         )
 
@@ -168,3 +176,11 @@ def test_website_config_written_on_first_publish_and_skipped_when_unchanged(rele
     assert third.returncode == 0, third.stdout + third.stderr
     assert "Website config unchanged" not in third.stdout
     assert (root / "website.log").read_text(encoding="utf-8").splitlines() == ["put", "get", "get", "put"]
+
+
+def test_wave_failure_aborts_before_switching_index_html(release):
+    root, run = release
+    res = run(fail_target="assets/app.js")
+    assert res.returncode != 0
+    uploaded_index = root / "uploaded/index.html"
+    assert not uploaded_index.exists(), "Wave 1 失败时绝不能切换 index.html"
