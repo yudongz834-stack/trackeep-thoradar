@@ -750,26 +750,32 @@ async function runTests() {
   assert.ok(!prefsSettingsHtml.includes('api-form') && !prefsSettingsHtml.includes('test-api'),
     'Personal settings tab must NOT render #api-form or test-api');
 
-  // Subscribe & Connect Tab 1: one-click AI scheduled push prompt (ZH + EN) + RSS + setup_push.py
-  assert.ok(DICT.zh['connect.pushPrompt'].includes('https://thoradar.online/api/v1/daily.json')
-    && DICT.zh['connect.pushPrompt'].includes('https://thoradar.online/llms.txt')
-    && DICT.zh['connect.pushPrompt'].includes('8:00'),
-    'ZH Tab 1 push prompt must include daily.json, llms.txt pause rules and 8:00 schedule');
-  assert.ok(DICT.en['connect.pushPrompt'].includes('https://thoradar.online/api/v1/daily.json')
-    && DICT.en['connect.pushPrompt'].includes('https://thoradar.online/llms.txt')
-    && DICT.en['connect.pushPrompt'].includes('8:00 AM'),
-    'EN Tab 1 push prompt must include daily.json, llms.txt pause rules and 8:00 AM schedule');
-  assert.ok(sourcesByName.app.includes('data-copy-value=') && sourcesByName.app.includes("t('connect.pushPrompt'"),
-    'app.js Tab 1 must render one-click AI push prompt with data-copy-value button');
-  assert.ok(sourcesByName.app.includes('python tools/setup_push.py --check'),
-    'app.js Tab 1 must expose python tools/setup_push.py --check');
-  assert.ok(sourcesByName.app.includes('/feed.xml'),
-    'app.js Tab 1 must keep feed.xml RSS link');
-  assert.ok(sourcesByName.app.includes('class="push-guide"')
-    && DICT.zh['connect.guideFeishu4'].includes('Thoradar')
-    && DICT.zh['connect.guideEmail1'].includes('mail.qq.com')
-    && !DICT.zh['connect.pushRssHint'].includes('飞书群加 RSS 机器人'),
-    'Tab 1 must provide collapsible Feishu/Email step-by-step guides and no retired Feishu RSS bot hint');
+  // Subscribe & Connect (Agent-native 2-tab modal): unified llms.txt entry + 2 one-click Agent prompts + RSS + zero maintainer CLI noise
+  assert.ok(indexHtml.includes('rel="alternate" type="text/markdown"') && indexHtml.includes('href="./llms.txt"'),
+    'index.html head must advertise llms.txt via <link rel="alternate" type="text/markdown">');
+  assert.ok(indexHtml.includes('rel="alternate" type="application/rss+xml"') && indexHtml.includes('href="./feed.xml"'),
+    'index.html head must advertise feed.xml via <link rel="alternate" type="application/rss+xml">');
+  assert.ok(DICT.zh['connect.pushPrompt'].includes('https://thoradar.online/llms.txt')
+    && DICT.zh['connect.pushPrompt'].includes('8:00')
+    && DICT.zh['connect.askPrompt'].includes('https://thoradar.online/llms.txt'),
+    'ZH Agent prompts must point to unified https://thoradar.online/llms.txt entry');
+  assert.ok(DICT.en['connect.pushPrompt'].includes('https://thoradar.online/llms.txt')
+    && DICT.en['connect.pushPrompt'].includes('8:00 AM')
+    && DICT.en['connect.askPrompt'].includes('https://thoradar.online/llms.txt'),
+    'EN Agent prompts must point to unified https://thoradar.online/llms.txt entry');
+  assert.ok(sourcesByName.app.includes("['connect', 'connect.tabConnect']")
+    && sourcesByName.app.includes("['reports', 'connect.tabReports']")
+    && !sourcesByName.app.includes('connect.tabAi')
+    && !sourcesByName.app.includes('connect.tabPush'),
+    'Connect modal must be consolidated into exactly 2 tabs (connect + reports)');
+  assert.ok(sourcesByName.app.includes('/llms.txt') && sourcesByName.app.includes('/feed.xml')
+    && sourcesByName.app.includes('class="push-guide"'),
+    'Connect modal must expose llms.txt, feed.xml, and collapsible developer endpoints');
+  assert.ok(!sourcesByName.app.includes('setup_push.py')
+    && !sourcesByName.i18n.includes('setup_push.py')
+    && !sourcesByName.i18n.includes('16 位授权码')
+    && !sourcesByName.i18n.includes('飞书群加 RSS 机器人'),
+    'Public frontend must stay free of maintainer CLI commands, SMTP auth-code tutorials, and retired Feishu RSS hints');
 
   // HTML + frontend entry points for Subscribe & Connect modal + zero 金雷达 / 胸科雷达 / ThorRadar brand residue
   assert.ok(indexHtml.includes('data-act="connect"'), 'index.html must contain data-act="connect" trigger');

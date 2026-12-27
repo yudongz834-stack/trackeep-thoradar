@@ -86,8 +86,9 @@ def build_llms_txt(site: str) -> str:
 
 ## 帮医生设置每日定时推送
 
-- **普通读者（零账号零密钥）**：创建每天北京时间 08:00 的定时任务读取 `{site}/api/v1/daily.json`（严格遵守上方停读规则，遇停读只列原题、警示与原文/通知链接，不生成解读），即可按「标题 + 期刊档位 + 做了什么 + 核心数字 + 站内直链（`{site}/#pmid=<pmid>`）」整理并推送给用户。
-- **自部署仓库站主（飞书 / 邮件双通道）**：在仓库根目录运行 `python tools/setup_push.py --check --json` 检查状态（不熟悉飞书建机器人或邮箱授权码可先跑 `--guide`），按需运行 `--set-feishu` 或 `--set-email --preset qq`（密钥仅走环境变量或标准输入，绝不进命令行参数），最后运行 `python tools/setup_push.py --test` 一键配齐 GitHub Secrets 并完成真推验收。
+- 创建每天北京时间 **08:00** 的定时任务读取 `{site}/api/v1/daily.json`（严格遵守上方停读规则，遇停读只列原题、警示与原文/通知链接，不生成解读）。
+- 若读者指定了想看的期刊或研究方向，按 `journal_abbr`（刊名缩写，不区分大小写）、`tier` 或 `category` 过滤后再整理；今日 `count == 0` 或命中为 0 时如实说明，绝不拿旧期冒充今日新收。
+- 每篇按「标题 + 期刊档位 + 做了什么 + 核心数字 + 站内直链（`{site}/#pmid=<pmid>`）与 PubMed 原文链接」发给读者，全程零账号、零密钥。
 """
 
 
@@ -182,22 +183,13 @@ def build_agent_md(site: str) -> str:
 - **范围诚实**：联网助手可能受响应大小、超时或访问权限限制。读不到完整文件时必须如实报「已读其中多少篇 / 哪些日期」，不声称没有其他研究，不把抽样当系统综述。
 - **非诊疗建议**：输出用于文献查阅，个体诊疗须由合格医生结合完整病历、指南与原始论文判断。
 
-## 6. 帮医生设置每日定时推送
-
-### 面向普通读者（零账号、零密钥）
+## 6. 帮医生设置每日定时推送（零账号、零密钥）
 
 1. 为用户创建每天北京时间 **08:00** 的定时任务，GET `{site}/api/v1/daily.json`。
 2. 先核对 `date`、`generated_at` 与 `count`；若 `count == 0` 或非当日更新，按第 4 节模板如实说明，绝不用旧期冒充今日新收。
 3. 严格按第 3 节停读规则检查嵌套 `status` 与 `publish_state`；遇停读只列原题、警示与原文/通知链接，绝不生成解读。
-4. 其余文献按「标题 + 期刊档位（`tier` 与 `journal_abbr`）+ 做了什么 + 核心数字 + 站内直链（`{site}/#pmid=<pmid>`）与真实 PubMed 链接」整理推送给用户，全程零账号零密钥。
-
-### 面向自部署仓库的站主（飞书 + 邮件一键配推）
-
-1. 运行 `python tools/setup_push.py --check --json` 检查当前飞书与邮件的 GitHub Secrets 状态（只读名称与更新时间，不接触密钥值）。
-2. 按需一键写入配置（密钥仅走环境变量 `THORADAR_NEW_FEISHU_WEBHOOK` / `THORADAR_NEW_SMTP_PASS`、标准输入 `--feishu-stdin` / `--pass-stdin` 或隐藏输入，绝不传命令行参数）：
-   - 飞书：`python tools/setup_push.py --set-feishu`
-   - 邮件：`python tools/setup_push.py --set-email --preset qq --smtp-user <发件邮箱> --mail-to <收件邮箱>`（可用 `--list-presets` 查看全部常用邮箱预设）
-3. 运行 `python tools/setup_push.py --test`（可选 `--mode daily|weekly|monthly`）触发 `deploy_oss.yml` 完成一次真推验收。
+4. 若用户指定了重点关注的期刊或方向，按 `journal_abbr`（刊名缩写，不区分大小写）、`tier` 或 `category` 筛选后再输出；若用户指定条件当日无命中，如实告知当日无匹配并可附总收录篇数。
+5. 其余文献按「标题 + 期刊档位（`tier` 与 `journal_abbr`）+ 做了什么 + 核心数字 + 站内直链（`{site}/#pmid=<pmid>`）与真实 PubMed 链接」整理推送给用户，全程零账号、零密钥。
 """
 
 
@@ -231,8 +223,7 @@ def build_skill_readme(site: str) -> str:
 
 ## 帮医生设置每日定时推送
 
-- **普通读者（零账号零密钥）**：创建每天北京时间 08:00 定时任务读取 `{site}/api/v1/daily.json`（严格遵守停读规则），即可按「标题 + 期刊档位 + 做了什么 + 核心数字 + 站内直链（`{site}/#pmid=<pmid>`）」推送给用户。
-- **自部署仓库站主**：运行 `python tools/setup_push.py --check --json` 检查状态，并用 `--set-feishu` / `--set-email --preset qq` + `--test` 一键配齐 GitHub Secrets 与真推验收（密钥仅走环境变量或标准输入，绝不进命令行参数）。
+- 创建每天北京时间 **08:00** 的定时任务读取 `{site}/api/v1/daily.json`（严格遵守停读规则），可按用户偏好的 `journal_abbr`（期刊缩写）、`tier` 或 `category` 筛选，按「标题 + 期刊档位 + 做了什么 + 核心数字 + 站内直链（`{site}/#pmid=<pmid>`）与 PubMed 链接」整理发送，全程零账号、零密钥。
 """
 
 

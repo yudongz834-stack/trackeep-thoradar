@@ -199,7 +199,7 @@ async function startApp() {
     detailError: false,
     missingPmid: '',
     connectOpen: false,
-    connectTab: 'push',
+    connectTab: 'connect',
     reportKind: 'weekly'
   };
 
@@ -542,71 +542,14 @@ async function startApp() {
     if (!el || !state.connectOpen) return;
     const lang = getLang();
     const dirs = catalog.getDirections();
+    const llmsUrl = `${SITE_ORIGIN}/llms.txt`;
     const feedUrl = `${SITE_ORIGIN}/feed.xml`;
 
     let bodyHtml = '';
-    if (state.connectTab === 'push') {
+    if (state.connectTab !== 'reports') {
       const pushPrompt = t('connect.pushPrompt', null, lang);
-      const setupCmd = 'python tools/setup_push.py --check';
-      bodyHtml = `<div class="connect-stack">
-        <section class="connect-block">
-          <h3>${esc(t('connect.pushAiTitle', null, lang))}</h3>
-          <p class="muted">${esc(t('connect.pushAiDesc', null, lang))}</p>
-          <div class="prompt-box">
-            <p class="prompt-text">${esc(pushPrompt)}</p>
-            <div class="prompt-actions">
-              <button type="button" class="btn primary" data-act="copy-value" data-copy-value="${esc(pushPrompt)}">${icon('copy')}${esc(t('connect.pushCopyBtn', null, lang))}</button>
-            </div>
-          </div>
-        </section>
-        <section class="connect-block">
-          <h3>${esc(t('connect.pushManualTitle', null, lang))}</h3>
-          <div class="push-list">
-            <div class="push-row">
-              <div class="push-row-head">
-                <strong>${esc(t('connect.pushRssLabel', null, lang))}</strong>
-                <span class="muted">${esc(t('connect.pushRssHint', null, lang))}</span>
-              </div>
-              <div class="copy-box">
-                <code class="mono">${esc(feedUrl)}</code>
-                <button type="button" class="btn" data-act="copy-url" data-url="${esc(feedUrl)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
-              </div>
-            </div>
-            <div class="push-row">
-              <div class="push-row-head">
-                <strong>${esc(t('connect.pushSelfLabel', null, lang))}</strong>
-                <span class="muted">${esc(t('connect.pushSelfHint', null, lang))}</span>
-              </div>
-              <div class="copy-box">
-                <code class="mono">${esc(setupCmd)}</code>
-                <button type="button" class="btn" data-act="copy-value" data-copy-value="${esc(setupCmd)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
-              </div>
-            </div>
-          </div>
-          <div class="push-guides">
-            <details class="push-guide">
-              <summary>${esc(t('connect.guideFeishuTitle', null, lang))}</summary>
-              <ol>
-                <li>${esc(t('connect.guideFeishu1', null, lang))}</li>
-                <li>${esc(t('connect.guideFeishu2', null, lang))}</li>
-                <li>${esc(t('connect.guideFeishu3', null, lang))}</li>
-                <li>${esc(t('connect.guideFeishu4', null, lang))}</li>
-              </ol>
-            </details>
-            <details class="push-guide">
-              <summary>${esc(t('connect.guideEmailTitle', null, lang))}</summary>
-              <ol>
-                <li>${esc(t('connect.guideEmail1', null, lang))}</li>
-                <li>${esc(t('connect.guideEmail2', null, lang))}</li>
-                <li>${esc(t('connect.guideEmail3', null, lang))}</li>
-              </ol>
-            </details>
-          </div>
-        </section>
-      </div>`;
-    } else if (state.connectTab === 'ai') {
-      const resources = [
-        ['llms.txt', 'connect.resLlms'],
+      const askPrompt = t('connect.askPrompt', null, lang);
+      const moreResources = [
         ['agent.md', 'connect.resAgent'],
         ['thoradar-skill/README.md', 'connect.resSkill'],
         ['api/v1/daily.json', 'connect.resDaily'],
@@ -615,30 +558,74 @@ async function startApp() {
         ['api/v1/monthly.json', 'connect.resMonthly']
       ];
       bodyHtml = `<div class="connect-stack">
-        <p class="muted">${esc(t('connect.aiIntro', null, lang))}</p>
-        <div class="prompt-box">
-          <p class="prompt-text">${esc(t('connect.aiPrompt', null, lang))}</p>
-          <div class="prompt-actions">
-            <button type="button" class="btn primary" data-act="copy-prompt">${icon('copy')}${esc(t('connect.copyPrompt', null, lang))}</button>
+        <p class="connect-lead muted">${esc(t('connect.agentLead', null, lang))}</p>
+        <div class="agent-cards">
+          <div class="prompt-box">
+            <div class="prompt-head">
+              <strong>${esc(t('connect.cardPushTitle', null, lang))}</strong>
+              <span class="muted">${esc(t('connect.cardPushSub', null, lang))}</span>
+            </div>
+            <p class="prompt-text">${esc(pushPrompt)}</p>
+            <div class="prompt-actions">
+              <button type="button" class="btn primary" data-act="copy-value" data-copy-value="${esc(pushPrompt)}">${icon('copy')}${esc(t('connect.copyPushPrompt', null, lang))}</button>
+            </div>
+          </div>
+          <div class="prompt-box">
+            <div class="prompt-head">
+              <strong>${esc(t('connect.cardAskTitle', null, lang))}</strong>
+              <span class="muted">${esc(t('connect.cardAskSub', null, lang))}</span>
+            </div>
+            <p class="prompt-text">${esc(askPrompt)}</p>
+            <div class="prompt-actions">
+              <button type="button" class="btn" data-act="copy-value" data-copy-value="${esc(askPrompt)}">${icon('copy')}${esc(t('connect.copyAskPrompt', null, lang))}</button>
+            </div>
           </div>
         </div>
         <section class="connect-block">
-          <h3>${esc(t('connect.aiResourcesTitle', null, lang))}</h3>
-          <div class="endpoint-list">
-            ${resources.map(([rel, descKey]) => {
-              const fullUrl = `${SITE_ORIGIN}/${rel}`;
-              return `<div class="endpoint-row">
-                <div class="endpoint-main">
-                  <code class="mono">${esc(rel)}</code>
-                  <span class="muted">${esc(t(descKey, null, lang))}</span>
+          <h3>${esc(t('connect.protoTitle', null, lang))}</h3>
+          <div class="push-list">
+            <div class="push-row">
+              <div class="push-row-head">
+                <strong>${esc(t('connect.protoLlmsLabel', null, lang))}</strong>
+                <span class="muted">${esc(t('connect.protoLlmsHint', null, lang))}</span>
+              </div>
+              <div class="copy-box">
+                <code class="mono">${esc(llmsUrl)}</code>
+                <div class="copy-acts">
+                  <a class="btn" href="./llms.txt" target="_blank" rel="noopener noreferrer">${esc(t('connect.open', null, lang))}${icon('out')}</a>
+                  <button type="button" class="btn" data-act="copy-url" data-url="${esc(llmsUrl)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
                 </div>
-                <div class="endpoint-acts">
-                  <a class="link" href="./${esc(rel)}" target="_blank" rel="noopener noreferrer">${esc(t('connect.open', null, lang))}${icon('out')}</a>
-                  <button type="button" class="link" data-act="copy-url" data-url="${esc(fullUrl)}">${esc(t('connect.copy', null, lang))}</button>
-                </div>
-              </div>`;
-            }).join('')}
+              </div>
+            </div>
+            <div class="push-row">
+              <div class="push-row-head">
+                <strong>${esc(t('connect.protoRssLabel', null, lang))}</strong>
+                <span class="muted">${esc(t('connect.protoRssHint', null, lang))}</span>
+              </div>
+              <div class="copy-box">
+                <code class="mono">${esc(feedUrl)}</code>
+                <button type="button" class="btn" data-act="copy-url" data-url="${esc(feedUrl)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
+              </div>
+            </div>
           </div>
+          <details class="push-guide">
+            <summary>${esc(t('connect.moreEndpoints', null, lang))}</summary>
+            <div class="endpoint-list">
+              ${moreResources.map(([rel, descKey]) => {
+                const fullUrl = `${SITE_ORIGIN}/${rel}`;
+                return `<div class="endpoint-row">
+                  <div class="endpoint-main">
+                    <code class="mono">${esc(rel)}</code>
+                    <span class="muted">${esc(t(descKey, null, lang))}</span>
+                  </div>
+                  <div class="endpoint-acts">
+                    <a class="link" href="./${esc(rel)}" target="_blank" rel="noopener noreferrer">${esc(t('connect.open', null, lang))}${icon('out')}</a>
+                    <button type="button" class="link" data-act="copy-url" data-url="${esc(fullUrl)}">${esc(t('connect.copy', null, lang))}</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </details>
         </section>
       </div>`;
     } else {
@@ -742,8 +729,7 @@ async function startApp() {
       </div>
       <div class="modal-tabs" role="tablist">
         ${[
-          ['push', 'connect.tabPush'],
-          ['ai', 'connect.tabAi'],
+          ['connect', 'connect.tabConnect'],
           ['reports', 'connect.tabReports']
         ].map(([tabId, key]) => `<button type="button" role="tab" data-connect-tab="${tabId}" aria-selected="${state.connectTab === tabId}" class="${state.connectTab === tabId ? 'on' : ''}">${esc(t(key, null, lang))}</button>`).join('')}
       </div>
@@ -1891,11 +1877,6 @@ async function startApp() {
       const lang = getLang();
       const ok = await copyText(btn.dataset.copyValue || '');
       showToast(t(ok ? 'toast.copied' : 'toast.copyFailed', null, lang));
-    },
-    'copy-prompt': async () => {
-      const lang = getLang();
-      const ok = await copyText(t('connect.aiPrompt', null, lang));
-      showToast(t(ok ? 'toast.copied' : 'toast.copyFailed', null, lang));
     }
   };
 
@@ -1912,7 +1893,7 @@ async function startApp() {
     // A newer command owns the screen even if an earlier favorite or #pmid route is still loading.
     if (!b.closest('#connect-modal')) {
       openSequence++;
-      if (!a.openPmid && !['theme', 'lang', 'connect', 'close-connect', 'close-banner', 'copy-link', 'copy-brief', 'report-issue', 'copy-url', 'copy-value', 'copy-prompt'].includes(a.act)) {
+      if (!a.openPmid && !['theme', 'lang', 'connect', 'close-connect', 'close-banner', 'copy-link', 'copy-brief', 'report-issue', 'copy-url', 'copy-value'].includes(a.act)) {
         pmidRouteSeq++;
       }
     }

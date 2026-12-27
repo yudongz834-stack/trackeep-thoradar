@@ -149,12 +149,12 @@ def test_agent_documents_include_scheduled_push_guidance(builder):
     assert f"{SITE}/api/v1/daily.json" in text
     assert "08:00" in text
     assert "停读" in text
+    assert "journal_abbr" in text
     for field in ("标题", "期刊档位", "做了什么", "核心数字", "站内直链"):
         assert field in text
-    assert "python tools/setup_push.py --check --json" in text
-    assert "--set-feishu" in text
-    assert "--set-email --preset qq" in text
-    assert "--test" in text
+    assert "setup_push.py" not in text
+    assert "--set-feishu" not in text
+    assert "--set-email" not in text
 
 
 def test_recent_7d_merges_filters_sorts_deduplicates_and_pauses(v2_root):
