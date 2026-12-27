@@ -15,11 +15,9 @@ import {
 export { buildPaperBriefText, buildIssueReportText };
 import {
   STORAGE_KEYS, loadViewState, saveViewState, persistPreferencesBatch, buildExportPayload, sanitizeIds,
-  parseImport, requireJournalCatalog, hasJournalCatalog, validateApiBaseUrl,
+  parseImport, requireJournalCatalog, hasJournalCatalog,
   loadPersonalDirs, compilePersonalDirs,
   loadMyJournals, loadExtJournals,
-  loadAIConfig, saveAIConfig, testAIConnection,
-  getDeepReviewEntry, runDeepReview, acceptConnection, sameConnection, modelMessage,
   buildJournalSummary, renderJournalGrid, renderPreferencesView
 } from './personal.js';
 
@@ -126,41 +124,6 @@ export function paintStars(buttons, savedIds, papers, lang) {
   }
 }
 
-// Coalesce equal pending requests, but only let the latest invocation update the panel.
-export function connectionTests(request, display) {
-  let latestTest = 0;
-  const inFlight = new Set();
-  return {
-    invalidate() { latestTest++; },
-    async run(config) {
-      const id = ++latestTest;
-      let address = '';
-      try {
-        address = validateApiBaseUrl(config.baseUrl).href.replace(/\/+$/, '');
-      } catch {
-        // The request returns the translated validation error. Never echo unsafe input.
-      }
-      const setApiStatus = message => display(address ?
-        t('prefs.testAddress', { url: address, message }, getLang()) : message);
-      setApiStatus(t('prefs.apiTesting', null, getLang()));
-      let task = [...inFlight].find(item => sameConnection(item.config, config));
-      if (!task) {
-        task = { config, result: request(config) };
-        inFlight.add(task);
-      }
-      let message;
-      try {
-        message = t(await task.result, null, getLang());
-      } catch (err) {
-        message = modelMessage(err, getLang());
-      } finally {
-        inFlight.delete(task);
-      }
-      if (acceptConnection(id, latestTest)) setApiStatus(message);
-    }
-  };
-}
-
 function showStartupFailure() {
   const box = document.getElementById('startup');
   // The first render removes the box; what is on screen after that is left as it is.
@@ -234,8 +197,6 @@ async function startApp() {
     failedShards: [],
     detailLoading: false,
     detailError: false,
-    deepReviewRunning: false,
-    aiStatus: '',
     missingPmid: '',
     connectOpen: false,
     connectTab: 'push',
@@ -585,29 +546,43 @@ async function startApp() {
 
     let bodyHtml = '';
     if (state.connectTab === 'push') {
+      const pushPrompt = t('connect.pushPrompt', null, lang);
+      const setupCmd = 'python tools/setup_push.py --check';
       bodyHtml = `<div class="connect-stack">
         <section class="connect-block">
-          <h3>${esc(t('connect.feishuTitle', null, lang))}</h3>
-          <ol class="connect-steps">
-            <li>${esc(t('connect.feishuStep1', null, lang))}</li>
-            <li>${esc(t('connect.feishuStep2', null, lang))}</li>
-            <li>${esc(t('connect.feishuStep3', null, lang))}</li>
-          </ol>
-          <div class="copy-box">
-            <code class="mono">${esc(feedUrl)}</code>
-            <button type="button" class="btn" data-act="copy-url" data-url="${esc(feedUrl)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
+          <h3>${esc(t('connect.pushAiTitle', null, lang))}</h3>
+          <p class="muted">${esc(t('connect.pushAiDesc', null, lang))}</p>
+          <div class="prompt-box">
+            <p class="prompt-text">${esc(pushPrompt)}</p>
+            <div class="prompt-actions">
+              <button type="button" class="btn primary" data-act="copy-value" data-copy-value="${esc(pushPrompt)}">${icon('copy')}${esc(t('connect.pushCopyBtn', null, lang))}</button>
+            </div>
           </div>
         </section>
         <section class="connect-block">
-          <h3>${esc(t('connect.emailTitle', null, lang))}</h3>
-          <ol class="connect-steps">
-            <li>${esc(t('connect.emailStep1', null, lang))}</li>
-            <li>${esc(t('connect.emailStep2', null, lang))}</li>
-          </ol>
-        </section>
-        <section class="connect-block connect-quiet">
-          <h3>${esc(t('connect.wechatTitle', null, lang))}</h3>
-          <p>${esc(t('connect.wechatBody', null, lang))}</p>
+          <h3>${esc(t('connect.pushManualTitle', null, lang))}</h3>
+          <div class="push-list">
+            <div class="push-row">
+              <div class="push-row-head">
+                <strong>${esc(t('connect.pushRssLabel', null, lang))}</strong>
+                <span class="muted">${esc(t('connect.pushRssHint', null, lang))}</span>
+              </div>
+              <div class="copy-box">
+                <code class="mono">${esc(feedUrl)}</code>
+                <button type="button" class="btn" data-act="copy-url" data-url="${esc(feedUrl)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
+              </div>
+            </div>
+            <div class="push-row">
+              <div class="push-row-head">
+                <strong>${esc(t('connect.pushSelfLabel', null, lang))}</strong>
+                <span class="muted">${esc(t('connect.pushSelfHint', null, lang))}</span>
+              </div>
+              <div class="copy-box">
+                <code class="mono">${esc(setupCmd)}</code>
+                <button type="button" class="btn" data-act="copy-value" data-copy-value="${esc(setupCmd)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
+              </div>
+            </div>
+          </div>
         </section>
       </div>`;
     } else if (state.connectTab === 'ai') {
@@ -1009,7 +984,6 @@ async function startApp() {
     const lang = getLang();
     const paper = selectedPaper();
     const detail = paper ? catalog.getCachedDetail(paper.id) : null;
-    const deepEntry = paper ? getDeepReviewEntry(paper.pmid || paper.id, lang) : null;
     const journalLimitZero = state.mine && state.myJournals.filterOn && state.myJournals.picks.length === 0;
     folioEl.outerHTML = renderFolio({
       desk: state.view === 1,
@@ -1027,10 +1001,7 @@ async function startApp() {
       hasDirs: state.dirs.length > 0,
       journalLimitZero,
       query: state.query,
-      days: state.days,
-      deepReviewText: deepEntry?.text || '',
-      deepReviewModel: deepEntry?.model || '',
-      deepReviewRunning: state.deepReviewRunning
+      days: state.days
     });
     preparePaperSurface();
   };
@@ -1105,7 +1076,6 @@ async function startApp() {
     const sectionName = groups.find(g => g.id === state.section)?.name || '';
     const paper = selectedPaper();
     const detail = paper ? catalog.getCachedDetail(paper.id) : null;
-    const deepEntry = paper ? getDeepReviewEntry(paper.pmid || paper.id, lang) : null;
     const journalLimitZero = state.mine && state.myJournals.filterOn && state.myJournals.picks.length === 0;
     const journalLimitCount = state.mine && state.myJournals.filterOn ? state.myJournals.picks.length : null;
 
@@ -1157,10 +1127,7 @@ async function startApp() {
         hasDirs: state.dirs.length > 0,
         journalLimitZero,
         query: state.query,
-        days: state.days,
-        deepReviewText: deepEntry?.text || '',
-        deepReviewModel: deepEntry?.model || '',
-        deepReviewRunning: state.deepReviewRunning
+        days: state.days
       });
       appEl.innerHTML = `<div class="deck">${dirHtml}${radarHtml}${folioHtml}</div>`;
     } else if (state.view === 1) {
@@ -1198,10 +1165,7 @@ async function startApp() {
         hasDirs: state.dirs.length > 0,
         journalLimitZero,
         query: state.query,
-        days: state.days,
-        deepReviewText: deepEntry?.text || '',
-        deepReviewModel: deepEntry?.model || '',
-        deepReviewRunning: state.deepReviewRunning
+        days: state.days
       });
       appEl.innerHTML = `<div class="desk">${dirHtml}${folioHtml}</div>`;
     } else {
@@ -1217,9 +1181,7 @@ async function startApp() {
         myJournals: state.myJournals,
         extJournals: state.extJournals,
         favIds: Array.from(state.savedIds),
-        catalog,
-        aiConfig: loadAIConfig(),
-        aiStatus: state.aiStatus
+        catalog
       });
     }
 
@@ -1279,7 +1241,7 @@ async function startApp() {
         if (state.dirs[i]) el.textContent = counts[state.dirs[i].id] ?? 0;
       });
     } else if (state.view !== 2 || opening == null || opening === openSequence) {
-      // A superseded favorite must not rebuild the journal or model form under the reader.
+      // A superseded favorite must not rebuild the journal form under the reader.
       render(bootMissing);
     }
     updateWindowControls();
@@ -1302,7 +1264,6 @@ async function startApp() {
     persistView();
     state.detailLoading = false;
     state.detailError = false;
-    state.deepReviewRunning = false;
 
     renderCurrentFolioOnly();
     if (state.view === 0) {
@@ -1434,7 +1395,6 @@ async function startApp() {
     state.view = 1;
     state.detailLoading = false;
     state.detailError = false;
-    state.deepReviewRunning = false;
     syncPaperHash(hit);
     render(true);
     if (window.innerWidth <= 805) $('.folio')?.scrollIntoView({ block: 'start' });
@@ -1681,30 +1641,6 @@ async function startApp() {
     };
   }
 
-  const setApiStatus = message => {
-    state.aiStatus = message;
-    const node = $('#api-status');
-    if (node) node.textContent = message;
-  };
-  const connections = connectionTests(testAIConnection, setApiStatus);
-  const review = async force => {
-    const p = selectedPaper();
-    if (!p || p.paused === true) return;
-    const operation = 'review:' + p.id;
-    state.deepReviewRunning = true;
-    renderCurrentFolioOnly();
-    try {
-      const result = await runDeepReview(p, catalog.getCachedDetail(p.id), getLang(), { force });
-      if (result.cached) clearFailure(operation);
-      else showToast(t('detail.cacheFailed', null, getLang()), operation);
-    } catch (err) {
-      showToast(modelMessage(err, getLang()), operation);
-    } finally {
-      state.deepReviewRunning = false;
-      renderCurrentFolioOnly();
-    }
-  };
-
   const focusFormTitle = () => {
     const title = $('.form-title h3');
     title.tabIndex = -1;
@@ -1848,15 +1784,6 @@ async function startApp() {
       const p = selectedPaper();
       if (p) loadSelectedDetail(p, { retry: true });
     },
-    'deep-review': () => review(false),
-    'deep-review-regen': () => review(true),
-    'test-api': async () => {
-      const form = $('#api-form');
-      if (!form) return;
-      const fd = new FormData(form);
-      const config = { baseUrl: fd.get('url'), apiKey: fd.get('apiKey'), model: fd.get('model') };
-      await connections.run(config);
-    },
     connect: btn => toggleConnectModal(true, btn),
     'close-connect': () => toggleConnectModal(false),
     'close-banner': clearMissingPmid,
@@ -1941,6 +1868,11 @@ async function startApp() {
       const ok = await copyText(btn.dataset.url || '');
       showToast(t(ok ? 'toast.copied' : 'toast.copyFailed', null, lang));
     },
+    'copy-value': async btn => {
+      const lang = getLang();
+      const ok = await copyText(btn.dataset.copyValue || '');
+      showToast(t(ok ? 'toast.copied' : 'toast.copyFailed', null, lang));
+    },
     'copy-prompt': async () => {
       const lang = getLang();
       const ok = await copyText(t('connect.aiPrompt', null, lang));
@@ -1961,7 +1893,7 @@ async function startApp() {
     // A newer command owns the screen even if an earlier favorite or #pmid route is still loading.
     if (!b.closest('#connect-modal')) {
       openSequence++;
-      if (!a.openPmid && !['theme', 'lang', 'connect', 'close-connect', 'close-banner', 'copy-link', 'copy-brief', 'report-issue', 'copy-url', 'copy-prompt'].includes(a.act)) {
+      if (!a.openPmid && !['theme', 'lang', 'connect', 'close-connect', 'close-banner', 'copy-link', 'copy-brief', 'report-issue', 'copy-url', 'copy-value', 'copy-prompt'].includes(a.act)) {
         pmidRouteSeq++;
       }
     }
@@ -2161,16 +2093,6 @@ async function startApp() {
       if (!savePreferences(patch)) return;
       render(false);
       showToast(existingCatalog || existingExt ? t('toast.journalExists', null, lang) : t('toast.journalAdded', null, lang));
-    } else if (form.id === 'api-form') {
-      const saved = saveAIConfig({
-        baseUrl: fd.get('url'),
-        apiKey: fd.get('apiKey'),
-        model: fd.get('model'),
-        sessionOnly: fd.get('sessionOnly') === 'on'
-      });
-      connections.invalidate();
-      if (saved) form.querySelector('#api-on-disk').hidden = !saved.apiKey;
-      setApiStatus(t(saved ? 'prefs.apiSaved' : 'toast.storageErr', null, lang));
     }
   });
 
@@ -2328,7 +2250,7 @@ async function startApp() {
     const daysChanged = nextDays !== prevDays;
     const onlyViewKey = e.key === STORAGE_KEYS.VIEW;
     const editingPersonalForm = state.view === 2 &&
-      Boolean(document.activeElement?.closest?.('#topic-form, #add-journal, #api-form'));
+      Boolean(document.activeElement?.closest?.('#topic-form, #add-journal'));
 
     if (state.view === 2) {
       state.days = nextDays;

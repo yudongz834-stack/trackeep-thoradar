@@ -18,9 +18,8 @@ import {
   loadPersonalDirs, savePersonalDirs,
   loadMyJournals, saveMyJournals,
   loadExtJournals, saveExtJournals,
-  loadAIConfig, saveAIConfig,
   persistPreferencesBatch, buildExportPayload, sanitizeIds,
-  parseImport, requireJournalCatalog, validateApiBaseUrl
+  parseImport, requireJournalCatalog, renderPreferencesView
 } from '../../assets/personal.js';
 import { normalizeSavedDays, parsePmidHash } from '../../assets/app.js';
 
@@ -140,9 +139,22 @@ async function runTests() {
     assert.ok(!/\b(journal_meta|journal_ids|journalMeta|journalIds)\b/.test(src),
       `assets/${mod}.js must not reference legacy journal_meta/journal_ids`);
   }
-  console.log('[PASS] b) slim frontend guardrails: zero heavy locks, zero curated residue, zero journal_meta/journal_ids');
+  const allAssetsEntries = [
+    ...Object.entries(sourcesByName).map(([mod, src]) => [`assets/${mod}.js`, src]),
+    ['assets/app.css', appCss]
+  ];
+  for (const [assetName, src] of allAssetsEntries) {
+    for (const forbidden of [
+      'runDeepReview', 'testAIConnection', '#api-form', 'api-form', 'deep-review',
+      'thoradar.ai.v1', 'thoradar.deepreview.v1', 'loadAIConfig', 'saveAIConfig',
+      'validateApiBaseUrl', 'connectionTests', '.deep-box', '.deep-block', '#api-status', '#api-on-disk'
+    ]) {
+      assert.ok(!src.includes(forbidden), `${assetName} must not contain removed deep-review/BYOK residue: ${forbidden}`);
+    }
+  }
+  console.log('[PASS] b) slim frontend guardrails: zero heavy locks, zero curated/BYOK deep-review residue, zero journal_meta/journal_ids');
 
-  // (c) i18n strict key parity + 6 official directions verbatim match + 13 STORAGE_KEYS
+  // (c) i18n strict key parity + 6 official directions verbatim match + 11 STORAGE_KEYS
   const zhKeys = new Set(Object.keys(DICT.zh));
   const enKeys = new Set(Object.keys(DICT.en));
   const missingInEn = [...zhKeys].filter(k => !enKeys.has(k));
@@ -151,6 +163,9 @@ async function runTests() {
   assert.deepEqual(missingInZh, [], `Keys missing in ZH: ${missingInZh.join(', ')}`);
   assert.ok(zhKeys.size >= 100, `Expected rich i18n dictionary, got ${zhKeys.size} keys`);
   assert.equal(t('list.window', { days: 7, shown: 10, total: 20 }, 'en'), '7d · 10 / 20 papers');
+  for (const k of zhKeys) {
+    assert.ok(!/^(detail\.deep|prefs\.api|ai\.)/.test(k), `i18n must not contain removed BYOK/deep-review key: ${k}`);
+  }
   assert.deepEqual(
     OFFICIAL_DIRECTIONS.map(d => d.id),
     ['nodule_early', 'lung_surg_periop', 'lung_advanced_sclc', 'esophageal', 'mediastinal_pleural', 'basic_translational']
@@ -159,14 +174,16 @@ async function runTests() {
   const requiredLsKeys = [
     'thoradar.lang.v1', 'thoradar.collections.v1', 'thoradar.myjournals.v1',
     'thoradar.journals.ext.v1', 'thoradar.sectors.v2', 'thoradar.topics.v1',
-    'thoradar.sectorcls.v1', 'thoradar.topicruns.v1', 'thoradar.ai.v1',
-    'thoradar.deepreview.v1', 'thoradar.poolcache.v1', 'thoradar.poolview.v1', 'thoradar.view.v1'
+    'thoradar.sectorcls.v1', 'thoradar.topicruns.v1',
+    'thoradar.poolcache.v1', 'thoradar.poolview.v1', 'thoradar.view.v1'
   ];
   const personalVals = new Set(Object.values(STORAGE_KEYS));
   for (const k of requiredLsKeys) {
     assert.ok(personalVals.has(k), `Missing required localStorage key: ${k}`);
   }
-  console.log(`[PASS] c) i18n strict key parity (${zhKeys.size} paired keys), 6 directions & 13 STORAGE_KEYS`);
+  assert.equal(personalVals.has('thoradar.ai.v1'), false, 'STORAGE_KEYS must not contain thoradar.ai.v1');
+  assert.equal(personalVals.has('thoradar.deepreview.v1'), false, 'STORAGE_KEYS must not contain thoradar.deepreview.v1');
+  console.log(`[PASS] c) i18n strict key parity (${zhKeys.size} paired keys), 6 directions & 11 STORAGE_KEYS`);
 
   // (d) CatalogEngine boot (without journal_meta/journal_ids/curated), incremental shard load, race guard, retry & facets
   const rawBoot = readJson(path.join(SAMPLE_DIR, 'boot.json'));
@@ -480,7 +497,7 @@ async function runTests() {
   assert.deepEqual(loadViewState(badStore), {});
   assert.equal(saveViewState({ dark: true }, badStore), false);
 
-  // Personal dirs, journals & AI config sync round-trip
+  // Personal dirs & journals sync round-trip
   const customDirs = [{ id: 't_custom', name: 'SBRT', keys: 'SBRT, SABR' }];
   assert.equal(savePersonalDirs(customDirs, mockStore), true);
   assert.deepEqual(loadPersonalDirs(mockStore), customDirs);
@@ -489,9 +506,6 @@ async function runTests() {
   const extList = [{ k: 'CUSTOM J', title: 'Custom Journal', nlm: '' }];
   assert.equal(saveExtJournals({ journals: extList }, mockStore), true);
   assert.deepEqual(loadExtJournals(mockStore), { v: 1, journals: extList });
-  const savedAi = saveAIConfig({ baseUrl: 'https://api.example.com/v1/', apiKey: 'sk-test', model: 'gpt-4o-mini', sessionOnly: true }, mockStore);
-  assert.ok(savedAi && savedAi.apiKey === '' && savedAi.effectiveKey === 'sk-test');
-  assert.equal(loadAIConfig(mockStore).baseUrl, 'https://api.example.com/v1');
 
   // parseImport & requireJournalCatalog
   const journal = catalog.journalCatalog[0];
@@ -526,13 +540,6 @@ async function runTests() {
   const partial = parseImport({ extra: [] }, catalog.journalCatalog, [custom], unique.myJournals);
   assert.deepEqual(partial.myJournals.picks, [journal.abbr.toUpperCase()]);
   assert.deepEqual(partial.removed, [custom.k]);
-
-  // API Base URL validation
-  assert.equal(validateApiBaseUrl('  https://model.test/v1/ ').href, 'https://model.test/v1/');
-  assert.equal(validateApiBaseUrl('http://localhost:8080/v1').href, 'http://localhost:8080/v1');
-  for (const raw of ['http://model.test', 'https://bad host/', 'https://bad%20host/', 'https://bad\thost/', 'https://model.test?q=1', 'https://user@model.test']) {
-    assert.throws(() => validateApiBaseUrl(raw), `Should reject ${raw}`);
-  }
 
   // sanitizeIds filters malformed/blank entries cleanly
   assert.deepEqual(sanitizeIds([123, ' 456 ', '', '  ', null, undefined, {}, [], NaN, 1.5, '456']), ['123', '456']);
@@ -588,7 +595,7 @@ async function runTests() {
     assert.equal(getLang(), 'zh', 'In-memory lang must stay unchanged when batch fails');
   }
   setLang(initialLang, false);
-  console.log('[PASS] i) sync localStorage read/write, export guard, batch rollback & API URL guard');
+  console.log('[PASS] i) sync localStorage read/write, export guard & batch rollback');
 
   // (j) Syntax check all assets/*.js + sw-retire.js
   const assetFiles = fs.readdirSync(path.join(REPO_ROOT, 'assets')).filter(f => f.endsWith('.js'));
@@ -728,12 +735,36 @@ async function runTests() {
   assert.equal(syntheticReport.staleCount, 2, 'nested status.kind=unknown + status.stale=true must be counted as stale');
   assert.deepEqual(syntheticReport.topPapers.map(p => p.pmid), ['104', '103']);
 
-  // Reader folio carries copy-link / copy-brief / report-issue action buttons
+  // Reader folio carries copy-link / copy-brief / report-issue action buttons and zero deep-review UI
   const sampleFolioHtml = renderFolio({ paper: sampleNormal, detail: sampleNormalDetail, list: [sampleNormal], lang: 'zh' });
   assert.ok(sampleFolioHtml.includes('data-act="copy-link"'), 'Reader folio must render copy-link button');
   assert.ok(sampleFolioHtml.includes('data-act="copy-brief"'), 'Reader folio must render copy-brief button');
   assert.ok(sampleFolioHtml.includes('data-act="report-issue"'), 'Reader folio must render report-issue button');
   assert.ok(sampleFolioHtml.includes('class="sources-sep"'), 'Reader folio must render .sources-sep separator');
+  assert.ok(!sampleFolioHtml.includes('deep-box') && !sampleFolioHtml.includes('deep-review'), 'Reader folio must NOT render deep-review UI');
+
+  // Personal settings tab 3 renders saved + export/import only (zero #api-form)
+  const prefsSettingsHtml = renderPreferencesView({ tab: 2, lang: 'zh', favIds: [], catalog });
+  assert.ok(prefsSettingsHtml.includes('data-act="export"') && prefsSettingsHtml.includes('data-act="import"'),
+    'Personal settings tab must keep export/import backup controls');
+  assert.ok(!prefsSettingsHtml.includes('api-form') && !prefsSettingsHtml.includes('test-api'),
+    'Personal settings tab must NOT render #api-form or test-api');
+
+  // Subscribe & Connect Tab 1: one-click AI scheduled push prompt (ZH + EN) + RSS + setup_push.py
+  assert.ok(DICT.zh['connect.pushPrompt'].includes('https://thoradar.online/api/v1/daily.json')
+    && DICT.zh['connect.pushPrompt'].includes('https://thoradar.online/llms.txt')
+    && DICT.zh['connect.pushPrompt'].includes('8:00'),
+    'ZH Tab 1 push prompt must include daily.json, llms.txt pause rules and 8:00 schedule');
+  assert.ok(DICT.en['connect.pushPrompt'].includes('https://thoradar.online/api/v1/daily.json')
+    && DICT.en['connect.pushPrompt'].includes('https://thoradar.online/llms.txt')
+    && DICT.en['connect.pushPrompt'].includes('8:00 AM'),
+    'EN Tab 1 push prompt must include daily.json, llms.txt pause rules and 8:00 AM schedule');
+  assert.ok(sourcesByName.app.includes('data-copy-value=') && sourcesByName.app.includes("t('connect.pushPrompt'"),
+    'app.js Tab 1 must render one-click AI push prompt with data-copy-value button');
+  assert.ok(sourcesByName.app.includes('python tools/setup_push.py --check'),
+    'app.js Tab 1 must expose python tools/setup_push.py --check');
+  assert.ok(sourcesByName.app.includes('/feed.xml'),
+    'app.js Tab 1 must keep feed.xml RSS link');
 
   // HTML + frontend entry points for Subscribe & Connect modal + zero 金雷达 / 胸科雷达 / ThorRadar brand residue
   assert.ok(indexHtml.includes('data-act="connect"'), 'index.html must contain data-act="connect" trigger');

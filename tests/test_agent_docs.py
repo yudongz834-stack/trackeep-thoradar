@@ -138,6 +138,25 @@ def test_agent_manual_has_four_workflows_and_three_answer_templates():
     assert "已读其中多少篇" in text
 
 
+@pytest.mark.parametrize("builder", [
+    agent_docs.build_llms_txt,
+    agent_docs.build_agent_md,
+    agent_docs.build_skill_readme,
+])
+def test_agent_documents_include_scheduled_push_guidance(builder):
+    text = builder(SITE)
+    assert "帮医生设置每日定时推送" in text
+    assert f"{SITE}/api/v1/daily.json" in text
+    assert "08:00" in text
+    assert "停读" in text
+    for field in ("标题", "期刊档位", "做了什么", "核心数字", "站内直链"):
+        assert field in text
+    assert "python tools/setup_push.py --check --json" in text
+    assert "--set-feishu" in text
+    assert "--set-email --preset qq" in text
+    assert "--test" in text
+
+
 def test_recent_7d_merges_filters_sorts_deduplicates_and_pauses(v2_root):
     result = agent_docs.build_recent_7d_api(v2_root)
     assert result["schema"] == 1

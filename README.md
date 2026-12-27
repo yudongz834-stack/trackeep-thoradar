@@ -37,6 +37,19 @@
 
 密钥永不入库（`.gitignore` 已挡 `.env`）；GitHub Actions 通过 Secrets 注入。
 
+### 一键配置飞书 / 邮件推送
+
+已安装并登录 `gh` CLI 后，可用 `tools/setup_push.py` 一键检查与配置 GitHub Secrets（纯标准库，密钥仅经环境变量 `THORADAR_NEW_FEISHU_WEBHOOK` / `THORADAR_NEW_SMTP_PASS`、标准输入 `--feishu-stdin` / `--pass-stdin` 或隐藏输入写入，绝不走命令行参数或落盘）：
+
+```bash
+python tools/setup_push.py --check                                                             # 检查飞书/邮件状态与废弃项
+python tools/setup_push.py --list-presets                                                      # 查看常用邮箱预设（qq/163/gmail/outlook/aliyun/exmail）
+python tools/setup_push.py --set-feishu                                                        # 配置飞书 Webhook（隐藏输入或环境变量/stdin）
+python tools/setup_push.py --set-email --preset qq --smtp-user you@qq.com --mail-to a@b.com    # 配置 SMTP 邮件（隐藏输入授权码或环境变量/stdin）
+python tools/setup_push.py --clean-legacy                                                      # 清理远端残留的废弃 WECOM_WEBHOOK
+python tools/setup_push.py --test                                                              # 触发 deploy_oss.yml 真推验收（可选 --mode daily|weekly|monthly）
+```
+
 ## 数据职责（权威源与派生物）
 
 | 文件 | 角色 | 规则 |
@@ -53,11 +66,11 @@
 
 - 每次打开或刷新首页均需联网；`index.html` 与 `/sw.js` 均返回 `no-store`，旧访客联网后由 `sw-retire.js` 自动清理旧缓存并注销 Service Worker。
 - 内嵌首屏数据缺失或损坏时，页面会请求 `data/v2/boot.json` 恢复首屏；仍失败则退回清单与分片加载。
-- 个人研究方向、选刊、自由加刊、收藏与已读记录保存在当前浏览器的 `localStorage`，支持 JSON 备份导入导出；自带模型配置仅在你主动发起测试连接或深读时发往你填写的接口（详见 [自带模型指南](docs/壳化-自带Token指南.md)）。
+- 个人研究方向、选刊、自由加刊、收藏与已读记录保存在当前浏览器的 `localStorage`，支持 JSON 备份导入导出。
 
 ## 访问统计与隐私
 
-页面 `load` 完成后接入 A7s 访问统计。首次访问时，统计脚本在当前浏览器的 `localStorage` 保存随机访客编号 `a7s_vid`，随页面地址和屏幕宽度上报以统计访问量。本站不在统计记录中发送你的个人方向、选刊、收藏、阅读记录或模型密钥；清除本站浏览器存储可重置 `a7s_vid`。
+页面 `load` 完成后接入 A7s 访问统计。首次访问时，统计脚本在当前浏览器的 `localStorage` 保存随机访客编号 `a7s_vid`，随页面地址和屏幕宽度上报以统计访问量。本站不在统计记录中发送你的个人方向、选刊、收藏或阅读记录；清除本站浏览器存储可重置 `a7s_vid`。
 
 ## 诚实边界（读数据前必读）
 
@@ -77,6 +90,7 @@ engine/                                 采集、双语、预筛精评、归档�
 config/journals_taxonomy.json           208 本期刊字典（103 官方核心池 + 105 扩展池）
 tools/notify_common.py                  推送与订阅公共底座（停读判据、排序、发送、核心刊静默提醒）
 tools/push_notify.py                    日报 / 周报 / 月报统一推送（飞书 + SMTP 邮件双通道）
+tools/setup_push.py                     一键检查与配置飞书 / SMTP 邮件推送（GitHub Secrets）
 tools/subscribe_build.py                RSS / daily / weekly / monthly / AI 文档生成
 tools/agent_docs.py                     llms.txt / agent.md / recent-7d.json / Skill 说明生成
 tools/verify_daily_surfaces.py          v2 静态发布面、HTML boot/importmap 与订阅件一致性校验

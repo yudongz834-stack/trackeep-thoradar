@@ -14,8 +14,6 @@ export const STORAGE_KEYS = {
   SECTOR_CLS: 'thoradar.sectorcls.v1',
   TOPICS: 'thoradar.topics.v1',
   TOPIC_RUNS: 'thoradar.topicruns.v1',
-  AI: 'thoradar.ai.v1',
-  DEEP_REVIEW: 'thoradar.deepreview.v1',
   POOL_CACHE: 'thoradar.poolcache.v1',
   POOL_VIEW: 'thoradar.poolview.v1'
 };
@@ -25,9 +23,6 @@ const DEFAULT_DIRS = [
   { id: 't_io', name: '免疫治疗', keys: '免疫治疗, immunotherapy, PD-1, PD-L1' },
   { id: 't_screen', name: '肺癌筛查', keys: '筛查, screening, LDCT' }
 ];
-
-let sessionApiKey = '';
-const pageReviews = new Map();
 
 const getStorage = storage => storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
 const record = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -401,204 +396,6 @@ export function saveExtJournals(extJournals, storage) {
   }, storage);
 }
 
-export function loadAIConfig(storage) {
-  const raw = readStorageJson(STORAGE_KEYS.AI, storage);
-  const out = {
-    baseUrl: String(raw?.baseUrl || '').trim().replace(/\/+$/, '').slice(0, 300),
-    apiKey: String(raw?.apiKey || '').trim().slice(0, 400),
-    model: String(raw?.model || '').trim().slice(0, 120),
-    sessionOnly: !raw?.apiKey || raw?.sessionOnly === true
-  };
-  out.onDisk = Boolean(out.apiKey);
-  if (out.sessionOnly) return { ...out, apiKey: '', effectiveKey: sessionApiKey };
-  return { ...out, effectiveKey: out.apiKey };
-}
-
-export function saveAIConfig({ baseUrl, apiKey, model, sessionOnly = true }, storage) {
-  const cleanKey = String(apiKey || '').trim().slice(0, 400);
-  const clean = {
-    baseUrl: String(baseUrl || '').trim().replace(/\/+$/, '').slice(0, 300),
-    apiKey: sessionOnly ? '' : cleanKey,
-    model: String(model || '').trim().slice(0, 120),
-    sessionOnly: Boolean(sessionOnly)
-  };
-  if (!writeStorageJson(STORAGE_KEYS.AI, clean, storage)) return false;
-  sessionApiKey = sessionOnly ? cleanKey : '';
-  return { ...clean, effectiveKey: sessionOnly ? sessionApiKey : clean.apiKey };
-}
-
-export function getDeepReviewEntry(pmid, lang = 'zh') {
-  const id = String(pmid || '').replace(/\D/g, '');
-  if (!id) return null;
-  const live = pageReviews.get(lang + ':' + id);
-  if (live) return live;
-  const key = lang === 'en' ? `${STORAGE_KEYS.DEEP_REVIEW}.en` : STORAGE_KEYS.DEEP_REVIEW;
-  const raw = readStorageJson(key);
-  const hit = raw?.v === 1 && raw?.items?.[id];
-  return hit && typeof hit.text === 'string' && hit.text
-    ? { text: hit.text, model: String(hit.model || ''), at: Number(hit.at || 0) }
-    : null;
-}
-
-export function getDeepReviewCached(pmid, lang = 'zh') {
-  return getDeepReviewEntry(pmid, lang)?.text || '';
-}
-
-export function validateApiBaseUrl(rawUrl) {
-  const input = String(rawUrl || '').trim();
-  // URL parsers can strip tabs and line breaks or encode spaces before exposing the host.
-  const authority = input.match(/^[^:]+:[/\\]*([^/\\?#]*)/)?.[1] || '';
-  if (/\s/.test(decodeURIComponent(authority))) throw new Error('invalid_url');
-  const url = new URL(input);
-  const isLocal = url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1');
-  if ((url.protocol !== 'https:' && !isLocal) || url.username || url.password || url.search || url.hash) {
-    throw new Error('invalid_url');
-  }
-  return url;
-}
-
-export function acceptConnection(request, latest) {
-  return request === latest;
-}
-
-export function sameConnection(a, b) {
-  const base = x => String(x.baseUrl || '').trim().replace(/\/+$/, '');
-  return base(a) === base(b) && a.model === b.model && a.apiKey === b.apiKey;
-}
-
-class ModelError extends Error {
-  constructor(key, vars = null) {
-    super(key);
-    this.key = key;
-    this.vars = vars;
-  }
-}
-
-export function modelMessage(error, lang) {
-  return t(error instanceof ModelError ? error.key : 'prefs.apiNetErr', error?.vars, lang);
-}
-
-async function requestJson(url, init, timeout) {
-  const signal = globalThis.AbortSignal?.timeout?.(timeout);
-  let response, body;
-  try {
-    response = await fetch(url, { ...init, signal });
-    if (response.ok) body = await response.text();
-  } catch {
-    throw new ModelError('prefs.apiNetErr');
-  }
-  if (!response.ok) {
-    if ([401, 403].includes(response.status)) throw new ModelError('prefs.apiAuthReq');
-    throw new ModelError('prefs.apiServerErr', { status: response.status });
-  }
-  if (!body.trim()) throw new ModelError('prefs.apiEmpty');
-  try {
-    return JSON.parse(body);
-  } catch {
-    throw new ModelError('prefs.apiBadShape');
-  }
-}
-
-export async function testAIConnection({ baseUrl, apiKey = '', model = '' }) {
-  let url;
-  try {
-    url = validateApiBaseUrl(baseUrl);
-  } catch {
-    throw new ModelError('prefs.apiUrlInvalid');
-  }
-  url.pathname = `${url.pathname.replace(/\/+$/, '')}/models`;
-  const headers = {};
-  if (apiKey && String(apiKey).trim()) headers.Authorization = `Bearer ${String(apiKey).trim()}`;
-  const obj = await requestJson(url, {
-    method: 'GET', headers, credentials: 'omit', referrerPolicy: 'no-referrer'
-  }, 6500);
-  const list = obj?.data ?? obj?.models;
-  if (!Array.isArray(list) || !list.every(m => name(m?.id) || name(m?.name))) throw new ModelError('prefs.apiBadShape');
-  if (!list.length) throw new ModelError('prefs.apiEmpty');
-  const wanted = String(model || '').trim();
-  return wanted && !list.some(m => (m.id || m.name) === wanted) ? 'prefs.apiModelMissing' : 'prefs.apiOk';
-}
-
-export async function runDeepReview(paper, detail, lang = 'zh', { force = false } = {}) {
-  const pmid = String(paper?.pmid || paper?.id || '').replace(/\D/g, '');
-  if (!pmid) throw new ModelError('prefs.apiBadShape');
-  const cached = !force && getDeepReviewEntry(pmid, lang);
-  if (cached) return { ...cached, cached: true };
-
-  const cfg = loadAIConfig();
-  if (!cfg.baseUrl || !cfg.effectiveKey || !cfg.model) throw new ModelError('prefs.apiMissing');
-  let url;
-  try {
-    url = validateApiBaseUrl(cfg.baseUrl);
-  } catch {
-    throw new ModelError('prefs.apiUrlInvalid');
-  }
-  const system = lang === 'en'
-    ? 'Write a concise English clinical deep review using only the supplied title and abstract with four headings: [Question], [Design], [Main findings], [Conclusion].'
-    : '仅根据提供的标题和摘要撰写中文临床深度解读，分【研究问题】【设计】【主要发现】【结论】四段，每段一至两句，不虚构未提及数据。';
-
-  const userContent = JSON.stringify({
-    pmid,
-    title: paper.title_en || paper.title_zh || '',
-    abstract: detail?.abstract_en || detail?.abstract_zh || ''
-  });
-
-  const isAnthropic = /anthropic\.com$/i.test(url.hostname);
-  const endpoint = isAnthropic
-    ? `${url.origin}${url.pathname.replace(/\/+$/, '')}/v1/messages`
-    : `${url.origin}${url.pathname.replace(/\/+$/, '')}/chat/completions`;
-
-  const headers = isAnthropic
-    ? {
-        'Content-Type': 'application/json',
-        'x-api-key': cfg.effectiveKey,
-        'anthropic-version': '2023-06-01'
-      }
-    : {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${cfg.effectiveKey}`
-      };
-
-  const payload = isAnthropic
-    ? {
-        model: cfg.model,
-        max_tokens: 1200,
-        system,
-        messages: [{ role: 'user', content: userContent }]
-      }
-    : {
-        model: cfg.model,
-        max_tokens: 1200,
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: userContent }
-        ]
-      };
-
-  const data = await requestJson(endpoint, { method: 'POST', headers, body: JSON.stringify(payload) }, 60000);
-  let text;
-  if (Array.isArray(data?.content)) {
-    if (!data.content.every(c => typeof c?.text === 'string')) throw new ModelError('prefs.apiBadShape');
-    text = data.content.map(c => c.text).join('\n');
-  } else {
-    if (Array.isArray(data?.choices) && !data.choices.length) throw new ModelError('prefs.apiEmpty');
-    text = data?.choices?.[0]?.message?.content;
-  }
-  if (typeof text !== 'string') throw new ModelError('prefs.apiBadShape');
-  if (!text.trim()) throw new ModelError('prefs.apiEmpty');
-
-  const key = lang === 'en' ? `${STORAGE_KEYS.DEEP_REVIEW}.en` : STORAGE_KEYS.DEEP_REVIEW;
-  const store = readStorageJson(key) || { v: 1, items: {} };
-  if (!record(store.items)) store.items = {};
-  store.v = 1;
-  const entry = { text, model: cfg.model, at: Date.now() };
-  const marker = t('detail.truncated', null, lang);
-  const excerpt = text.length > 3000 ? text.slice(0, 3000 - marker.length).replace(/[\uD800-\uDBFF]$/, '') + marker : text;
-  store.items[pmid] = { ...entry, text: excerpt };
-  pageReviews.set(lang + ':' + pmid, entry);
-  return { ...entry, cached: writeStorageJson(key, store) };
-}
-
 export function buildJournalSummary(journalCatalog, myJournals, extJournals, lang = 'zh') {
   const picked = new Set((myJournals?.picks || []).map(k => k.toUpperCase()));
   const corePool = journalCatalog.filter(j => j.pool === 'official');
@@ -676,11 +473,8 @@ export function renderPreferencesView({
   myJournals = { picks: [], filterOn: false },
   extJournals = { journals: [] },
   favIds = [],
-  catalog = null,
-  aiConfig = null,
-  aiStatus = ''
+  catalog = null
 }) {
-  const ai = aiConfig || loadAIConfig();
   let paneHtml = '';
 
   if (tab === 0) {
@@ -787,44 +581,14 @@ export function renderPreferencesView({
         <div class="intro"><p>${esc(t('prefs.savedDesc', null, lang))}</p></div>
         ${savedRows || `<div class="empty">${esc(t('prefs.savedEmpty', null, lang))}</div>`}
       </section>
-      <div>
-        <section class="panel prefs-pane">
-          <h3>${esc(t('prefs.configTitle', null, lang))}</h3>
-          <p class="note">${esc(t('prefs.configNote', null, lang))}</p>
-          <div class="row">
-            <button type="button" class="btn" data-act="export">${esc(t('prefs.export', null, lang))}</button>
-            <button type="button" class="btn" data-act="import">${esc(t('prefs.import', null, lang))}</button>
-          </div>
-        </section>
-        <section class="panel prefs-pane">
-          <div class="form-title">
-            <h3>${esc(t('prefs.apiTitle', null, lang))}</h3>
-            <p>${esc(t('prefs.apiDesc', null, lang))}</p>
-          </div>
-          <form id="api-form" autocomplete="off">
-            <label>${esc(t('prefs.apiBase', null, lang))}
-              <input class="field" required type="url" name="url" value="${esc(ai.baseUrl)}" placeholder="https://api.openai.com/v1">
-            </label>
-            <label>${esc(t('prefs.apiKey', null, lang))}
-              <input class="field" type="password" name="apiKey" value="${esc(ai.effectiveKey)}" autocomplete="off" placeholder="${esc(t('prefs.apiKeyPh', null, lang))}">
-            </label>
-            <label>${esc(t('prefs.apiModel', null, lang))}
-              <input class="field" name="model" maxlength="100" value="${esc(ai.model)}" placeholder="${esc(t('prefs.apiModelPh', null, lang))}">
-            </label>
-            <label class="inline-check">
-              <input type="checkbox" name="sessionOnly" ${ai.sessionOnly ? 'checked' : ''}>
-              <span>${esc(t('prefs.apiSession', null, lang))}</span>
-            </label>
-            <p class="note">${esc(t('prefs.apiStorageWarning', null, lang))}</p>
-            <p id="api-on-disk" class="note" ${ai.onDisk ? '' : 'hidden'}>${esc(t('prefs.apiOnDisk', null, lang))}</p>
-            <div class="row">
-              <button type="submit" class="btn accent">${esc(t('prefs.apiSave', null, lang))}</button>
-              <button type="button" class="btn" data-act="test-api">${esc(t('prefs.apiTest', null, lang))}</button>
-            </div>
-            <p id="api-status" role="status">${esc(aiStatus)}</p>
-          </form>
-        </section>
-      </div>
+      <section class="panel prefs-pane">
+        <h3>${esc(t('prefs.configTitle', null, lang))}</h3>
+        <p class="note">${esc(t('prefs.configNote', null, lang))}</p>
+        <div class="row">
+          <button type="button" class="btn" data-act="export">${esc(t('prefs.export', null, lang))}</button>
+          <button type="button" class="btn" data-act="import">${esc(t('prefs.import', null, lang))}</button>
+        </div>
+      </section>
     </div>`;
   }
 

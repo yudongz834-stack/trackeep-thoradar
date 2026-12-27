@@ -611,10 +611,7 @@ export function renderFolio({
   hasDirs = true,
   journalLimitZero = false,
   query = '',
-  days = 90,
-  deepReviewText = '',
-  deepReviewModel = '',
-  deepReviewRunning = false
+  days = 90
 }) {
   const idx = paper ? list.findIndex(p => p.id === paper.id) : -1;
   const isRead = paper ? readIds.has(paper.id) : false;
@@ -681,16 +678,6 @@ export function renderFolio({
       interpHtml += `<div class="note" role="alert">${esc(t(detailError === 'changed' ? 'shard.changed' : 'detail.loadFail', null, lang))} <button type="button" class="link" data-act="retry-detail">${esc(t('detail.retry', null, lang))}</button></div>`;
     }
 
-    let deepHtml = '';
-    if (!m.paused && detail) {
-      if (deepReviewText) {
-        const modelBadge = deepReviewModel ? `<span class="muted mono" style="font-size:11px;font-weight:400">${esc(t('detail.deepByModel', { model: deepReviewModel }, lang))}</span>` : '';
-        deepHtml = `<div class="deep-box"><section class="deep-block"><div class="spaced"><h3>${esc(t('detail.deepLabel', null, lang))}</h3><div class="row">${modelBadge}<button type="button" class="link" data-act="deep-review-regen" ${deepReviewRunning ? 'disabled' : ''}>${esc(deepReviewRunning ? t('detail.deepRunning', null, lang) : t('detail.deepRegen', null, lang))}</button></div></div><p>${esc(deepReviewText)}</p></section></div>`;
-      } else {
-        deepHtml = `<div class="deep-box"><button type="button" class="btn" data-act="deep-review" ${deepReviewRunning ? 'disabled' : ''}>${esc(deepReviewRunning ? t('detail.deepRunning', null, lang) : t('detail.deepBtn', null, lang))}</button></div>`;
-      }
-    }
-
     const externalSources = [
       showLinks && m.paperUrl ? `<a href="${esc(m.paperUrl)}" target="_blank" rel="noopener noreferrer">PubMed ${icon('out')}</a>` : '',
       m.doiUrl ? `<a href="${esc(m.doiUrl)}" target="_blank" rel="noopener noreferrer">DOI ${icon('out')}</a>` : '',
@@ -722,7 +709,6 @@ export function renderFolio({
       ${desk && !m.paused ? authorsHtml : ''}
       ${interpHtml}
       ${!desk || m.paused ? authorsHtml : ''}
-      ${deepHtml}
       ${renderAbstractsSection(paper, detail, absLang, lang)}
       ${sourcesHtml}
       ${footNavHtml}
