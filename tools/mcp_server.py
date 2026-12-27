@@ -32,23 +32,34 @@ def _get_json(path: str) -> dict:
 
 
 def _brief(p: dict) -> dict:
+    has_status_key = "status" in p
     status = p.get("status") if isinstance(p.get("status"), dict) else {}
-    kind = status.get("kind")
-    if isinstance(p.get("paused"), bool):
-        paused = p["paused"]
-    elif p.get("publish_state") == "degraded":
+    raw_kind = status.get("kind")
+    kind = raw_kind.strip() if isinstance(raw_kind, str) and raw_kind.strip() else ""
+    status_pauses = bool(kind) and (
+        kind in ("retracted", "concern")
+        or (kind == "corrected" and status.get("impact_known") is not True)
+    )
+    flat_kind = p.get("status_kind")
+    flat_pauses = isinstance(flat_kind, str) and flat_kind.strip() in ("retracted", "concern")
+    degraded = p.get("publish_state") == "degraded"
+    top_paused = p.get("paused") if isinstance(p.get("paused"), bool) else None
+
+    # 保守停读并集：任一可信来源要求停读即停读，绝不让过期/冲突的 paused=False 覆盖警示。
+    if top_paused is True or degraded or status_pauses or flat_pauses:
         paused = True
-    elif not isinstance(kind, str) or not kind.strip():
-        paused = None
+    elif kind == "ok" or (kind == "corrected" and status.get("impact_known") is True):
+        paused = False
+    elif top_paused is False and not has_status_key:
+        paused = False
     else:
-        paused = kind in ("retracted", "concern") or (
-            kind == "corrected" and status.get("impact_known") is not True
-        )
+        paused = None
+
     row = {k: p.get(k) for k in ("title_zh", "title_en", "journal_abbr", "tier",
                                  "score_total", "category_label", "url", "pmid",
                                  "pub_date", "briefing_date")}
     row["paused"] = paused
-    row["status_kind"] = p.get("status_kind") or kind
+    row["status_kind"] = flat_kind or (kind or None)
     return row
 
 

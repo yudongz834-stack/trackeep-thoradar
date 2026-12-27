@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from engine.common import BJ_TZ, atomic_write_text  # noqa: E402
+from engine.i18n import status_pauses_interpretation  # noqa: E402
 from engine.oncology import CATEGORIES, is_official_thoracic_oncology, map_to_six_directions  # noqa: E402
 from engine.publication import DETAIL_SECTIONS, WINDOWS  # noqa: E402
 from tools import agent_docs, notify_common as nc  # noqa: E402
@@ -218,6 +219,155 @@ def build_skill_readme() -> str:
     return agent_docs.build_skill_readme(SITE)
 
 
+def _load_v2_safety_index(root: Path) -> dict[str, dict]:
+    """Build {pmid: {status, paused, status_stale, notice_url}} from current v2 shards."""
+    manifest_path = root / "data/v2/manifest.json"
+    if not manifest_path.is_file():
+        return {}
+    manifest = read_json(manifest_path)
+    out: dict[str, dict] = {}
+    days_meta = manifest.get("days") or {}
+    details_cache: dict[str, dict] = {}
+    for name in WINDOWS:
+        meta = (manifest.get("index_shards") or {}).get(name)
+        if not isinstance(meta, dict) or not meta.get("path"):
+            continue
+        shard_path = root / meta["path"]
+        if not shard_path.is_file():
+            continue
+        for row in read_json(shard_path).get("papers", []):
+            pid = str(row.get("pmid") or row.get("id") or "").strip()
+            day = str(row.get("briefing_date") or "")
+            if not pid or pid in out:
+                continue
+            detail = {}
+            if day in days_meta:
+                if day not in details_cache:
+                    dpath = root / days_meta[day]["path"]
+                    details_cache[day] = read_json(dpath).get("details", {}) if dpath.is_file() else {}
+                detail = details_cache[day].get(pid) or {}
+            status = detail.get("status") if isinstance(detail.get("status"), dict) else {}
+            out[pid] = {
+                "status": dict(status),
+                "paused": row.get("paused") is True or detail.get("paused") is True or status_pauses_interpretation(status),
+                "status_stale": row.get("status_stale") is True or status.get("stale") is True,
+                "notice_url": detail.get("notice_url") or "",
+            }
+    return out
+
+
+def apply_latest_safety_to_period(
+    payload: dict,
+    *,
+    status_overlay: dict[str, dict] | None = None,
+    v2_safety: dict[str, dict] | None = None,
+) -> tuple[dict, int]:
+    """Overlay latest publication status onto an existing weekly/monthly report without altering period metadata."""
+    overlay = status_overlay or {}
+    v2_map = v2_safety or {}
+    papers = payload.get("papers")
+    if not isinstance(papers, list):
+        return payload, 0
+
+    changed = 0
+    updated_papers = []
+    for paper in papers:
+        if not isinstance(paper, dict):
+            updated_papers.append(paper)
+            continue
+        pid = nc.paper_pmid(paper)
+        v2_entry = v2_map.get(pid) if pid else None
+        live = overlay.get(pid) if pid else None
+
+        cur_status = paper.get("status") if isinstance(paper.get("status"), dict) else {}
+        merged_status = dict(cur_status)
+        is_stale = paper.get("status_stale") is True or cur_status.get("stale") is True
+        notice_url = paper.get("notice_url") or ""
+
+        if isinstance(v2_entry, dict) and isinstance(v2_entry.get("status"), dict) and v2_entry["status"]:
+            merged_status = dict(v2_entry["status"])
+            is_stale = bool(v2_entry.get("status_stale"))
+            if v2_entry.get("notice_url"):
+                notice_url = str(v2_entry["notice_url"])
+        elif isinstance(live, dict):
+            if live.get("kind"):
+                merged_status = {
+                    **(cur_status if cur_status.get("kind") == live["kind"] else {}),
+                    **live,
+                }
+                is_stale = live.get("stale") is True
+            elif live.get("stale") is True:
+                is_stale = True
+
+        # Keep nested status strictly within public schema keys.
+        clean_status = {
+            "kind": str(merged_status.get("kind") or cur_status.get("kind") or "unknown"),
+            "note": str(merged_status.get("note") or ""),
+            "notice_pmid": str(merged_status.get("notice_pmid") or ""),
+            "notice_ref": str(merged_status.get("notice_ref") or ""),
+            "impact_known": merged_status.get("impact_known") is True,
+        }
+        if clean_status["notice_pmid"]:
+            notice_url = f"https://pubmed.ncbi.nlm.nih.gov/{clean_status['notice_pmid']}/"
+
+        # Conservative pause check: any latest source requiring pause takes precedence;
+        # never clear an existing pause unless authoritative status explicitly confirms ok / impact_known=True.
+        latest_pauses = status_pauses_interpretation(clean_status) or (
+            isinstance(v2_entry, dict) and v2_entry.get("paused") is True
+        )
+        latest_explicitly_ok = (
+            (isinstance(v2_entry, dict) and not v2_entry.get("paused"))
+            or (isinstance(live, dict) and bool(live.get("kind")) and not status_pauses_interpretation(clean_status))
+        )
+        was_paused = nc.interpretation_paused(paper)
+        should_pause = latest_pauses or (was_paused and not latest_explicitly_ok)
+
+        row = dict(paper)
+        row["status"] = clean_status
+        if notice_url or "notice_url" in row:
+            row["notice_url"] = notice_url
+        if is_stale:
+            row["status_stale"] = True
+        else:
+            row.pop("status_stale", None)
+
+        if should_pause:
+            row["publish_state"] = "degraded"
+            row["pico"] = {"p": "", "ic": ""}
+            row["results"] = ""
+            row["authors_conclusion"] = ""
+            if "paused" in row:
+                row["paused"] = True
+
+        if row != paper:
+            changed += 1
+        updated_papers.append(row)
+
+    if changed == 0:
+        return payload, 0
+    return {**payload, "papers": updated_papers}, changed
+
+
+def sync_existing_period_reports(root: Path, output: Path) -> list[tuple[str, int]]:
+    """Re-apply latest publication status onto existing weekly/monthly snapshots without altering period_end."""
+    status_path = root / "data/status.json"
+    status_overlay = read_json(status_path).get("papers", {}) if status_path.is_file() else {}
+    v2_safety = _load_v2_safety_index(root)
+    updates: list[tuple[str, int]] = []
+    for kind in ("weekly", "monthly"):
+        target = output / f"api/v1/{kind}.json"
+        if not target.is_file():
+            continue
+        payload = read_json(target)
+        refreshed, count = apply_latest_safety_to_period(
+            payload, status_overlay=status_overlay, v2_safety=v2_safety,
+        )
+        if count > 0:
+            atomic_write_text(target, json.dumps(refreshed, ensure_ascii=False, indent=1))
+            updates.append((kind, count))
+    return updates
+
+
 INSTALL_PROMPT = """请安装 Thoradar Skill：{site}/thoradar-skill/README.md
 装完在你平时执行命令的环境里请求一次 {site}/api/v1/daily.json；连不上的话，告诉我要怎么给你开联网。
 装完告诉我是否需要开启新会话。"""
@@ -253,7 +403,12 @@ def main(argv=None) -> int:
         atomic_write_text(output / "feed.xml", build_feed(radar))
         atomic_write_text(output / "api/v1/daily.json", json.dumps(build_daily_api(radar), ensure_ascii=False, indent=1))
         agent_docs.write_agent_docs(args.root, output, site=SITE)
-        print(f"订阅件生成：feed.xml {min(50, len(_window(radar, 7)))} 篇 · daily.json · recent-7d.json · agent docs")
+        period_updates = sync_existing_period_reports(args.root, output)
+        sync_note = (
+            " · 周期状态同步(" + ", ".join(f"{k}:{n}篇" for k, n in period_updates) + ")"
+            if period_updates else ""
+        )
+        print(f"订阅件生成：feed.xml {min(50, len(_window(radar, 7)))} 篇 · daily.json · recent-7d.json · agent docs{sync_note}")
         print("安装提示词（给同事/Agent）：\n" + INSTALL_PROMPT.format(site=SITE.rstrip("/")))
     return 0
 

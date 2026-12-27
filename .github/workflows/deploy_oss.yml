@@ -185,6 +185,11 @@ jobs:
             if [[ "$path" == sw.js ]]; then source=sw-retire.js; fi
             verify_bytes "$site/$path" "$source"
           done
+          for period_path in api/v1/weekly.json api/v1/monthly.json; do
+            if [[ -f "$period_path" ]]; then
+              verify_bytes "$site/$period_path" "$period_path"
+            fi
+          done
           verify_bytes "$site/" index.html
           for asset in assets/*.css assets/*.js; do
             if [[ -f "$asset" ]]; then

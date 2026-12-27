@@ -119,6 +119,82 @@ class SubscribeBuildTests(unittest.TestCase):
         self.assertNotIn("curated", d["papers"][0])
         json.dumps(d, ensure_ascii=False)  # 可序列化
 
+    def test_apply_latest_safety_to_period_blanks_paused_and_preserves_period_end(self):
+        payload = {
+            "period": "月报（2026-11）",
+            "period_start": "2026-11-01",
+            "period_end": "2026-11-30",
+            "generated_at": "2026-12-13 09:40",
+            "count": 2,
+            "papers": [
+                {
+                    "pmid": "43054085",
+                    "publish_state": "full",
+                    "status": {"kind": "ok", "note": "", "notice_pmid": "", "notice_ref": "", "impact_known": True},
+                    "notice_url": "",
+                    "pico": {"p": "P", "ic": "IC"},
+                    "results": "显著获益",
+                    "authors_conclusion": "建议推广",
+                },
+                {
+                    "pmid": "99999999",
+                    "publish_state": "full",
+                    "status": {"kind": "ok", "note": "", "notice_pmid": "", "notice_ref": "", "impact_known": True},
+                    "notice_url": "",
+                    "pico": {"p": "P2", "ic": "IC2"},
+                    "results": "正常结果",
+                    "authors_conclusion": "正常结论",
+                },
+            ],
+        }
+        v2_safety = {
+            "43054085": {
+                "status": {
+                    "kind": "corrected",
+                    "note": "原文存在更正启事；更正对结论的影响未明，解读暂停",
+                    "notice_pmid": "43201998",
+                    "notice_ref": "Front Pharmacol.",
+                    "impact_known": False,
+                },
+                "paused": True,
+                "status_stale": False,
+                "notice_url": "https://pubmed.ncbi.nlm.nih.gov/43201998/",
+            }
+        }
+        refreshed, changed = sb.apply_latest_safety_to_period(payload, v2_safety=v2_safety)
+        self.assertEqual(changed, 1)
+        self.assertEqual(refreshed["period_end"], "2026-11-30")
+        self.assertEqual(refreshed["generated_at"], "2026-12-13 09:40")
+        p0, p1 = refreshed["papers"]
+        self.assertEqual(p0["publish_state"], "degraded")
+        self.assertEqual(p0["status"]["kind"], "corrected")
+        self.assertFalse(p0["status"]["impact_known"])
+        self.assertEqual(p0["notice_url"], "https://pubmed.ncbi.nlm.nih.gov/43201998/")
+        self.assertEqual(p0["pico"], {"p": "", "ic": ""})
+        self.assertEqual(p0["results"], "")
+        self.assertEqual(p0["authors_conclusion"], "")
+        # 未变更文献保持完好
+        self.assertEqual(p1["publish_state"], "full")
+        self.assertEqual(p1["results"], "正常结果")
+        # 幂等：再次同步无变更
+        _, changed_again = sb.apply_latest_safety_to_period(refreshed, v2_safety=v2_safety)
+        self.assertEqual(changed_again, 0)
+
+    def test_apply_latest_safety_marks_stale_from_status_overlay(self):
+        payload = {
+            "period": "周报（测试）",
+            "period_end": "2026-12-20",
+            "papers": [
+                {"pmid": "12345", "publish_state": "full", "status": {"kind": "ok", "impact_known": True}},
+            ],
+        }
+        refreshed, changed = sb.apply_latest_safety_to_period(
+            payload,
+            status_overlay={"12345": {"kind": "ok", "impact_known": True, "stale": True}},
+        )
+        self.assertEqual(changed, 1)
+        self.assertTrue(refreshed["papers"][0]["status_stale"])
+
 
 if __name__ == "__main__":
     unittest.main()

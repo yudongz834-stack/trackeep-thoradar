@@ -52,7 +52,11 @@ _CI_LABEL_PAT = r"95%\s*(?:CI|c\.?\s*i\.?)"
 
 
 def interpretation_paused(paper: dict) -> bool:
-    if paper.get("paused") is True or paper.get("publish_state") == "degraded":
+    if (
+        paper.get("paused") is True
+        or paper.get("publish_state") == "degraded"
+        or paper.get("status_kind") in ("retracted", "concern")
+    ):
         return True
     status = paper.get("status")
     return isinstance(status, dict) and status_pauses_interpretation(status)

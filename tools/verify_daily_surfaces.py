@@ -279,6 +279,48 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
             agent_docs.build_agent_md(subscriptions.SITE), "agent.md differs from canonical agent manual")
     require(subscriptions.read_json(subscription_root / "api/v1/recent-7d.json") ==
             agent_docs.build_recent_7d_api(root), "Recent 7d API differs from v2 canonical projection")
+
+    # Verify existing weekly/monthly snapshots against latest canonical & status.json pause/stale rules.
+    status_path = root / "data/status.json"
+    status_overlay = subscriptions.read_json(status_path).get("papers", {}) if status_path.is_file() else {}
+    for period_kind in ("weekly", "monthly"):
+        period_path = subscription_root / f"api/v1/{period_kind}.json"
+        if not period_path.is_file():
+            continue
+        period_doc = subscriptions.read_json(period_path)
+        for paper in period_doc.get("papers") or []:
+            if not isinstance(paper, dict):
+                continue
+            pid = str(paper.get("pmid") or "").strip()
+            if not pid:
+                continue
+            auth_status = None
+            if pid in canonical:
+                auth_status = canonical[pid].get("status") or {}
+            elif isinstance(status_overlay.get(pid), dict):
+                auth_status = status_overlay[pid]
+            if not isinstance(auth_status, dict) or not auth_status:
+                continue
+            if auth_status.get("stale") is True:
+                require(paper.get("status_stale") is True,
+                        f"{period_kind}.json {pid}: missing status_stale=true")
+            if status_pauses_interpretation(auth_status):
+                p_status = paper.get("status") if isinstance(paper.get("status"), dict) else {}
+                pico = paper.get("pico") if isinstance(paper.get("pico"), dict) else {}
+                require(paper.get("publish_state") == "degraded",
+                        f"{period_kind}.json {pid}: paused paper must have publish_state=degraded")
+                require(status_pauses_interpretation(p_status),
+                        f"{period_kind}.json {pid}: paused paper has stale non-pausing status={p_status!r}")
+                require(
+                    not pico.get("p") and not pico.get("ic")
+                    and not paper.get("results") and not paper.get("authors_conclusion"),
+                    f"{period_kind}.json {pid}: paused interpretation leaked",
+                )
+                notice_pmid = str(auth_status.get("notice_pmid") or "").strip()
+                if notice_pmid:
+                    require(notice_pmid in str(paper.get("notice_url") or ""),
+                            f"{period_kind}.json {pid}: missing notice_url for notice_pmid={notice_pmid}")
+
     return {"day": day, "total_papers": len(ids), "index_counts": counts, "days": len(manifest["days"]),
             "paused": paused, "html_boot": html_matches, "html_importmap": importmap_ok, "raw_gzip": sizes}
 

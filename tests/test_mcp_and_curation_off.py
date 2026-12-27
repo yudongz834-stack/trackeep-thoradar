@@ -162,7 +162,13 @@ def test_mcp_full_without_valid_status_is_unknown(fields):
 def test_mcp_pause_priority_and_corrections():
     brief = mcp_server._brief
     assert brief({"publish_state": "degraded"})["paused"] is True
-    assert brief({"paused": False, "publish_state": "degraded"})["paused"] is False
+    # 保守停读并集：冲突的顶层 paused=False 不得压过 degraded 或嵌套警示
+    assert brief({"paused": False, "publish_state": "degraded"})["paused"] is True
+    assert brief({"paused": False, "status": {"kind": "retracted"}})["paused"] is True
+    assert brief({"paused": False, "status": {"kind": "corrected", "impact_known": False}})["paused"] is True
+    assert brief({"paused": False, "status_kind": "retracted"})["paused"] is True
+    assert brief({"paused": False, "status_kind": "ok"})["paused"] is False
+    assert brief({"paused": False, "status_kind": "corrected"})["paused"] is False
     assert brief({"paused": True, "status": {"kind": "ok"}})["paused"] is True
     for kind in ("retracted", "concern", "corrected"):
         assert brief({"status": {"kind": kind}})["paused"] is True
