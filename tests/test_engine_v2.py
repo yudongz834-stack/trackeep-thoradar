@@ -138,7 +138,9 @@ def test_nightly_one_request_keeps_exact_partial_text(workspace, capsys):
     assert boot["first_detail"]["results_zh"] == "!"
     assert boot["first_detail"]["conclusion_zh"] == ""
     paper = read_json(workspace.archive / f"{DAY}.json")["papers"][0]
-    assert not ({"tuple_audit", "semantic_audit", "publish_state"} & paper.keys())
+    assert not ({"tuple_audit", "semantic_audit", "publish_state", "curated"} & paper.keys())
+    assert "curated" not in read_json(workspace.archive / f"{DAY}.json")["funnel"]
+    assert not (workspace.data / f"daily_briefing_{DAY}.md").exists()
     lines = capsys.readouterr().out
     assert all(f"阶段 {name}" in lines for name in ("采集", "预筛", "精评双语", "产出"))
     assert "请求数=1 缓存命中数=0" in next(line for line in lines.splitlines() if "阶段 精评双语" in line)
@@ -231,3 +233,91 @@ def test_retry_after_and_exponential_backoff_are_background_only(monkeypatch):
     with pytest.raises(model.LLMCallError, match="429"):
         llm.chat("system", "user", attempts=1)
     assert len(calls) == 1 and waits == []
+
+
+def test_journal_health_thresholds_and_refresh(tmp_path):
+    from datetime import timedelta
+
+    today = engine.bj_today()
+    path = tmp_path / "journal_health.json"
+    path.write_text(json.dumps({
+        "OldJ": (today - timedelta(days=engine.HEALTH_RED_DAYS)).isoformat(),
+        "QuietJ": (today - timedelta(days=engine.HEALTH_YELLOW_DAYS)).isoformat(),
+        "FreshJ": today.isoformat(),
+    }), encoding="utf-8")
+    summary = engine.update_journal_health({"NewJ": 2, "QuietZero": 0}, path=path)
+    assert summary["red"] == ["OldJ"]
+    assert summary["yellow"] == ["QuietJ"]
+    assert summary["total"] == 5 and summary["green"] == 3
+    state = json.loads(path.read_text(encoding="utf-8"))
+    assert state["NewJ"] == today.isoformat() and state["QuietZero"] == today.isoformat()
+
+
+def test_seen_pmid_and_doi_ledgers_prune_and_recover(tmp_path):
+    from datetime import timedelta
+
+    today = engine.bj_today()
+    pmid_path = tmp_path / "seen_pmids.json"
+    pmid_path.write_text(json.dumps({
+        "1": (today - timedelta(days=engine.SEEN_LEDGER_DAYS)).isoformat(),
+        "2": (today - timedelta(days=engine.SEEN_LEDGER_DAYS + 1)).isoformat(),
+        "3": "bad-date",
+    }), encoding="utf-8")
+    assert engine.load_seen(path=pmid_path) == {"1": (today - timedelta(days=engine.SEEN_LEDGER_DAYS)).isoformat()}
+    pmid_path.write_text("{corrupt", encoding="utf-8")
+    assert engine.load_seen(path=pmid_path) == {}
+
+    assert engine.norm_doi("https://doi.org/10.1056/NEJMoA2032125") == "10.1056/nejmoa2032125"
+    assert engine.norm_doi("doi:10.1093/nar/gkz430") == "10.1093/nar/gkz430"
+    doi_path = tmp_path / "seen_dois.json"
+    engine.save_seen_dois({
+        "10.1/keep": {"pmid": "1", "date": (today - timedelta(days=engine.DOI_LEDGER_DAYS)).isoformat()},
+        "10.1/old": {"pmid": "2", "date": (today - timedelta(days=engine.DOI_LEDGER_DAYS + 1)).isoformat()},
+        "10.1/bad": "not-a-dict",
+    }, path=doi_path)
+    assert sorted(engine.load_seen_dois(path=doi_path)) == ["10.1/keep"]
+
+
+def test_toc_window_checkpoints_and_prescreen_rejected_log(tmp_path):
+    assert engine.toc_window("2026-10-29", "2026-11-01", 3) == 5
+    assert engine.toc_window("2026-11-01", "2026-11-01", 3) == 3
+    assert engine.toc_window("bad", "2026-11-01", 3) == 10
+    ckpt = tmp_path / "toc_checkpoint.json"
+    engine.save_toc_checkpoint({"Lung Cancer": "2026-11-01"}, path=ckpt)
+    assert engine.load_toc_checkpoint(path=ckpt) == {"Lung Cancer": "2026-11-01"}
+    rej_dir = tmp_path / "rejected"
+    engine.log_prescreen_rejected(
+        "2026-10-26",
+        [{"pmid": "1", "iso_abbr": "J Thorac Dis"}, {"pmid": "2", "iso_abbr": "Lancet"}],
+        [{"pmid": "2", "iso_abbr": "Lancet"}],
+        dir_path=rej_dir,
+    )
+    payload = json.loads((rej_dir / "2026-10-26.json").read_text(encoding="utf-8"))
+    assert payload["rejected"] == [{"pmid": "1", "ta": "J Thorac Dis"}]
+    assert len(engine.MESH_BACKSTOP_TERMS) >= 5
+
+
+def test_dualsource_breaker_no_same_round_double_count(tmp_path, monkeypatch):
+    from dualsource import CircuitBreaker
+    import epmc_adapter
+
+    fake_record = {
+        "pmid": "1", "title": "Title 1", "abstract": "Background. Real abstract text.",
+        "journal_title": "Chest", "nlmid": "780208", "issn": "0012-3692", "essn": "",
+        "pub_types": ["Journal Article"], "first_publication_date": "2026-11-07",
+        "first_index_date": "2026-11-07", "retraction_events": [],
+        "doi": "", "pmcid": "", "author_string": "A B", "affiliation": "Hosp", "source": "epmc",
+    }
+    monkeypatch.setattr(epmc_adapter, "epmc_fetch_pmids", lambda *_: [fake_record])
+    path = str(tmp_path / "circuit_state.json")
+    b1 = CircuitBreaker(path)
+    b1.record_probe(False)
+    funnel = {}
+    engine.dualbridge.run_dualsource_fallback(None, ["1"], [], {"journals": []}, funnel, 3, {}, b1, reason="empty")
+    assert funnel.get("dualsource_mode") == "patch"
+    assert b1.state == "CLOSED" and b1.consecutive_failures == 1
+
+    b2 = CircuitBreaker(path)
+    b2.record_probe(False)
+    engine.dualbridge.run_dualsource_fallback(None, ["1"], [], {"journals": []}, {}, 3, {}, b2, reason="empty")
+    assert b2.state == "OPEN" and b2.consecutive_failures == 2

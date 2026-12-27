@@ -36,10 +36,10 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Set up Node 20
+      - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Run 90-day targeted journal backfill with DeepSeek Flash
         env:

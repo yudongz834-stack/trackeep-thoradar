@@ -21,7 +21,7 @@ import thoradar_dualsource as dualbridge
 from engine import publication
 from engine.archive import (
     _briefing_day, _check_same_day_candidate, _merge_daily_papers, _pmid_key, _publication_funnel,
-    _publication_index, _score_sorted_papers, _target_archive_index, radar_window, read_daily_archives,
+    _score_sorted_papers, _target_archive_index, radar_window, read_daily_archives,
     same_day_union, strict_pmid_index,
 )
 from engine.collection import (
@@ -32,7 +32,6 @@ from engine.oncology import (
     CATEGORIES, deduplicate_guidelines, is_official_thoracic_oncology, map_to_six_directions,
 )
 from engine.common import BJ_TZ, PaperI18nError, atomic_write_text, bj_today, log, stage
-from engine.curation import CURATION_PROBLEM_BY_CATEGORY, _curate_publication_day, apply_curation
 from engine.i18n import (
     I18N_BACKFILL_PARK_ROUNDS, I18N_ENGLISH_FIELDS, I18N_RULE_VERSION, I18N_STATUS_NOTE_EN,
     I18N_WINDOW_DAYS, SUMMARY_FIELDS, PaperI18nStore, PaperI18nUnmapped, PaperTranslator,
@@ -117,38 +116,6 @@ class JournalMatcher:
             "journal_category": "",
             "journal_subtags": [],
         }
-
-def journal_category_index(cfg: Dict[str, Any]) -> Dict[str, Any]:
-    """刊名（ISO 缩写/题名，大写）→ 阵地类目（1-10/待定）映射。
-    唯一事实源：前端 SITE_DATA.journal_meta 注入与 tools/journal_qc 阵地周报复算共用，
-    两处不得各写一份（防抄来漂移）。"""
-    idx: Dict[str, Any] = {}
-    for j in cfg.get("journals", []):
-        cat = str(j.get("category", "") or "")  # 类目读处归一 str（配置层 int/str 混装）
-        for field in ("iso_abbr", "title", "name"):  # name＝28 本空 ID 刊唯一身份（末位弱键）
-            val = str(j.get(field, "")).strip().upper()
-            if val:
-                idx.setdefault(val, cat)
-        for alias in (j.get("name_aliases") or []):
-            val = str(alias or "").strip().upper()
-            if val:
-                idx.setdefault(val, cat)
-    return idx
-
-def journal_id_index(cfg: Dict[str, Any]) -> Dict[str, str]:
-    """刊键（与 journal_abbr 生成链同源：iso_abbr→name→title，大写）→ NLM ID 映射。
-    供前端期刊合集的稳定键（nlm_id 不可变；缩写会随改名漂移）；nlm_id 缺失的刊不进映射。
-    平行于 journal_category_index 新增，不改其结构（tools/journal_qc 共用旧结构）。"""
-    idx: Dict[str, str] = {}
-    for j in cfg.get("journals", []):
-        nlm = str(j.get("nlm_id", "") or "").strip()
-        if not nlm:
-            continue
-        for name in (j.get("iso_abbr"), j.get("title"), j.get("name"), *j.get("name_aliases", [])):
-            key = str(name or "").strip().upper()
-            if key:
-                idx.setdefault(key, nlm)
-    return idx
 
 HEALTH_YELLOW_DAYS = 45          # 静默 ≥45 天：提示（低频刊/季刊可能正常）
 
@@ -415,7 +382,7 @@ def recheck_stale_statuses(collector: "Collector", db: Dict[str, Any],
         # 未查或上次失败排最前。其余按实际核查时刻排序，避免按整天取整丢失先后。
         priority = datetime.min if checked is None or stale else checked
         paper = active[pmid]
-        due.append((priority, paper.get("curated") is not True, -float(paper.get("score_total") or 0), pmid))
+        due.append((priority, -float(paper.get("score_total") or 0), pmid))
     due.sort()
     batch = [key[-1] for key in due[:max_batch or None]]
     articles = []
@@ -483,13 +450,6 @@ def apply_status_overlay(papers: List[Dict[str, Any]],
             }
             if rec.get("stale") is True:
                 p["status"]["stale"] = True
-            # 状态复查把篇打成暂停后，精选标记跟着收（解读暂停不入选）——Astra 2026-12-08 审出：
-            # 覆盖只改状态不改精选，撤稿篇会带着 curated=True 上站。冷档不回改，这里只动热出口。
-            if status_pauses_interpretation(p["status"]) and p.get("curated"):
-                p["curated"] = False
-                p["curation_reason"] = ""
-                p["curation_clinical_value"] = ""
-                p["curation_research_value"] = ""
         out.append(p)
     return out
 
@@ -776,39 +736,19 @@ def publish(records, store, db, cfg, expected_day=None, empty_day=None, *, data_
         raise PaperI18nError("无可发布日档")
     window = apply_status_overlay(window, db)
     today = [paper for paper in window if paper["briefing_date"] == anchor]
-    if set(_publication_index(records, anchor)) != {str(int(paper["pmid"])) for paper in today}:
+    if set(same_day_union(records, anchor)) != {str(int(paper["pmid"])) for paper in today}:
         raise PaperI18nError(f"日档与首页的当日范围不一致 ({anchor})")
     funnel = _publication_funnel(records, anchor, today)
     manifest, hits = publication.build(
         DATA_DIR, None if data_only else INDEX_HTML, window, anchor, publication.timestamp(db.get("updated_at"), anchor),
-        funnel, journal_category_index(cfg), journal_id_index(cfg), store.prepare,
-        status_pauses_interpretation, atomic_write_text, journal_catalog=journal_catalog_entries(cfg),
+        funnel, store.prepare, status_pauses_interpretation, atomic_write_text,
+        journal_catalog=journal_catalog_entries(cfg),
     )
     stage("产出", started, cache_hits=hits)
     log(f"v2 {manifest['release_id']} total_papers={manifest['total_papers']} "
         f"index_counts={','.join(str(shard['count']) for shard in manifest['index_shards'].values())} "
         f"day_shards={len(manifest['days'])}")
     return manifest
-
-
-def write_briefing(papers, store, day):
-    lines = [f"# 胸科雷达 · 每日文献（{day}）", ""]
-    if not papers:
-        lines.append("今日无新增文献。")
-    for index, paper in enumerate(papers, 1):
-        fields, _ = store.prepare(paper)
-        zh = fields["zh"]
-        title = (zh.get("title") or paper["title_en"]).replace("\r", " ").replace("\n", " ")
-        lines.append(f"## {index}. [{title}]({paper['url']})")
-        journal = paper["journal_full"] if paper.get("guideline_sources") else paper["journal_abbr"]
-        lines.append(f"{journal} · {paper['score_total']} 分")
-        lines.extend(filter(None, ((paper.get("status") or {}).get("note"), zh.get("abstract"))))
-        if not status_pauses_interpretation(paper.get("status") or {}):
-            for field, label in zip(SUMMARY_FIELDS, ("研究问题", "设计", "主要发现", "结论")):
-                if zh.get(field):
-                    lines.append(f"- **{label}**　{zh[field]}")
-        lines.append("")
-    atomic_write_text(DATA_DIR / f"daily_briefing_{day}.md", "\n".join(lines))
 
 
 def run_daily_pipeline(args, store, db):
@@ -839,7 +779,7 @@ def run_daily_pipeline(args, store, db):
     llm = LLMClient()
     if callable(getattr(llm, "summary", None)):
         log(f"LLM 配置：{llm.summary()}")
-    known = _publication_index(previous, day)
+    known = same_day_union(previous, day)
     # A completed review always survives a rerun of the same briefing day.
     resumed, unreviewed = [], []
     for article in candidates:
@@ -880,18 +820,12 @@ def run_daily_pipeline(args, store, db):
     incoming = strict_pmid_index(papers, day)
     records = dict(previous)
     if incoming or arch_name not in records:
-        records[arch_name] = {"briefing_date": day, "funnel": funnel,
-                              "papers": _merge_daily_papers(old, incoming)}
-    writes = {name for name in (arch_name,) if records[name] != previous.get(name)}
-    if incoming:
-        writes.update(_curate_publication_day(records, day, db, apply_status_overlay))
+        merged = _merge_daily_papers(old, incoming)
+        records[arch_name] = {"briefing_date": day, "funnel": {**funnel, "final": len(merged)},
+                              "papers": merged}
     _check_same_day_candidate(previous, records, arch_name, day, old, incoming)
-    for name in sorted(writes):
-        if name != arch_name and _target_archive_index(previous[name], name, day).keys() != (
-            _target_archive_index(records[name], name, day).keys()
-        ):
-            raise PaperI18nError(f"精选同步改变了 {name} 的 PMID 集合")
-        atomic_write_text(archive_dir / name, publication.json_text(records[name]))
+    if records[arch_name] != previous.get(arch_name):
+        atomic_write_text(archive_dir / arch_name, publication.json_text(records[arch_name]))
     for paper in papers:
         if store.papers.get(paper["pmid"], {}).pop("draft", None):
             store.dirty = True
@@ -904,12 +838,11 @@ def run_daily_pipeline(args, store, db):
     # 当日新档可能移动窗口或改变合刊代表。落盘前对齐最终集合，不重复请求。
     _sync_status_papers(db["papers"], public, datetime.now().strftime("%Y-%m-%d %H:%M"))
     save_status_db(db)
-    briefing = [p for p in public if p["briefing_date"] == day]
-    write_briefing(briefing, store, day)
     if args.mesh_backstop:
+        briefing = [p for p in public if p["briefing_date"] == day]
         atomic_write_text(DATA_DIR / "mesh_backstop_report.json", publication.json_text({
             "briefing_date": day, "window_days": days, **funnel,
-            "final": len(briefing), "curated": sum(bool(paper.get("curated")) for paper in briefing),
+            "final": len(briefing),
             "llm_cost_usd": round(llm.cost_usd, 4),
         }))
     publish(records, store, db, cfg, empty_day=day)

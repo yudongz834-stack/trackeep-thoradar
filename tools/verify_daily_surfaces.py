@@ -20,7 +20,10 @@ from engine.oncology import (
     CATEGORIES, DIRECTIONS, deduplicate_guidelines, is_official_thoracic_oncology, map_to_six_directions,
 )
 from engine.i18n import i18n_language_matches, source_is_english, status_pauses_interpretation
-from engine.publication import BOOT_END, BOOT_START, DETAIL_SECTIONS, WINDOWS, digest, range_key, sort_key, stored_boot
+from engine.publication import (
+    BOOT_END, BOOT_START, DETAIL_SECTIONS, IMPORTMAP_END, IMPORTMAP_MODULES, IMPORTMAP_START,
+    WINDOWS, digest, range_key, sort_key, stored_boot,
+)
 from tools import agent_docs, subscribe_build as subscriptions
 
 INDEX_TEXT = set("""
@@ -28,7 +31,7 @@ id pmid briefing_date pub_date title_en title_zh journal_abbr journal_full jcat 
 category_label tier tier_scheme score_source study_type_zh study_type_en nct_id status_kind status_note status_note_en
 """.split())
 INDEX_LIST = {"jsub_zh", "jsub_en"}
-INDEX_BOOL = {"curated", "warned", "paused"}
+INDEX_BOOL = {"warned", "paused"}
 INDEX_NUM = {"score_total", "if_val"}
 DETAIL_TEXT = {"id", "abstract_en", "abstract_zh", "authors", "affiliation_highlight", "doi", "url",
                "trial_url", "notice_url", *DETAIL_SECTIONS}
@@ -43,6 +46,63 @@ def require(condition, message):
 def iso_day(value):
     require(isinstance(value, str) and date.fromisoformat(value).isoformat() == value, "Invalid ISO date")
     return date.fromisoformat(value)
+
+
+def stored_importmap(html):
+    if html.count(IMPORTMAP_START) != 1 or html.count(IMPORTMAP_END) != 1:
+        raise ValueError("Expected exactly one ThorRadar importmap marker pair")
+    _, rest = html.split(IMPORTMAP_START)
+    if IMPORTMAP_END not in rest:
+        raise ValueError("ThorRadar importmap markers are reversed")
+    block = rest.partition(IMPORTMAP_END)[0]
+    match = re.fullmatch(
+        r'\s*<script(?:\s+(?:id=["\'][^"\']+["\']|nonce=["\'][^"\']*["\']))*'
+        r'\s+type=["\']importmap["\']'
+        r'(?:\s+(?:id=["\'][^"\']+["\']|nonce=["\'][^"\']*["\']))*\s*>(.*?)</script>\s*',
+        block, re.S,
+    )
+    if not match:
+        raise ValueError("Invalid ThorRadar importmap script")
+    data = json.loads(match[1])
+    if not isinstance(data, dict) or not isinstance(data.get("imports"), dict):
+        raise ValueError("Invalid ThorRadar importmap payload")
+    return data["imports"]
+
+
+def importmap_matches(html, release_id):
+    imports = stored_importmap(html)
+    expected = {module: f"{module}?v={release_id}" for module in IMPORTMAP_MODULES}
+    return imports == expected
+
+
+def _html_without_boot(html):
+    """Mask embedded thoradar-boot JSON content with spaces so paper text cannot spoof HTML/JS tokens."""
+    if html.count(BOOT_START) != 1 or html.count(BOOT_END) != 1:
+        return html
+    start = html.index(BOOT_START) + len(BOOT_START)
+    end = html.index(BOOT_END)
+    if end < start:
+        return html
+    return html[:start] + (" " * (end - start)) + html[end:]
+
+
+def importmap_order_ok(html):
+    sanitized = _html_without_boot(html)
+    im_end = sanitized.index(IMPORTMAP_END)
+    first_dyn_import = re.search(r'\bimport\s*\(', sanitized)
+    if first_dyn_import and im_end >= first_dyn_import.start():
+        return False, "index.html importmap must precede first dynamic import("
+    first_module = re.search(r'<script\b[^>]*\s+type\s*=\s*["\']module["\']', sanitized, re.I)
+    if first_module and im_end >= first_module.start():
+        return False, "index.html importmap must precede first module script"
+    return True, ""
+
+
+def assets_version_matches(html, release_id):
+    sanitized = _html_without_boot(html)
+    css_hits = re.findall(r'href=["\']\.?/?assets/app\.css(?:\?v=([^"\']*))?["\']', sanitized)
+    js_hits = re.findall(r'src=["\']\.?/?assets/app\.js(?:\?v=([^"\']*))?["\']', sanitized)
+    return bool(css_hits) and bool(js_hits) and all(v == release_id for v in css_hits + js_hits)
 
 
 def archive_day(root):
@@ -164,7 +224,7 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
                     status["impact_known"] is (source_status.get("impact_known") is True),
                     f"{pid}: publication status differs from canonical status")
             if should_pause:
-                require(not row["curated"] and all(detail[key] == "" for key in DETAIL_SECTIONS),
+                require(all(detail[key] == "" for key in DETAIL_SECTIONS),
                         f"{pid}: paused interpretation leaked")
                 paused += 1
             if latest and pid == latest[0]["id"]:
@@ -184,14 +244,26 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
     require(boot["briefing_date"] == day and all(boot[key] == manifest[key] for key in (
         "schema", "release_id", "generated_at",
     )), "Boot release or date differs")
-    require(boot["funnel"]["final"] == len(latest) and
-            boot["funnel"]["curated"] == sum(row["curated"] for row in latest), "Boot funnel differs")
+    require(boot["funnel"]["final"] == len(latest), "Boot funnel differs")
+    require("curated" not in boot["funnel"], "Boot funnel must not contain retired curated field")
+    require("journal_meta" not in boot and "journal_ids" not in boot,
+            "Boot must not contain retired journal_meta or journal_ids")
     html_path = root / "index.html"
     html = html_path.read_bytes().decode("utf-8") if html_path.exists() else ""
     embedded = BOOT_START in html or BOOT_END in html
     require(not require_html or embedded, "index.html is missing v2 boot markers")
     html_matches = embedded and stored_boot(html) == boot
     require(not require_html or html_matches, "Embedded HTML boot differs from boot.json")
+    has_importmap = IMPORTMAP_START in html or IMPORTMAP_END in html
+    needs_importmap = require_html and (has_importmap or "assets/app.js" in html)
+    require(not needs_importmap or has_importmap, "index.html is missing v2 importmap markers")
+    importmap_ok = has_importmap and importmap_matches(html, manifest["release_id"])
+    require(not needs_importmap or importmap_ok, "Embedded HTML importmap differs from release_id")
+    if needs_importmap:
+        order_ok, order_err = importmap_order_ok(html)
+        require(order_ok, order_err)
+        require(assets_version_matches(html, manifest["release_id"]),
+                "Embedded HTML app.css/app.js version differs from release_id")
 
     radar = subscriptions.load_v2(root, 7, feed_only=True)
     require(subscriptions.read_json(subscription_root / "api/v1/daily.json") == subscriptions.build_daily_api(radar),
@@ -208,7 +280,7 @@ def verify(root, expect_day=None, *, subscription_root=None, require_html=False)
     require(subscriptions.read_json(subscription_root / "api/v1/recent-7d.json") ==
             agent_docs.build_recent_7d_api(root), "Recent 7d API differs from v2 canonical projection")
     return {"day": day, "total_papers": len(ids), "index_counts": counts, "days": len(manifest["days"]),
-            "paused": paused, "html_boot": html_matches, "raw_gzip": sizes}
+            "paused": paused, "html_boot": html_matches, "html_importmap": importmap_ok, "raw_gzip": sizes}
 
 
 def main(argv=None):

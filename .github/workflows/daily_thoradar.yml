@@ -32,6 +32,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Check Beijing day before running the engine
         run: |
           bj_day=$(TZ=Asia/Shanghai date +%F)
@@ -80,8 +85,6 @@ jobs:
 
       - name: 周报月报按已有产物的 period_end 防重
         if: env.SKIP_DAILY != '1'
-        env:
-          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
         run: |
           due=$(python3 - <<'PY'
           import os
@@ -99,6 +102,12 @@ jobs:
           PY
           )
           for kind in $due; do python3 tools/subscribe_build.py "--$kind"; done
+
+      - name: Verify daily publication surfaces and frontend contract
+        if: env.SKIP_DAILY != '1'
+        run: |
+          python3 -B tools/verify_daily_surfaces.py --require-html
+          node tests/v2/test_frontend_contract.mjs
 
       - name: Commit and push updated data
         if: env.SKIP_DAILY != '1'

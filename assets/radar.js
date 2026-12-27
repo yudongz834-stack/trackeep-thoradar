@@ -73,7 +73,6 @@ export function aggregateTrends(papers = [], options = {}) {
         category: d.id,
         labelFallback: options.lang === 'en' ? (d.en || d.zh || d.id) : (d.zh || d.en || d.id),
         count: 0,
-        curatedCount: 0,
         scoreSum: 0,
         scoreCount: 0,
         recent7d: 0,
@@ -94,7 +93,6 @@ export function aggregateTrends(papers = [], options = {}) {
         category: key,
         labelFallback: String(p.category_label || ''),
         count: 0,
-        curatedCount: 0,
         scoreSum: 0,
         scoreCount: 0,
         recent7d: 0,
@@ -103,7 +101,6 @@ export function aggregateTrends(papers = [], options = {}) {
       groups.set(key, g);
     }
     g.count++;
-    if (p.curated === true) g.curatedCount++;
     const sc = Number(p.score_total);
     if (Number.isFinite(sc)) {
       g.scoreSum += sc;
@@ -140,7 +137,6 @@ export function aggregateTrends(papers = [], options = {}) {
       count: g.count,
       share: total > 0 ? g.count / total : 0,
       sharePct: total > 0 ? Math.round((g.count / total) * 1000) / 10 : 0,
-      curatedCount: g.curatedCount,
       avgScore: g.scoreCount > 0 ? Math.round((g.scoreSum / g.scoreCount) * 10) / 10 : 0,
       recent7d: g.recent7d,
       momentum

@@ -29,7 +29,7 @@ def test_v5_registry_and_limited_queries(monkeypatch):
     matcher = eng.JournalMatcher(cfg)
     for name in names:
         assert matcher.match(iso_abbr=name)["journal_abbr"] == "Interdiscip Cardiovasc Thorac Surg"
-        assert eng.journal_id_index(cfg)[name.upper()] == "9918540787006676"
+    assert next(j for j in catalog if j["abbr"] == "Interdiscip Cardiovasc Thorac Surg")["nlm_id"] == "9918540787006676"
     assert matcher.match(nlm_id="101158399") == matcher.match(nlm_id="9918540787006676")
     collector = Collector()
     queries = []
@@ -114,7 +114,7 @@ def test_official_scope_survives_backstop_and_model_outage(workspace):
     workspace.set_llm(type("Offline", (), {"available": False, "http_requests": 0, "cost_usd": 0})())
     assert workspace.run_daily("--mesh-backstop", "7") == 0
     assert [row["pmid"] for row in workspace.home()["papers"]] == ["101"]
-    assert eng.apply_curation([dict(noise, tier="S", abstract_en="A randomized trial in COPD")]) == 0
+    assert not eng.is_official_thoracic_oncology(dict(noise, tier="S", abstract_en="A randomized trial in COPD"))
 
 
 def guidelines():
@@ -154,8 +154,7 @@ def test_later_guideline_edition_does_not_trigger_a_second_briefing(workspace):
     weekly = read_json(workspace.data / "v2/index/7d.json")["papers"]
     assert weekly[0]["pmid"] == first["pmid"]
     assert second["pmid"] in weekly[0]["journal_full"]
-    briefing = (workspace.data / f"daily_briefing_{DAY}.md").read_text(encoding="utf-8")
-    assert "今日无新增文献" in briefing
+    assert not (workspace.data / f"daily_briefing_{DAY}.md").exists()
     root = workspace.data.parent
     assert subscribe_build.main(["--root", str(root)]) == 0
     assert read_json(root / "api/v1/daily.json")["count"] == 0
@@ -173,10 +172,11 @@ def test_filtered_release_daily_api_and_guideline_pause(workspace):
     assert archive.read_bytes() == original
     boot = workspace.home()
     assert len(boot["journal_catalog"]) == 208
-    assert [d["id"] for d in boot["directions"]] == list(review.CATEGORIES) == list(eng.CURATION_PROBLEM_BY_CATEGORY)
+    assert "journal_meta" not in boot and "journal_ids" not in boot
+    assert [d["id"] for d in boot["directions"]] == list(review.CATEGORIES)
     assert boot["manifest"]["total_papers"] == boot["funnel"]["final"] == 2
-    assert boot["funnel"]["curated"] == 0
-    assert all(len(row) == 29 for row in boot["papers"])
+    assert "curated" not in boot["funnel"]
+    assert all(len(row) == 28 and "curated" not in row for row in boot["papers"])
     row = next(r for r in boot["papers"] if r["pmid"] != "78")
     assert row["paused"] and all(p["journal_abbr"] in row["journal_full"] for p in pair)
     assert next(r for r in boot["papers"] if r["pmid"] == "78")["category"] == "lung_advanced_sclc"

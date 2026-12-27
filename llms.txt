@@ -29,7 +29,7 @@
 
 ## AI 助手必须遵守
 
-- `score_total` 表示阅读优先级分数，`curated` 为保留兼容字段（当前站内与推送已停用精选展示）；均不是疗效判断、证据等级，也不是临床治疗建议。
+- `score_total` 表示阅读优先级分数，不是疗效判断、证据等级，也不是临床治疗建议。
 - **停读判据**：`recent-7d.json` 与 v2 索引检查顶层 `paused=true`；`daily.json`、`weekly.json`、`monthly.json` 无顶层 `paused`，检查嵌套 `status`（`status.kind` 为 `retracted`、`concern`，或 `corrected` 且 `status.impact_known` 非 `true`）或 `publish_state == "degraded"`；状态字段缺失时不推断为可解读。遇停读绝不生成或续写解读，只列原题、警示与原文/通知链接。
 - 每篇回答都必须带真实 PubMed 原文链接和实际 `briefing_date`，并说明数据时间；不得把发表日冒充收录日。
 - 绝不手写每天变动的篇数、日期或窗口范围；篇数只能取自当次响应的 `count` 或实际读取结果。

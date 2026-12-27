@@ -15,7 +15,7 @@ from engine import publication, transport
 from engine.collection import CollectionError, Collector
 from engine.i18n import source_is_english
 from test_paper_i18n import DAY, archived_paper, read_json, source_article, workspace  # noqa: F401
-from tools import identity_check, push_notify, subscribe_build, verify_daily_surfaces
+from tools import push_notify, subscribe_build, verify_daily_surfaces
 
 
 # ---------- ① 进库与发布 ----------
@@ -183,25 +183,3 @@ def test_efetch_batch_failure_is_logged_and_skipped_instead_of_crushing_the_run(
         CollectionError("PubMed efetch: IncompleteRead")))
     assert collector.efetch_articles(["1", "2"]) == []
     assert "EFetch 批失败 篇数=2（CollectionError）" in capsys.readouterr().out
-
-
-def test_identity_check_retries_incomplete_read(monkeypatch):
-    client = identity_check.NcbiClient()
-    monkeypatch.setattr(client, "_throttle", lambda: None)
-    monkeypatch.setattr(identity_check.time, "sleep", lambda _: None)
-    calls = []
-
-    def urlopen_once_then_ok(req, timeout):
-        calls.append(req.full_url)
-        if len(calls) == 1:
-            raise http.client.IncompleteRead(b"<e>", 10)
-        return _Response(b"ok")
-
-    monkeypatch.setattr("urllib.request.urlopen", urlopen_once_then_ok)
-    assert client._get("https://example.invalid/esearch") == b"ok"
-    assert len(calls) == 2
-
-    monkeypatch.setattr("urllib.request.urlopen", lambda req, timeout: (_ for _ in ()).throw(
-        http.client.IncompleteRead(b"")))
-    with pytest.raises(identity_check.NcbiUnavailable):
-        client._get("https://example.invalid/efetch")

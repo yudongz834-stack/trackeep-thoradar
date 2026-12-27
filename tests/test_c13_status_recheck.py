@@ -73,10 +73,10 @@ def test_priority_before_limit_and_following_round():
     collector = Mock()
     collector.efetch_articles.side_effect = healthy
     eng.recheck_stale_statuses(collector, db, max_batch=6, active_papers=active)
-    collector.efetch_articles.assert_called_once_with(["4", "3", "2", "1", "6", "7"])
+    collector.efetch_articles.assert_called_once_with(["4", "3", "2", "1", "7", "8"])
     assert tracked["3"]["stale"] is False and "stale_since" not in tracked["3"]
     eng.recheck_stale_statuses(collector, db, active_papers=active)
-    collector.efetch_articles.assert_called_with(["8", "9"])
+    collector.efetch_articles.assert_called_with(["9", "6"])
 
 
 def test_batch_exception_and_partial_response_never_clear_warnings(capsys):

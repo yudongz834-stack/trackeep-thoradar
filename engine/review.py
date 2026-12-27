@@ -147,7 +147,7 @@ def build_paper(article, scored, day):
         score_total=answer["score_clinical"] + answer["score_methodology"] + journal["journal_bonus"],
         score_source=scored["score_source"], prescreen=article.get("_prescreen", ""),
         study_type=paper_text(answer.get("study_type")), study_type_en=paper_text(answer.get("study_type_en")),
-        is_negative_highlight=answer.get("is_negative_highlight") is True, curated=False,
+        is_negative_highlight=answer.get("is_negative_highlight") is True,
     )
     paper.update({key: journal[key] for key in ("journal_abbr", "journal_full", "tier", "if_val", "zone", "warned")})
     if article.get("languages"):

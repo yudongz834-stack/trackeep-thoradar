@@ -1,4 +1,4 @@
-"""离线执行 C9 的实际 Bash 步骤。只替换时钟、HTTP 和有发送副作用的命令。"""
+"""离线执行 C9 与发布瘦身链的实际 Bash 步骤。只替换时钟、HTTP 和有发送副作用的命令。"""
 import json
 import os
 import shutil
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TRIGGER = ROOT / "tools/ecs-trigger/trigger-daily.sh"
 TODAY = "2026-12-13"
 OLD = "2026-12-12"
+BUCKET = "https://thoradar-online.oss-cn-shenzhen.aliyuncs.com"
 
 
 def find_bash():
@@ -41,10 +42,11 @@ def workflow(name):
 DAILY, PIPELINE, DAILY_TEXT = workflow("daily_thoradar")
 DEPLOY, RELEASE, DEPLOY_TEXT = workflow("deploy_oss")
 STEPS = {step["name"]: step for step in RELEASE["steps"] if "name" in step}
-BEFORE = "Record live date before deploy"
-NOTIFY = "Notify daily after live verification"
-READ_ATTEMPTS = 8   # 部署前读公网日报日期的最多次数（读不到就不发通知，所以要多试）
-READ_LIVE_ATTEMPTS = 6   # 服务器脚本读日报日期的最多次数（读不到就不触发，所以要多试）
+BEFORE = "Record live state before deploy"
+NOTIFY = "Notify after live verification"
+VERIFY = "Refresh CDN and verify public files"
+READ_ATTEMPTS = 4        # 部署前直读 OSS 存储桶的最多次数
+READ_LIVE_ATTEMPTS = 6   # 服务器脚本读日报日期的最多次数
 
 
 def test_bash_syntax():
@@ -58,40 +60,64 @@ def test_bash_syntax():
 
 def test_daily_workflow_gates_all_work_after_the_check():
     assert not (ROOT / "tools/delivery_ledger.py").exists()
-    assert "delivery_ledger" not in DAILY_TEXT and "push_notify.py" not in DAILY_TEXT
+    assert not (ROOT / ".github/workflows/weekly_journal_qc.yml").exists()
+    for absent in ("delivery_ledger", "push_notify.py", "FEISHU_WEBHOOK"):
+        assert absent not in DAILY_TEXT
     assert "git diff --quiet -- index.html data/; then" in DAILY_TEXT
     assert DAILY_TEXT.count("date +") == 1
     assert "3 21 * * *" in DAILY_TEXT and "previous_period" in DAILY_TEXT
+    assert "actions/setup-node@v4" in DAILY_TEXT and "node-version: '22'" in DAILY_TEXT
     assert DAILY["concurrency"] == DEPLOY["concurrency"]
     assert DAILY["concurrency"]["cancel-in-progress"] is False
     runs = [s for s in PIPELINE["steps"] if "run" in s]
     assert "SKIP_DAILY" in runs[0]["run"]
     assert all(s["if"] == "env.SKIP_DAILY != '1'" for s in runs[1:])
-    for command in ("thoradar_engine.py", "git diff", "tools/subscribe_build.py", "period_end", "git push"):
+    for command in (
+        "thoradar_engine.py", "git diff", "tools/subscribe_build.py", "period_end",
+        "tools/verify_daily_surfaces.py --require-html", "node tests/v2/test_frontend_contract.mjs", "git push",
+    ):
         assert any(command in s["run"] for s in runs[1:])
+    assert DAILY_TEXT.index("verify_daily_surfaces.py --require-html") < DAILY_TEXT.index("git commit")
+    assert DAILY_TEXT.index("test_frontend_contract.mjs") < DAILY_TEXT.index("git commit")
 
 
-def test_deploy_read_only_and_ordered():
+def test_deploy_read_only_fast_and_ordered():
     assert DEPLOY["permissions"] == {"contents": "read"}
     assert STEPS["Checkout current main under the publication lock"]["with"]["persist-credentials"] is False
-    for removed in ("delivery_ledger", "git pull", "git add", "git commit", "git push", "[skip ci]"):
+    for removed in (
+        "delivery_ledger", "git pull", "git add", "git commit", "git push", "[skip ci]",
+        "--regenerate-i18n", "tools/subscribe_build.py", "website --method put",
+    ):
         assert removed not in DEPLOY_TEXT
     names = list(STEPS)
-    verify = "Refresh CDN and verify public files"
-    assert names.index(BEFORE) < names.index("Publish verified static files") < names.index(verify) < names.index(NOTIFY)
+    assert names.index("Verify release from this checkout") < names.index("Cache OSS and CDN tools")
+    assert names.index(BEFORE) < names.index("Publish verified static files") < names.index(VERIFY) < names.index(NOTIFY)
+    assert STEPS["Cache OSS and CDN tools"]["uses"] == "actions/cache@v4"
     assert STEPS[BEFORE]["if"] == "github.event_name == 'workflow_run'"
-    # 2026-12-14 实况：公网连接卡顿，单条 curl 四连败，当天日报通知被跳过。现为放宽等待＋分散重试。
-    assert "--connect-timeout 20 --max-time 45" in STEPS[BEFORE]["run"]
-    assert "for attempt in {1..8}" in STEPS[BEFORE]["run"] and READ_ATTEMPTS == 8
-    assert "sleep 10" in STEPS[BEFORE]["run"] and "--retry" not in STEPS[BEFORE]["run"]
-    assert 'cmp -s "$source"' in STEPS[verify]["run"]
+    # 部署前直读 OSS 存储桶，不再经抖动的 CDN
+    assert BUCKET in STEPS[BEFORE]["run"]
+    assert "thoradar.online" not in STEPS[BEFORE]["run"]
+    for key in ("LIVE_BEFORE_DATE", "LIVE_BEFORE_WEEKLY_END", "LIVE_BEFORE_MONTHLY_END"):
+        assert key in STEPS[BEFORE]["run"]
+    # 公网逐字节核验覆盖核心入口 + 全量带参 assets/*.css 与 assets/*.js + www 301/308 跳转
+    verify_run = STEPS[VERIFY]["run"]
+    assert 'cmp -s "$source"' in verify_run
+    assert 'data/v2/boot.json' in verify_run
+    assert 'versioned_assets+=("$asset?v=$release_id")' in verify_run
+    assert 'verify_bytes "$site/$asset?v=$release_id" "$asset"' in verify_run
+    assert 'for path in index.html data/v2/manifest.json data/v2/boot.json api/v1/daily.json sw.js; do' in verify_run
+    assert 'verify_bytes "$site/" index.html' in verify_run
+    assert 'for path in "${objects[@]}"; do' not in verify_run
     for kind in ("weekly", "monthly"):
-        assert f"api/v1/{kind}.json" in STEPS[verify]["run"]
+        assert f"api/v1/{kind}.json" in verify_run
     events = DEPLOY.get("on", DEPLOY.get(True))
-    assert events["workflow_dispatch"]["inputs"]["notify_daily"]["default"] is False
-    assert STEPS[NOTIFY]["if"] == ("github.event_name == 'workflow_run' || "
-                                   "(github.event_name == 'workflow_dispatch' && inputs.notify_daily)")
+    inputs = events["workflow_dispatch"]["inputs"]
+    for key in ("notify_daily", "notify_weekly", "notify_monthly"):
+        assert inputs[key]["default"] is False and inputs[key]["type"] == "boolean"
+    assert "inputs.notify_daily || inputs.notify_weekly || inputs.notify_monthly" in STEPS[NOTIFY]["if"]
     assert "set -euo pipefail" in STEPS[NOTIFY]["run"]
+    assert "push_notify.py --mode daily" in STEPS[NOTIFY]["run"]
+    assert 'push_notify.py --mode "$mode"' in STEPS[NOTIFY]["run"]
 
 
 STUBS = r"""
@@ -100,17 +126,16 @@ stat() { echo "$MODE"; }
 sleep() { :; }
 python3() {
   case "$*" in
-    '-B tools/push_notify.py') echo notify >> calls; return "$PUSH_RC" ;;
+    '-B tools/push_notify.py --mode '*) echo "notify:$4" >> calls; return "$PUSH_RC" ;;
     'tools/subscribe_build.py --'*) echo "$2" >> calls ;;
     *) "$PYTHON" -B "$@" ;;
   esac
 }
 curl() {
   case "$*" in
-    *https://thoradar.online/api/v1/daily.json) echo get >> calls; echo "$LIVE"; return "$GET_RC" ;;   # the deploy workflow reads the public site
-    *https://thoradar-online.oss-cn-shenzhen.aliyuncs.com/api/v1/daily.json)   # the server script reads the storage bucket
-      echo get >> calls
-      if [[ -n "${FAIL_FIRST:-}" ]] && (( $(wc -l < calls) <= FAIL_FIRST )); then
+    *https://thoradar-online.oss-cn-shenzhen.aliyuncs.com/api/v1/daily.json)
+      echo get:daily >> calls
+      if [[ -n "${FAIL_FIRST:-}" ]] && (( $(grep -c '^get:daily$' calls) <= FAIL_FIRST )); then
         case "${BAD:-}" in
           timeout) return 28 ;;
           partial) printf '%s' '{"date":"2026-12-1'; return 0 ;;
@@ -118,6 +143,12 @@ curl() {
         esac
       fi
       echo "$LIVE"; return "$GET_RC" ;;
+    *https://thoradar-online.oss-cn-shenzhen.aliyuncs.com/api/v1/weekly.json)
+      echo get:weekly >> calls
+      echo "$LIVE_WEEKLY"; return "${GET_WEEKLY_RC:-0}" ;;
+    *https://thoradar-online.oss-cn-shenzhen.aliyuncs.com/api/v1/monthly.json)
+      echo get:monthly >> calls
+      echo "$LIVE_MONTHLY"; return "${GET_MONTHLY_RC:-0}" ;;
     *https://api.github.com/repos/yudongz834-stack/trackeep-thoradar/actions/workflows/daily_thoradar.yml/dispatches)
       echo dispatch >> calls
       [[ "$*" == *'{"ref":"main"}'* && "$*" == *'-H @-'* ]] || return 92
@@ -136,7 +167,10 @@ def run_step(tmp_path, script, *, rc=0, calls=(), **params):
     token, hook = uuid4().hex, "https://example.invalid/" + uuid4().hex
     env.update(PYTHON=Path(sys.executable).as_posix(), PYTHONPATH=str(ROOT), PYTHONUTF8="1",
                TODAY=TODAY, GITHUB_ENV="github.env", THORADAR_GH_TOKEN=token, FEISHU_WEBHOOK=hook,
-               LIVE=json.dumps({"date": OLD}), HTTP="204", GET_RC="0", PUSH_RC="0",
+               LIVE=json.dumps({"date": OLD}),
+               LIVE_WEEKLY=json.dumps({"period_end": "2026-12-06"}),
+               LIVE_MONTHLY=json.dumps({"period_end": "2026-11-30"}),
+               HTTP="204", GET_RC="0", PUSH_RC="0",
                EXPECTED_TOKEN=token, REPLY_JSON='{"code":0}', ALERT_RC="0")
     if "MODE" in params:
         (tmp_path / "gh_trigger.env").write_text(f"THORADAR_GH_TOKEN={token}\n", encoding="utf-8")
@@ -156,6 +190,10 @@ def run_step(tmp_path, script, *, rc=0, calls=(), **params):
 def write_json(path, **values):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(values), encoding="utf-8")
+
+
+def parse_env_file(path):
+    return dict(line.split("=", 1) for line in path.read_text(encoding="utf-8").splitlines() if "=" in line)
 
 
 @pytest.mark.parametrize("event,anchor,skip", [
@@ -194,85 +232,103 @@ def test_period_end_from_frozen_beijing_day(tmp_path, day, weekly, monthly, call
 ])
 def test_automatic_notification_by_content_day(tmp_path, before, new, send):
     env = dict(RELEASE["env"], GITHUB_EVENT_NAME="workflow_run")
-    unreadable = before in ("20261212", "2026-02-30")   # 日期格式不对：每次都读不成，试满为止
+    unreadable = before in ("20261212", "2026-02-30")
+    expected_calls = ["get:daily"] * (READ_ATTEMPTS if unreadable else 1) + ["get:weekly", "get:monthly"]
     output = run_step(tmp_path, STEPS[BEFORE]["run"], LIVE=json.dumps({"date": before}),
-                      calls=["get"] * (READ_ATTEMPTS if unreadable else 1), **env)
-    recorded = (tmp_path / "github.env").read_text().strip()
+                      calls=expected_calls, **env)
+    recorded = parse_env_file(tmp_path / "github.env")
     if unreadable:
-        assert "::warning::" in output and recorded == "LIVE_BEFORE_DATE="
-        assert output.count("未读到公网日报日期") == READ_ATTEMPTS
+        assert "::warning::" in output and recorded["LIVE_BEFORE_DATE"] == ""
+        assert output.count("未读到 OSS 日报日期") == READ_ATTEMPTS
     else:
-        assert "::warning::" not in output and "未读到公网日报日期" not in output
-        assert recorded == f"LIVE_BEFORE_DATE={before}"
+        assert "::warning::" not in output
+        assert recorded["LIVE_BEFORE_DATE"] == before
+    assert recorded["LIVE_BEFORE_WEEKLY_END"] == "2026-12-06"
+    assert recorded["LIVE_BEFORE_MONTHLY_END"] == "2026-11-30"
     write_json(tmp_path / "api/v1/daily.json", date=new)
-    run_step(tmp_path, STEPS[NOTIFY]["run"], LIVE_BEFORE_DATE=recorded.split("=")[1],
-             calls=["notify"] if send else [], **env)
+    write_json(tmp_path / "api/v1/weekly.json", period_end="2026-12-06")
+    write_json(tmp_path / "api/v1/monthly.json", period_end="2026-11-30")
+    run_step(tmp_path, STEPS[NOTIFY]["run"], **recorded,
+             calls=["notify:daily"] if send else [], **env)
+
+
+def test_post_deploy_unified_daily_weekly_monthly_notifications(tmp_path):
+    """部署后按新旧比对统一发日报、周报、月报；三者独立防重。"""
+    env = dict(RELEASE["env"], GITHUB_EVENT_NAME="workflow_run")
+    run_step(tmp_path, STEPS[BEFORE]["run"],
+             LIVE=json.dumps({"date": "2026-05-31"}),
+             LIVE_WEEKLY=json.dumps({"period_end": "2026-05-24"}),
+             LIVE_MONTHLY=json.dumps({"period_end": "2026-04-30"}),
+             calls=["get:daily", "get:weekly", "get:monthly"], **env)
+    recorded = parse_env_file(tmp_path / "github.env")
+    assert recorded == {
+        "LIVE_BEFORE_DATE": "2026-05-31",
+        "LIVE_BEFORE_WEEKLY_END": "2026-05-24",
+        "LIVE_BEFORE_MONTHLY_END": "2026-04-30",
+    }
+    write_json(tmp_path / "api/v1/daily.json", date="2026-06-01")
+    write_json(tmp_path / "api/v1/weekly.json", period_end="2026-05-31")
+    write_json(tmp_path / "api/v1/monthly.json", period_end="2026-05-31")
+    run_step(tmp_path, STEPS[NOTIFY]["run"], **recorded,
+             calls=["notify:daily", "notify:weekly", "notify:monthly"], **env)
+
+    # 某一项部署前未读到时，仅跳过该项，不影响其他项发送。
+    run_step(tmp_path, STEPS[NOTIFY]["run"],
+             LIVE_BEFORE_DATE="2026-05-31", LIVE_BEFORE_WEEKLY_END="", LIVE_BEFORE_MONTHLY_END="2026-04-30",
+             calls=["notify:daily", "notify:monthly"], **env)
 
 
 @pytest.mark.parametrize("live,rc", [('{"date":"2026-12-12"}', "28"), ("{}", "0"), ("bad json", "0")])
-def test_preflight_failure_skips_notification(tmp_path, live, rc):
+def test_preflight_failure_skips_daily_without_breaking_periods(tmp_path, live, rc):
     env = dict(RELEASE["env"], GITHUB_EVENT_NAME="workflow_run")
     output = run_step(tmp_path, STEPS[BEFORE]["run"], LIVE=live, GET_RC=rc,
-                      calls=["get"] * READ_ATTEMPTS, **env)
+                      calls=["get:daily"] * READ_ATTEMPTS + ["get:weekly", "get:monthly"], **env)
     assert "::warning::" in output
-    assert output.count("未读到公网日报日期") == READ_ATTEMPTS
-    assert (tmp_path / "github.env").read_text().strip() == "LIVE_BEFORE_DATE="
+    assert output.count("未读到 OSS 日报日期") == READ_ATTEMPTS
+    recorded = parse_env_file(tmp_path / "github.env")
+    assert recorded["LIVE_BEFORE_DATE"] == ""
+    assert recorded["LIVE_BEFORE_WEEKLY_END"] == "2026-12-06"
     write_json(tmp_path / "api/v1/daily.json", date=TODAY)
-    run_step(tmp_path, STEPS[NOTIFY]["run"], LIVE_BEFORE_DATE="", **env)
-
-
-# The first FAIL_FIRST reads fail in one of three real-world ways, then the site answers.
-# (The counter lives in the calls log: a shell variable would not survive the command substitution.)
-TRANSIENT_CURL = r"""
-curl() {
-  case "$*" in
-    *https://thoradar.online/api/v1/daily.json) echo get >> calls ;;
-    *) echo unexpected >> calls; return 94 ;;
-  esac
-  n=$(wc -l < calls)
-  if (( n <= FAIL_FIRST )); then
-    case "$BAD" in
-      timeout) return 28 ;;
-      partial) printf '%s' '{"date":"2026-12-1'; return 18 ;;
-      baddate) printf '%s' '{"date":"2026-02-30"}' ;;
-    esac
-    return 0
-  fi
-  printf '%s' "$LIVE"
-}
-"""
+    write_json(tmp_path / "api/v1/weekly.json", period_end="2026-12-13")
+    write_json(tmp_path / "api/v1/monthly.json", period_end="2026-11-30")
+    run_step(tmp_path, STEPS[NOTIFY]["run"], **recorded, calls=["notify:weekly"], **env)
 
 
 @pytest.mark.parametrize("bad", ["timeout", "partial", "baddate"])
 def test_preflight_keeps_trying_then_recovers(tmp_path, bad):
-    # 2026-12-14 实况：前几次读不到。读不到就不发通知，所以必须读到为止。
     before = "2026-12-12"
-    env = dict(RELEASE["env"], GITHUB_EVENT_NAME="workflow_run", BAD=bad, FAIL_FIRST="3")
-    output = run_step(tmp_path, TRANSIENT_CURL + STEPS[BEFORE]["run"],
-                      LIVE=json.dumps({"date": before}), calls=["get"] * 4, **env)
+    env = dict(RELEASE["env"], GITHUB_EVENT_NAME="workflow_run", BAD=bad, FAIL_FIRST="2")
+    output = run_step(tmp_path, STEPS[BEFORE]["run"],
+                      LIVE=json.dumps({"date": before}),
+                      calls=["get:daily"] * 3 + ["get:weekly", "get:monthly"], **env)
     assert "::warning::" not in output
-    assert output.count("未读到公网日报日期") == 3
-    recorded = (tmp_path / "github.env").read_text().strip()
-    assert recorded == f"LIVE_BEFORE_DATE={before}"
+    assert output.count("未读到 OSS 日报日期") == 2
+    recorded = parse_env_file(tmp_path / "github.env")
+    assert recorded["LIVE_BEFORE_DATE"] == before
     write_json(tmp_path / "api/v1/daily.json", date=TODAY)
-    run_step(tmp_path, STEPS[NOTIFY]["run"], LIVE_BEFORE_DATE=before, calls=["notify"], **env)
+    write_json(tmp_path / "api/v1/weekly.json", period_end="2026-12-06")
+    write_json(tmp_path / "api/v1/monthly.json", period_end="2026-11-30")
+    run_step(tmp_path, STEPS[NOTIFY]["run"], **recorded, calls=["notify:daily"], **env)
 
 
-def test_preflight_gives_up_after_the_last_attempt(tmp_path):
-    # 一直读不到：试满 READ_ATTEMPTS 次就停，不停地下。
-    env = dict(RELEASE["env"], GITHUB_EVENT_NAME="workflow_run", BAD="timeout", FAIL_FIRST="999")
-    output = run_step(tmp_path, TRANSIENT_CURL + STEPS[BEFORE]["run"],
-                      LIVE=json.dumps({"date": "2026-12-12"}), calls=["get"] * READ_ATTEMPTS, **env)
-    assert "::warning::" in output
-    assert output.count("未读到公网日报日期") == READ_ATTEMPTS
-    assert (tmp_path / "github.env").read_text().strip() == "LIVE_BEFORE_DATE="
-
-
-def test_manual_opt_in_can_resend_and_failure_only_warns(tmp_path):
+def test_manual_opt_in_can_resend_selected_modes_and_failure_only_warns(tmp_path):
     write_json(tmp_path / "api/v1/daily.json", date=TODAY)
+    write_json(tmp_path / "api/v1/weekly.json", period_end="2026-12-13")
+    write_json(tmp_path / "api/v1/monthly.json", period_end="2026-11-30")
     output = run_step(tmp_path, STEPS[NOTIFY]["run"], GITHUB_EVENT_NAME="workflow_dispatch",
-                      PUSH_RC="1", calls=["notify"], **RELEASE["env"])
+                      INPUT_NOTIFY_DAILY="true", INPUT_NOTIFY_WEEKLY="false", INPUT_NOTIFY_MONTHLY="false",
+                      PUSH_RC="1", calls=["notify:daily"], **RELEASE["env"])
     assert "::warning::" in output
+    # 单独手动补发周报/月报互不干扰、不误发日报
+    run_step(tmp_path, STEPS[NOTIFY]["run"], GITHUB_EVENT_NAME="workflow_dispatch",
+             INPUT_NOTIFY_DAILY="false", INPUT_NOTIFY_WEEKLY="true", INPUT_NOTIFY_MONTHLY="false",
+             calls=["notify:weekly"], **RELEASE["env"])
+    run_step(tmp_path, STEPS[NOTIFY]["run"], GITHUB_EVENT_NAME="workflow_dispatch",
+             INPUT_NOTIFY_DAILY="false", INPUT_NOTIFY_WEEKLY="false", INPUT_NOTIFY_MONTHLY="true",
+             calls=["notify:monthly"], **RELEASE["env"])
+    run_step(tmp_path, STEPS[NOTIFY]["run"], GITHUB_EVENT_NAME="workflow_dispatch",
+             INPUT_NOTIFY_DAILY="true", INPUT_NOTIFY_WEEKLY="true", INPUT_NOTIFY_MONTHLY="true",
+             calls=["notify:daily", "notify:weekly", "notify:monthly"], **RELEASE["env"])
 
 
 def trigger(tmp_path, args="", **params):
@@ -283,17 +339,17 @@ def trigger(tmp_path, args="", **params):
 
 
 def test_ecs_dispatch_and_dry_run(tmp_path):
-    assert "204" in trigger(tmp_path, calls=["get", "dispatch"])
-    trigger(tmp_path, HTTP="200", rc=1, calls=["get", "dispatch"])
-    trigger(tmp_path, "--dry-run", calls=["get"])
-    trigger(tmp_path, THORADAR_GH_TOKEN="", rc=2, calls=["get"])
+    assert "204" in trigger(tmp_path, calls=["get:daily", "dispatch"])
+    trigger(tmp_path, HTTP="200", rc=1, calls=["get:daily", "dispatch"])
+    trigger(tmp_path, "--dry-run", calls=["get:daily"])
+    trigger(tmp_path, THORADAR_GH_TOKEN="", rc=2, calls=["get:daily"])
     for args in ("", "--check-0700"):
-        trigger(tmp_path, args, LIVE=json.dumps({"date": TODAY}), calls=["get"])
+        trigger(tmp_path, args, LIVE=json.dumps({"date": TODAY}), calls=["get:daily"])
 
 
 @pytest.mark.parametrize("mode", ["400", "600", "644"])
 def test_ecs_token_file_permissions(tmp_path, mode):
-    output = trigger(tmp_path, THORADAR_GH_TOKEN="", MODE=mode, calls=["get", "dispatch"])
+    output = trigger(tmp_path, THORADAR_GH_TOKEN="", MODE=mode, calls=["get:daily", "dispatch"])
     assert ("警告" in output) is (mode == "644")
 
 
@@ -302,41 +358,35 @@ def test_ecs_token_file_permissions(tmp_path, mode):
     ('{"date":"20261212"}', "0"), ('{"date":"2026-W50-6"}', "0"), ('{"date":"2026-12-12"}', "28"),
 ])
 def test_ecs_invalid_or_failed_read_never_posts(tmp_path, live, rc):
-    output = trigger(tmp_path, LIVE=live, GET_RC=rc, rc=2, calls=["get"] * READ_LIVE_ATTEMPTS)
+    output = trigger(tmp_path, LIVE=live, GET_RC=rc, rc=2, calls=["get:daily"] * READ_LIVE_ATTEMPTS)
     assert output.count("未读到日报日期") == READ_LIVE_ATTEMPTS
-    # 每次读不到都写明是哪一种：没连上，还是连上了但内容里没有规范的日期。
     reason = "curl 退出码 " + rc if rc != "0" else "内容里没有规范的日期"
     assert output.count("未读到日报日期（" + reason + "）") == READ_LIVE_ATTEMPTS
 
 
 def test_ecs_read_is_patient_but_posts_are_not_retried():
     script = TRIGGER.read_text(encoding="utf-8")
-    assert "03:05 补触发" in script and "05:05" not in script   # PI 2026-12-14 定：凌晨 3 点
-    # 2026-12-14 实况：加速节点成片卡顿（GitHub 机房连试 4 次未成；阿里云广州的服务器连读 6 次都没连上），
-    # 同一时段存储桶一直正常。所以日期直接读存储桶里的同一个文件，脚本里不再出现网站域名。
+    assert "03:05 补触发" in script and "05:05" not in script
     assert "https://thoradar-online.oss-cn-shenzhen.aliyuncs.com/api/v1/daily.json" in script
     assert "thoradar.online" not in script
-    assert "curl 退出码" in script and "内容里没有规范的日期" in script   # 读不到时记下是哪一种
-    # 读不到就不触发，所以要读得够久。
+    assert "curl 退出码" in script and "内容里没有规范的日期" in script
     assert "--connect-timeout 20 --max-time 45" in script
     assert "for attempt in 1 2 3 4 5 6" in script and READ_LIVE_ATTEMPTS == 6
     assert "sleep 10" in script and "--retry" not in script
-    assert script.count("--connect-timeout") == 3   # 读日报、迟到提醒、触发各一处
-    # 触发仍只发一次；但大陆的服务器连 GitHub 时好时坏（2026-12-14 阿里云广州连试 3 次都超时），所以连接等得更久。
+    assert script.count("--connect-timeout") == 3
     assert script.count("/dispatches") == 1
     assert '-qs --connect-timeout 30 --max-time 60 -o /dev/null' in script
     assert '"${options[@]}" -o /dev/null' not in script
-    assert '--connect-timeout 10 --max-time 30' in script   # 迟到提醒的 POST 仍是短等待、只发一次
+    assert '--connect-timeout 10 --max-time 30' in script
 
 
 def test_ecs_trigger_failure_names_the_kind(tmp_path):
-    # 触发失败分两种写进日志：没连上（带 curl 退出码），还是 GitHub 答了别的状态码。各只发一次 POST。
-    out = trigger(tmp_path, DISPATCH_RC="28", rc=1, calls=["get", "dispatch"])
+    out = trigger(tmp_path, DISPATCH_RC="28", rc=1, calls=["get:daily", "dispatch"])
     assert "触发失败：没连上 GitHub 接口（curl 退出码 28），这次没触发" in out
-    out = trigger(tmp_path, DISPATCH_RC="7", rc=1, calls=["get", "dispatch"])
+    out = trigger(tmp_path, DISPATCH_RC="7", rc=1, calls=["get:daily", "dispatch"])
     assert "没连上 GitHub 接口（curl 退出码 7）" in out
     for code in ("401", "403", "404", "200"):
-        out = trigger(tmp_path, HTTP=code, rc=1, calls=["get", "dispatch"])
+        out = trigger(tmp_path, HTTP=code, rc=1, calls=["get:daily", "dispatch"])
         assert "触发失败：GitHub 答了 HTTP " + code in out
 
 
@@ -344,7 +394,7 @@ def test_ecs_trigger_failure_names_the_kind(tmp_path):
 @pytest.mark.parametrize("args,rc,done", [("", 0, ["dispatch"]), ("--dry-run", 0, []),
                                           ("--check-0700", 1, ["alert"])])
 def test_ecs_keeps_reading_then_proceeds(tmp_path, args, rc, done, bad):
-    output = trigger(tmp_path, args, BAD=bad, FAIL_FIRST="3", rc=rc, calls=["get"] * 4 + done)
+    output = trigger(tmp_path, args, BAD=bad, FAIL_FIRST="3", rc=rc, calls=["get:daily"] * 4 + done)
     assert output.count("未读到日报日期") == 3
     reason = "curl 退出码 28" if bad == "timeout" else "内容里没有规范的日期"
     assert output.count("未读到日报日期（" + reason + "）") == 3
@@ -352,16 +402,15 @@ def test_ecs_keeps_reading_then_proceeds(tmp_path, args, rc, done, bad):
 
 
 def test_ecs_gives_up_after_the_last_read(tmp_path):
-    # 一直读不到：试满 READ_LIVE_ATTEMPTS 次就停，不触发、不提醒。
     output = trigger(tmp_path, BAD="timeout", FAIL_FIRST="999", rc=2,
-                     calls=["get"] * READ_LIVE_ATTEMPTS)
+                     calls=["get:daily"] * READ_LIVE_ATTEMPTS)
     assert output.count("未读到日报日期（curl 退出码 28）") == READ_LIVE_ATTEMPTS
     assert "停止操作" in output
 
 
 def test_ecs_late_exit_codes(tmp_path):
-    assert "迟到" in trigger(tmp_path, "--check-0700 --dry-run", rc=1, calls=["get"])
-    trigger(tmp_path, "--check-0700", FEISHU_WEBHOOK="", rc=1, calls=["get"])
-    trigger(tmp_path, "--check-0700", rc=1, calls=["get", "alert"])
-    trigger(tmp_path, "--check-0700", REPLY_JSON='{"code":1}', rc=2, calls=["get", "alert"])
-    trigger(tmp_path, "--check-0700", ALERT_RC="22", rc=2, calls=["get", "alert"])
+    assert "迟到" in trigger(tmp_path, "--check-0700 --dry-run", rc=1, calls=["get:daily"])
+    trigger(tmp_path, "--check-0700", FEISHU_WEBHOOK="", rc=1, calls=["get:daily"])
+    trigger(tmp_path, "--check-0700", rc=1, calls=["get:daily", "alert"])
+    trigger(tmp_path, "--check-0700", REPLY_JSON='{"code":1}', rc=2, calls=["get:daily", "alert"])
+    trigger(tmp_path, "--check-0700", ALERT_RC="22", rc=2, calls=["get:daily", "alert"])

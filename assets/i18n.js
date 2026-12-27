@@ -37,7 +37,6 @@ export const DICT = {
     'filter.close': '关闭',
     'filter.done': '完成',
     'filter.status': '快捷状态',
-    'filter.curatedOnly': '仅看精选',
     'filter.unreadOnly': '仅看未读',
     'filter.savedOnly': '仅看收藏',
     'filter.topic': '方向（单选）',
@@ -112,7 +111,6 @@ export const DICT = {
     'list.sortScore': '评分优先',
     'list.sortDate': '最新优先',
     'list.scanDate': '扫描日期',
-    'list.pick': '精选',
     'list.pausedAlert': '出版警示 · 解读暂停',
     'list.pageUp': '上一页',
     'list.pageDown': '下一页',
@@ -150,7 +148,6 @@ export const DICT = {
     'detail.title': '文献精读',
     'detail.score': '评分',
     'detail.published': '发表日期',
-    'detail.curated': '精选',
     'detail.loading': '正在按需加载该日完整解读与摘要…',
     'detail.loadFail': '这条的详细内容加载失败',
     'detail.retry': '重新加载详情',
@@ -255,8 +252,6 @@ export const DICT = {
     'prefs.apiStorageWarning': '取消勾选后保存会将钥匙明文存入浏览器。本页加载的第三方脚本也能读取。',
     'prefs.apiOnDisk': '这台浏览器已存有你的模型钥匙。勾选后保存可改为仅本次会话记住。',
     'prefs.apiEmpty': '接口返回的内容为空，请稍后重试。',
-    'toast.rollbackErr': '没有保存完整，原设置也未能全部恢复。请检查浏览器存储后重新导入备份。',
-    'toast.favsBackup': '收藏格式异常，原值已备份到 {key}。请在「收藏与设置」导入正常的收藏备份恢复。',
     'detail.truncated': '…（已截断）',
     'detail.cacheFailed': '这次的结果没有存下来，关掉页面后需要重新生成',
     'prefs.importOk': '已导入 {dirs} 个方向 · {picks} 本期刊 · {extra} 本自由加刊 · {favs} 条收藏 · {read} 条已读',
@@ -311,7 +306,6 @@ export const DICT = {
     'filter.close': 'Close',
     'filter.done': 'Done',
     'filter.status': 'Status',
-    'filter.curatedOnly': 'Curated only',
     'filter.unreadOnly': 'Unread only',
     'filter.savedOnly': 'Saved only',
     'filter.topic': 'Topic (single-select)',
@@ -386,7 +380,6 @@ export const DICT = {
     'list.sortScore': 'Score',
     'list.sortDate': 'Latest',
     'list.scanDate': 'Scan date',
-    'list.pick': 'Pick',
     'list.pausedAlert': 'Publication alert',
     'list.pageUp': 'Page up',
     'list.pageDown': 'Page down',
@@ -424,7 +417,6 @@ export const DICT = {
     'detail.title': 'Paper details',
     'detail.score': 'Score',
     'detail.published': 'Published',
-    'detail.curated': 'Curated',
     'detail.loading': 'Loading immutable daily detail shard…',
     'detail.loadFail': 'Could not load details for this paper.',
     'detail.retry': 'Retry loading detail',
@@ -529,8 +521,6 @@ export const DICT = {
     'prefs.apiStorageWarning': 'Uncheck to save the key as plain text in this browser, where third-party scripts on this page can read it.',
     'prefs.apiOnDisk': 'Your key is already stored in this browser. Check the box and save to switch to session only.',
     'prefs.apiEmpty': 'The response was empty. Please retry later.',
-    'toast.rollbackErr': 'Save incomplete. Some settings could not be restored. Check browser storage and import your backup again.',
-    'toast.favsBackup': 'Invalid favorites. Original saved as {key}. Import a valid backup in Saved & settings to restore.',
     'detail.truncated': '… (truncated)',
     'detail.cacheFailed': 'This result could not be saved. You will need to generate it again after closing this page.',
     'prefs.importOk': 'Imported {dirs} topics · {picks} journals · {extra} custom journals · {favs} favorites · {read} read',
@@ -571,6 +561,7 @@ export const DICT = {
 let currentLang = 'zh';
 
 export function initLang() {
+  currentLang = 'zh';
   try {
     if (typeof localStorage !== 'undefined') {
       const saved = localStorage.getItem(LS_LANG);

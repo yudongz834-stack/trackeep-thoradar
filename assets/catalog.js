@@ -82,7 +82,6 @@ function compileRecord(raw) {
     journalKey: journal.toUpperCase(),
     sourceKey,
     journalKeys,
-    curated: raw.curated === true,
     paused: raw.paused === true
   };
 }
@@ -146,31 +145,18 @@ export function validBoot(boot) {
 export class ReleaseChanged extends Error {}
 
 function normalizeJournalCatalog(boot) {
-  if (Array.isArray(boot.journal_catalog) && boot.journal_catalog.length > 0) {
-    return boot.journal_catalog.map(j => ({
-      id: String(j.id || ''),
-      abbr: String(j.abbr || j.title || '').trim(),
-      title: String(j.title || j.abbr || '').trim(),
-      tier: String(j.tier || '').toUpperCase(),
-      nlm_id: String(j.nlm_id || ''),
-      pool: j.pool === 'extension' ? 'extension' : 'official',
-      category: String(j.category || ''),
-      if_val: j.if_val ?? null,
-      key: normalizeText(j.abbr || j.title || j.id)
-    })).filter(j => j.abbr);
-  }
-  const ids = boot.journal_ids || {};
-  return Object.keys(ids).map(abbr => ({
-    id: normalizeText(abbr).replace(/[^a-z0-9]+/g, '-'),
-    abbr,
-    title: abbr,
-    tier: '',
-    nlm_id: String(ids[abbr] || ''),
-    pool: 'official',
-    category: String((boot.journal_meta || {})[abbr] || ''),
-    if_val: null,
-    key: normalizeText(abbr)
-  }));
+  if (!Array.isArray(boot?.journal_catalog) || boot.journal_catalog.length === 0) return [];
+  return boot.journal_catalog.map(j => ({
+    id: String(j.id || ''),
+    abbr: String(j.abbr || j.title || '').trim(),
+    title: String(j.title || j.abbr || '').trim(),
+    tier: String(j.tier || '').toUpperCase(),
+    nlm_id: String(j.nlm_id || ''),
+    pool: j.pool === 'extension' ? 'extension' : 'official',
+    category: String(j.category || ''),
+    if_val: j.if_val ?? null,
+    key: normalizeText(j.abbr || j.title || j.id)
+  })).filter(j => j.abbr);
 }
 
 export class CatalogEngine {
@@ -185,8 +171,6 @@ export class CatalogEngine {
     this.releaseId = boot.release_id || this.manifest?.release_id || '';
     this.generatedAt = boot.generated_at || this.manifest?.generated_at || '';
     this.funnel = boot.funnel || {};
-    this.journalMeta = boot.journal_meta || {};
-    this.journalIds = boot.journal_ids || {};
     this.directions = Array.isArray(boot.directions) && boot.directions.length > 0
       ? boot.directions.map(d => ({
           id: String(d.id),
@@ -403,7 +387,6 @@ export class CatalogEngine {
 
     const q = typeof filters.search === 'string' ? normalizeText(filters.search) : '';
     const hasQuery = q.length > 0;
-    const wantCurated = filters.curated === true;
     const wantUnread = filters.unread === true;
     const wantSaved = filters.saved === true;
     const readIds = filters.readIds instanceof Set ? filters.readIds : null;
@@ -456,7 +439,6 @@ export class CatalogEngine {
     const baseItems = [];
     const windowItems = [];
     const facets = {
-      curated: 0,
       unread: 0,
       saved: 0,
       category: Object.create(null),
@@ -502,37 +484,36 @@ export class CatalogEngine {
 
       let miss = 0;
       if (hasQuery && !it.searchHay.includes(q)) miss |= 1;
-      if (wantCurated && !it.curated) miss |= 2;
       if (personalDirs) {
-        if (activePersonalDir && (!matchedDirIds || !matchedDirIds.includes(activePersonalDir.id))) miss |= 4;
+        if (activePersonalDir && (!matchedDirIds || !matchedDirIds.includes(activePersonalDir.id))) miss |= 2;
       } else if (wantCat && it.cat !== wantCat) {
-        miss |= 4;
+        miss |= 2;
       }
-      if (wantJournal && it.journal !== wantJournal) miss |= 8;
-      else if (wantSources && !wantSources.has(it.sourceKey)) miss |= 8;
+      if (wantJournal && it.journal !== wantJournal) miss |= 4;
+      else if (wantSources && !wantSources.has(it.sourceKey)) miss |= 4;
 
       if (wantStudyType) {
         const ok = wantStudyType === 'nct' ? it.hasNct : it.studyType === wantStudyType;
-        if (!ok) miss |= 16;
+        if (!ok) miss |= 8;
       } else if (wantKinds && !wantKinds.has(it.studyType)) {
-        miss |= 16;
+        miss |= 8;
       }
 
-      if (wantTierMask !== 0 && (wantTierMask === -1 || (it.tierBit & wantTierMask) === 0)) miss |= 32;
-      if (wantJcat && it.jcat !== wantJcat) miss |= 64;
+      if (wantTierMask !== 0 && (wantTierMask === -1 || (it.tierBit & wantTierMask) === 0)) miss |= 16;
+      if (wantJcat && it.jcat !== wantJcat) miss |= 32;
 
       const isRead = readIds ? readIds.has(it.id) : false;
       const isSaved = savedIds ? savedIds.has(it.id) : false;
-      if (wantUnread && isRead) miss |= 128;
-      if (wantSaved && !isSaved) miss |= 256;
+      if (wantUnread && isRead) miss |= 64;
+      if (wantSaved && !isSaved) miss |= 128;
 
       // Pool without unread/saved (used for Reading view progress denominator)
-      if ((miss & ~(128 | 256)) === 0) {
+      if ((miss & ~(64 | 128)) === 0) {
         poolItems.push(it.raw);
       }
 
       // Base without direction/category filter (used for radar total & percentages)
-      if ((miss & ~4) === 0) {
+      if ((miss & ~2) === 0) {
         baseItems.push(it.raw);
         if (personalDirs && matchedDirIds) {
           for (let d = 0; d < matchedDirIds.length; d++) {
@@ -547,22 +528,21 @@ export class CatalogEngine {
 
       // Exclude-self ("扣自身") facet counts
       if ((miss & 1) === 0) {
-        if ((miss & ~2) === 0 && it.curated) facets.curated++;
-        if ((miss & ~128) === 0 && !isRead) facets.unread++;
-        if ((miss & ~256) === 0 && isSaved) facets.saved++;
-        if ((miss & ~4) === 0) {
+        if ((miss & ~64) === 0 && !isRead) facets.unread++;
+        if ((miss & ~128) === 0 && isSaved) facets.saved++;
+        if ((miss & ~2) === 0) {
           facets.category[it.cat] = (facets.category[it.cat] || 0) + 1;
         }
-        if ((miss & ~8) === 0) {
+        if ((miss & ~4) === 0) {
           facets.journal[it.journal] = (facets.journal[it.journal] || 0) + 1;
           facets.source[it.sourceKey] = (facets.source[it.sourceKey] || 0) + 1;
         }
-        if ((miss & ~16) === 0) {
+        if ((miss & ~8) === 0) {
           facets.studyType[it.studyType] = (facets.studyType[it.studyType] || 0) + 1;
           if (it.hasNct) facets.studyType.nct = (facets.studyType.nct || 0) + 1;
         }
-        if ((miss & ~32) === 0) facets.tier[it.tier] = (facets.tier[it.tier] || 0) + 1;
-        if ((miss & ~64) === 0) facets.jcat[it.jcat] = (facets.jcat[it.jcat] || 0) + 1;
+        if ((miss & ~16) === 0) facets.tier[it.tier] = (facets.tier[it.tier] || 0) + 1;
+        if ((miss & ~32) === 0) facets.jcat[it.jcat] = (facets.jcat[it.jcat] || 0) + 1;
       }
     }
 

@@ -1,91 +1,89 @@
 # 胸科雷达 ThorRadar
 
-胸部肿瘤文献每日雷达：每天早上自动抓取 PubMed 新入库的胸部肿瘤文献，期刊定级、预筛、
-LLM 精评（PICO 提取 + 反阳性偏倚条款）、四元组数值核验，产出单页网站与中文每日简报。
-引擎为面向生物医学文献的独立实现。
+胸部肿瘤与胸外科文献每日雷达：每日自动扫描 103 本官方核心期刊在 PubMed 新入库的英文文献（含 Europe PMC 双源回退），完成六大官方研究方向映射、并发预筛、单次结构化双语精评（默认 DeepSeek Flash）与出版状态复查，发布为 v2 静态单页网站、RSS / REST API / AI 助手查阅文档及飞书/企微推送。
+
+> **离线双源核验入口**：`tests/managed_dualsource.py` 经 `E:/Trackeep-Builds/Start-Lab.ps1` 受管调用（完全离线、不触发模型与发布）；本地直接运行双源单测可用 `python -m unittest test_dualsource test_thoradar_dualsource`。
 
 ## 快速使用
 
-- **只看网站**：联网打开[胸科雷达](https://thoradar.online/)。
-- **本地跑流水线**：
+- **访问网站**：联网打开 [胸科雷达](https://thoradar.online/)。
+- **本地运行与核验**：
   ```bash
-  python thoradar_engine.py --self-test   # 离线自测
-  python thoradar_engine.py               # 正式运行（无 LLM_API_KEY 自动走启发式模式）
+  python thoradar_engine.py --self-test                  # 离线自测
+  python thoradar_engine.py                              # 正式运行（无 LLM_API_KEY 自动降级启发式模式）
+  python thoradar_engine.py --regenerate-i18n            # 基于归档、译文与状态离线重建 v2
+  python tools/subscribe_build.py                        # 生成 feed.xml、api/v1/、llms.txt、agent.md、Skill 说明
+  python tools/verify_daily_surfaces.py --require-html   # 核验 v2 清单、索引、日分片、HTML boot/importmap 与订阅件
+  node tests/v2/test_frontend_contract.mjs               # 前端契约与双备案号检查
   ```
-- **全自动**：推到 GitHub 后配置 Secrets（见下），每天北京时间 07:30 自动更新；日报管线成功后由 `deploy_oss.yml` 同步到阿里云 OSS（`thoradar.online`）。
+- **全自动流水线**：
+  - 每天北京时间 **05:03** 由 `.github/workflows/daily_thoradar.yml` 运行（阿里云服务器 `tools/ecs-trigger/` 于 **03:05** 检查并补触发、**07:05** 迟到巡检）。
+  - 日报主流程完成采集精评、15 分钟自动补翻、重建 v2、清理孤儿日分片与订阅件生成（周一 / 每月 1 日同步生成周报 / 月报 JSON），在 `git commit` 前通过 `verify_daily_surfaces.py --require-html` 与前端契约检查。
+  - 随后由只读工作流 `.github/workflows/deploy_oss.yml` 复核并上传阿里云 OSS、刷新 CDN、逐字节核验公网核心入口，确认上线后再由 `tools/push_notify.py` 统一推送日报 / 周报 / 月报（飞书 / 企微双通道）。
 
 ## 环境变量（GitHub Secrets 或本地环境变量）
 
 | 变量 | 必填 | 说明 |
 | --- | --- | --- |
-| `LLM_API_KEY` | 否 | OpenAI 兼容接口密钥；不填则降级启发式模式（卡片会如实标注） |
-| `LLM_BASE_URL` / `LLM_MODEL` | 否 | 默认 DeepSeek `deepseek-chat` |
+| `LLM_API_KEY` | 否 | 模型接口密钥；不填则降级启发式模式 |
+| `LLM_BASE_URL` / `LLM_MODEL` | 否 | 默认 `deepseek-flash` |
 | `LLM_PRICE_IN` / `LLM_PRICE_OUT` | 否 | 每百万 token 单价（美元），用于成本估算 |
-| `MAX_DAILY_COST_USD` | 否 | LLM 成本熔断，默认 0.10 |
+| `MAX_DAILY_COST_USD` | 否 | LLM 成本熔断上限（美元），默认 `0`（不封顶） |
 | `NCBI_API_KEY` | 否 | [免费申请](https://www.ncbi.nlm.nih.gov/account/)，限速 3→10 req/s |
+| `FEISHU_WEBHOOK` / `WECOM_WEBHOOK` | 否 | 飞书 / 企微群机器人地址；配哪个发哪个，均配双发 |
 
-密钥永不入库（`.gitignore` 已挡 `.env`）；工作流通过 Secrets 注入。
+密钥永不入库（`.gitignore` 已挡 `.env`）；GitHub Actions 通过 Secrets 注入。
 
 ## 数据职责（权威源与派生物）
 
 | 文件 | 角色 | 规则 |
 | --- | --- | --- |
-| `data/archive/<date>.json` | **权威日档** | 保存当日抓到与发布的内容；当日重跑可覆写，**隔日永不回改**（撤稿/更正也不改它） |
-| `data/status.json` | **出版状态覆盖层** | 记录每篇文献最新状态（ok/撤稿/更正/关注声明）与回查时间；展示与导出统一应用最新状态 |
-| `data/daily_briefing_<date>.md` | 派生早报 | 引擎每日生成 |
-| `index.html` | 派生视图 | 只内嵌首屏数据（勿手改 `thoradar-boot` 块），其余数据按需加载。内嵌数据缺失或损坏时，会请求 `data/v2/boot.json` 恢复首屏 |
-| 本地仓库 ↔ GitHub | 互为镜像 | 推送保持一致 |
+| `data/archive/<date>.json` | **权威日档** | 保存当日抓到与发布的内容；当日重跑可并档，**隔日永不回改** |
+| `data/paper_i18n.json` | **双语译文库** | 按原文指纹缓存中英文标题、摘要与结构化要点 |
+| `data/status.json` | **出版状态覆盖层** | 跟踪 90 天窗口文献最新状态（ok / 撤稿 / 更正 / 关注声明）与回查时间 |
+| `data/journal_health.json` | **目录健康台账** | 记录各刊最后命中日；官方核心刊静默 ≥100 天时在日报末尾自动提醒 |
+| `data/v2/` | **静态发布件** | `manifest.json`、四份互斥轻索引（`1d`/`7d`/`30d`/`90d`）、不可变哈希日分片与 `boot.json` |
+| `index.html` | **派生视图** | 内嵌首屏 `thoradar-boot` 与 5 个前端子模块带 `?v=<release_id>` 的原生 `importmap`（勿手改） |
+| `api/v1/` · `feed.xml` · `llms.txt` · `agent.md` · `thoradar-skill/README.md` | **开放订阅面** | 匿名只读 JSON / RSS 与联网 AI 助手查阅入口 |
 
-## 再次访问与离线阅读
+## 访问、缓存与个人设置
 
-- 每次打开或刷新首页都要联网。本站不再保存离线副本，断网时即使当天看过也打不开首页。
-- 首页和 `/sw.js` 都使用 `no-store`。旧版访客联网收到退役脚本后，脚本会清理旧首页缓存并注销自身。浏览器里保存的个人设置不能用来恢复首页。
-- **升级后请刷新所有已打开的本站页面。** 旧页写回整份旧内容，可能盖掉另一页刚存的收藏、已读、方向和选刊，也可能让取消的记录回来。它不登记版本，写阅读记录时还会把原版本号带回去，新页认不出这次改动。
-- 新页发现版本落后时，收到相关的存储变更通知就重新核对。没收到通知才等满 4 秒再查。一直有变化就可能一直等。超过窗口仍可能覆盖别页的改动。版本号看起来一致时，即使通知只晚 100 毫秒，本页也可能先写。别页的改动不会自动显示，刷新可见。导出会重新读本地存储。详见[架构地图](docs/架构地图.md)。
-- 有官方期刊时，备份里的选刊为空或有任一本认不出，导入会保留本机选刊、只看选刊开关和自由加刊，照常导入其他有效设置。请核对文件或在名册恢复后刷新重导。没有官方刊时，带期刊的文件整份暂不导入，期刊修改也不保存。
-- 不论名册是否齐全，导出只写本地存过的选刊和开关。没存过或读不出时就省略，首次导入到新浏览器时仍默认选中全部官方刊。自由加刊照常导出。文件只有自由加刊、没有选刊时，会替换本机自由加刊名单，清掉失效的勾选。一本自由加刊的刊名与另一本的编号相同时，导入会把两本合并为一本。
-- 首页内嵌数据损坏时会显示“正在加载页面…”，等备用整包最多 8 秒。取不到或内容不合格就改用清单和分片。分片也失败时点“重试分片”。要恢复期刊名册，请在整包可用后刷新页面。首屏显示前，启动脚本出错会提示“页面没有加载出来”，可点“重新加载”。首屏显示后再出错，页面不会补这个按钮。
+- 每次打开或刷新首页均需联网；`index.html` 与 `/sw.js` 均返回 `no-store`，旧访客联网后由 `sw-retire.js` 自动清理旧缓存并注销 Service Worker。
+- 内嵌首屏数据缺失或损坏时，页面会请求 `data/v2/boot.json` 恢复首屏；仍失败则退回清单与分片加载。
+- 个人研究方向、选刊、自由加刊、收藏与已读记录保存在当前浏览器的 `localStorage`，支持 JSON 备份导入导出；自带模型配置仅在你主动发起测试连接或深读时发往你填写的接口（详见 [自带模型指南](docs/壳化-自带Token指南.md)）。
 
 ## 访问统计与隐私
 
-页面加载后会接入 A7s 访问统计。首次访问时，统计脚本会在当前浏览器的本站存储中保存一个随机访客编号（`a7s_vid`）。刷新后会沿用这个编号。页面向 A7s 发出的浏览记录包括页面地址、访客编号和屏幕宽度，可以据此关联同一浏览器的多次访问。
-
-本站不在这条浏览记录里发送你的个人方向、期刊选择、收藏、阅读记录或模型密钥。手动测试连接或深读时，请求会发往你填写的接口，详见[自带模型指南](docs/壳化-自带Token指南.md)。
-
-要重置编号，可在浏览器的开发者工具中打开本站的「本地存储」，删除 `a7s_vid`。也可以在浏览器设置中清除本站的所有网站数据，这会一并清掉本地设置和收藏。下次访问会生成新编号，清除本地数据不会删除已经发出的记录。
+页面 `load` 完成后接入 A7s 访问统计。首次访问时，统计脚本在当前浏览器的 `localStorage` 保存随机访客编号 `a7s_vid`，随页面地址和屏幕宽度上报以统计访问量。本站不在统计记录中发送你的个人方向、选刊、收藏、阅读记录或模型密钥；清除本站浏览器存储可重置 `a7s_vid`。
 
 ## 诚实边界（读数据前必读）
 
-- 全站**无人审校**：标题、结果陈述、疑点提示由程序与语言模型生成。数值核验为确定性文本比对（数值存在性＋语境锚，词边界级）；**语义核验为规则词面级**（四元组的人群限定词/终点指标词须在原摘要命中，未过即解读暂停）——能拦「限定人群/终点与摘要对不上」的错配，不能覆盖同义改写与隐蔽张冠李戴。重要文献请点开 PubMed 原文。
-- **失败降级**：核验未通过/异常，或文献存在撤稿·更正（影响未明）·关注声明时，卡片自动「解读暂停」，只呈现题录与官方链接。
-- 文献详情显示期刊分区和影响因子（IF），页面未标注这两项的数据年份。当前期刊字典的分区年份（`tiering.data_year`）为 2025 年。
-- 详情页显示本站收录的摘要全文，可切换中文、英文或中英对照。论文全文请通过原文链接查阅，版权归原权利人所有。
-- 评分只用于排序，不构成临床建议。
-- 反馈：卡片「反馈」按钮复制预填报错文本（含文献 ID 与核验状态），贴群即可；反馈触发自动重查，不直接作为修改事实的依据。
+- **自动生成、无人审校**：中文标题、译文与结构化要点由程序与语言模型自动生成，可能存在误差；重要临床或科研判断请点开 PubMed 原文。
+- **出版警示与停读保护**：撤稿、关注声明或影响未明的更正文献自动「暂停解读」，双语结构化要点全部清空，仅保留题录、摘要与原文/通知链接，并被所有推送通道排除。
+- **期刊指标与评分口径**：详情页展示的期刊分区与影响因子取自 `config/journals_taxonomy.json`（分区年份 `tiering.data_year` 为 2025 年）。`score_total` 仅表示阅读优先级分数，不是证据等级，也不构成临床建议。
+- **版权说明**：详情页展示 PubMed 收录摘要及译文，论文全文版权归原权利人所有，请通过原文链接查阅。
 
-## 目录
+## 目录结构
 
 ```
-index.html                  首页（含首屏数据，勿手改 thoradar-boot 块）
-sw-retire.js                旧首页缓存的退役脚本，发布时也用作 /sw.js
-tests/v2/test_frontend_contract.mjs  前端回归测试（含首页和旧缓存退役检查）
-thoradar_engine.py          每日流水线引擎（采集→定级→预筛→精评→核验→状态覆盖→产出）
-config/journals_taxonomy.json  期刊字典（身份/分区分开记录版本与年份）
-tools/identity_check.py     期刊身份查新（NCBI NLM Catalog，退出码 0/1/2）
-data/archive/<date>.json    权威日档（当日冷存，隔日不改）
-data/status.json            出版状态覆盖层（撤稿/更正/关注声明＋回查时间）
-data/daily_briefing_*.md    每日简报 Markdown（引擎写）
-data/regression/            工程回归集与报告（--build-regression / --regression）
-.github/workflows/daily_thoradar.yml  每日定时流水线（含静默断粮熔断闸）
+index.html                              首页壳（内嵌 thoradar-boot 与 importmap，勿手改）
+sw-retire.js                            旧 Service Worker 退役脚本（发布时同步为 /sw.js）
+assets/                                 前端 ES 模块与样式（app/catalog/i18n/personal/radar/reader）
+thoradar_engine.py                      每日流水线主入口
+engine/                                 采集、双语、预筛精评、归档、六方向与 v2 发布模块
+config/journals_taxonomy.json           208 本期刊字典（103 官方核心池 + 105 扩展池）
+tools/notify_common.py                  推送与订阅公共底座（停读判据、排序、发送、核心刊静默提醒）
+tools/push_notify.py                    日报 / 周报 / 月报统一推送（飞书 + 企微双通道）
+tools/subscribe_build.py                RSS / daily / weekly / monthly / AI 文档生成
+tools/agent_docs.py                     llms.txt / agent.md / recent-7d.json / Skill 说明生成
+tools/verify_daily_surfaces.py          v2 静态发布面、HTML boot/importmap 与订阅件一致性校验
+tools/publish_oss.sh                    OSS 上传（单次 ls 跳过已有日分片、gzip、website 配置按需更新）
+tools/mcp_server.py                     匿名只读 MCP stdio 服务
+tools/ecs-trigger/                      阿里云 ECS 定时补触发与迟到巡检脚本
+tests/                                  引擎、双源、管线、订阅、推送与前端契约测试
+docs/架构地图.md                        系统详细架构与运行契约说明
 ```
-
-## 期刊身份查新（P6）
-
-- **用法**：`python tools/identity_check.py`（限速 0.4s/请求；`--api-key` 或环境变量 `NCBI_API_KEY` 提速至 0.12s；`--self-test` 离线自测退出码，不打网络）。报告写 `data/identity_report.json`，逐刊 match/diff/unreachable＋分区年龄独立节。
-- **退出码**：`0`＝全部 match；`1`＝有差异（diff）；`2`＝服务不可达（单请求重试 3 次失败，或连续 3 轮全败触发熔断、剩余刊未查）。
-- **身份/分区分治**：本脚本只核对刊名/ISSN/NlmUniqueID 身份信息；**身份核对通过 ≠ 分区已更新**——重跑不写 `tiering` 字段、不清零分区年龄，分区年龄（`tiering.generated_at` 与 `data_year` 距今天数）仅作事实陈述。
 
 ## 免责声明
 
-本站为文献检索与学习辅助工具，所有内容摘要由自动流程生成，可能存在错误；
-不构成医疗建议，临床决策请以原文与指南为准。
+本站为医学文献检索与学习辅助工具，所有摘要译文与要点均由自动流程生成，可能存在错误；不构成医疗建议，临床决策请以原始文献与权威指南为准。

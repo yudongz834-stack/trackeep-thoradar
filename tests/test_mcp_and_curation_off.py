@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""B5 离线验收：MCP 修正、CDN 刷新对象清单、前端与文档精选展示停用。"""
+"""B5 离线验收：MCP 修正、CDN 刷新对象清单、前端与文档全面退场精选。"""
 
 import json
 import re
@@ -75,6 +75,7 @@ def test_mcp_search_reads_recent_7d_and_exposes_pause_fields(monkeypatch):
     assert hit["briefing_date"] == "2026-12-12"
     assert hit["paused"] is True
     assert hit["status_kind"] == "retracted"
+    assert "curated" not in hit
 
 
 def test_mcp_weekly_and_monthly_include_period_bounds_and_nested_pause(monkeypatch):
@@ -187,22 +188,22 @@ def test_architecture_map_documents_current_publication_flow():
     assert "delivery_ledger" not in text and "[skip ci]" not in text
 
 
-def test_frontend_disables_curation_ui_and_keeps_curated_false_default():
+def test_frontend_removes_curation_ui_and_filter():
     app_js = (ROOT / "assets/app.js").read_text(encoding="utf-8")
     reader_js = (ROOT / "assets/reader.js").read_text(encoding="utf-8")
-    assert "filter.curatedOnly" not in app_js
-    assert "list.pick" not in reader_js
-    assert "detail.curated" not in reader_js
-    assert re.search(r"function freshFilters\(\)\s*\{\s*return\s*\{\s*curated:\s*false", app_js)
-    assert "savedView.curated" not in app_js
-    assert "savedView?.curated" not in app_js
+    for retired in ("filter.curatedOnly", "curated:", "savedView.curated", "savedView?.curated"):
+        assert retired not in app_js
+    for retired in ("list.pick", "detail.curated", "curated"):
+        assert retired not in reader_js
 
 
-def test_agent_docs_mark_curated_as_compatibility_field():
+def test_agent_docs_drop_curated_wording():
     site = "https://thoradar.online"
     for text in (
         agent_docs.build_llms_txt(site),
         agent_docs.build_agent_md(site),
         agent_docs.build_skill_readme(site),
     ):
-        assert "`curated` 为保留兼容字段（当前站内与推送已停用精选展示）" in text
+        assert "curated" not in text
+        assert "精选" not in text
+        assert "`score_total` 表示阅读优先级分数，不是疗效判断、证据等级，也不是临床治疗建议" in text

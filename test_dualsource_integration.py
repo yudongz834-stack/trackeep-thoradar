@@ -100,9 +100,10 @@ class TestFullEpmcMode(FallbackTestBase):
         self.assertEqual((_date.fromisoformat(d_to) - _date.fromisoformat(d_from)).days, 3 + 1)
 
     def test_open_breaker_routes_full_epmc_even_with_pmids(self):
-        # 断路器已 OPEN（前日掐锁遗留）→ 即便清单在手也整条切 EPMC（契约钉：不信任 NCBI 清单）
+        # 断路器已 OPEN（前日掐锁遗留，冷却未满）→ 即便清单在手也整条切 EPMC（契约钉：不信任 NCBI 清单）
+        import datetime
         self.breaker.state = "OPEN"
-        self.breaker.tripped_at = "2026-11-08T10:00:00"
+        self.breaker.tripped_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
         recs = [make_record("1")]
         with mock.patch.object(epmc, "epmc_search_day", return_value=recs):
             out = ds.run_dualsource_fallback(

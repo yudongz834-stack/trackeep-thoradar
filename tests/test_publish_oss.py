@@ -25,6 +25,7 @@ def release(tmp_path):
         "assets/app.css", "assets/app.js", "index.html", "sw-retire.js", "feed.xml", "favicon.ico",
         "robots.txt", "sitemap.xml", "llms.txt", "agent.md", "thoradar-skill/README.md",
         "api/v1/daily.json", "api/v1/monthly.json", "api/v1/recent-7d.json",
+        "data/v2/boot.json",
         "data/v2/index/1d.json", "data/v2/index/7d.json", "data/v2/index/30d.json", "data/v2/index/90d.json",
         "data/v2/days/2026-12-10.old00000.json", "data/v2/days/2026-12-11.new00000.json",
     )
@@ -38,10 +39,36 @@ def release(tmp_path):
     mock.write_bytes(b"""#!/usr/bin/env bash
 set -euo pipefail
 if [[ $1 == stat ]]; then
-  case $2 in
-    *old00000*) exit 0 ;;
-    *new00000*) printf '%s\n' "${OSS_MOCK_STATUS:-NoSuchKey}" >&2; exit 1 ;;
-  esac
+  echo "stat must not be called" >&2
+  exit 99
+fi
+if [[ $1 == ls ]]; then
+  printf '%s\n' "$*" >> ls.log
+  if [[ "${OSS_MOCK_LS_FAIL:-0}" == 1 ]]; then
+    printf 'AccessDenied\n' >&2
+    exit 1
+  fi
+  printf 'oss://test/data/v2/days/2026-12-10.old00000.json\n'
+  printf 'Object Number is: 1\n'
+  exit 0
+fi
+if [[ $1 == website ]]; then
+  if [[ $2 == --method && $3 == get ]]; then
+    if [[ -f remote-website.xml ]]; then
+      cat remote-website.xml > "${@: -1}"
+      echo get >> website.log
+      exit 0
+    fi
+    printf 'NoSuchWebsiteConfig\n' >&2
+    exit 1
+  fi
+  if [[ $2 == --method && $3 == put ]]; then
+    cp "${@: -1}" remote-website.xml
+    echo put >> website.log
+    exit 0
+  fi
+  printf 'unexpected website call\n' >&2
+  exit 1
 fi
 [[ $1 == cp ]]
 target=${@: -1}
@@ -53,23 +80,28 @@ cp "$source" "uploaded/$relative"
 """)
     mock.chmod(0o755)
 
-    def run(status="NoSuchKey"):
+    def run(*, ls_fail=False):
         return subprocess.run(
             [str(bash), (ROOT / "tools/publish_oss.sh").as_posix(), "./ossutil", "oss://test"],
-            cwd=tmp_path, env={**os.environ, "THORADAR_PYTHON": sys.executable.replace("\\", "/"),
-                               "OSS_MOCK_STATUS": status}, capture_output=True, text=True, timeout=90,
+            cwd=tmp_path,
+            env={**os.environ, "THORADAR_PYTHON": sys.executable.replace("\\", "/"),
+                 "OSS_MOCK_LS_FAIL": "1" if ls_fail else "0"},
+            capture_output=True, text=True, timeout=90,
         )
 
     return tmp_path, run
 
 
-def test_oss_upload_only_new_immutable_and_gzips_all_web_types(release):
+def test_oss_upload_only_new_immutable_via_single_ls_and_gzips_all_web_types(release):
     root, run = release
     result = run()
     assert result.returncode == 0, result.stdout + result.stderr
+    ls_calls = (root / "ls.log").read_text(encoding="utf-8").splitlines()
+    assert ls_calls == ["ls -s oss://test/data/v2/days/"], "必须用 1 次 ossutil ls -s 替代逐片 stat"
     lines = (root / "upload.log").read_text(encoding="utf-8").splitlines()
-    assert "Existing immutable object" in result.stdout
+    assert "Existing immutable object data/v2/days/2026-12-10.old00000.json" in result.stdout
     assert not any("old00000" in line or "radar_latest" in line for line in lines)
+    assert any("new00000" in line for line in lines)
     for line in lines:
         target = line.split("oss://test/")[-1]
         original = root / ("sw-retire.js" if target == "sw.js" else target)
@@ -81,7 +113,8 @@ def test_oss_upload_only_new_immutable_and_gzips_all_web_types(release):
         if target in ("index.html", "sw.js"):
             assert "Cache-Control:no-store" in line
     uploads = {line.split("oss://test/")[-1]: line for line in lines}
-    assert {"llms.txt", "agent.md", "thoradar-skill/README.md", "api/v1/recent-7d.json"} <= uploads.keys()
+    assert {"data/v2/boot.json", "llms.txt", "agent.md", "thoradar-skill/README.md", "api/v1/recent-7d.json"} <= uploads.keys()
+    assert "Content-Encoding:gzip#Content-Type:application/json#Cache-Control:public, max-age=60, s-maxage=300" in uploads["data/v2/boot.json"]
     for target, content_type in (("llms.txt", "text/plain; charset=utf-8"),
                                  ("agent.md", "text/markdown; charset=utf-8"),
                                  ("thoradar-skill/README.md", "text/markdown; charset=utf-8")):
@@ -93,17 +126,45 @@ def test_oss_upload_only_new_immutable_and_gzips_all_web_types(release):
     assert lines[-1].endswith("oss://test/index.html")
 
 
-def test_oss_stat_permissions_failure_aborts_before_upload(release):
+def test_oss_ls_failure_falls_back_to_uploading_all_day_shards(release):
     root, run = release
-    result = run("AccessDenied")
-    assert result.returncode == 1 and "AccessDenied" in result.stderr
-    assert not (root / "upload.log").exists()
-
-
-def test_oss_stat_read_acl_denied_treats_existing_immutable_as_present(release):
-    root, run = release
-    result = run('ErrorCode=AccessDenied, ErrorMessage="You do not have read acl permission on this object."')
+    result = run(ls_fail=True)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Existing immutable object (no GetObjectACL)" in result.stdout
+    assert "ossutil ls failed" in result.stderr
     lines = (root / "upload.log").read_text(encoding="utf-8").splitlines()
-    assert not any("new00000" in line for line in lines)
+    assert any("old00000" in line for line in lines)
+    assert any("new00000" in line for line in lines)
+
+
+def test_website_config_written_on_first_publish_and_skipped_when_unchanged(release):
+    root, run = release
+    first = run()
+    assert first.returncode == 0, first.stdout + first.stderr
+    assert "Website config unchanged" not in first.stdout
+    assert (root / "website.log").read_text(encoding="utf-8").splitlines() == ["put"]
+
+    # 阿里云 OSS 返回默认附加节点（SupportSubDir / Type / HttpStatus / RoutingRules / xmlns）时也应判一致、不重写。
+    (root / "remote-website.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<WebsiteConfiguration xmlns="http://doc.oss-cn-hangzhou.aliyuncs.com">\n'
+        '  <IndexDocument><Suffix>index.html</Suffix><SupportSubDir>false</SupportSubDir><Type>0</Type></IndexDocument>\n'
+        '  <ErrorDocument><Key>index.html</Key><HttpStatus>404</HttpStatus></ErrorDocument>\n'
+        '  <RoutingRules/>\n'
+        '</WebsiteConfiguration>',
+        encoding="utf-8",
+    )
+    second = run()
+    assert second.returncode == 0, second.stdout + second.stderr
+    assert "Website config unchanged" in second.stdout
+    assert (root / "website.log").read_text(encoding="utf-8").splitlines() == ["put", "get"]
+
+    # 远端配置确实不同，应重新写入。
+    (root / "remote-website.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?><WebsiteConfiguration>'
+        '<IndexDocument><Suffix>home.html</Suffix></IndexDocument></WebsiteConfiguration>',
+        encoding="utf-8",
+    )
+    third = run()
+    assert third.returncode == 0, third.stdout + third.stderr
+    assert "Website config unchanged" not in third.stdout
+    assert (root / "website.log").read_text(encoding="utf-8").splitlines() == ["put", "get", "get", "put"]

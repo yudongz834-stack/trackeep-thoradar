@@ -2,7 +2,7 @@ name: ThorRadar Monthly MeSH Backstop
 
 on:
   schedule:
-    # 每月 2 日北京 09:45（UTC 01:45）——避开每日 07:30 的跑批窗口
+    # 每月 2 日北京 09:45（UTC 01:45）——避开每日 05:03（及 03:05 补触发）跑批窗口
     - cron: '45 1 2 * *'
   workflow_dispatch:
 
@@ -31,6 +31,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Self-test then MeSH backstop sweep
         env:
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
@@ -40,6 +45,15 @@ jobs:
         run: |
           python3 thoradar_engine.py --self-test
           python3 thoradar_engine.py --mesh-backstop 90 || { echo "::warning::MeSH 兜底首跑失败，5 分钟后自动重试一次"; sleep 300; python3 thoradar_engine.py --mesh-backstop 90; }
+          python3 -B - << 'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("data/v2/manifest.json").read_text(encoding="utf-8"))
+          refs = {Path(v["path"]).name for v in manifest.get("days", {}).values()}
+          for p in Path("data/v2/days").glob("*.json"):
+              if p.name not in refs:
+                  p.unlink()
+          PY
 
       - name: Guard — data must actually change (mesh report always written)
         run: |
@@ -51,8 +65,10 @@ jobs:
       - name: Build daily subscriptions
         run: python3 tools/subscribe_build.py
 
-      - name: Verify daily publication surfaces
-        run: python3 -B tools/verify_daily_surfaces.py
+      - name: Verify daily publication surfaces and frontend contract
+        run: |
+          python3 -B tools/verify_daily_surfaces.py --require-html
+          node tests/v2/test_frontend_contract.mjs
 
       - name: Commit and push
         run: |

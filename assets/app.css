@@ -190,7 +190,6 @@ main{min-height:0;flex:1;display:flex;flex-direction:column}
 .itemfoot b{margin-left:auto;color:var(--accent-on-soft);font:600 13px/1 var(--font-mono)}
 .itemfoot .mini{font-size:11px;letter-spacing:.01em}.itemfoot .mono{font-size:11px}
 .itemfoot .ico{width:12px;height:12px;vertical-align:-2px}
-.itemfoot .pin{color:var(--accent-on-soft)}
 .star{color:var(--muted);font:23px/1 "Segoe UI Symbol","Microsoft YaHei UI",sans-serif}
 .star.active,.star.active:hover{color:var(--accent-on-soft)}
 .item .star{position:absolute;right:12px;top:4px;font-size:20px}
@@ -288,7 +287,6 @@ main{min-height:0;flex:1;display:flex;flex-direction:column}
 .article-title{margin:17px 0 13px;font:600 clamp(21px,1.55vw,27px)/1.5 var(--font-sans);letter-spacing:-.01em;text-wrap:pretty}
 .tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .badge{gap:5px;background:var(--card-2);color:var(--text-2);padding:3px 8px;border-radius:6px;font-size:12px;font-weight:500;line-height:1.25;border:1px solid var(--line)}
-.badge.hot{border-color:transparent;background:var(--accent-soft);color:var(--accent-on-soft)}
 .badge .ico{width:13px;height:13px}
 .byline{font:italic 14px/1.65 var(--font-sans);color:var(--muted);margin:12px 0}
 .interpretation{margin:22px 0;display:grid;gap:19px}
@@ -444,7 +442,6 @@ main{min-height:0;flex:1;display:flex;flex-direction:column}
   .sheet{grid-template-columns:minmax(0,1fr) 93px;padding-inline:35px 20px;column-gap:24px}
   .desk{grid-template-columns:263px minmax(0,1fr)}
   .desk .item{padding:0 7px}
-  .itemfoot .mini.pin:not(.alert){font-size:0}
   .shorttitle{font-size:13px}.itemfoot{gap:5px}.head{padding-inline:12px}.paper-body{padding-inline:17px}
   .heading{gap:6px}.scope-foot{font-size:11px;gap:8px}.scope-head{padding-inline:4px}
   .legend-name span{font-size:2.45cqw}

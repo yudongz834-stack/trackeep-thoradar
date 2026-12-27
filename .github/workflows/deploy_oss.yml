@@ -8,6 +8,16 @@ on:
         required: false
         default: false
         type: boolean
+      notify_weekly:
+        description: '手动重部署后也发送周报（默认关闭，防止误刷群）'
+        required: false
+        default: false
+        type: boolean
+      notify_monthly:
+        description: '手动重部署后也发送月报（默认关闭，防止误刷群）'
+        required: false
+        default: false
+        type: boolean
   workflow_run:
     workflows: ["ThorRadar Daily Pipeline"]
     types: [completed]
@@ -29,12 +39,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      READ_DAILY_DATE: |
+      READ_ISO_FIELD: |
         import json, sys
         from datetime import date
-        value = json.load(sys.stdin)["date"]
-        if date.fromisoformat(value).isoformat() != value:
-            raise SystemExit("日报日期格式错误")
+        field = sys.argv[1]
+        value = json.load(sys.stdin)[field]
+        if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
+            raise SystemExit(f"{field} 日期格式错误")
         print(value)
     steps:
       - name: Checkout current main under the publication lock
@@ -51,52 +62,77 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Assemble and verify one release from this checkout
+      - name: Verify release from this checkout
         run: |
           git rev-parse HEAD
-          python3 -B thoradar_engine.py --regenerate-i18n
-          python3 -B tools/subscribe_build.py
           python3 -B tools/verify_daily_surfaces.py --require-html
           node tests/v2/test_frontend_contract.mjs
 
+      - name: Cache OSS and CDN tools
+        id: cache-cli
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/thoradar-cli
+          key: thoradar-cli-ossutil-1.7.18-aliyun-3.5.4-${{ runner.os }}
+
       - name: Install OSS and CDN tools
+        if: steps.cache-cli.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP"
+          cli_dir="$RUNNER_TEMP/thoradar-cli"
+          mkdir -p "$cli_dir/aliyun"
+          cd "$cli_dir"
           curl -fsSL https://github.com/aliyun/ossutil/releases/download/v1.7.18/ossutil-v1.7.18-linux-amd64.zip -o ossutil.zip
           unzip -q ossutil.zip
           mv ossutil-v1.7.18-linux-amd64/ossutil ./ossutil
+          rm -rf ossutil.zip ossutil-v1.7.18-linux-amd64
           chmod +x ossutil
           ./ossutil --version
-          mkdir -p aliyun
           curl -fsSL https://github.com/aliyun/aliyun-cli/releases/download/v3.5.4/aliyun-cli-linux-3.5.4-amd64.tgz -o aliyun/cli.tgz
           echo 'e1eefcbbe9d772d61f770d4af8595e7297e081a0348b096765d2c41e581c3e72  aliyun/cli.tgz' | sha256sum -c -
           tar -xzf aliyun/cli.tgz -C aliyun
+          rm -f aliyun/cli.tgz
           chmod +x aliyun/aliyun
 
-      - name: Record live date before deploy
+      - name: Record live state before deploy
         if: github.event_name == 'workflow_run'
         shell: bash
         run: |
           set -euo pipefail
-          # 公网偶发连接卡顿可达数十秒；2026-12-14 单条 curl 四连败，日报通知因此被跳过。
-          # 现为放宽单次等待并分散重试：读不到就当天不发通知，所以宁可多等。
-          url=https://thoradar.online/api/v1/daily.json
+          bucket_url=https://thoradar-online.oss-cn-shenzhen.aliyuncs.com
+          read_bucket_field() {
+            local path=$1 field=$2 label=$3 value=""
+            for attempt in {1..4}; do
+              if body=$(curl -qfsS --compressed --connect-timeout 15 --max-time 30 "$bucket_url/$path") \
+                && value=$(printf '%s' "$body" | python3 -c "$READ_ISO_FIELD" "$field" 2>/dev/null); then
+                printf '%s' "$value"
+                return 0
+              fi
+              value=""
+              echo "第 $attempt 次未读到 OSS $label" >&2
+              if (( attempt < 4 )); then sleep 5; fi
+            done
+            return 1
+          }
           LIVE_BEFORE_DATE=""
-          for attempt in {1..8}; do
-            if body=$(curl -qfsS --compressed --connect-timeout 20 --max-time 45 "$url") \
-              && LIVE_BEFORE_DATE=$(printf '%s' "$body" | python3 -c "$READ_DAILY_DATE" 2>/dev/null); then
-              break
-            fi
+          if ! LIVE_BEFORE_DATE=$(read_bucket_field api/v1/daily.json date "日报日期"); then
+            echo "::warning::未能确认部署前的 OSS 日报日期，本次跳过自动日报通知"
             LIVE_BEFORE_DATE=""
-            echo "第 $attempt 次未读到公网日报日期"
-            if (( attempt < 8 )); then sleep 10; fi
-          done
-          if [[ -z "$LIVE_BEFORE_DATE" ]]; then
-            echo "::warning::未能确认部署前的公网日报日期，本次跳过自动通知"
+          fi
+          LIVE_BEFORE_WEEKLY_END=""
+          if ! LIVE_BEFORE_WEEKLY_END=$(read_bucket_field api/v1/weekly.json period_end "周报期止日"); then
+            echo "::warning::未能确认部署前的 OSS 周报期止日，本次跳过自动周报通知"
+            LIVE_BEFORE_WEEKLY_END=""
+          fi
+          LIVE_BEFORE_MONTHLY_END=""
+          if ! LIVE_BEFORE_MONTHLY_END=$(read_bucket_field api/v1/monthly.json period_end "月报期止日"); then
+            echo "::warning::未能确认部署前的 OSS 月报期止日，本次跳过自动月报通知"
+            LIVE_BEFORE_MONTHLY_END=""
           fi
           echo "LIVE_BEFORE_DATE=$LIVE_BEFORE_DATE" >> "$GITHUB_ENV"
+          echo "LIVE_BEFORE_WEEKLY_END=$LIVE_BEFORE_WEEKLY_END" >> "$GITHUB_ENV"
+          echo "LIVE_BEFORE_MONTHLY_END=$LIVE_BEFORE_MONTHLY_END" >> "$GITHUB_ENV"
 
       - name: Publish verified static files
         shell: bash
@@ -105,16 +141,8 @@ jobs:
           OSS_KEY_SECRET: ${{ secrets.OSS_KEY_SECRET }}
         run: |
           set -euo pipefail
-          ossutil="$RUNNER_TEMP/ossutil"
+          ossutil="$RUNNER_TEMP/thoradar-cli/ossutil"
           "$ossutil" config -e oss-cn-shenzhen.aliyuncs.com -i "$OSS_KEY_ID" -k "$OSS_KEY_SECRET" -L CH >/dev/null 2>&1
-          cat > "$RUNNER_TEMP/website.xml" <<'XML'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <WebsiteConfiguration>
-            <IndexDocument><Suffix>index.html</Suffix></IndexDocument>
-            <ErrorDocument><Key>index.html</Key></ErrorDocument>
-          </WebsiteConfiguration>
-          XML
-          "$ossutil" website --method put oss://thoradar-online "$RUNNER_TEMP/website.xml"
           bash tools/publish_oss.sh "$ossutil" oss://thoradar-online
 
       - name: Refresh CDN and verify public files
@@ -125,9 +153,17 @@ jobs:
         run: |
           set -euo pipefail
           site=https://thoradar.online
-          objects=(index.html sw.js sw-retire.js data/v2/manifest.json data/v2/index/{1d,7d,30d,90d}.json feed.xml llms.txt agent.md thoradar-skill/README.md api/v1/daily.json api/v1/recent-7d.json api/v1/weekly.json api/v1/monthly.json assets/*)
-          refresh=$(printf "$site/%s\n" "${objects[@]}")
-          "$RUNNER_TEMP/aliyun/aliyun" cdn RefreshObjectCaches --region cn-shenzhen --ObjectType File \
+          release_id=$(python3 -c 'import json; print(json.load(open("data/v2/manifest.json"))["release_id"])')
+          [[ -n "$release_id" ]]
+          objects=(index.html sw.js sw-retire.js data/v2/manifest.json data/v2/boot.json data/v2/index/{1d,7d,30d,90d}.json feed.xml llms.txt agent.md thoradar-skill/README.md api/v1/daily.json api/v1/recent-7d.json api/v1/weekly.json api/v1/monthly.json assets/*)
+          versioned_assets=()
+          for asset in assets/*.css assets/*.js; do
+            if [[ -f "$asset" ]]; then
+              versioned_assets+=("$asset?v=$release_id")
+            fi
+          done
+          refresh=$(printf "$site/%s\n" "${objects[@]}" "${versioned_assets[@]}")
+          "$RUNNER_TEMP/thoradar-cli/aliyun/aliyun" cdn RefreshObjectCaches --region cn-shenzhen --ObjectType File \
             --ObjectPath "$site/"$'\n'"$refresh" |
             python3 -c 'import json, sys; task = json.load(sys.stdin)["RefreshTaskId"]; assert task; print(task)'
 
@@ -144,13 +180,17 @@ jobs:
             printf 'Public bytes differ: %s\n' "$url" >&2
             return 1
           }
-          for path in "${objects[@]}"; do
+          for path in index.html data/v2/manifest.json data/v2/boot.json api/v1/daily.json sw.js; do
             source=$path
             if [[ "$path" == sw.js ]]; then source=sw-retire.js; fi
             verify_bytes "$site/$path" "$source"
           done
           verify_bytes "$site/" index.html
-          verify_bytes https://www.thoradar.online/sw.js sw-retire.js
+          for asset in assets/*.css assets/*.js; do
+            if [[ -f "$asset" ]]; then
+              verify_bytes "$site/$asset?v=$release_id" "$asset"
+            fi
+          done
           redirect_ok=false
           for attempt in {1..6}; do
             if redirect=$(curl -qfsS --connect-timeout 10 --max-time 20 -o /dev/null -w '%{http_code} %{redirect_url}' https://www.thoradar.online/); then
@@ -164,28 +204,69 @@ jobs:
           done
           [[ "$redirect_ok" == true ]]
 
-      - name: Notify daily after live verification
+      - name: Notify after live verification
         if: >-
           github.event_name == 'workflow_run' ||
-          (github.event_name == 'workflow_dispatch' && inputs.notify_daily)
+          (github.event_name == 'workflow_dispatch' &&
+           (inputs.notify_daily || inputs.notify_weekly || inputs.notify_monthly))
         shell: bash
         env:
           FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          INPUT_NOTIFY_DAILY: ${{ inputs.notify_daily }}
+          INPUT_NOTIFY_WEEKLY: ${{ inputs.notify_weekly }}
+          INPUT_NOTIFY_MONTHLY: ${{ inputs.notify_monthly }}
         run: |
           set -euo pipefail
-          if ! NEW_DATE=$(python3 -c "$READ_DAILY_DATE" < api/v1/daily.json); then
-            echo "::warning::本次上站的日报日期无效，跳过通知"
-            exit 0
-          fi
-          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
-            if [[ -z "${LIVE_BEFORE_DATE:-}" ]]; then
-              echo "部署前的公网日期未知，跳过自动通知"
-              exit 0
+          notify_daily_now() {
+            if ! NEW_DATE=$(python3 -c "$READ_ISO_FIELD" date < api/v1/daily.json 2>/dev/null); then
+              echo "::warning::本次上站的日报日期无效，跳过日报通知"
+              return 0
             fi
-            if [[ "$LIVE_BEFORE_DATE" == "$NEW_DATE" ]]; then
-              echo "公网已有 $NEW_DATE 日报，跳过重复通知"
-              exit 0
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              python3 -B tools/push_notify.py --mode daily || echo "::warning::日报推送未全部成功，不阻断部署"
+            elif [[ -z "${LIVE_BEFORE_DATE:-}" ]]; then
+              echo "部署前的 OSS 日报日期未知，跳过自动日报通知"
+            elif [[ "$LIVE_BEFORE_DATE" == "$NEW_DATE" ]]; then
+              echo "线上已有 $NEW_DATE 日报，跳过重复日报通知"
+            else
+              python3 -B tools/push_notify.py --mode daily || echo "::warning::日报推送未全部成功，不阻断部署"
             fi
+          }
+
+          notify_period() {
+            local mode=$1 before=$2 manual=$3 file="api/v1/$1.json" new_end=""
+            if [[ ! -f "$file" ]]; then
+              echo "本地无 $file，跳过 $mode 通知"
+              return 0
+            fi
+            if ! new_end=$(python3 -c "$READ_ISO_FIELD" period_end < "$file" 2>/dev/null); then
+              echo "::warning::本次上站的 $mode 期止日无效，跳过通知"
+              return 0
+            fi
+            if [[ "$manual" == true ]]; then
+              python3 -B tools/push_notify.py --mode "$mode" || echo "::warning::$mode 推送未全部成功，不阻断部署"
+            elif [[ -z "$before" ]]; then
+              echo "部署前的 OSS $mode 期止日未知，跳过自动通知"
+            elif [[ "$before" == "$new_end" ]]; then
+              echo "线上已有 $new_end 的 $mode，跳过重复通知"
+            else
+              python3 -B tools/push_notify.py --mode "$mode" || echo "::warning::$mode 推送未全部成功，不阻断部署"
+            fi
+          }
+
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if [[ "${INPUT_NOTIFY_DAILY:-false}" == true ]]; then
+              notify_daily_now
+            fi
+            if [[ "${INPUT_NOTIFY_WEEKLY:-false}" == true ]]; then
+              notify_period weekly "" true
+            fi
+            if [[ "${INPUT_NOTIFY_MONTHLY:-false}" == true ]]; then
+              notify_period monthly "" true
+            fi
+          else
+            notify_daily_now
+            notify_period weekly "${LIVE_BEFORE_WEEKLY_END:-}" false
+            notify_period monthly "${LIVE_BEFORE_MONTHLY_END:-}" false
           fi
-          python3 -B tools/push_notify.py || echo "::warning::日报推送未全部成功，不阻断部署"

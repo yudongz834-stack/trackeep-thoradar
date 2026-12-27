@@ -4,8 +4,10 @@ from pathlib import Path
 
 import pytest
 
+from engine import publication
+from engine.collection import journal_catalog_entries
 from engine.oncology import DIRECTIONS
-from tools import agent_docs, subscribe_build
+from tools import agent_docs, subscribe_build, verify_daily_surfaces
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://thoradar.online"
@@ -34,7 +36,6 @@ def paper(pmid: str, briefing_date: str, **changes) -> dict:
         "study_type_zh": "III期随机对照试验",
         "study_type_en": "Phase III RCT",
         "score_total": 70,
-        "curated": False,
         "paused": False,
         "status_kind": "ok",
         "status_note": "",
@@ -51,9 +52,9 @@ def v2_root(tmp_path):
         relative = f"data/v2/days/{day}.test{day[-2:]}.json"
         days[day] = {"path": relative, "count": 1}
         write_json(root, relative, {"schema": 2, "date": day, "details": {}})
-    latest = paper("3", "2026-12-13", score_total=60, curated=True)
+    latest = paper("3", "2026-12-13", score_total=60)
     previous = [
-        paper("2", "2026-12-12", score_total=90, curated=True, paused=True,
+        paper("2", "2026-12-12", score_total=90, paused=True,
               status_kind="retracted", status_note="Retracted notice"),
         paper("1", "2026-12-12", score_total=90),
         # Deliberate cross-shard duplicate: the newer 1d copy must win.
@@ -87,8 +88,9 @@ def test_agent_documents_use_current_scope_and_safety_rules(builder):
         assert direction["id"] in text
         assert direction["zh"] in text
         assert direction["en"] in text
-    for retired in ("睡眠呼吸", "呼吸危重", "胸部影像", "装一次，以后不用再更新"):
+    for retired in ("睡眠呼吸", "呼吸危重", "胸部影像", "装一次，以后不用再更新", "curated", "精选"):
         assert retired not in text
+    assert "`score_total` 表示阅读优先级分数，不是疗效判断、证据等级，也不是临床治疗建议" in text
     assert "paused=true" in text
     assert "retracted" in text and "concern" in text and "corrected" in text and "impact_known" in text
     assert "提示注入" in text
@@ -97,7 +99,6 @@ def test_agent_documents_use_current_scope_and_safety_rules(builder):
     assert "PubMed" in text
     assert "briefing_date" in text
     assert "pub_date" in text
-    assert "不是临床治疗建议" in text or "不提供诊断或治疗建议" in text
 
 
 def test_documents_point_to_real_machine_readable_paths():
@@ -147,7 +148,7 @@ def test_recent_7d_merges_filters_sorts_deduplicates_and_pauses(v2_root):
     assert result["generated_at"] == "2026-12-13 09:40"
     assert result["timezone"] == "Asia/Shanghai"
     assert result["count"] == 3
-    assert result["curated_count"] == 1
+    assert "curated_count" not in result
     assert result["paused_count"] == 1
     assert [row["pmid"] for row in result["papers"]] == ["3", "1", "2"]
     latest = result["papers"][0]
@@ -155,9 +156,10 @@ def test_recent_7d_merges_filters_sorts_deduplicates_and_pauses(v2_root):
     assert latest["score_total"] == 60  # newest duplicate wins, not highest older score
     assert latest["detail_shard"] == "data/v2/days/2026-12-13.test13.json"
     assert latest["url"] == "https://pubmed.ncbi.nlm.nih.gov/3/"
-    assert paused["paused"] is True and paused["curated"] is False
+    assert paused["paused"] is True
     assert paused["status_kind"] == "retracted"
     for row in result["papers"]:
+        assert "curated" not in row
         assert tuple(row) == agent_docs.RECENT_FIELDS
         assert row["detail_shard"] in {
             entry["path"] for entry in json.loads(
@@ -185,7 +187,7 @@ def test_real_snapshot_matches_live_manifest_and_detail_shards():
     pmids = [row["pmid"] for row in result["papers"]]
     assert len(pmids) == len(set(pmids)) and set(pmids) == expected_ids
     assert all((ROOT / row["detail_shard"]).is_file() for row in result["papers"])
-    assert all(not row["curated"] for row in result["papers"] if row["paused"])
+    assert all("curated" not in row for row in result["papers"])
     assert json.loads((ROOT / "api/v1/recent-7d.json").read_bytes()) == result
     assert (ROOT / "llms.txt").read_text(encoding="utf-8") == agent_docs.build_llms_txt(SITE)
     assert (ROOT / "agent.md").read_text(encoding="utf-8") == agent_docs.build_agent_md(SITE)
@@ -193,16 +195,13 @@ def test_real_snapshot_matches_live_manifest_and_detail_shards():
 
 
 def test_shard_conflict_enforces_pause_in_both_recent_7d_and_load_v2(v2_root):
-    """分片冲突纵深防线：索引仍标未暂停＋精选、日分片已标暂停并留旧解读时，两条读取路径都强制停读清解读。"""
-    from engine.publication import DETAIL_SECTIONS
-
-    shard_path = v2_root / "data/v2/days/2026-12-13.test13.json"
+    """分片冲突纵深防线：索引仍标未暂停、日分片已标暂停并留旧解读时，两条读取路径都强制停读清解读。"""
     detail = {
         "id": "3", "abstract_en": "Metastatic stage IV NSCLC phase 3 trial.", "abstract_zh": "晚期非小细胞肺癌三期试验",
         "authors": "A", "affiliation_highlight": "", "doi": "", "url": "https://pubmed.ncbi.nlm.nih.gov/3/",
         "trial_url": "", "notice_url": "", "paused": True,
         "status": {"kind": "retracted", "note": "Withdrawn", "notice_pmid": "", "notice_ref": "", "impact_known": False},
-        **dict.fromkeys(DETAIL_SECTIONS, "STALE_INTERPRETATION"),
+        **dict.fromkeys(publication.DETAIL_SECTIONS, "STALE_INTERPRETATION"),
     }
     write_json(v2_root, "data/v2/days/2026-12-13.test13.json", {"schema": 2, "date": "2026-12-13", "details": {"3": detail}})
     one = json.loads((v2_root / "data/v2/index/1d.json").read_bytes())
@@ -210,13 +209,13 @@ def test_shard_conflict_enforces_pause_in_both_recent_7d_and_load_v2(v2_root):
     write_json(v2_root, "data/v2/index/1d.json", one)
     recent = agent_docs.build_recent_7d_api(v2_root)
     row_recent = next(r for r in recent["papers"] if r["pmid"] == "3")
-    assert row_recent["paused"] is True and row_recent["curated"] is False and row_recent["status_kind"] == "retracted"
+    assert row_recent["paused"] is True and "curated" not in row_recent and row_recent["status_kind"] == "retracted"
 
     loaded = subscribe_build.load_v2(v2_root, 1)["papers"]
     row_loaded = next(r for r in loaded if r["pmid"] == "3")
-    assert row_loaded["paused"] is True and row_loaded["curated"] is False
+    assert row_loaded["paused"] is True and "curated" not in row_loaded
     assert row_loaded["pico"] == {"p": "", "ic": ""} and row_loaded["results"] == "" and row_loaded["authors_conclusion"] == ""
-    assert all(row_loaded[k] == "" for k in DETAIL_SECTIONS)
+    assert all(row_loaded[k] == "" for k in publication.DETAIL_SECTIONS)
 
 
 def test_default_write_emits_all_four_files(v2_root, tmp_path):
@@ -225,51 +224,145 @@ def test_default_write_emits_all_four_files(v2_root, tmp_path):
     assert set(receipt["files"]) == {
         "llms.txt", "agent.md", "thoradar-skill/README.md", "api/v1/recent-7d.json",
     }
+    assert "curated_count" not in receipt
     assert (output / "thoradar-skill/README.md").read_text(encoding="utf-8") == \
         agent_docs.build_skill_readme(SITE)
 
 
-def test_subscription_build_daily_mode_writes_and_verifies_agent_documents(tmp_path):
-    from tools import verify_daily_surfaces
+def test_verify_daily_surfaces_validates_new_contract_and_importmap(tmp_path):
+    """自建符合新契约的 v2 发布面，验证去 curated/journal_meta、importmap 版本一致性与停读防泄漏。"""
+    root = tmp_path / "release"
+    data_dir = root / "data"
+    day = "2026-12-27"
+    normal = {
+        "pmid": "101", "briefing_date": day, "pub_date": "2026-Dec-27",
+        "title_en": "Phase III trial in advanced NSCLC", "abstract_en": "Randomized lung cancer trial.",
+        "journal_abbr": "J Thorac Oncol", "journal_full": "Journal of Thoracic Oncology",
+        "tier": "A", "tier_scheme": "v5", "jcat": "1", "score_source": "llm", "score_total": 85,
+        "status": {"kind": "ok", "note": "", "notice_pmid": "", "notice_ref": "", "impact_known": True},
+        "authors": "A. Author", "url": "https://pubmed.ncbi.nlm.nih.gov/101/",
+    }
+    paused_paper = {
+        **normal, "pmid": "102", "title_en": "Retracted esophageal cancer study",
+        "abstract_en": "Esophageal squamous cell carcinoma trial.", "score_total": 75,
+        "status": {"kind": "retracted", "note": "Retracted", "notice_pmid": "", "notice_ref": "", "impact_known": False},
+    }
+    write_json(root, f"data/archive/{day}.json", {"briefing_date": day, "funnel": {}, "papers": [normal, paused_paper]})
+    write_json(root, "data/status.json", {"papers": {}})
+    html_shell = (
+        '<head>\n'
+        '<link rel="stylesheet" href="./assets/app.css?v=old">\n'
+        f"{publication.IMPORTMAP_START}\n"
+        '<script type="importmap">{"imports":{}}</script>\n'
+        f"{publication.IMPORTMAP_END}\n"
+        '</head><body>\n'
+        f"{publication.BOOT_START}OLD{publication.BOOT_END}\n"
+        "<script>async function f(){ await import('./assets/i18n.js'); }</script>\n"
+        '<script id="main-script" type="module" src="./assets/app.js?v=old"></script>\n'
+        '</body>\n'
+    )
+    html_path = root / "index.html"
+    html_path.write_text(html_shell, encoding="utf-8")
 
-    output = tmp_path / "subscriptions"
-    assert subscribe_build.main(["--root", str(ROOT), "--output-root", str(output)]) == 0
-    for relative in ("llms.txt", "agent.md", "thoradar-skill/README.md", "api/v1/recent-7d.json"):
-        assert (output / relative).is_file(), relative
-    assert json.loads((output / "api/v1/recent-7d.json").read_bytes()) == \
-        agent_docs.build_recent_7d_api(ROOT)
-    assert (output / "thoradar-skill/README.md").read_text(encoding="utf-8") == \
-        subscribe_build.build_skill_readme()
-    verify_daily_surfaces.verify(ROOT, subscription_root=output)
-    # Tampering with llms.txt, agent.md, or recent-7d.json must be caught by verify_daily_surfaces.
+    cfg = json.loads((ROOT / "config/journals_taxonomy.json").read_bytes())
+    catalog = journal_catalog_entries(cfg)
+
+    def prepare(p):
+        bilingual = {
+            "zh": {"title": f"中文 {p['pmid']}", "abstract": "中文摘要", "zone": "JCR Q1 · 1区",
+                   "jsub": [], "study_type": "临床试验", "pico_p": "P", "pico_ic": "IC",
+                   "results": "R", "authors_conclusion": "C"},
+            "en": {"zone": "JCR Q1 · CAS Zone 1", "jsub": [], "study_type": "Clinical Trial",
+                   "status_note": "", "pico_p": "P", "pico_ic": "IC", "results": "R",
+                   "authors_conclusion": "C"},
+        }
+        return bilingual, False
+
+    def write(path, content):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    manifest, _ = publication.build(
+        data_dir, html_path, [normal, paused_paper], day, f"{day} 06:00",
+        {"fetched": 2}, prepare,
+        lambda s: s.get("kind") == "retracted", write, journal_catalog=catalog,
+    )
+    assert subscribe_build.main(["--root", str(root)]) == 0
+
+    receipt = verify_daily_surfaces.verify(root, expect_day=day, require_html=True)
+    assert receipt["html_boot"] is True and receipt["html_importmap"] is True and receipt["paused"] == 1
+
+    # Tampering with importmap release_id must be caught when require_html=True.
+    original_html = html_path.read_text(encoding="utf-8")
+    bad_map = original_html.replace(f"catalog.js?v={manifest['release_id']}", "catalog.js?v=stale000")
+    html_path.write_text(bad_map, encoding="utf-8")
+    with pytest.raises(ValueError, match="Embedded HTML importmap differs"):
+        verify_daily_surfaces.verify(root, require_html=True)
+
+    # Spoofed data-type="importmap" or src= attribute on importmap script must fail.
+    for bad_tag in ('<script data-type="importmap">', '<script type="importmap" src="./x.js">'):
+        html_path.write_text(original_html.replace('<script type="importmap">', bad_tag, 1), encoding="utf-8")
+        with pytest.raises(ValueError, match="Invalid ThorRadar importmap script"):
+            verify_daily_surfaces.verify(root, require_html=True)
+
+    # Importmap placed after dynamic import() or after module script must fail.
+    im_chunk = publication.IMPORTMAP_START + original_html.split(publication.IMPORTMAP_START)[1].split(publication.IMPORTMAP_END)[0] + publication.IMPORTMAP_END
+    stripped_im = original_html.replace(im_chunk, "")
+    after_dyn = stripped_im.replace("await import('./assets/i18n.js'); }</script>",
+                                    "await import('./assets/i18n.js'); }</script>\n" + im_chunk)
+    html_path.write_text(after_dyn, encoding="utf-8")
+    with pytest.raises(ValueError, match="must precede first dynamic import"):
+        verify_daily_surfaces.verify(root, require_html=True)
+
+    after_mod = stripped_im.replace("await import('./assets/i18n.js');", "").replace("</body>", im_chunk + "\n</body>")
+    html_path.write_text(after_mod, encoding="utf-8")
+    with pytest.raises(ValueError, match="must precede first module script"):
+        verify_daily_surfaces.verify(root, require_html=True)
+
+    # Stale app.css?v= or app.js?v= must be caught when require_html=True.
+    for stale_asset in (f"app.css?v={manifest['release_id']}", f"app.js?v={manifest['release_id']}"):
+        html_path.write_text(original_html.replace(stale_asset, stale_asset.split("?v=")[0] + "?v=stale000", 1),
+                             encoding="utf-8")
+        with pytest.raises(ValueError, match="app.css/app.js version differs"):
+            verify_daily_surfaces.verify(root, require_html=True)
+
+    # Deleting importmap markers from an HTML shell carrying assets/app.js must fail require_html.
+    no_map = original_html.split(publication.IMPORTMAP_START)[0] + original_html.split(publication.IMPORTMAP_END)[1]
+    html_path.write_text(no_map, encoding="utf-8")
+    with pytest.raises(ValueError, match="missing v2 importmap markers"):
+        verify_daily_surfaces.verify(root, require_html=True)
+    html_path.write_text(original_html, encoding="utf-8")
+
+    # Tampering with agent docs must be caught by verify_daily_surfaces.
     for relative, match in (
         ("llms.txt", "llms.txt differs"),
         ("agent.md", "agent.md differs"),
         ("api/v1/recent-7d.json", "Recent 7d API differs"),
     ):
-        path = output / relative
+        path = root / relative
         original = path.read_bytes()
         try:
             path.write_text('{"tampered": true}' if relative.endswith(".json") else "tampered", encoding="utf-8")
             with pytest.raises(ValueError, match=match):
-                verify_daily_surfaces.verify(ROOT, subscription_root=output)
+                verify_daily_surfaces.verify(root, require_html=True)
         finally:
             path.write_bytes(original)
 
 
 def test_static_release_chain_includes_agent_docs():
-    # 订阅件生成一次写齐 feed、daily.json 与全部 AI 助手文档；工作流只需在核对之前跑它。
+    # daily/backfill 组装订阅件后过闸；deploy_oss 只读核验不再重复组装，并刷新全部 AI 助手文档。
     deploy = (ROOT / ".github/workflows/deploy_oss.yml").read_text(encoding="utf-8")
-    assemble = deploy.index("python3 -B tools/subscribe_build.py")
-    verified = deploy.index("python3 -B tools/verify_daily_surfaces.py")
-    assert assemble < verified
+    assert "tools/subscribe_build.py" not in deploy
+    assert "--regenerate-i18n" not in deploy
+    assert "python3 -B tools/verify_daily_surfaces.py --require-html" in deploy
     for relative in ("llms.txt", "agent.md", "thoradar-skill/README.md", "api/v1/recent-7d.json"):
         assert relative in deploy
     daily = (ROOT / ".github/workflows/daily_thoradar.yml").read_text(encoding="utf-8")
     backfill = (ROOT / ".github/workflows/backfill_journals.yml").read_text(encoding="utf-8")
     for workflow in (daily, backfill):
         assert "tools/subscribe_build.py" in workflow
-        if "tools/verify_daily_surfaces.py" in workflow:
-            assert workflow.index("tools/subscribe_build.py") < workflow.index("tools/verify_daily_surfaces.py")
+        assert "tools/verify_daily_surfaces.py --require-html" in workflow
+        assert "node tests/v2/test_frontend_contract.mjs" in workflow
+        assert workflow.index("tools/subscribe_build.py") < workflow.index("tools/verify_daily_surfaces.py")
     assert "git add index.html data/ feed.xml api/ thoradar-skill/ llms.txt agent.md" in daily
     assert "api/v1/recent-7d.json llms.txt agent.md" in backfill

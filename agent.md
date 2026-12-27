@@ -15,7 +15,7 @@
 
 - `briefing_date` 是本站收录日，按北京时间（Asia/Shanghai）划分；`pub_date` 是出版方提供的发表日，保留原始格式。回答「哪天收录」只能用 `briefing_date`。
 - 每次先报实际读取的数据日期和 `generated_at`。篇数、日期、方向分布必须来自当次 JSON，不得凭记忆填写。
-- `score_total` 表示阅读优先级分数，`curated` 为保留兼容字段（当前站内与推送已停用精选展示）；均不是疗效判断、证据等级，也不是临床治疗建议，不能据此推荐药物、手术或更改诊疗。
+- `score_total` 表示阅读优先级分数，不是疗效判断、证据等级，也不是临床治疗建议，不能据此推荐药物、手术或更改诊疗。
 - 引用每篇文献都带 `url` 指向的真实 PubMed 链接和实际 `briefing_date`。概括须区分作者结论、本站翻译与自己的归纳。
 
 ## 2. 按医生的四类问法取数
@@ -54,7 +54,7 @@
 - `pmid`：PubMed 唯一编号；`url`：对应 PubMed 原文页。
 - `title_zh` / `title_en`：中英文标题；`journal_abbr`：期刊缩写；`tier`：本站期刊档位。
 - `category` / `category_label`：上述六个官方方向的 ID 与中文名。
-- `score_total` 表示阅读优先级分数，`curated` 为保留兼容字段（当前站内与推送已停用精选展示）；均不是疗效判断、证据等级，也不是临床治疗建议。
+- `score_total` 表示阅读优先级分数，不是疗效判断、证据等级，也不是临床治疗建议。
 - **停读字段按接口区分（统一判据）**：
   - `api/v1/recent-7d.json` 与 `data/v2/index/*.json`：读顶层 `paused`、`status_kind`、`status_note`（`paused=true` 即停读）。
   - `api/v1/daily.json`、`api/v1/weekly.json`、`api/v1/monthly.json`：**没有**顶层 `paused`、`status_kind`、`status_note`；改为读嵌套 `status`（`status.kind`、`status.note`、`status.impact_known`、`status.notice_pmid`、`status.notice_ref`）与 `publish_state`（停读时为 `"degraded"`）。

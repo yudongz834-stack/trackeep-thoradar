@@ -44,6 +44,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Backfill rounds (each round saves its progress and commits it)
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
@@ -119,8 +124,18 @@ jobs:
           git pull --ff-only
           day=$(python3 -B -c 'from pathlib import Path; from tools.verify_daily_surfaces import archive_day; print(archive_day(Path("."))[0])')
           python3 thoradar_engine.py --regenerate-i18n --briefing-date "$day"
+          python3 -B - << 'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("data/v2/manifest.json").read_text(encoding="utf-8"))
+          refs = {Path(v["path"]).name for v in manifest.get("days", {}).values()}
+          for p in Path("data/v2/days").glob("*.json"):
+              if p.name not in refs:
+                  p.unlink()
+          PY
           python3 tools/subscribe_build.py
-          python3 -B tools/verify_daily_surfaces.py --expect-day "$day"
+          python3 -B tools/verify_daily_surfaces.py --expect-day "$day" --require-html
+          node tests/v2/test_frontend_contract.mjs
           git add index.html data/v2/ feed.xml api/v1/daily.json api/v1/recent-7d.json llms.txt agent.md thoradar-skill/README.md
           if ! git diff --cached --quiet; then
             git commit -q -m "chore(i18n): 90 天窗口两种语言补齐，重生成首页、窗口与订阅件 [skip ci]"

@@ -207,7 +207,7 @@ def deduplicate_guidelines(papers):
         if paused:
             severity = {"retracted": 3, "concern": 2, "corrected": 1}
             notice = max(paused, key=lambda p: severity[p["status"]["kind"]])
-            merged.update(status=notice["status"], curated=False, notice_url=notice.get("notice_url", ""))
+            merged.update(status=notice["status"], notice_url=notice.get("notice_url", ""))
         result[by_date[0][1]] = merged
         for _, index in by_date[1:]:
             result[index] = None

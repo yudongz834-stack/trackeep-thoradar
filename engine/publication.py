@@ -15,6 +15,15 @@ from engine.oncology import (
 
 BOOT_START = "<!--THORADAR_BOOT_START-->"
 BOOT_END = "<!--THORADAR_BOOT_END-->"
+IMPORTMAP_START = "<!--THORADAR_IMPORTMAP_START-->"
+IMPORTMAP_END = "<!--THORADAR_IMPORTMAP_END-->"
+IMPORTMAP_MODULES = (
+    "./assets/catalog.js",
+    "./assets/i18n.js",
+    "./assets/personal.js",
+    "./assets/radar.js",
+    "./assets/reader.js",
+)
 WINDOWS = {"1d": 1, "7d": 7, "30d": 30, "90d": 90}
 SECTION_FIELDS = {
     "pico_p": "pico_p", "pico_ic": "pico_ic",
@@ -69,7 +78,7 @@ def project(paper, bilingual, paused):
         jsub_zh=zh.get("jsub", []), jsub_en=en.get("jsub", []),
         if_val=paper.get("if_val"), score_total=paper.get("score_total") or 0,
         study_type_zh=text(zh.get("study_type")), study_type_en=text(en.get("study_type")),
-        curated=bool(paper.get("curated")) and not paused, warned=bool(paper.get("warned")),
+        warned=bool(paper.get("warned")),
         paused=paused, status_kind=status["kind"], status_note=status["note"],
         status_note_en=text(en.get("status_note")),
     )
@@ -104,6 +113,17 @@ def inject_boot(html, boot):
     if isinstance(rel, str) and rel:
         updated = re.sub(r'href="\./assets/app\.css(?:\?v=[^"]*)?"', f'href="./assets/app.css?v={rel}"', updated)
         updated = re.sub(r'src="\./assets/app\.js(?:\?v=[^"]*)?"', f'src="./assets/app.js?v={rel}"', updated)
+        if IMPORTMAP_START in updated or IMPORTMAP_END in updated:
+            if updated.count(IMPORTMAP_START) != 1 or updated.count(IMPORTMAP_END) != 1:
+                raise ValueError("Expected exactly one ThorRadar importmap marker pair")
+            im_before, im_rest = updated.split(IMPORTMAP_START)
+            if IMPORTMAP_END not in im_rest:
+                raise ValueError("ThorRadar importmap markers are reversed")
+            _, im_after = im_rest.split(IMPORTMAP_END)
+            imports = {module: f"{module}?v={rel}" for module in IMPORTMAP_MODULES}
+            im_payload = json_text({"imports": imports}).replace("<", r"\u003c")
+            im_block = f'\n<script type="importmap">{im_payload}</script>\n'
+            updated = f"{im_before}{IMPORTMAP_START}{im_block}{IMPORTMAP_END}{im_after}"
     return updated if updated != html else None
 
 
@@ -135,8 +155,8 @@ def official_publications(papers):
     return deduplicate_guidelines(eligible)
 
 
-def build(data_dir, html_path, papers, anchor, generated_at, funnel, journal_meta,
-          journal_ids, prepare, pauses, write, *, journal_catalog):
+def build(data_dir, html_path, papers, anchor, generated_at, funnel,
+          prepare, pauses, write, *, journal_catalog):
     """Build every candidate before publishing, and retain existing immutable bytes."""
     folders = defaultdict(dict)
     buckets = {name: [] for name in WINDOWS}
@@ -169,15 +189,14 @@ def build(data_dir, html_path, papers, anchor, generated_at, funnel, journal_met
         days[day] = dict(path=path, count=len(details))
         output[path] = content
     rows = buckets["1d"]
-    funnel = dict(funnel, final=len(rows), curated=sum(r["curated"] for r in rows))
-    identity = json_text([indices, days, generated_at, funnel, journal_meta, journal_ids,
-                          DIRECTIONS, journal_catalog])
+    funnel = {k: v for k, v in funnel.items() if k != "curated"}
+    funnel["final"] = len(rows)
+    identity = json_text([indices, days, generated_at, funnel, DIRECTIONS, journal_catalog])
     release = f"{anchor}-{digest(identity)[:8]}"
     manifest = dict(schema=2, release_id=release, anchor_date=anchor, generated_at=generated_at,
                     window_days=90, total_papers=len(ids), index_shards=indices, days=days)
     boot = dict(schema=2, release_id=release, generated_at=generated_at, briefing_date=anchor,
-                funnel=funnel, journal_meta=journal_meta, journal_ids=journal_ids,
-                directions=DIRECTIONS, journal_catalog=journal_catalog,
+                funnel=funnel, directions=DIRECTIONS, journal_catalog=journal_catalog,
                 manifest=manifest, papers=rows,
                 first_detail=folders[anchor][rows[0]["id"]] if rows else {})
     html = html_path.read_bytes().decode("utf-8") if html_path and html_path.exists() else ""

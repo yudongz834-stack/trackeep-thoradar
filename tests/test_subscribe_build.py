@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""订阅件回归（2026-11-10 照搬 AIHOT 四通道）：周报窗口/标签、RSS 转义、日报 API 形状。"""
+"""订阅件回归：RSS 转义与频道元数据、日报 API 形状、去 curated、且 subscribe_build 不依赖/不调用推送。"""
+import ast
+import inspect
 import json
 import sys
 import unittest
@@ -9,10 +11,11 @@ from datetime import date, datetime, timedelta, timezone
 from email.utils import format_datetime, parsedate_to_datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-import subscribe_build as sb  # noqa: E402
+from tools import push_notify as pn, subscribe_build as sb  # noqa: E402
 
 
 def _radar() -> dict:
@@ -27,12 +30,31 @@ def _radar() -> dict:
     ]}
 
 
-class PeriodTests(unittest.TestCase):
-    def test_weekly_window_excludes_outside(self):
-        title, body = sb.compose_period(_radar(), "周报（测试）", 7)
+class SubscribeBuildTests(unittest.TestCase):
+    def test_subscribe_build_is_decoupled_from_push_notify(self):
+        tree = ast.parse(inspect.getsource(sb))
+        imported = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported.update(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                if node.module:
+                    imported.add(node.module)
+                imported.update(alias.name for alias in node.names)
+        self.assertFalse(any("push_notify" in name for name in imported), imported)
+        self.assertFalse(hasattr(sb, "_push"))
+        self.assertNotIn("curated", sb.API_FIELDS)
+
+    def test_period_digest_uses_payload_papers(self):
+        payload = {
+            "period": "周报（测试）",
+            "generated_at": f"{date.today().isoformat()} 11:45",
+            "papers": _radar()["papers"][:2],
+        }
+        title, body = pn.compose_period_feishu(payload)
         self.assertIn("今日A", body)
         self.assertIn("本周B", body)
-        self.assertNotIn("窗外C", body, "窗外高分文不得混入")
+        self.assertNotIn("窗外C", body)
         self.assertIn("周报（测试）", title)
 
     def test_feed_escapes_and_lists_recent(self):
@@ -86,6 +108,7 @@ class PeriodTests(unittest.TestCase):
         self.assertEqual(d["count"], 1)
         self.assertEqual(d["date"], date.today().isoformat())
         self.assertEqual(len(d["papers"]), 1)
+        self.assertNotIn("curated", d["papers"][0])
         json.dumps(d, ensure_ascii=False)  # 可序列化
 
 

@@ -32,6 +32,9 @@ class LLMClient:
         self.key = os.environ.get("LLM_API_KEY", "").strip()
         self.base = (os.environ.get("LLM_BASE_URL", "").strip() or "https://api.deepseek.com/anthropic").rstrip("/")
         self.model = os.environ.get("LLM_MODEL", "").strip() or "deepseek-flash"
+        if (urllib.parse.urlsplit(self.base).hostname == "api.deepseek.com"
+                or self.model.casefold().rsplit("/", 1)[-1].startswith("deepseek-")):
+            self.model = "deepseek-flash"
         # 协议自动识别：base 含 /anthropic 走 Anthropic Messages（DeepSeek Flash /anthropic 口零多余思考 token，
         # 速度最快；OpenAI /v1 口同样兼容）。可用 LLM_PROTOCOL 显式指定。
         self.protocol = os.environ.get("LLM_PROTOCOL", "").strip().lower() or (

@@ -29,18 +29,25 @@ manifest = json.loads(Path("data/v2/manifest.json").read_bytes())
 for day in manifest["days"].values():
     sys.stdout.buffer.write((day["path"] + "\n").encode("ascii"))
 ' > "$staging/day-paths"
+
+remote_days="$staging/remote-days"
+: > "$remote_days"
+if "$ossutil" ls -s "$bucket/data/v2/days/" > "$staging/ls.out" 2>&1; then
+  "${THORADAR_PYTHON:-python3}" -c '
+import re
+import sys
+text = sys.stdin.read()
+for match in sorted(set(re.findall(r"data/v2/days/[^\s/\"'\'']+\.json", text))):
+    sys.stdout.buffer.write((match + "\n").encode("ascii"))
+' < "$staging/ls.out" > "$remote_days"
+else
+  printf 'Warning: ossutil ls failed for %s/data/v2/days/, falling back to upload all day shards\n' "$bucket" >&2
+fi
+
 while IFS= read -r shard; do
-  if result=$("$ossutil" stat "$bucket/$shard" 2>&1); then
+  if grep -Fxq -- "$shard" "$remote_days"; then
     printf 'Existing immutable object %s\n' "$shard"
     continue
-  fi
-  if [[ "$result" == *"read acl permission"* ]]; then
-    printf 'Existing immutable object (no GetObjectACL) %s\n' "$shard"
-    continue
-  fi
-  if [[ "$result" != *NoSuchKey* ]]; then
-    printf 'Unable to determine immutable object state: %s\n%s\n' "$shard" "$result" >&2
-    exit 1
   fi
   upload_compressed "$shard" "$shard" application/json "$immutable" --update
 done < "$staging/day-paths"
@@ -73,5 +80,50 @@ for file in google*.html; do
 done
 upload_compressed sw-retire.js sw-retire.js application/javascript no-store
 upload_compressed sw-retire.js sw.js application/javascript no-store
+upload_compressed data/v2/boot.json data/v2/boot.json application/json "$short_cache"
 upload_compressed data/v2/manifest.json data/v2/manifest.json application/json "$short_cache"
 upload_compressed index.html index.html text/html no-store
+
+# 桶站点配置（首页与错误页都指到 index.html）：仅核对 IndexDocument/Suffix 与 ErrorDocument/Key，
+# 兼容阿里云 OSS 返回的默认附加节点，一致就不重写。
+site_config_expected="$staging/website-expected.xml"
+site_config_current="$staging/website-current.xml"
+cat > "$site_config_expected" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<WebsiteConfiguration>
+  <IndexDocument><Suffix>index.html</Suffix></IndexDocument>
+  <ErrorDocument><Key>index.html</Key></ErrorDocument>
+</WebsiteConfiguration>
+XML
+if "$ossutil" website --method get "$bucket" "$site_config_current" >/dev/null 2>&1 \
+   && "${THORADAR_PYTHON:-python3}" -c '
+import sys
+import xml.etree.ElementTree as ET
+
+def local(tag):
+    return tag.rsplit("}", 1)[-1]
+
+def child_text(parent, a, b):
+    for node in parent:
+        if local(node.tag) == a:
+            for sub in node:
+                if local(sub.tag) == b:
+                    return (sub.text or "").strip()
+    return ""
+
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(1)
+
+ok = (
+    local(root.tag) == "WebsiteConfiguration"
+    and child_text(root, "IndexDocument", "Suffix") == "index.html"
+    and child_text(root, "ErrorDocument", "Key") == "index.html"
+)
+sys.exit(0 if ok else 1)
+' "$site_config_current"; then
+  printf 'Website config unchanged\n'
+else
+  "$ossutil" website --method put "$bucket" "$site_config_expected"
+fi

@@ -71,7 +71,10 @@ def test_v2_status_cuts_all_eight_and_keeps_original_abstract(workspace, kind, i
     assert detail["paused"] is paused
     assert detail["abstract_en"] == paper["abstract_en"] and detail["abstract_zh"] == "MODEL INTERPRETATION"
     assert all(detail[key] == ("" if paused else "MODEL INTERPRETATION") for key in publication.DETAIL_SECTIONS)
-    assert workspace.home()["papers"][0]["curated"] is (not paused)
+    boot = workspace.home()
+    assert "curated" not in boot["papers"][0] and boot["papers"][0]["paused"] is paused
+    assert "curated" not in boot["funnel"]
+    assert "journal_meta" not in boot and "journal_ids" not in boot
     after_mtime = new_path.stat().st_mtime_ns
     assert publish(workspace) == final and new_path.stat().st_mtime_ns == after_mtime
 
@@ -81,7 +84,7 @@ def test_detail_projection_crops_even_if_upstream_supplies_all_eight_sections():
     supplied = {lang: dict.fromkeys(publication.SECTION_FIELDS.values(), f"{lang} text")
                 for lang in ("zh", "en")}
     row, detail = publication.project(paper, supplied, paused=True)
-    assert row["paused"] and not row["curated"]
+    assert row["paused"] and "curated" not in row
     assert [detail[key] for key in publication.DETAIL_SECTIONS] == [""] * 8
 
 
@@ -95,6 +98,54 @@ def test_boot_only_changes_marker_block_and_escapes_script_end(workspace):
     assert html.startswith(f"BEFORE\r\n{publication.BOOT_START}")
     assert html.endswith(f"{publication.BOOT_END}\r\nAFTER")
     assert payload not in html and publication.stored_boot(html)["papers"][0]["title_en"] == payload
+
+
+def test_inject_boot_updates_importmap_and_assets_atomically(workspace):
+    shell = (
+        '<link rel="stylesheet" href="./assets/app.css?v=old">\n'
+        f"{publication.IMPORTMAP_START}\n"
+        '<script type="importmap">{"imports":{"./assets/catalog.js":"./assets/catalog.js?v=old"}}</script>\n'
+        f"{publication.IMPORTMAP_END}\n"
+        f"{publication.BOOT_START}OLD{publication.BOOT_END}\n"
+        '<script type="module" src="./assets/app.js?v=old"></script>'
+    )
+    workspace.index.write_text(shell, encoding="utf-8")
+    workspace.cold(DAY, [archived_paper("1", DAY)])
+    manifest = publish(workspace)
+    rel = manifest["release_id"]
+    html = workspace.index.read_text(encoding="utf-8")
+    assert f'href="./assets/app.css?v={rel}"' in html
+    assert f'src="./assets/app.js?v={rel}"' in html
+    im_block = html.partition(publication.IMPORTMAP_START)[2].partition(publication.IMPORTMAP_END)[0]
+    expected_map = {"imports": {m: f"{m}?v={rel}" for m in publication.IMPORTMAP_MODULES}}
+    assert im_block == f'\n<script type="importmap">{publication.json_text(expected_map)}</script>\n'
+    # Idempotent on repeat injection.
+    assert publication.inject_boot(html, workspace.home()) is None
+    # Broken importmap markers fail before mutating outputs.
+    workspace.index.write_text(
+        f"{publication.IMPORTMAP_START}\n{publication.BOOT_START}{publication.BOOT_END}",
+        encoding="utf-8",
+    )
+    workspace.cold(DAY, [archived_paper("2", DAY)])
+    assert engine.main(["--regenerate-i18n"]) == 1
+    assert read_json(workspace.manifest) == manifest
+
+
+def test_legacy_archive_with_curation_fields_stays_read_only_and_clean(workspace):
+    legacy = workspace.archive / f"{DAY}.json"
+    write_json(legacy, {
+        "briefing_date": DAY,
+        "funnel": {"fetched": 1, "final": 1, "curated": 1},
+        "historical_curation": {"1": True},
+        "papers": [archived_paper("1", DAY, curated=True, curation_reason="old")],
+    })
+    before = legacy.read_bytes()
+    publish(workspace)
+    assert legacy.read_bytes() == before
+    boot = workspace.home()
+    assert boot["funnel"] == {"fetched": 1, "final": 1}
+    assert "curated" not in boot["papers"][0]
+    assert "journal_meta" not in boot and "journal_ids" not in boot
 
 
 def test_old_html_gets_sidecar_and_bad_markers_leave_outputs_intact(workspace):
@@ -163,23 +214,21 @@ def test_verifier_detects_corrupt_day_and_rejects_paused_leak_even_with_valid_ne
         verify_daily_surfaces.verify(root)
 
 
-def test_week_and_month_keep_subscription_shapes(workspace, monkeypatch):
+def test_week_and_month_keep_subscription_shapes(workspace):
     # PI 2026-12-13 拍板 C14：11-30（周一）的上周是 11-23~29，上月是 10 月。
     # 原来的 7/31 天滚动窗会把锚定日和本月文献也收入报告。
+    # 周月报生成阶段只落盘 JSON，不提前推送（由部署验真后统一经 push_notify 推送）。
     dates = [DAY, "2026-11-29", "2026-11-14", "2026-10-31", "2026-10-01"]
     for idx, day in enumerate(dates, 1):
         workspace.cold(day, [archived_paper(str(idx), day)])
     publish(workspace)
-    calls = []
-    monkeypatch.setattr(subscribe_build, "_push", lambda _title, _body, kind: calls.append(kind))
     root = workspace.data.parent
     for mode, expected in (("weekly", ["2"]), ("monthly", ["4", "5"])):
         assert subscribe_build.main(["--root", str(root), f"--{mode}"]) == 0
         payload = read_json(root / f"api/v1/{mode}.json")
         assert [paper["pmid"] for paper in payload["papers"]] == expected
         assert payload["count"] == len(expected)
-        assert all("i18n" not in paper for paper in payload["papers"])
-    assert calls == ["weekly", "monthly"]
+        assert all("i18n" not in paper and "curated" not in paper for paper in payload["papers"])
 
 
 def test_same_day_error_and_recovery_preserve_original_ids(workspace, monkeypatch):

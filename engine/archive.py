@@ -65,20 +65,6 @@ def same_day_union(records: dict, day: str) -> dict[str, dict]:
     """按行日期组装当天并集，日报优先于 MeSH，历史来源补缺。"""
     return {pmid: paper for pmid, (_, paper) in _same_day_sources(records, day).items()}
 
-def _project_historical_curation(records: dict, pmid: str, source: str, paper: dict) -> dict:
-    day = paper["briefing_date"]
-    production = f"{day}.json", f"{day}-mesh.json"
-    if source not in production:
-        for name in production:
-            overrides = records.get(name, {}).get("historical_curation")
-            if isinstance(overrides, dict) and pmid in overrides:
-                return dict(paper, curated=overrides[pmid])
-    return paper
-
-def _publication_index(records: dict, day: str) -> dict[str, dict]:
-    return {pmid: _project_historical_curation(records, pmid, name, paper)
-            for pmid, (name, paper) in _same_day_sources(records, day).items()}
-
 def _score_sorted_papers(indexed: dict[str, dict]) -> list[dict]:
     ordered = sorted(indexed, key=lambda pmid: (-float(indexed[pmid].get("score_total") or 0),
                                                len(pmid), pmid))
@@ -151,9 +137,6 @@ def read_daily_archives(archive_dir: Path, *,
                     _briefing_day(rec["briefing_date"])
                 if not isinstance(rec.get("funnel", {}), dict):
                     raise ValueError("日档 funnel 必须为对象")
-                overrides = rec.get("historical_curation", {})
-                if not isinstance(overrides, dict) or any(type(flag) is not bool for flag in overrides.values()):
-                    raise ValueError("日档 historical_curation 必须为 PMID 到精选标记的映射")
         except (OSError, TypeError, ValueError):
             if strict:
                 raise PaperI18nError(f"日档 {name} 损坏，无法确认发布范围") from None
@@ -191,7 +174,6 @@ def radar_window(records: Dict[str, Dict[str, Any]], days: int) -> tuple[List[Di
     older = []
     for pmid, (rank, paper) in by_pmid.items():
         if cutoff <= rank[0]:
-            paper = _project_historical_curation(records, pmid, rank[-1], paper)
             if rank[0] == anchor:
                 latest[pmid] = paper
             else:
@@ -204,5 +186,5 @@ def _publication_funnel(records: dict, day: str, papers: list[dict]) -> dict:
     sources = [name for name, record in records.items()
                if any(paper["briefing_date"] == day for paper in record["papers"])]
     name = max(sources, key=lambda name: _archive_precedence(name, day), default=f"{day}.json")
-    return {**records.get(name, {}).get("funnel", {}),
-            "final": len(papers), "curated": sum(bool(paper.get("curated")) for paper in papers)}
+    funnel = {k: v for k, v in records.get(name, {}).get("funnel", {}).items() if k != "curated"}
+    return {**funnel, "final": len(papers)}

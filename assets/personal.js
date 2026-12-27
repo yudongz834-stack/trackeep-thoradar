@@ -29,28 +29,166 @@ const DEFAULT_DIRS = [
 let sessionApiKey = '';
 const pageReviews = new Map();
 
-export function readStorageJson(key) {
+const getStorage = storage => storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
+const record = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const name = x => typeof x === 'string' && x.trim().length > 0;
+const validIds = ids => Array.isArray(ids) && ids.every(x => name(x) || Number.isSafeInteger(x));
+
+export function sanitizeIds(ids) {
+  if (!Array.isArray(ids)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const x of ids) {
+    let s = '';
+    if (typeof x === 'string') s = x.trim();
+    else if (Number.isSafeInteger(x)) s = String(x);
+    if (s && !seen.has(s)) {
+      seen.add(s);
+      out.push(s);
+    }
+  }
+  return out;
+}
+
+export function readStorageJson(key, storage) {
   try {
-    if (typeof localStorage === 'undefined') return null;
-    const raw = localStorage.getItem(key);
+    const store = getStorage(storage);
+    if (!store) return null;
+    const raw = store.getItem(key);
     return raw ? JSON.parse(raw) : null;
   } catch (_) {
     return null;
   }
 }
 
-export function writeStorageJson(key, value) {
+export function writeStorageJson(key, value, storage) {
   try {
-    if (typeof localStorage === 'undefined') return false;
-    localStorage.setItem(key, JSON.stringify(value));
+    const store = getStorage(storage);
+    if (!store) return false;
+    store.setItem(key, JSON.stringify(value));
     return true;
   } catch (_) {
     return false;
   }
 }
 
-export function loadPersonalDirs() {
-  const raw = readStorageJson(STORAGE_KEYS.TOPICS);
+export function writeStorageBatch(entries, storage) {
+  let store;
+  const snapshots = [];
+  try {
+    store = getStorage(storage);
+    if (!store) return false;
+    for (const [key] of entries) {
+      snapshots.push([key, store.getItem(key)]);
+    }
+  } catch (_) {
+    return false;
+  }
+  const written = [];
+  let ok = true;
+  for (let i = 0; i < entries.length && ok; i++) {
+    const [key, raw] = entries[i];
+    try {
+      store.setItem(key, raw);
+      written.push(i);
+    } catch (_) {
+      ok = false;
+    }
+  }
+  if (!ok) {
+    for (let j = written.length - 1; j >= 0; j--) {
+      const [key, prev] = snapshots[written[j]];
+      try {
+        if (prev === null) store.removeItem(key);
+        else store.setItem(key, prev);
+      } catch (_) {
+        // best-effort rollback
+      }
+    }
+    return false;
+  }
+  return true;
+}
+
+export function loadViewState(storage) {
+  const raw = readStorageJson(STORAGE_KEYS.VIEW, storage);
+  return record(raw) ? raw : {};
+}
+
+export function saveViewState(patch, storage) {
+  return writeStorageJson(STORAGE_KEYS.VIEW, { ...loadViewState(storage), ...patch, v: 1 }, storage);
+}
+
+export function topicValue(dirs) {
+  return { version: 1, topics: dirs.map(d => ({ ...d, query: d.keys })) };
+}
+
+export function persistPreferencesBatch(patch, storage) {
+  const entries = [];
+  if (patch.dirs) {
+    entries.push([STORAGE_KEYS.TOPICS, JSON.stringify(topicValue(patch.dirs))]);
+  }
+  if (patch.extJournals) {
+    entries.push([STORAGE_KEYS.JOURNALS_EXT, JSON.stringify({
+      v: 1,
+      journals: Array.isArray(patch.extJournals.journals) ? patch.extJournals.journals : []
+    })]);
+  }
+  if (patch.myJournals) {
+    entries.push([STORAGE_KEYS.MY_JOURNALS, JSON.stringify({
+      v: 1,
+      picks: Array.isArray(patch.myJournals.picks) ? patch.myJournals.picks : [],
+      filterOn: patch.myJournals.filterOn === true
+    })]);
+  }
+  if (patch.view && Object.keys(patch.view).length) {
+    entries.push([STORAGE_KEYS.VIEW, JSON.stringify({ ...loadViewState(storage), ...patch.view, v: 1 })]);
+  }
+  if (patch.lang) {
+    entries.push([STORAGE_KEYS.LANG, patch.lang === 'en' ? 'en' : 'zh']);
+  }
+  if (!entries.length) return true;
+  return writeStorageBatch(entries, storage);
+}
+
+export function buildExportPayload(journalCatalog = [], normalizeDays = d => d || 1, fallbackLang = 'zh', storage) {
+  const store = getStorage(storage);
+  if (!store || typeof store.getItem !== 'function') throw new Error('storage unavailable');
+
+  const parseExistingObject = key => {
+    const raw = store.getItem(key);
+    if (raw === null) return null;
+    const parsed = JSON.parse(raw);
+    if (!record(parsed)) throw new Error(`invalid ${key}`);
+    return parsed;
+  };
+
+  const rawView = parseExistingObject(STORAGE_KEYS.VIEW);
+  const rawMy = parseExistingObject(STORAGE_KEYS.MY_JOURNALS);
+  parseExistingObject(STORAGE_KEYS.TOPICS);
+  parseExistingObject(STORAGE_KEYS.JOURNALS_EXT);
+  const rawLang = store.getItem(STORAGE_KEYS.LANG);
+
+  const view = rawView || {};
+  const myJournals = rawMy && rawMy.v === 1 && Array.isArray(rawMy.picks)
+    ? loadMyJournals(journalCatalog, store)
+    : undefined;
+
+  return {
+    v: 3,
+    lang: rawLang === 'en' ? 'en' : (rawLang === 'zh' ? 'zh' : (fallbackLang === 'en' ? 'en' : 'zh')),
+    dark: view.dark === true,
+    days: normalizeDays(view.days),
+    read: sanitizeIds(view.read),
+    favs: sanitizeIds(view.favs),
+    dirs: loadPersonalDirs(store),
+    myJournals,
+    extJournals: loadExtJournals(store)
+  };
+}
+
+export function loadPersonalDirs(storage) {
+  const raw = readStorageJson(STORAGE_KEYS.TOPICS, storage);
   if (raw && raw.version === 1 && Array.isArray(raw.topics)) {
     return raw.topics
       .filter(tp => tp && typeof tp === 'object')
@@ -64,225 +202,8 @@ export function loadPersonalDirs() {
   return DEFAULT_DIRS.map(d => ({ ...d }));
 }
 
-const record = x => x !== null && typeof x === 'object' && !Array.isArray(x);
-const name = x => typeof x === 'string' && x.trim().length > 0;
-const validIds = ids => Array.isArray(ids) && ids.every(x => name(x) || Number.isSafeInteger(x));
-
-export function parseView(raw) {
-  if (raw === null) return { value: {}, damaged: false };
-  let value;
-  try {
-    value = JSON.parse(raw);
-  } catch {
-    return { value: {}, damaged: true, unreadable: true };
-  }
-  if (!record(value)) return { value: {}, damaged: true, unreadable: true };
-  return { value, damaged: 'favs' in value && !validIds(value.favs) };
-}
-
-// Apply only this tab's edits. Objects are keyed by stable IDs, not list positions.
-export function mergeReaderState(stored, before, after) {
-  const merged = { ...stored };
-  for (const [field, next] of Object.entries(after)) {
-    const prior = before[field];
-    const unchanged = JSON.stringify(prior) === JSON.stringify(next);
-    if (unchanged && field in stored) continue;
-    if (!Array.isArray(next) || field === 'tiers' || !Array.isArray(prior)) {
-      merged[field] = next;
-      continue;
-    }
-    const key = row => field === 'topics' ? row.id : field === 'journals' ? row.k : String(row);
-    const index = rows => new Map(rows.map(row => [key(row), row]));
-    const current = index(Array.isArray(stored[field]) ? stored[field] : prior);
-    const old = index(prior);
-    const edited = index(next);
-    for (const id of old.keys()) if (!edited.has(id)) current.delete(id);
-    for (const [id, row] of edited) {
-      if (JSON.stringify(old.get(id)) !== JSON.stringify(row)) current.set(id, row);
-    }
-    merged[field] = [...current.values()];
-  }
-  return merged;
-}
-
-// Web Locks order UI requests. They do not order localStorage propagation between
-// renderers. Keep the last committed revision per JSON key (and the two-valued
-// language) in one origin-wide IndexedDB record. No reader lists or API settings.
-const READER_LOCK = 'thoradar.reader';
-const versionedKeys = new Set([STORAGE_KEYS.VIEW, STORAGE_KEYS.TOPICS,
-  STORAGE_KEYS.MY_JOURNALS, STORAGE_KEYS.JOURNALS_EXT]);
-
-function openRevisions() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(READER_LOCK, 1);
-    let blocked = false;
-    request.onblocked = () => {
-      blocked = true;
-      reject(new Error('revision upgrade blocked'));
-    };
-    request.onupgradeneeded = () => request.result.createObjectStore('versions');
-    request.onsuccess = () => blocked ? request.result.close() : resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function missingRevisions(versions, viewOnly) {
-  const missing = new Map();
-  for (const [key, expected] of Object.entries(versions)) {
-    if (viewOnly && key !== STORAGE_KEYS.VIEW) continue;
-    const raw = localStorage.getItem(key);
-    const actual = key === STORAGE_KEYS.LANG ? raw : parseView(raw).value.readerRevision;
-    const visible = key === STORAGE_KEYS.LANG ? actual === expected :
-      Number.isSafeInteger(actual) && actual >= expected;
-    if (!visible) missing.set(key, { expected, raw });
-  }
-  return missing;
-}
-
-// A notification wakes a fresh transaction. Silence only identifies an unchanged
-// mismatch (e.g. a pre-upgrade writer). It cannot prove that propagation is done.
-function waitForVisibility(missing) {
-  return new Promise(resolve => {
-    const finish = quiet => {
-      clearTimeout(timer);
-      window.removeEventListener('storage', check);
-      resolve(quiet);
-    };
-    const check = event => {
-      if (!event?.key || missing.has(event.key)) finish(null);
-    };
-    const timer = setTimeout(() => finish(missing), 4000);
-    window.addEventListener('storage', check);
-    // A delivery may have raced the end of the previous transaction.
-    for (const [key, { raw }] of missing) {
-      if (localStorage.getItem(key) !== raw) return finish(null);
-    }
-  });
-}
-
-// Run inside the readwrite transaction's get callback. Only a synchronous
-// commit can publish a revision. An exception after commit cannot undo it.
-function applyReaderChange(versions, change, publish, quiet, viewOnly) {
-  const missing = missingRevisions(versions, viewOnly);
-  for (const [key, { expected, raw }] of missing) {
-    const prior = quiet?.get(key);
-    if (!prior || prior.expected !== expected || prior.raw !== raw) return missing;
-  }
-  change(entries => {
-    const next = { ...versions };
-    // Retire only orphaned markers, without rewriting unrelated reader data.
-    // For edited keys keep incrementing from the previous high-water mark.
-    for (const key of missing.keys()) delete next[key];
-    const stamped = entries.map(([key, raw]) => {
-      if (key === STORAGE_KEYS.LANG) next[key] = raw;
-      if (!versionedKeys.has(key)) return [key, raw];
-      const local = parseView(localStorage.getItem(key)).value.readerRevision;
-      next[key] = Math.max(versions[key] || 0, Number.isSafeInteger(local) ? local : 0) + 1;
-      return [key, JSON.stringify({ ...JSON.parse(raw), readerRevision: next[key] })];
-    });
-    commitStorage(stamped);
-    try {
-      publish(next);
-    } catch (error) {
-      console.warn('Reader data saved, revision unavailable', error?.name);
-    }
-  });
-  return null;
-}
-
-function attemptChange(db, change, quiet, viewOnly) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('versions', 'readwrite');
-    const store = tx.objectStore('versions');
-    const request = store.get('latest');
-    let pending;
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => {
-      try {
-        pending = applyReaderChange(request.result || {}, change, next => store.put(next, 'latest'), quiet, viewOnly);
-      } catch (error) {
-        reject(error);
-      }
-    };
-    tx.oncomplete = () => resolve(pending);
-    tx.onabort = () => reject(tx.error || new Error('transaction aborted'));
-  });
-}
-
-let pendingSave = Promise.resolve();
-export async function withReaderLock(action, { backupOnly = false, viewOnly = false } = {}) {
-  let started = false;
-  let committed = false;
-  const change = commit => {
-    started = true;
-    action(entries => {
-      commit(entries);
-      committed = true;
-    });
-  };
-  const run = async () => {
-    let db;
-    try {
-      if (!backupOnly && globalThis.indexedDB) {
-        db = await openRevisions();
-        let quiet;
-        for (;;) {
-          const pending = await attemptChange(db, change, quiet, viewOnly);
-          if (!pending) return;
-          quiet = await waitForVisibility(pending);
-        }
-      }
-    } catch (error) {
-      // Only failure to obtain a revision may fall back. Never replay the
-      // action, including a denied local write or a failed rollback.
-      if (started) throw error;
-      console.warn('Reader revisions unavailable', error?.name);
-    } finally {
-      db?.close();
-    }
-    applyReaderChange({}, change, () => {});
-  };
-  try {
-    if (globalThis.navigator?.locks) {
-      await navigator.locks.request(READER_LOCK, run);
-    } else {
-      // IndexedDB still serializes tabs. Keep later clicks behind a pending retry.
-      pendingSave = pendingSave.then(run, run);
-      await pendingSave;
-    }
-  } catch (error) {
-    if (!committed) throw error;
-    console.warn('Reader data saved, follow-up failed', error?.name);
-  }
-}
-
-// Values are serialized before the first write. Undo only writes that succeeded, in reverse order.
-export function commitStorage(entries, storage = localStorage) {
-  const old = entries.map(([key]) => [key, storage.getItem(key)]);
-  let written = 0;
-  try {
-    for (const [key, value] of entries) {
-      storage.setItem(key, value);
-      written++;
-    }
-  } catch (cause) {
-    const errors = [];
-    while (written > 0) {
-      const [key, value] = old[--written];
-      try {
-        if (value === null) storage.removeItem(key);
-        else storage.setItem(key, value);
-      } catch (err) {
-        errors.push(err);
-      }
-    }
-    if (errors.length) throw new AggregateError([cause, ...errors], 'rollback');
-    throw cause;
-  }
-}
-
-export function topicValue(dirs) {
-  return { version: 1, topics: dirs.map(d => ({ ...d, query: d.keys })) };
+export function savePersonalDirs(dirs, storage) {
+  return writeStorageJson(STORAGE_KEYS.TOPICS, topicValue(dirs), storage);
 }
 
 export function hasJournalCatalog(catalog) {
@@ -296,40 +217,41 @@ export function requireJournalCatalog(raw, catalog) {
   }
 }
 
-export function parseImport(raw, catalog, existing = [], current = null) {
-  const invalid = () => { throw new Error('invalid'); };
-  const badJournal = () => { throw new Error('journal'); };
-  if (!record(raw) || ('v' in raw && ![1, 2, 3].includes(raw.v))) invalid();
+export function parseImport(raw, catalog = [], existing = [], current = null) {
+  const fail = msg => { throw new Error(msg); };
+  if (!record(raw) || ('v' in raw && ![1, 2, 3].includes(raw.v))) fail('invalid');
   const result = { view: {}, skipped: [] };
+
   for (const field of ['read', 'favs']) {
     if (!(field in raw)) continue;
-    if (!validIds(raw[field])) invalid();
+    if (!validIds(raw[field])) fail('invalid');
     result.view[field] = [...new Set(raw[field].map(x => String(x).trim()))];
   }
   if ('lang' in raw) {
-    if (!['zh', 'en'].includes(raw.lang)) invalid();
+    if (!['zh', 'en'].includes(raw.lang)) fail('invalid');
     result.lang = raw.lang;
   }
   if ('dark' in raw) {
-    if (typeof raw.dark !== 'boolean') invalid();
+    if (typeof raw.dark !== 'boolean') fail('invalid');
     result.view.dark = raw.dark;
   }
   if ('days' in raw) {
-    if (!Number.isInteger(raw.days) || raw.days < 1 || raw.days > 90) invalid();
+    if (!Number.isInteger(raw.days) || raw.days < 1 || raw.days > 90) fail('invalid');
     result.view.days = raw.days;
   }
   if ('dirs' in raw) {
-    if (!Array.isArray(raw.dirs)) invalid();
+    if (!Array.isArray(raw.dirs)) fail('invalid');
     const ids = new Set();
     result.dirs = raw.dirs.map((d, i) => {
       if (!record(d) || !name(d.name) || !name(d.keys) || !d.keys.replace(/[,，、；;\s]/g, '') ||
-          ('id' in d && !name(d.id) && !Number.isSafeInteger(d.id))) invalid();
+          ('id' in d && !name(d.id) && !Number.isSafeInteger(d.id))) fail('invalid');
       const id = String(d.id ?? 't_imp_' + i);
-      if (ids.has(id)) invalid();
+      if (ids.has(id)) fail('invalid');
       ids.add(id);
       return { id, name: d.name.trim().slice(0, 20), keys: d.keys.trim().slice(0, 500) };
     });
   }
+
   const names = xs => Array.isArray(xs) && xs.every(name);
   const versioned = x => record(x) && (!('v' in x) || x.v === 1);
   const my = raw.myJournals;
@@ -338,7 +260,7 @@ export function parseImport(raw, catalog, existing = [], current = null) {
       ('extra' in raw && !names(raw.extra)) ||
       ('myJournals' in raw && (!versioned(my) || !names(my.picks) ||
         ('filterOn' in my && typeof my.filterOn !== 'boolean'))) ||
-      ('extJournals' in raw && (!versioned(ext) || !Array.isArray(ext.journals)))) badJournal();
+      ('extJournals' in raw && (!versioned(ext) || !Array.isArray(ext.journals)))) fail('journal');
 
   const aliases = new Map();
   const register = (key, title) => {
@@ -346,17 +268,18 @@ export function parseImport(raw, catalog, existing = [], current = null) {
     aliases.set(normalizeText(title), key);
   };
   for (const j of catalog) register(j.abbr.toUpperCase(), j.title || j.abbr);
+
   const extras = ext?.journals ?? raw.extra?.map(title => ({ title }));
   if (extras) {
     const journals = [];
     for (const j of extras) {
       if (!record(j) || (!name(j.k) && !name(j.title)) || ('k' in j && typeof j.k !== 'string') ||
-          ('title' in j && !name(j.title)) || ('nlm' in j && typeof j.nlm !== 'string')) badJournal();
+          ('title' in j && !name(j.title)) || ('nlm' in j && typeof j.nlm !== 'string')) fail('journal');
       const k = (name(j.k) ? j.k : j.title).trim().toUpperCase().slice(0, 120);
       const title = (j.title || j.k).trim().slice(0, 160);
       const match = aliases.get(normalizeText(k)) || aliases.get(normalizeText(title));
       if (match) {
-        result.skipped.push(normalizeText(k) === normalizeText(title) ? title : title + ' (' + k + ')');
+        result.skipped.push(normalizeText(k) === normalizeText(title) ? title : `${title} (${k})`);
         if (!aliases.has(normalizeText(k))) aliases.set(normalizeText(k), match);
         continue;
       }
@@ -365,9 +288,9 @@ export function parseImport(raw, catalog, existing = [], current = null) {
     }
     result.extJournals = { v: 1, journals };
   }
+
   const selected = my?.picks ?? raw.selected;
   if (selected) {
-    // A file may refer to a local custom journal by key or title even when it supplies its own list.
     const local = new Map();
     for (const j of existing) {
       local.set(normalizeText(j.k), j);
@@ -380,7 +303,6 @@ export function parseImport(raw, catalog, existing = [], current = null) {
       if (!resolve(p)) unknown.set(normalizeText(p), p);
     }
     if (lists.some(list => !list.length) || unknown.size) {
-      // Leave both journal keys untouched. Only the other sections can be committed.
       return { ...result, extJournals: undefined, skipped: [], unknown: [...unknown.values()] };
     }
     const picks = new Set();
@@ -395,8 +317,7 @@ export function parseImport(raw, catalog, existing = [], current = null) {
       }
     }
     result.myJournals = { v: 1, picks: [...picks], filterOn: (my ? my.filterOn : raw.limit) === true };
-  }
-  if (!selected && extras && current) {
+  } else if (extras && current) {
     const oldKeys = new Set(existing.map(j => j.k));
     const removed = current.picks.filter(p => oldKeys.has(p) && !aliases.has(normalizeText(p)));
     if (removed.length) {
@@ -404,7 +325,10 @@ export function parseImport(raw, catalog, existing = [], current = null) {
       result.myJournals = { ...current, picks: current.picks.filter(p => !removed.includes(p)) };
     }
   }
-  if (!result.lang && !result.dirs && !result.myJournals && !result.extJournals && !Object.keys(result.view).length) invalid();
+
+  if (!result.lang && !result.dirs && !result.myJournals && !result.extJournals && !Object.keys(result.view).length) {
+    fail('invalid');
+  }
   return result;
 }
 
@@ -417,10 +341,10 @@ export function compilePersonalDirs(dirs) {
   }));
 }
 
-export function loadMyJournals(catalogEntries = []) {
-  const raw = readStorageJson(STORAGE_KEYS.MY_JOURNALS);
+export function loadMyJournals(catalogEntries = [], storage) {
+  const raw = readStorageJson(STORAGE_KEYS.MY_JOURNALS, storage);
   const officialKeys = catalogEntries.filter(j => j.pool === 'official').map(j => j.abbr.toUpperCase());
-  if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.picks)) {
+  if (!record(raw) || raw.v !== 1 || !Array.isArray(raw.picks)) {
     return { v: 1, picks: officialKeys, filterOn: false };
   }
   const seen = new Set();
@@ -435,22 +359,30 @@ export function loadMyJournals(catalogEntries = []) {
   return { v: 1, picks, filterOn: raw.filterOn === true };
 }
 
-export function loadExtJournals() {
-  const raw = readStorageJson(STORAGE_KEYS.JOURNALS_EXT);
-  if (!raw || raw.v !== 1 || !Array.isArray(raw.journals)) {
+export function saveMyJournals(myJournals, storage) {
+  return writeStorageJson(STORAGE_KEYS.MY_JOURNALS, {
+    v: 1,
+    picks: Array.isArray(myJournals?.picks) ? myJournals.picks : [],
+    filterOn: myJournals?.filterOn === true
+  }, storage);
+}
+
+export function loadExtJournals(storage) {
+  const raw = readStorageJson(STORAGE_KEYS.JOURNALS_EXT, storage);
+  if (!record(raw) || raw.v !== 1 || !Array.isArray(raw.journals)) {
     return { v: 1, journals: [] };
   }
   const seen = new Set();
   const list = [];
   for (const j of raw.journals) {
     if (typeof j === 'string') {
-      const name = j.trim().slice(0, 120);
-      const k = name.toUpperCase();
+      const label = j.trim().slice(0, 120);
+      const k = label.toUpperCase();
       if (k && !seen.has(k)) {
         seen.add(k);
-        list.push({ k, title: name, nlm: '' });
+        list.push({ k, title: label, nlm: '' });
       }
-    } else if (j && typeof j === 'object') {
+    } else if (record(j)) {
       const k = String(j.k || j.title || '').trim().toUpperCase().slice(0, 120);
       const title = String(j.title || j.k || '').trim().slice(0, 160);
       if (k && !seen.has(k)) {
@@ -462,8 +394,15 @@ export function loadExtJournals() {
   return { v: 1, journals: list };
 }
 
-export function loadAIConfig() {
-  const raw = readStorageJson(STORAGE_KEYS.AI);
+export function saveExtJournals(extJournals, storage) {
+  return writeStorageJson(STORAGE_KEYS.JOURNALS_EXT, {
+    v: 1,
+    journals: Array.isArray(extJournals?.journals) ? extJournals.journals : []
+  }, storage);
+}
+
+export function loadAIConfig(storage) {
+  const raw = readStorageJson(STORAGE_KEYS.AI, storage);
   const out = {
     baseUrl: String(raw?.baseUrl || '').trim().replace(/\/+$/, '').slice(0, 300),
     apiKey: String(raw?.apiKey || '').trim().slice(0, 400),
@@ -475,7 +414,7 @@ export function loadAIConfig() {
   return { ...out, effectiveKey: out.apiKey };
 }
 
-export function saveAIConfig({ baseUrl, apiKey, model, sessionOnly = true }) {
+export function saveAIConfig({ baseUrl, apiKey, model, sessionOnly = true }, storage) {
   const cleanKey = String(apiKey || '').trim().slice(0, 400);
   const clean = {
     baseUrl: String(baseUrl || '').trim().replace(/\/+$/, '').slice(0, 300),
@@ -483,7 +422,7 @@ export function saveAIConfig({ baseUrl, apiKey, model, sessionOnly = true }) {
     model: String(model || '').trim().slice(0, 120),
     sessionOnly: Boolean(sessionOnly)
   };
-  if (!writeStorageJson(STORAGE_KEYS.AI, clean)) return false;
+  if (!writeStorageJson(STORAGE_KEYS.AI, clean, storage)) return false;
   sessionApiKey = sessionOnly ? cleanKey : '';
   return { ...clean, effectiveKey: sessionOnly ? sessionApiKey : clean.apiKey };
 }

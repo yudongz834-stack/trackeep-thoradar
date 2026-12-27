@@ -1,18 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""订阅件生成（照搬 AIHOT 四通道：RSS／REST API／Agent Skill／MCP 读同一份数据）。
+"""订阅件生成（RSS／REST API／AI 助手文档／Skill 说明读同一份 v2 数据）。
 
 产物（全静态、匿名只读、不要 Key，随 OSS+CDN 发布）：
   feed.xml                 RSS 2.0（近 7 天逐篇，最多 50 篇，阅读器提醒）
   api/v1/daily.json        今日批次（日报同源）
   api/v1/recent-7d.json    完整滚动近 7 天精简索引（合并 1d + 7d）
-  api/v1/weekly.json       周报（--weekly，上一个完整自然周）
-  api/v1/monthly.json      月报（--monthly，上一个完整自然月）
+  api/v1/weekly.json       周报（--weekly，上一个完整自然周；仅生成文件，部署验证后由 push_notify 推送）
+  api/v1/monthly.json      月报（--monthly，上一个完整自然月；仅生成文件，部署验证后由 push_notify 推送）
   llms.txt / agent.md      AI 助手路标与完整查阅手册
   thoradar-skill/README.md Agent Skill 接入说明（同源指向 agent.md）
-
-节奏（照搬 AIHOT）：日报每天；周报周一；月报每月 1 日。
---weekly / --monthly 生成对应件并推飞书卡片（经 push_notify 同一条线）。
 """
 import argparse
 import json
@@ -22,17 +19,16 @@ from datetime import date, datetime, timedelta, timezone, time as dtime
 from email.utils import format_datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import agent_docs  # noqa: E402
-import push_notify as pn  # noqa: E402  复用 _clip/MSG_LIMIT/send_feishu/日志
-
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-from engine.common import BJ_TZ, atomic_write_text
-from engine.publication import DETAIL_SECTIONS, WINDOWS
-from engine.oncology import CATEGORIES, is_official_thoracic_oncology, map_to_six_directions
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-SITE = pn.SITE_URL
+from engine.common import BJ_TZ, atomic_write_text  # noqa: E402
+from engine.oncology import CATEGORIES, is_official_thoracic_oncology, map_to_six_directions  # noqa: E402
+from engine.publication import DETAIL_SECTIONS, WINDOWS  # noqa: E402
+from tools import agent_docs, notify_common as nc  # noqa: E402
+
+SITE = nc.SITE_URL
 
 
 def read_json(path):
@@ -71,8 +67,9 @@ def load_v2(root, days=31, *, feed_only=False, manifest=None):
             details_by_day[day] = read_json(root / manifest["days"][day]["path"])["details"]
         detail = details_by_day[day][row["id"]]
         # 任一分片要求暂停即生效，避免日分片的 False 覆盖索引的 True；暂停时同步清空全部原始双语解读字段。
-        paused = row["paused"] is True or pn.interpretation_paused(detail)
-        source = {**row, **detail, "paused": paused, "curated": row.get("curated") is True and not paused}
+        paused = row.get("paused") is True or nc.interpretation_paused(detail)
+        source = {**row, **detail, "paused": paused}
+        source.pop("curated", None)
         if paused:
             for key in DETAIL_SECTIONS:
                 source[key] = ""
@@ -82,8 +79,9 @@ def load_v2(root, days=31, *, feed_only=False, manifest=None):
             raise ValueError(f"{row['id']}: invalid official topic or direction")
         if feed_only and day != manifest["anchor_date"]:
             # A wide title may need the abstract to establish a thoracic endpoint.
-            papers.append(dict(row, abstract_en=detail["abstract_en"], paused=paused,
-                               curated=source["curated"]))
+            item = dict(row, abstract_en=detail["abstract_en"], paused=paused)
+            item.pop("curated", None)
+            papers.append(item)
             continue
         papers.append({
             **source, "id": f"pmid_{row['id']}", "zone": row["zone_zh"], "jsub": row["jsub_zh"],
@@ -127,7 +125,7 @@ API_FIELDS = (
     "journal_abbr", "journal_full", "tier", "tier_scheme", "jcat", "jsub", "if_val", "zone",
     "warned", "study_type", "study_type_en", "category", "category_label", "score_total",
     "publish_state", "status", "title_zh", "title_en", "authors", "affiliation_highlight",
-    "pico", "results", "authors_conclusion", "abstract_en", "curated",
+    "pico", "results", "authors_conclusion", "abstract_en",
 )
 API_NESTED = {"status": ("kind", "note", "notice_pmid", "notice_ref", "impact_known"),
               "pico": ("p", "ic")}
@@ -155,23 +153,16 @@ def _public(papers: list) -> list:
                 fields = row[k] if isinstance(row[k], dict) else {}
                 row[k] = {key: fields[key] for key in keys if key in fields
                           and not isinstance(fields[key], (dict, list))}
-        if pn.interpretation_paused(paper):
-            row.update(pico={"p": "", "ic": ""}, results="", authors_conclusion="", curated=False)
+        if paper.get("status_stale") is True or (
+            isinstance(paper.get("status"), dict) and paper["status"].get("stale") is True
+        ):
+            row["status_stale"] = True
+        if nc.interpretation_paused(paper):
+            row.update(pico={"p": "", "ic": ""}, results="", authors_conclusion="")
+            if "publish_state" in row:
+                row["publish_state"] = "degraded"
         result.append(row)
     return result
-
-
-def compose_period(radar: dict, label: str, days: int) -> tuple:
-    """周报/月报卡片：(title, body)。label 如 '周报 (11-03~11-09)'。"""
-    rows = _window(radar, days)
-    title = f"🫁 胸科雷达 · {label}"
-    lines = [f"数据时间 {(radar.get('generated_at') or '')[:16]} · 窗内共 **{len(rows)}** 篇"]
-    cats = Counter(p.get("category_label") or "其他" for p in rows)
-    if cats:
-        lines.append("分类分布：" + " ｜ ".join(f"{k} {v}" for k, v in cats.most_common(8)))
-    lines.append("")
-    lines.extend(pn.recommendation_lines(rows, period=True))
-    return title, pn._clip("\n".join(lines).replace("*", ""), f"[🌐 全量看板]({SITE}) ｜ 金雷达出品")
 
 
 def build_feed(radar: dict) -> str:
@@ -189,7 +180,7 @@ def build_feed(radar: dict) -> str:
         t = (p.get("title_zh") or p.get("title_en") or "(无题)")
         url = p.get("url") or f"https://pubmed.ncbi.nlm.nih.gov/{p.get('pmid', '')}/"
         desc = f"{p.get('journal_abbr', '')} · {p.get('tier', '')} · {p.get('score_total', 0)} 分 · {p.get('category_label', '')}"
-        if pn.interpretation_paused(p):
+        if nc.interpretation_paused(p):
             desc = "[暂停解读·存在出版警示] " + desc
         try:
             dt = datetime.combine(date.fromisoformat(p.get("briefing_date")), dtime(8, 0),
@@ -254,9 +245,8 @@ def main(argv=None) -> int:
         payload = {"period": label, "period_start": first, "period_end": last,
                    "anchor_date": manifest["anchor_date"], "generated_at": manifest["generated_at"],
                    "count": len(rows), "papers": _public(rows)}
-        title, body = compose_period(dict(radar, papers=rows), label, lookback)
         atomic_write_text(output / f"api/v1/{mode}.json", json.dumps(payload, ensure_ascii=False, indent=1))
-        _push(title, body, mode)
+        print(f"订阅件生成：api/v1/{mode}.json · {label} · {len(rows)} 篇")
     else:
         # 日常产物：feed + daily API + AI 助手文档（llms.txt / agent.md / skill README / recent-7d.json）
         radar = load_v2(args.root, 7, feed_only=True)
@@ -266,16 +256,6 @@ def main(argv=None) -> int:
         print(f"订阅件生成：feed.xml {min(50, len(_window(radar, 7)))} 篇 · daily.json · recent-7d.json · agent docs")
         print("安装提示词（给同事/Agent）：\n" + INSTALL_PROMPT.format(site=SITE.rstrip("/")))
     return 0
-
-
-def _push(title: str, body: str, kind: str) -> None:
-    hook = pn.os.environ.get("FEISHU_WEBHOOK", "").strip()
-    if not hook:
-        print(f"{kind} 件已生成（FEISHU_WEBHOOK 未配，不推送）")
-        return
-    r = pn.send_feishu(hook, title, body)
-    pn.log_push({"channel": "feishu", "kind": kind, **r})
-    print(f"{kind} 飞书推送 {'成功' if r['ok'] else '失败'}（{r['attempts']} 发）{r.get('error', '')}")
 
 
 if __name__ == "__main__":

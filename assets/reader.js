@@ -25,8 +25,7 @@ export const ICON_PATHS = {
   add: '<path d="M12 4v16M4 12h16"/>',
   edit: '<path d="m4 16-1 5 5-1L21 7l-4-4L4 16Zm10-10 4 4"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3M1 12h3m16 0h3M12 20v3"/>',
-  arc: '<path d="M3 17A9 9 0 0 1 21 17M7 17a5 5 0 0 1 10 0" stroke-width="2.4"/>',
-  seal: '<path d="M12 2l3 2 4 .5.6 4L22 12l-2.4 3.5-.6 4-4 .5-3 2-3-2-4-.5-.6-4L2 12l2.4-3.5.6-4L9 4Z"/><path d="m8 12 3 3 5-6"/>'
+  arc: '<path d="M3 17A9 9 0 0 1 21 17M7 17a5 5 0 0 1 10 0" stroke-width="2.4"/>'
 };
 
 export function esc(v) {
