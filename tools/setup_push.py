@@ -39,7 +39,32 @@ ENV_SMTP_PASS = "THORADAR_NEW_SMTP_PASS"
 DEPLOY_WORKFLOW = "deploy_oss.yml"
 DEFAULT_BRANCH = "main"
 VALID_MODES = ("daily", "weekly", "monthly")
+VALID_GUIDE_TOPICS = ("all", "feishu", "email")
 GH_TIMEOUT_SECONDS = 60
+
+FEISHU_GUIDE_STEPS: tuple[str, ...] = (
+    "用飞书电脑端打开要收日报的群（只想自己看：点左上角「+」→「创建群组」→ 先拉 1 位同事建群，建好后再将其移出即可）。",
+    "点群聊天窗口右上角「···（设置）」→ 点击「群机器人」→ 点「添加机器人」。",
+    "在列表里找到「自定义机器人」点「添加」，名称填 Thoradar → 点「添加」。",
+    "点复制生成的「Webhook 地址」（https://open.feishu.cn/open-apis/bot/v2/hook/...）；安全设置只勾「自定义关键词」并填入 Thoradar（切勿勾「签名校验」或「IP 白名单」）→ 点「完成」。",
+)
+
+EMAIL_GUIDE_STEPS: dict[str, tuple[str, ...]] = {
+    "qq": (
+        "用电脑浏览器打开 mail.qq.com 登录 QQ 邮箱。",
+        "点顶部「设置」→ 切到「账户」→ 下滑找到「POP3/SMTP 服务」点「开启」。",
+        "按提示完成短信验证，复制弹窗里的 16 位授权码（注意：不要填 QQ 登录密码）。",
+    ),
+    "163": (
+        "用电脑浏览器打开 mail.163.com 登录 163 邮箱。",
+        "点顶部「设置」→「POP3/SMTP/IMAP」→ 开启「IMAP/SMTP 服务」或点「新增授权密码」。",
+        "按提示完成手机验证，复制 16 位授权密码（注意：不要填邮箱登录密码）。",
+    ),
+    "gmail": (
+        "打开 Google 账号「安全性」页面并确认已开启「两步验证」。",
+        "搜索并进入「应用专用密码」，创建一个名为 Thoradar 的专用密码并复制 16 位密码。",
+    ),
+}
 
 SMTP_PRESETS: dict[str, dict[str, object]] = {
     "qq": {
@@ -448,10 +473,15 @@ def _list_secrets(repo: str | None = None) -> dict[str, str]:
 
 def prepare_feishu(*, from_stdin: bool = False) -> str:
     """前置读取并校验飞书 Webhook，不触发任何外部命令。"""
+    guide_block = "\n".join(f"  {idx}. {step}" for idx, step in enumerate(FEISHU_GUIDE_STEPS, 1))
     raw = read_secret(
         env_name=ENV_FEISHU_WEBHOOK,
         from_stdin=from_stdin,
-        prompt="请输入飞书群机器人 Webhook URL（输入不回显）: ",
+        prompt=(
+            "【4 步获取飞书群机器人 Webhook（建议用飞书电脑端）】\n"
+            f"{guide_block}\n"
+            "请粘贴复制好的 Webhook 地址后按回车（屏幕不显示字是正常的）: "
+        ),
         stdin_flag="--feishu-stdin",
     )
     return validate_feishu_webhook(raw)
@@ -525,11 +555,17 @@ def prepare_email_args(
 
 def prepare_email_secret(email_args: dict, *, pass_stdin: bool = False) -> dict:
     """读取并校验 SMTP 密码，返回可直接写入的邮件计划。"""
+    preset_key = email_args.get("preset")
     preset_hint = email_args["preset_hint"]
+    steps = EMAIL_GUIDE_STEPS.get(str(preset_key or ""))
+    prefix = ""
+    if steps:
+        guide_block = "\n".join(f"  {idx}. {step}" for idx, step in enumerate(steps, 1))
+        prefix = f"【获取 {preset_key} 邮箱授权码步骤】\n{guide_block}\n"
     prompt = (
-        f"请输入 SMTP 密码/授权码（{preset_hint}，输入不回显）: "
+        f"{prefix}请输入 SMTP 密码/授权码（{preset_hint}，输入不显示字是正常的）: "
         if preset_hint
-        else "请输入 SMTP 密码/授权码（输入不回显）: "
+        else "请输入 SMTP 密码/授权码（输入不显示字是正常的）: "
     )
     raw_pass = read_secret(
         env_name=ENV_SMTP_PASS,
@@ -539,6 +575,27 @@ def prepare_email_secret(email_args: dict, *, pass_stdin: bool = False) -> dict:
     )
     smtp_pass = validate_smtp_pass(raw_pass)
     return {**email_args, "smtp_pass": smtp_pass}
+
+
+def action_guide(topic: str = "all") -> dict:
+    if topic not in VALID_GUIDE_TOPICS:
+        raise SetupError(f"--guide 仅支持 {', '.join(VALID_GUIDE_TOPICS)}。", exit_code=2)
+    payload: dict[str, object] = {"ok": True, "action": "guide", "topic": topic}
+    if topic in ("all", "feishu"):
+        payload["feishu"] = {
+            "title": "飞书群自定义机器人 4 步创建（建议用飞书电脑端）",
+            "keyword": "Thoradar",
+            "avoid": ["签名校验", "IP 白名单"],
+            "steps": list(FEISHU_GUIDE_STEPS),
+            "command": "python tools/setup_push.py --set-feishu --test",
+        }
+    if topic in ("all", "email"):
+        payload["email"] = {
+            "title": "常用邮箱 16 位 SMTP 授权码获取（切勿填邮箱登录密码）",
+            "guides": {k: list(v) for k, v in EMAIL_GUIDE_STEPS.items()},
+            "command": "python tools/setup_push.py --set-email --preset qq --smtp-user <你的QQ邮箱> --mail-to <收件邮箱> --test",
+        }
+    return payload
 
 
 def action_list_presets() -> dict:
@@ -771,6 +828,26 @@ def action_test(*, repo: str | None = None, mode: str = "daily") -> dict:
 
 def _format_human(result: dict) -> str:
     action = result.get("action")
+    if action == "guide":
+        blocks: list[str] = []
+        feishu = result.get("feishu")
+        if isinstance(feishu, dict):
+            lines = [f"【{feishu['title']}】"]
+            for idx, step in enumerate(feishu["steps"], 1):
+                lines.append(f"  {idx}. {step}")
+            lines.append(f"  配置并试推：{feishu['command']}")
+            blocks.append("\n".join(lines))
+        email = result.get("email")
+        if isinstance(email, dict):
+            lines = [f"【{email['title']}】"]
+            for provider, steps in email["guides"].items():
+                lines.append(f"  [{provider}]")
+                for idx, step in enumerate(steps, 1):
+                    lines.append(f"    {idx}. {step}")
+            lines.append(f"  配置并试推：{email['command']}")
+            blocks.append("\n".join(lines))
+        return "\n\n".join(blocks)
+
     if action == "list-presets":
         lines = ["内置邮箱 SMTP 预设（使用 --set-email --preset <名称>）："]
         for key, cfg in result["presets"].items():
@@ -840,6 +917,13 @@ def build_parser() -> argparse.ArgumentParser:
         description="一键检查与配置 Thoradar 飞书 / SMTP 邮件推送（GitHub Secrets）",
     )
     parser.add_argument("--check", action="store_true", help="检查当前飞书/邮件 Secrets 配置与遗留项")
+    parser.add_argument(
+        "--guide",
+        nargs="?",
+        const="all",
+        choices=VALID_GUIDE_TOPICS,
+        help="查看零基础分步操作指引（不触网；可选 feishu / email / all）",
+    )
     parser.add_argument("--list-presets", action="store_true", help="列出内置常用邮箱 SMTP 预设（不触网）")
     parser.add_argument(
         "--set-feishu",
@@ -876,6 +960,7 @@ def main(argv=None) -> int:
     requested = [
         flag
         for flag, enabled in (
+            ("guide", args.guide is not None),
             ("list-presets", args.list_presets),
             ("clean-legacy", args.clean_legacy),
             ("set-feishu", args.set_feishu),
@@ -889,7 +974,7 @@ def main(argv=None) -> int:
     try:
         if not requested:
             raise SetupError(
-                "请至少指定一项操作：--check / --list-presets / --set-feishu / --set-email / --clean-legacy / --test",
+                "请至少指定一项操作：--guide / --check / --list-presets / --set-feishu / --set-email / --clean-legacy / --test",
                 exit_code=2,
             )
         if args.feishu_stdin and args.pass_stdin:
@@ -934,7 +1019,9 @@ def main(argv=None) -> int:
         # 第二阶段：执行已校验的操作
         results: list[dict] = []
         for action in requested:
-            if action == "list-presets":
+            if action == "guide":
+                results.append(action_guide(topic=args.guide))
+            elif action == "list-presets":
                 results.append(action_list_presets())
             elif action == "clean-legacy":
                 results.append(action_clean_legacy(repo=repo))

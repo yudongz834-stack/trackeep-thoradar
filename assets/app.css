@@ -610,6 +610,13 @@ main{min-height:0;flex:1;display:flex;flex-direction:column}
 .push-row{display:grid;gap:6px}
 .push-row-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font-size:12.5px;line-height:1.5}
 .push-row-head strong{font-weight:600;color:var(--text)}
+.push-guides{display:grid;gap:6px;margin-top:4px}
+.push-guide{border:1px solid var(--line-subtle);border-radius:9px;background:var(--card-2);padding:7px 11px}
+.push-guide summary{cursor:pointer;font-size:12.5px;font-weight:500;color:var(--accent-on-soft);line-height:1.5;list-style:none;display:flex;align-items:center;gap:6px}
+.push-guide summary::-webkit-details-marker{display:none}
+.push-guide summary::before{content:'▸';font-size:11px;flex:none;opacity:.78;transition:transform .15s ease}
+.push-guide[open] summary::before{transform:rotate(90deg)}
+.push-guide ol{margin:8px 0 2px;padding-left:18px;display:grid;gap:5px;font-size:12.5px;line-height:1.65;color:var(--text-2)}
 .copy-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card-2);min-width:0}
 .copy-box code{font-size:12px;color:var(--text);overflow-wrap:anywhere;min-width:0}
 .copy-box .btn{min-height:30px;padding:4px 10px;font-size:12px;flex:none}

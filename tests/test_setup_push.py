@@ -40,6 +40,30 @@ def _run_main(argv: list[str], capsys) -> tuple[int, str, str]:
 # ---------------------------------------------------------------------------
 
 
+def test_guide_human_and_json_no_subprocess(capsys):
+    with mock.patch.object(sp.subprocess, "run", side_effect=AssertionError("不得调用 subprocess")) as mocked:
+        code, out, err = _run_main(["--guide"], capsys)
+        assert code == 0 and err == ""
+        assert "自定义机器人" in out and "Thoradar" in out and "签名校验" in out
+        assert "mail.qq.com" in out and "mail.163.com" in out
+
+        code_f, out_f, err_f = _run_main(["--guide", "feishu", "--json"], capsys)
+        assert code_f == 0 and err_f == ""
+        data_f = json.loads(out_f)
+        assert data_f["ok"] is True and data_f["action"] == "guide" and data_f["topic"] == "feishu"
+        assert data_f["feishu"]["keyword"] == "Thoradar"
+        assert len(data_f["feishu"]["steps"]) == 4
+        assert "email" not in data_f
+
+        code_e, out_e, err_e = _run_main(["--guide", "email", "--json"], capsys)
+        assert code_e == 0 and err_e == ""
+        data_e = json.loads(out_e)
+        assert data_e["ok"] is True and data_e["topic"] == "email"
+        assert {"qq", "163", "gmail"} <= set(data_e["email"]["guides"])
+        assert "feishu" not in data_e
+        mocked.assert_not_called()
+
+
 def test_list_presets_human_and_json_no_subprocess(capsys):
     with mock.patch.object(sp.subprocess, "run", side_effect=AssertionError("不得调用 subprocess")) as mocked:
         code, out, err = _run_main(["--list-presets"], capsys)

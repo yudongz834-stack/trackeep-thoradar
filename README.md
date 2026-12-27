@@ -42,13 +42,25 @@
 已安装并登录 `gh` CLI 后，可用 `tools/setup_push.py` 一键检查与配置 GitHub Secrets（纯标准库，密钥仅经环境变量 `THORADAR_NEW_FEISHU_WEBHOOK` / `THORADAR_NEW_SMTP_PASS`、标准输入 `--feishu-stdin` / `--pass-stdin` 或隐藏输入写入，绝不走命令行参数或落盘）：
 
 ```bash
+python tools/setup_push.py --guide                                                             # 查看飞书建机器人 & 邮箱授权码分步指引（不触网）
 python tools/setup_push.py --check                                                             # 检查飞书/邮件状态与废弃项
 python tools/setup_push.py --list-presets                                                      # 查看常用邮箱预设（qq/163/gmail/outlook/aliyun/exmail）
-python tools/setup_push.py --set-feishu                                                        # 配置飞书 Webhook（隐藏输入或环境变量/stdin）
-python tools/setup_push.py --set-email --preset qq --smtp-user you@qq.com --mail-to a@b.com    # 配置 SMTP 邮件（隐藏输入授权码或环境变量/stdin）
+python tools/setup_push.py --set-feishu --test                                                 # 配置飞书 Webhook 并立即试推验收
+python tools/setup_push.py --set-email --preset qq --smtp-user you@qq.com --mail-to a@b.com --test  # 配置 SMTP 邮件并试推
 python tools/setup_push.py --clean-legacy                                                      # 清理远端残留的废弃 WECOM_WEBHOOK
 python tools/setup_push.py --test                                                              # 触发 deploy_oss.yml 真推验收（可选 --mode daily|weekly|monthly）
 ```
+
+**零基础 4 步建飞书群机器人（建议用飞书电脑端）**：
+1. 打开要收日报的飞书群（只想自己看：点左上角 `+` →「创建群组」→ 先拉 1 位同事建群，建好后再将其移出即可）。
+2. 点群聊天窗口右上角 **`···`（设置）** → 点击 **「群机器人」** → 点 **「添加机器人」**。
+3. 找到 **「自定义机器人」** 点「添加」，名称填 **`Thoradar`** → 点「添加」。
+4. 复制生成的 **Webhook 地址**（`https://open.feishu.cn/open-apis/bot/v2/hook/...`）；安全设置只勾 **「自定义关键词」** 填 **`Thoradar`**（**不要勾**「签名校验」或「IP 白名单」）→ 点「完成」。接着运行 `python tools/setup_push.py --set-feishu --test` 右键粘贴地址回车即可。
+
+**零基础拿邮箱 16 位授权码（不要填邮箱登录密码）**：
+- **QQ 邮箱**：浏览器打开 `mail.qq.com` →「设置」→「账户」→ 开启「POP3/SMTP 服务」→ 短信验证后复制 16 位授权码。
+- **163 邮箱**：浏览器打开 `mail.163.com` →「设置」→「POP3/SMTP/IMAP」→ 开启「IMAP/SMTP 服务」→ 手机验证后复制 16 位授权密码。
+- **Gmail**：在 Google 账号安全页开启两步验证后生成「应用专用密码」。
 
 ## 数据职责（权威源与派生物）
 

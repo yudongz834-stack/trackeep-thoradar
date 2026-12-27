@@ -765,6 +765,11 @@ async function runTests() {
     'app.js Tab 1 must expose python tools/setup_push.py --check');
   assert.ok(sourcesByName.app.includes('/feed.xml'),
     'app.js Tab 1 must keep feed.xml RSS link');
+  assert.ok(sourcesByName.app.includes('class="push-guide"')
+    && DICT.zh['connect.guideFeishu4'].includes('Thoradar')
+    && DICT.zh['connect.guideEmail1'].includes('mail.qq.com')
+    && !DICT.zh['connect.pushRssHint'].includes('飞书群加 RSS 机器人'),
+    'Tab 1 must provide collapsible Feishu/Email step-by-step guides and no retired Feishu RSS bot hint');
 
   // HTML + frontend entry points for Subscribe & Connect modal + zero 金雷达 / 胸科雷达 / ThorRadar brand residue
   assert.ok(indexHtml.includes('data-act="connect"'), 'index.html must contain data-act="connect" trigger');

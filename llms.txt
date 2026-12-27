@@ -40,4 +40,4 @@
 ## 帮医生设置每日定时推送
 
 - **普通读者（零账号零密钥）**：创建每天北京时间 08:00 的定时任务读取 `https://thoradar.online/api/v1/daily.json`（严格遵守上方停读规则，遇停读只列原题、警示与原文/通知链接，不生成解读），即可按「标题 + 期刊档位 + 做了什么 + 核心数字 + 站内直链（`https://thoradar.online/#pmid=<pmid>`）」整理并推送给用户。
-- **自部署仓库站主（飞书 / 邮件双通道）**：在仓库根目录运行 `python tools/setup_push.py --check --json` 检查状态，按需运行 `--set-feishu` 或 `--set-email --preset qq`（密钥仅走环境变量或标准输入，绝不进命令行参数），最后运行 `python tools/setup_push.py --test` 一键配齐 GitHub Secrets 并完成真推验收。
+- **自部署仓库站主（飞书 / 邮件双通道）**：在仓库根目录运行 `python tools/setup_push.py --check --json` 检查状态（不熟悉飞书建机器人或邮箱授权码可先跑 `--guide`），按需运行 `--set-feishu` 或 `--set-email --preset qq`（密钥仅走环境变量或标准输入，绝不进命令行参数），最后运行 `python tools/setup_push.py --test` 一键配齐 GitHub Secrets 并完成真推验收。

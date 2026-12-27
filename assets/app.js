@@ -583,6 +583,25 @@ async function startApp() {
               </div>
             </div>
           </div>
+          <div class="push-guides">
+            <details class="push-guide">
+              <summary>${esc(t('connect.guideFeishuTitle', null, lang))}</summary>
+              <ol>
+                <li>${esc(t('connect.guideFeishu1', null, lang))}</li>
+                <li>${esc(t('connect.guideFeishu2', null, lang))}</li>
+                <li>${esc(t('connect.guideFeishu3', null, lang))}</li>
+                <li>${esc(t('connect.guideFeishu4', null, lang))}</li>
+              </ol>
+            </details>
+            <details class="push-guide">
+              <summary>${esc(t('connect.guideEmailTitle', null, lang))}</summary>
+              <ol>
+                <li>${esc(t('connect.guideEmail1', null, lang))}</li>
+                <li>${esc(t('connect.guideEmail2', null, lang))}</li>
+                <li>${esc(t('connect.guideEmail3', null, lang))}</li>
+              </ol>
+            </details>
+          </div>
         </section>
       </div>`;
     } else if (state.connectTab === 'ai') {
