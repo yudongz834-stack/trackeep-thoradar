@@ -735,13 +735,18 @@ async function runTests() {
   assert.equal(syntheticReport.staleCount, 2, 'nested status.kind=unknown + status.stale=true must be counted as stale');
   assert.deepEqual(syntheticReport.topPapers.map(p => p.pmid), ['104', '103']);
 
-  // Reader folio carries copy-link / copy-brief / report-issue action buttons and zero deep-review UI
+  // Reader folio carries copy-link / copy-brief / report-issue / mobile back-to-list buttons and zero deep-review UI
   const sampleFolioHtml = renderFolio({ paper: sampleNormal, detail: sampleNormalDetail, list: [sampleNormal], lang: 'zh' });
+  const sampleDeskFolioHtml = renderFolio({ desk: true, paper: sampleNormal, detail: sampleNormalDetail, list: [sampleNormal], lang: 'zh' });
   assert.ok(sampleFolioHtml.includes('data-act="copy-link"'), 'Reader folio must render copy-link button');
   assert.ok(sampleFolioHtml.includes('data-act="copy-brief"'), 'Reader folio must render copy-brief button');
   assert.ok(sampleFolioHtml.includes('data-act="report-issue"'), 'Reader folio must render report-issue button');
+  assert.ok(sampleFolioHtml.includes('data-act="back-to-list"'), 'Overview folio must render mobile back-to-list button');
+  assert.ok(sampleDeskFolioHtml.includes('data-act="back-to-list"'), 'Reading desk folio must render mobile back-to-list button');
   assert.ok(sampleFolioHtml.includes('class="sources-sep"'), 'Reader folio must render .sources-sep separator');
   assert.ok(!sampleFolioHtml.includes('deep-box') && !sampleFolioHtml.includes('deep-review'), 'Reader folio must NOT render deep-review UI');
+  assert.ok(!appCss.includes('.deck .instrument{order:-1}'), 'Mobile overview must keep directory (.rail) above radar (.instrument)');
+  assert.ok(/\.modal-tabs\{[^}]*overflow-y:hidden/.test(appCss), '.modal-tabs must hide stray vertical scrollbar');
 
   // Personal settings tab 3 renders saved + export/import only (zero #api-form)
   const prefsSettingsHtml = renderPreferencesView({ tab: 2, lang: 'zh', favIds: [], catalog });

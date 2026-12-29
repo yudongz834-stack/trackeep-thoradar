@@ -715,6 +715,8 @@ export function renderFolio({
     </div>`;
   }
 
+  const backToListBtn = `<button type="button" class="mobile-back-list" data-act="back-to-list" title="${esc(t('detail.backToListTip', null, lang))}" aria-label="${esc(t('detail.backToListTip', null, lang))}">${icon('up')}<span>${esc(t('detail.backToList', null, lang))}</span></button>`;
+
   if (desk) {
     let marginHtml = '';
     if (paper) {
@@ -744,12 +746,15 @@ export function renderFolio({
         </div>
       </aside>`;
     }
-    return `<article class="folio"><div class="paper-scroll" tabindex="0">${paper ? `<div class="sheet">${bodyHtml}${marginHtml}</div>` : emptyHtml}</div></article>`;
+    const mobileBar = paper
+      ? `<div class="mobile-folio-bar">${backToListBtn}<span class="mono muted">${String(idx + 1).padStart(2, '0')} / ${list.length}</span></div>`
+      : '';
+    return `<article class="folio">${mobileBar}<div class="paper-scroll" tabindex="0">${paper ? `<div class="sheet">${bodyHtml}${marginHtml}</div>` : emptyHtml}</div></article>`;
   }
 
   return `<article class="folio panel">
     <div class="head spaced">
-      <h2 class="heading row">${icon('book')}${esc(t('detail.title', null, lang))}</h2>
+      <div class="row folio-head-left">${backToListBtn}<h2 class="heading row">${icon('book')}${esc(t('detail.title', null, lang))}</h2></div>
       ${paper ? `<div class="head-actions group">
         ${renderStarButton(paper, isSaved, lang)}
         ${renderMarkReadButton(isRead, false, lang)}

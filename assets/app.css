@@ -483,7 +483,7 @@ main{min-height:0;flex:1;display:flex;flex-direction:column}
   .desk .rail{border-bottom:1px solid var(--line);border-right:0}
 }
 @media(max-width:610px){
-  .deck{display:flex;flex-direction:column;padding:10px;align-items:stretch}.deck .instrument{order:-1}
+  .deck{display:flex;flex-direction:column;padding:10px;align-items:stretch}
   .stage{height:95vw}.deck>.rail{height:355px}.deck>.folio{height:auto;overflow:visible}
   .deck>.folio:has(.paper-body){min-height:calc(100svh - 48px);scroll-margin-top:48px}
   .deck :is(.paper-scroll,.paper-body){display:flex;flex-direction:column}
@@ -597,8 +597,8 @@ main{min-height:0;flex:1;display:flex;flex-direction:column}
 .modal-card{width:min(680px,100%);max-height:min(86dvh,760px);display:flex;flex-direction:column;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow-card);color:var(--text)}
 .modal-head{flex:none;padding:14px 18px;border-bottom:1px solid var(--line-subtle);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .modal-head h2{font-size:17px;font-weight:600}
-.modal-tabs{flex:none;display:flex;gap:18px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--nav-bg);overflow-x:auto}
-.modal-tabs button{padding:10px 2px;font-size:13px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.modal-tabs{flex:none;display:flex;gap:18px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--nav-bg);overflow-x:auto;overflow-y:hidden}
+.modal-tabs button{padding:10px 2px;font-size:13px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
 .modal-tabs button.on{color:var(--accent-on-soft);border-color:var(--accent);font-weight:600}
 .modal-body{flex:1 1 auto;overflow:auto;padding:16px 18px 20px;overscroll-behavior:contain;min-height:0}
 .connect-stack{display:grid;gap:14px}
@@ -664,16 +664,120 @@ main{min-height:0;flex:1;display:flex;flex-direction:column}
 .scope-notes{background:var(--card-2);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
 .scope-notes h4{font-size:13px;font-weight:600;color:var(--text)}
 .scope-notes ul{margin:0;padding-left:16px;display:grid;gap:4px;font-size:12px;line-height:1.65;color:var(--muted)}
+.folio-head-left{gap:6px;min-width:0}
+.mobile-back-list,.mobile-folio-bar{display:none}
+@media(max-width:805px){
+  .rail{scroll-margin-top:12px}
+  .mobile-back-list{align-items:center;gap:4px;min-height:34px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text-2);font-size:12px;font-weight:500;white-space:nowrap;flex:none}
+  .mobile-back-list:hover{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 42%,var(--line));color:var(--accent-on-soft)}
+  .mobile-back-list .ico{width:13px;height:13px;flex:none}
+  .desk .mobile-folio-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;border-bottom:1px solid var(--line-subtle);background:var(--nav-bg);font-size:12px}
+  .desk .mobile-folio-bar .mobile-back-list{display:inline-flex}
+}
 @media(max-width:610px){
+  /* Mobile masthead: 4 balanced rows, zero clipping/overlap at 360px (ZH & EN) */
+  .top{padding:8px 10px;row-gap:7px;column-gap:6px}
+  .identity{gap:8px;min-width:0}
+  .brand{gap:7px;min-width:0;flex:1}
+  .mark{width:32px;height:32px;flex:none}
+  .bd{min-width:0}
+  .bd .bd-ti{font-size:17px;line-height:1.15}
+  .bd .bd-sub{font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .date{padding-left:8px;flex:none}
+  .date b{font-size:12px;line-height:1.25}
+  .date small{font-size:11px;margin-top:2px;gap:5px}
+
+  .nav{padding:0;gap:6px;min-width:0}
+  .nav button{padding:0 5px;font-size:13px;height:auto;min-height:34px}
   :lang(en) .top{column-gap:4px}
   :lang(en) .nav{gap:4px}
+  :lang(en) .nav button{padding:0 2px;font-size:12px;height:auto;min-height:34px}
+  .tools{gap:2px;min-width:0}
+  .tools .icon{width:30px;height:34px}
+  #lens{min-height:34px;height:34px;padding:0 7px;font-size:12px;gap:4px}
+
+  .searchset{grid-row:3;grid-column:1/-1}
+  .search{height:38px}
+  .search input,.searchset .search input{font-size:13px}
+  #filters{min-width:38px;padding:0 10px}
+
+  .window{grid-row:4;grid-column:1/-1;width:auto;flex-direction:row;align-items:center;gap:8px}
+  .window .spaced{display:contents}
+  .window b{order:0;flex:none;min-width:0;font-size:12px}
+  #days{order:1;flex:1;min-width:60px;height:34px}
+  #days::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px}
+  #days::-moz-range-thumb{width:18px;height:18px}
+  .window .group{order:2;flex:none;gap:3px}
+  .window button{min-width:34px;min-height:34px;line-height:34px;padding:0 4px;font-size:12px}
+
+  /* Filter popover sits cleanly below full masthead with comfortable touch targets */
+  .pop{top:184px;max-height:calc(100dvh - 194px)}
+  .pop-top .link,.sources-index .link{min-height:34px;padding:4px 8px;display:inline-flex;align-items:center;border-radius:7px}
+  .pop-top .icon{width:34px;height:34px}
+  .facet{min-height:34px;padding:6px 12px}
+  .dir-choices button{min-height:36px;padding:8px}
+  .index-tabs button{min-height:34px;padding:6px 4px}
+  .source{min-height:38px;padding:8px}
+
+  /* Directory & overview reader header */
+  .deck>.rail .head,.desk .rail .head{padding-inline:12px}
+  .sort{min-height:34px;padding:4px 8px;border-radius:7px}
+  .item .star{width:36px;height:36px;top:3px;right:8px}
+  .rail-foot{padding:5px 12px}
+  .rail-foot .icon{width:34px;height:34px}
+  .desk .progress .seg button{min-height:34px}
+
+  .deck .folio .head{padding-inline:10px}
+  .deck .folio .mobile-back-list{display:inline-flex;padding:0 7px;min-height:32px;gap:3px}
+  .deck .folio .heading{font-size:13px;gap:4px}
+  .deck .folio .heading .ico{display:none}
+  .deck .folio .head-actions{gap:1px}
+  .deck .folio .head-actions .icon{width:28px;height:34px}
+  .deck .folio .head-actions .divider{margin:0 2px}
+
+  /* Reader abstract switcher & bottom sources grouped cleanly into 2 balanced rows */
+  .abs .seg{gap:4px}
+  .abs .seg button{min-height:34px;min-width:44px;padding:5px 10px;font-size:12px}
+  .sources{gap:8px}
+  .sources a,.sources .source-act{min-height:34px;padding:5px 10px;border-radius:7px;background:var(--card-2);border:1px solid var(--line-subtle)}
+  .sources a:hover,.sources .source-act:hover{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 42%,var(--line))}
+  .sources-sep{flex-basis:100%;width:100%;height:0;margin:0;background:transparent}
+  .foot-nav .btn{min-height:38px;padding:8px 12px}
+
+  /* Personalization touch targets */
+  .prefs-tabs{padding:14px 8px 12px}
+  .prefs-tabs .seg{gap:10px}
+  .prefs-tabs .seg button{min-height:38px;padding:8px 4px;font-size:12px}
+  .prefs .tools-row{gap:10px}
+  .prefs .tools-row .seg{flex-wrap:wrap;gap:6px;width:100%}
+  .prefs .tools-row .seg button{min-height:34px;padding:6px 10px;font-size:12px;border:1px solid var(--line-subtle);background:var(--card-2)}
+  .prefs .tools-row .seg button.on{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 42%,var(--line))}
+  .prefs .tools-row .field{width:100%}
+  .prefs .link{min-height:34px;padding:4px 8px;display:inline-flex;align-items:center}
+  .prefs label.inline-check{min-height:36px;padding:4px 2px}
+  .prefs label.inline-check input,.journals input{width:18px;height:18px}
+  .pref-row .icon{width:34px;height:34px}
+
+  /* Footer & Subscribe/Connect modal */
   .site-foot{padding:4px 12px}
+  .foot-link{min-height:28px;padding:4px 2px}
   .modal-backdrop{padding:8px}
   .modal-card{max-height:90dvh;border-radius:12px}
   .modal-head,.modal-body{padding-inline:14px}
+  .modal-head .icon{width:36px;height:36px}
   .modal-tabs{padding-inline:14px;gap:14px}
+  .modal-tabs button{min-height:38px;padding:9px 4px}
+  .copy-box .btn,.prompt-actions .btn{min-height:36px;padding:6px 12px}
+  .note .link{min-height:34px;padding:4px 8px;align-items:center}
+  .note .link:not([data-act="retry-detail"]),.report-retry,.endpoint-acts .link{min-height:34px;padding:4px 8px;display:inline-flex;align-items:center}
+  .push-guide summary{min-height:34px}
   .report-switch{grid-template-columns:1fr}
   .copy-box,.endpoint-row{flex-wrap:wrap}
   .route-banner-inner{padding:7px 12px;font-size:12px}
+}
+@media(max-width:420px){
+  #lens .ico{display:none}
+  #lens{padding:0 6px;font-size:11.5px}
+  .tools .icon{width:29px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

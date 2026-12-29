@@ -1738,6 +1738,10 @@ async function startApp() {
     prev: () => advance(-1),
     'read-next': () => advance(1, true),
     expand: () => readInDesk(state.current),
+    'back-to-list': () => {
+      const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      $('.rail')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    },
     directions: () => { state.view = 2; state.tab = 0; state.editIndex = -1; render(); },
     'my-radar': () => goMine(),
     'edit-dir': btn => {
@@ -1893,7 +1897,7 @@ async function startApp() {
     // A newer command owns the screen even if an earlier favorite or #pmid route is still loading.
     if (!b.closest('#connect-modal')) {
       openSequence++;
-      if (!a.openPmid && !['theme', 'lang', 'connect', 'close-connect', 'close-banner', 'copy-link', 'copy-brief', 'report-issue', 'copy-url', 'copy-value'].includes(a.act)) {
+      if (!a.openPmid && !['theme', 'lang', 'connect', 'close-connect', 'close-banner', 'copy-link', 'copy-brief', 'report-issue', 'copy-url', 'copy-value', 'back-to-list'].includes(a.act)) {
         pmidRouteSeq++;
       }
     }
