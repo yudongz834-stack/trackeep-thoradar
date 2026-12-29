@@ -465,8 +465,10 @@ export function renderPreferencesView({
   tab = 0,
   jtab = 0,
   editIndex = -1,
-  days = 1,
+  days = 7,
   lang = 'zh',
+  dark = false,
+  modal = false,
   dirs = [],
   dirMatchCounts = {},
   journalCatalog = [],
@@ -486,7 +488,7 @@ export function renderPreferencesView({
             <h2>${esc(t('prefs.dirsTitle', null, lang))}</h2>
             <p>${esc(t('prefs.dirsDesc', null, lang))}</p>
           </div>
-          <button type="button" class="btn" data-act="my-radar">${esc(t('prefs.myRadar', null, lang))} →</button>
+          ${modal ? '' : `<button type="button" class="btn" data-act="my-radar">${esc(t('prefs.myRadar', null, lang))} →</button>`}
         </div>
         ${dirs.map((d, i) => `<div class="pref-row">
           <i class="swatch" style="${inkStyle(i)}"></i>
@@ -538,7 +540,7 @@ export function renderPreferencesView({
           <h2>${esc(t('prefs.journalsTitle', null, lang))}</h2>
           <p>${esc(t('prefs.journalsDesc', null, lang))}</p>
         </div>
-        <button type="button" class="btn" data-act="my-radar">${esc(t('prefs.myRadar', null, lang))} →</button>
+        ${modal ? '' : `<button type="button" class="btn" data-act="my-radar">${esc(t('prefs.myRadar', null, lang))} →</button>`}
       </div>
       <div class="spaced">
         <label class="inline-check"><input id="restrict" type="checkbox" ${myJournals.filterOn ? 'checked' : ''}> <span>${esc(t('prefs.restrictLabel', null, lang))}</span></label>
@@ -590,6 +592,37 @@ export function renderPreferencesView({
         </div>
       </section>
     </div>`;
+  }
+
+  const quickBar = modal
+    ? `<div class="settings-quick">
+        <div class="settings-quick-item">
+          <span class="muted">${esc(t('settings.quickLang', null, lang))}</span>
+          <div class="seg">
+            <button type="button" data-set-lang="zh" class="${lang !== 'en' ? 'on' : ''}" aria-pressed="${lang !== 'en'}">中文</button>
+            <button type="button" data-set-lang="en" class="${lang === 'en' ? 'on' : ''}" aria-pressed="${lang === 'en'}">EN</button>
+          </div>
+        </div>
+        <div class="settings-quick-item">
+          <span class="muted">${esc(t('settings.quickTheme', null, lang))}</span>
+          <div class="seg">
+            <button type="button" data-set-theme="light" class="${!dark ? 'on' : ''}" aria-pressed="${!dark}">${esc(t('settings.themeLight', null, lang))}</button>
+            <button type="button" data-set-theme="dark" class="${dark ? 'on' : ''}" aria-pressed="${dark}">${esc(t('settings.themeDark', null, lang))}</button>
+          </div>
+        </div>
+      </div>`
+    : '';
+
+  if (modal) {
+    return `${quickBar}
+      <div class="prefs-tabs is-modal">
+        ${renderSwitcher([
+          t('prefs.tabDirs', null, lang),
+          t('prefs.tabJournals', null, lang),
+          t('prefs.tabSettings', null, lang)
+        ], tab, 'tab')}
+      </div>
+      <div class="prefs is-modal">${paneHtml}</div>`;
   }
 
   return `<div class="preferences">

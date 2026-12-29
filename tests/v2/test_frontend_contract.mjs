@@ -9,7 +9,8 @@ import { CatalogEngine, validBoot, validIndex, windowStatus } from '../../assets
 import { DICT, OFFICIAL_DIRECTIONS, getLang, setLang, t } from '../../assets/i18n.js';
 import { aggregateTrends } from '../../assets/radar.js';
 import {
-  buildDetailModel, displayTitle, isPausedPaper, resolveStatusMeta, renderFolio,
+  buildDetailModel, displayTitle, displayStudyBadge, isProtocolPaper, stripSectionPrefix,
+  isPausedPaper, resolveStatusMeta, renderFolio,
   buildPaperBriefText, buildIssueReportText, isStaleReportPaper, summarizeReportPayload
 } from '../../assets/reader.js';
 import {
@@ -735,17 +736,38 @@ async function runTests() {
   assert.equal(syntheticReport.staleCount, 2, 'nested status.kind=unknown + status.stale=true must be counted as stale');
   assert.deepEqual(syntheticReport.topPapers.map(p => p.pmid), ['104', '103']);
 
-  // Reader folio carries copy-link / copy-brief / report-issue / mobile back-to-list buttons and zero deep-review UI
+  // Reader folio carries copy-link / copy-brief / report-issue / mobile back-to-list buttons, results-first order, collapsed abstract & zero deep-review UI
   const sampleFolioHtml = renderFolio({ paper: sampleNormal, detail: sampleNormalDetail, list: [sampleNormal], lang: 'zh' });
-  const sampleDeskFolioHtml = renderFolio({ desk: true, paper: sampleNormal, detail: sampleNormalDetail, list: [sampleNormal], lang: 'zh' });
+  const samplePausedFolioHtml = renderFolio({ paper: pausedForBrief, detail: tamperedBriefDetail, list: [pausedForBrief], lang: 'zh' });
   assert.ok(sampleFolioHtml.includes('data-act="copy-link"'), 'Reader folio must render copy-link button');
   assert.ok(sampleFolioHtml.includes('data-act="copy-brief"'), 'Reader folio must render copy-brief button');
   assert.ok(sampleFolioHtml.includes('data-act="report-issue"'), 'Reader folio must render report-issue button');
-  assert.ok(sampleFolioHtml.includes('data-act="back-to-list"'), 'Overview folio must render mobile back-to-list button');
-  assert.ok(sampleDeskFolioHtml.includes('data-act="back-to-list"'), 'Reading desk folio must render mobile back-to-list button');
+  assert.ok(sampleFolioHtml.includes('data-act="back-to-list"'), 'Reader folio must render mobile back-to-list button');
   assert.ok(sampleFolioHtml.includes('class="sources-sep"'), 'Reader folio must render .sources-sep separator');
   assert.ok(!sampleFolioHtml.includes('deep-box') && !sampleFolioHtml.includes('deep-review'), 'Reader folio must NOT render deep-review UI');
-  assert.ok(!appCss.includes('.deck .instrument{order:-1}'), 'Mobile overview must keep directory (.rail) above radar (.instrument)');
+  assert.ok(sampleFolioHtml.includes('<details class="abs-fold">'), 'Normal paper abstract must be collapsed by default');
+  assert.ok(samplePausedFolioHtml.includes('<details class="abs-fold" open>'), 'Paused paper original abstract must auto-expand with notice');
+  assert.ok(!samplePausedFolioHtml.includes('LEAK_PICO') && !samplePausedFolioHtml.includes('LEAK_RESULTS'), 'Paused paper folio must leak zero interpretation');
+  // Results-first order & duplicate prefix stripping + study protocol badge
+  const sampleModel = buildDetailModel(sampleNormal, sampleNormalDetail, 'zh');
+  if (sampleModel.sections.length >= 2) {
+    assert.equal(sampleModel.sections[0].key, 'results', 'Reader sections must place key results first');
+    assert.ok(!/^(结果|研究问题|设计|作者结论)[：:]/.test(sampleModel.sections[0].text), 'Duplicate section prefix must be stripped');
+  }
+  assert.equal(stripSectionPrefix('研究问题：测试内容'), '测试内容');
+  assert.equal(stripSectionPrefix('Results: 12 vs 8 months'), '12 vs 8 months');
+  const protoPaper = { study_type_zh: '前瞻性单臂临床试验（研究方案）', study_type_en: 'Prospective trial protocol', title_zh: 'OSCA研究方案' };
+  assert.equal(isProtocolPaper(protoPaper), true);
+  assert.equal(displayStudyBadge(protoPaper, 'zh'), '研究方案');
+  assert.equal(displayStudyBadge(protoPaper, 'en'), 'Protocol');
+  // Streamlined mobile & desktop architecture guardrails
+  assert.ok(!sourcesByName.app.includes('type="range"'), 'Masthead must not render 1-90 continuous range slider');
+  assert.ok(sourcesByName.app.includes('pushState') && sourcesByName.app.includes('popstate'), 'Mobile reader must wire history pushState/popstate back navigation');
+  assert.ok(sourcesByName.app.includes("connectTab: 'reports'"), 'Reports & RSS must be the default first tab in Reports & Subscribe modal');
+  assert.ok(sourcesByName.app.indexOf("['reports', 'connect.tabReports']") < sourcesByName.app.indexOf("['connect', 'connect.tabConnect']"),
+    'Reports & RSS tab must precede AI & Agent tab');
+  assert.ok(appCss.includes('body.mobile-reading') && !appCss.includes('.deck .instrument{order:-1}'),
+    'Mobile must switch cleanly between full-page stream and full-screen reader');
   assert.ok(/\.modal-tabs\{[^}]*overflow-y:hidden/.test(appCss), '.modal-tabs must hide stray vertical scrollbar');
 
   // Personal settings tab 3 renders saved + export/import only (zero #api-form)

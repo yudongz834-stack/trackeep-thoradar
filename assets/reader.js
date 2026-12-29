@@ -29,7 +29,11 @@ export const ICON_PATHS = {
   rss: '<circle cx="6" cy="18" r="1.5" fill="currentColor" stroke="none"/><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11 4.9M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1L13 19.1"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-  flag: '<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>'
+  flag: '<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>',
+  back: '<path d="M19 12H5m6-6-6 6 6 6"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
+  radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" opacity=".55"/><path d="M12 12V3m0 9 6-5"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>'
 };
 
 export function esc(v) {
@@ -57,6 +61,31 @@ export function displayTitle(paper, lang = 'zh') {
   const en = typeof paper.title_en === 'string' ? paper.title_en.trim() : '';
   if (lang === 'en') return en || zh || '—';
   return zh || en || '—';
+}
+
+export function isProtocolPaper(paper) {
+  const s = `${paper?.study_type_zh || ''} ${paper?.study_type_en || ''} ${paper?.title_zh || ''} ${paper?.title_en || ''}`;
+  return /研究方案|试验方案|\bprotocol\b/i.test(s);
+}
+
+export function displayStudyBadge(paper, lang = 'zh') {
+  if (!paper) return '';
+  if (isProtocolPaper(paper)) return t('kind.badge.protocol', null, lang);
+  const kindId = classifyStudyDesign(paper);
+  if (kindId !== 'other') return t(`kind.badge.${kindId}`, null, lang);
+  const raw = `${paper.study_type_zh || ''} ${paper.study_type_en || ''}`;
+  if (/病例报告|case report/i.test(raw)) return t('kind.badge.case', null, lang);
+  if (/诊断|准确性|diagnostic|accuracy/i.test(raw)) return t('kind.badge.diagnostic', null, lang);
+  if (/临床试验|临床研究|[ⅠⅡⅢIV123]期|phase\s*[123i]|clinical\s*(trial|study)/i.test(raw)) {
+    return t('kind.badge.trial', null, lang);
+  }
+  return '';
+}
+
+export function stripSectionPrefix(text) {
+  return String(text || '')
+    .trim()
+    .replace(/^(?:研究问题|研究对象|研究设计|设计|干预与对照|干预对照|关键结果|主要结果|结果|作者结论|结论|Research question|Population|Study design|Design|Intervention(?:\s*(?:and|&)\s*comparison)?|Key findings?|Main results?|Results?|Authors['’]?\s*conclusions?|Conclusions?)[：:]\s*/i, '');
 }
 
 function evaluateStatusSide(record, peerStatus = null) {
@@ -335,15 +364,16 @@ export function buildDetailModel(paper, detail = null, lang = 'zh') {
     const suffix = lang === 'en' ? '_en' : '_zh';
     const altSuffix = lang === 'en' ? '_zh' : '_en';
     const defs = [
-      ['pico_p', 'detail.picoP'],
-      ['pico_ic', 'detail.picoIc'],
       ['results', 'detail.results'],
-      ['conclusion', 'detail.conclusion']
+      ['conclusion', 'detail.conclusion'],
+      ['pico_p', 'detail.picoP'],
+      ['pico_ic', 'detail.picoIc']
     ];
     for (const [base, key] of defs) {
-      const val = (typeof detail[base + suffix] === 'string' && detail[base + suffix].trim())
+      const rawVal = (typeof detail[base + suffix] === 'string' && detail[base + suffix].trim())
         || (typeof detail[base + altSuffix] === 'string' && detail[base + altSuffix].trim())
         || '';
+      const val = stripSectionPrefix(rawVal);
       if (val) {
         sections.push({ key: base, label: t(key, null, lang), text: val });
       }
@@ -576,27 +606,110 @@ function renderMarkReadButton(isRead, desk, lang) {
   return `<button type="button" class="read-mark ${desk ? 'btn' : 'icon'}" data-act="toggle-read" title="${esc(txt)}" aria-label="${esc(txt)}" aria-pressed="${isRead}">${icon('check')}${esc(label)}</button>`;
 }
 
-export function renderAbstractsSection(paper, detail, absLang = 'zh', lang = 'zh') {
+export function renderStreamCard(p, { currentId, readIds, savedIds, lang = 'zh' }) {
+  const isRead = readIds.has(p.id);
+  const isSel = p.id === currentId;
+  const isSaved = savedIds.has(p.id);
+  const badge = p.paused ? t('list.pausedAlert', null, lang) : displayStudyBadge(p, lang);
+  const titleText = displayTitle(p, lang);
+  const dateShort = String(p.briefing_date || '').slice(5).replace('-', '.');
+  const tier = esc(p.tier || '');
+  const isProto = !p.paused && isProtocolPaper(p);
+  return `<div class="stream-item ${isRead ? 'seen' : ''} ${isSel ? 'sel' : ''}">
+    <button type="button" class="stream-card" data-id="${esc(p.id)}" aria-pressed="${isSel}">
+      <span class="card-meta">
+        ${tier ? `<span class="tier ${tier}">${tier}</span>` : ''}
+        <strong class="card-journal">${esc(p.journal_abbr || p.journal_full || '—')}</strong>
+        <span class="mono card-date">${esc(dateShort)}</span>
+        ${badge ? `<span class="card-kind ${p.paused ? 'is-alert' : (isProto ? 'is-proto' : '')}">${esc(badge)}</span>` : ''}
+        ${isRead ? `<span class="card-read" aria-hidden="true">${icon('check')}</span>` : ''}
+      </span>
+      <span class="card-title">${esc(titleText)}</span>
+    </button>
+    ${renderStarButton(p, isSaved, lang)}
+  </div>`;
+}
+
+export function renderStreamList({
+  list = [],
+  currentId = '',
+  readIds = new Set(),
+  savedIds = new Set(),
+  anchorDate = '',
+  days = 7,
+  sortBy = 'date',
+  limit = 60,
+  filters = {},
+  journalLimitZero = false,
+  query = '',
+  shardLoading = false,
+  failedShards = [],
+  releaseChanged = false,
+  lang = 'zh'
+}) {
+  const shardBanner = renderShardBanner({ shardLoading, failedShards, releaseChanged, days, lang });
+  if (!list.length) {
+    return `${shardBanner}${renderEmptyState({ filters, mine: false, hasDirs: true, journalLimitZero, query, days, lang })}`;
+  }
+
+  const visible = list.slice(0, limit);
+  const remaining = Math.max(0, list.length - visible.length);
+  const showDateGroups = sortBy === 'date' && days > 1 && Boolean(anchorDate);
+  let html = shardBanner;
+
+  if (showDateGroups) {
+    const todayTotal = list.filter(p => p.briefing_date === anchorDate).length;
+    const earlierTotal = list.length - todayTotal;
+    const todayShown = visible.filter(p => p.briefing_date === anchorDate);
+    const earlierShown = visible.filter(p => p.briefing_date !== anchorDate);
+    if (todayShown.length) {
+      html += `<div class="stream-group-head"><span>${esc(t('list.todayGroup', { n: todayTotal }, lang))}</span><span class="mono muted">${esc(String(anchorDate).replaceAll('-', '.'))}</span></div>`;
+      html += todayShown.map(p => renderStreamCard(p, { currentId, readIds, savedIds, lang })).join('');
+    }
+    if (earlierShown.length) {
+      html += `<div class="stream-group-head"><span>${esc(t('list.earlierGroup', { days: Math.max(1, days - 1), n: earlierTotal }, lang))}</span></div>`;
+      html += earlierShown.map(p => renderStreamCard(p, { currentId, readIds, savedIds, lang })).join('');
+    }
+  } else {
+    html += visible.map(p => renderStreamCard(p, { currentId, readIds, savedIds, lang })).join('');
+  }
+
+  if (remaining > 0) {
+    html += `<div class="stream-more"><button type="button" class="btn" data-act="load-more">${esc(t('list.loadMore', { n: remaining }, lang))}</button></div>`;
+  }
+  return html;
+}
+
+export function renderAbstractsSection(paper, detail, absLang = 'zh', lang = 'zh', forceOpen = false) {
   if (!detail || (!detail.abstract_zh && !detail.abstract_en)) return '';
+  const paused = isPausedPaper(paper, detail);
+  const openAttr = (forceOpen || paused) ? ' open' : '';
   const both = absLang === 'both';
   const langs = both ? ['zh', 'en'] : [absLang];
-  const pausedLine = isPausedPaper(paper, detail)
+  const pausedLine = paused
     ? `<div class="warning" style="padding:8px 12px;margin:10px 0 4px;font-size:12px" role="note">${esc(t('detail.pausedAbsReminder', null, lang))}</div>`
     : '';
   return `<section class="abs" data-abs-id="${esc(paper.id)}">
-    <div class="spaced">
-      <h3>${esc(t('detail.abstract', null, lang))}</h3>
-      ${renderSwitcher([t('detail.absZh', null, lang), t('detail.absEn', null, lang), t('detail.absBoth', null, lang)], ['zh', 'en', 'both'].indexOf(absLang), 'abstract')}
-    </div>
-    ${pausedLine}
-    <div class="${both ? 'parallel' : ''}">
-      ${langs.map(l => `<section lang="${l}">${both ? `<h4 class="eyebrow">${l === 'zh' ? '中文' : 'English'}</h4>` : ''}<p>${esc(detail[`abstract_${l}`] || t('detail.absUnavailable', null, lang))}</p></section>`).join('')}
-    </div>
+    <details class="abs-fold"${openAttr}>
+      <summary class="abs-summary">
+        <span class="abs-summary-title">${esc(t('detail.absToggle', null, lang))}</span>
+        <span class="muted abs-summary-hint">${esc(t('detail.absExpandHint', null, lang))}</span>
+      </summary>
+      <div class="abs-body">
+        <div class="abs-bar">
+          ${renderSwitcher([t('detail.absZh', null, lang), t('detail.absEn', null, lang), t('detail.absBoth', null, lang)], ['zh', 'en', 'both'].indexOf(absLang), 'abstract')}
+        </div>
+        ${pausedLine}
+        <div class="${both ? 'parallel' : ''}">
+          ${langs.map(l => `<section lang="${l}">${both ? `<h4 class="eyebrow">${l === 'zh' ? '中文' : 'English'}</h4>` : ''}<p>${esc(detail[`abstract_${l}`] || t('detail.absUnavailable', null, lang))}</p></section>`).join('')}
+        </div>
+      </div>
+    </details>
   </section>`;
 }
 
 export function renderFolio({
-  desk = false,
+  desk = true,
   paper = null,
   detail = null,
   list = [],
@@ -611,7 +724,7 @@ export function renderFolio({
   hasDirs = true,
   journalLimitZero = false,
   query = '',
-  days = 90
+  days = 7
 }) {
   const idx = paper ? list.findIndex(p => p.id === paper.id) : -1;
   const isRead = paper ? readIds.has(paper.id) : false;
@@ -619,38 +732,39 @@ export function renderFolio({
   const emptyHtml = renderEmptyState({ filters, mine, hasDirs, journalLimitZero, query, days, lang });
 
   let bodyHtml = '';
+  let m = null;
   if (paper) {
-    const m = buildDetailModel(paper, detail, lang);
-    const kindId = classifyStudyDesign(paper);
-    const kindBadge = t(`kind.${kindId}`, null, lang);
+    m = buildDetailModel(paper, detail, lang);
+    const studyBadge = displayStudyBadge(paper, lang);
+    const isProto = !m.paused && isProtocolPaper(paper);
     const tier = esc(paper.tier || '');
-    const meta = `<div class="jmeta">${esc(m.zone || '—')} <span>·</span> <span class="mono">IF ${esc(paper.if_val ?? '—')}</span></div>`;
     const showLinks = Boolean(detail) || (!detailError && !detailLoading);
     const pmidLink = showLinks && m.paperUrl && paper.pmid
       ? ` · <a href="${esc(m.paperUrl)}" target="_blank" rel="noopener noreferrer">PMID ${esc(paper.pmid)}${icon('out')}</a>` : '';
-    const dateMeta = `<div class="pubmeta"><span title="${esc(t('detail.published', null, lang))}">${esc(paper.pub_date || paper.briefing_date || '—')}</span>${pmidLink}</div>`;
+    const ifText = paper.if_val != null && paper.if_val !== '' ? ` · IF ${esc(paper.if_val)}` : '';
+    const scoreText = paper.score_total != null ? ` · ${esc(t('detail.score', null, lang))} ${esc(paper.score_total)}` : '';
+
     const citationHtml = `<div class="citation">
       <div class="citation-top row">
-        <div>
-          <div class="jname" title="${esc(paper.journal_full || paper.journal_abbr)}"><span class="tier ${tier}">${tier}</span>${esc(paper.journal_abbr || paper.journal_full || '—')}</div>
-          ${desk ? '' : meta}
+        <div class="citation-journal">
+          <div class="jname" title="${esc(paper.journal_full || paper.journal_abbr)}">${tier ? `<span class="tier ${tier}">${tier}</span>` : ''}${esc(paper.journal_abbr || paper.journal_full || '—')}</div>
+          <div class="metadata">
+            <span>${esc(paper.pub_date || paper.briefing_date || '—')}</span>${ifText ? `<span class="mono">${ifText}</span>` : ''}${pmidLink ? `<span class="mono">${pmidLink}</span>` : ''}${scoreText ? `<span class="mono muted">${scoreText}</span>` : ''}
+          </div>
         </div>
-        ${desk
-          ? `<div class="head-actions group">${renderStarButton(paper, isSaved, lang)}<span class="divider"></span>${renderMarkReadButton(isRead, true, lang)}</div>`
-          : `<div class="score"><b>${esc(paper.score_total ?? '—')}</b><span>${esc(t('detail.score', null, lang))}</span></div>`
-        }
+        <div class="head-actions group">
+          ${renderStarButton(paper, isSaved, lang)}
+          ${renderMarkReadButton(isRead, true, lang)}
+        </div>
       </div>
-      ${desk
-        ? `<div class="metadata">${meta}${dateMeta}<span class="muted mono" style="font-size:12px">${esc(t('detail.score', null, lang))} ${esc(paper.score_total ?? '—')}</span></div>`
-        : dateMeta
-      }
     </div>`;
 
-    const tagsHtml = `<div class="tags">
-      <span class="badge" title="${esc(m.studyType)}">${esc(kindBadge)}</span>
-      ${showLinks && paper.nct_id && m.trialUrl ? `<a href="${esc(m.trialUrl)}" target="_blank" rel="noopener noreferrer" class="badge mono">${esc(paper.nct_id)}${icon('out')}</a>` : ''}
-    </div>`;
-
+    const tagsParts = [];
+    if (studyBadge) tagsParts.push(`<span class="badge ${isProto ? 'is-proto' : ''}" title="${esc(m.studyType)}">${esc(studyBadge)}</span>`);
+    if (showLinks && paper.nct_id && m.trialUrl) {
+      tagsParts.push(`<a href="${esc(m.trialUrl)}" target="_blank" rel="noopener noreferrer" class="badge mono">${esc(paper.nct_id)}${icon('out')}</a>`);
+    }
+    const tagsHtml = tagsParts.length ? `<div class="tags">${tagsParts.join('')}</div>` : '';
     const authorsHtml = m.authors ? `<p class="byline">${esc(m.authors)}</p>` : '';
 
     let interpHtml = '';
@@ -661,16 +775,19 @@ export function renderFolio({
     } else if (!detail && !detailError) {
       interpHtml = `<div class="note">${esc(t('detail.citationOnly', null, lang))}</div>`;
     } else if (detail) {
+      const protoBanner = isProto
+        ? `<div class="proto-notice">${esc(t('detail.protocolNoResults', null, lang))}</div>`
+        : '';
       const blocks = [
-        ['pico_p', 'detail.picoP'],
-        ['pico_ic', 'detail.picoIc'],
         ['results', 'detail.results'],
-        ['conclusion', 'detail.conclusion']
+        ['conclusion', 'detail.conclusion'],
+        ['pico_p', 'detail.picoP'],
+        ['pico_ic', 'detail.picoIc']
       ];
-      interpHtml = `<div class="interpretation">${blocks.map(([key, i18nKey], bi) => {
+      interpHtml = `<div class="interpretation">${protoBanner}${blocks.map(([key, i18nKey]) => {
         const sec = m.sections.find(s => s.key === key);
-        const txt = sec ? sec.text : t('detail.notProvided', null, lang);
-        return `<section class="${key}"><h3>${desk ? `<span class="mono">0${bi + 1}</span>` : ''}${esc(t(i18nKey, null, lang))}</h3><p>${esc(txt)}</p></section>`;
+        if (!sec) return '';
+        return `<section class="${key}"><h3>${esc(t(i18nKey, null, lang))}</h3><p>${esc(sec.text)}</p></section>`;
       }).join('')}</div>`;
     }
 
@@ -702,75 +819,58 @@ export function renderFolio({
       <button type="button" class="btn accent" data-act="read-next" ${isRead && isLast ? 'disabled' : ''}>${esc(nextLabel)}</button>
     </div>`;
 
+    const absForceOpen = m.paused || m.sections.length === 0;
     bodyHtml = `<div class="paper-body" data-paper="${esc(paper.id)}">
       ${citationHtml}
       <h1 class="article-title">${esc(m.title)}</h1>
       ${tagsHtml}
-      ${desk && !m.paused ? authorsHtml : ''}
+      ${authorsHtml}
       ${interpHtml}
-      ${!desk || m.paused ? authorsHtml : ''}
-      ${renderAbstractsSection(paper, detail, absLang, lang)}
+      ${renderAbstractsSection(paper, detail, absLang, lang, absForceOpen)}
       ${sourcesHtml}
       ${footNavHtml}
     </div>`;
   }
 
-  const backToListBtn = `<button type="button" class="mobile-back-list" data-act="back-to-list" title="${esc(t('detail.backToListTip', null, lang))}" aria-label="${esc(t('detail.backToListTip', null, lang))}">${icon('up')}<span>${esc(t('detail.backToList', null, lang))}</span></button>`;
-
-  if (desk) {
-    let marginHtml = '';
-    if (paper) {
-      const m = buildDetailModel(paper, detail, lang);
-      const anchors = [['citation', t('detail.tocCitation', null, lang)]];
-      if (detail && !m.paused) {
-        anchors.push(
-          ['pico_p', t('detail.picoP', null, lang)],
-          ['pico_ic', t('detail.picoIcShort', null, lang)],
-          ['results', t('detail.results', null, lang)],
-          ['conclusion', t('detail.conclusionShort', null, lang)]
-        );
-      }
-      if (m.paused) anchors.push(['warning', t('detail.tocWarning', null, lang)]);
-      if (detail && (detail.abstract_zh || detail.abstract_en)) anchors.push(['abs', t('detail.tocAbstract', null, lang)]);
-      anchors.push(['sources', t('detail.tocSources', null, lang)]);
-
-      marginHtml = `<aside class="margin">
-        <span class="eyebrow">Paper</span>
-        <span class="counter"><b>${String(idx + 1).padStart(2, '0')}</b> / ${list.length}</span>
-        <div class="paper-progress"><i></i></div>
-        ${anchors.map(([cls, lbl]) => `<button type="button" data-jump="${cls}">${esc(lbl)}</button>`).join('')}
-        <div class="rule"></div>
-        <div class="group">
-          ${iconBtn('prev', 'prev', t('detail.prev', null, lang), idx <= 0 ? 'disabled' : '')}
-          ${iconBtn('next', 'next', t('detail.next', null, lang), idx >= list.length - 1 ? 'disabled' : '')}
-        </div>
-      </aside>`;
+  let marginHtml = '';
+  if (paper && m) {
+    const anchors = [['citation', t('detail.tocCitation', null, lang)]];
+    if (m.paused) anchors.push(['warning', t('detail.tocWarning', null, lang)]);
+    else if (detail) {
+      if (m.sections.some(s => s.key === 'results')) anchors.push(['results', t('detail.results', null, lang)]);
+      if (m.sections.some(s => s.key === 'conclusion')) anchors.push(['conclusion', t('detail.conclusionShort', null, lang)]);
+      if (m.sections.some(s => s.key === 'pico_p')) anchors.push(['pico_p', t('detail.picoP', null, lang)]);
+      if (m.sections.some(s => s.key === 'pico_ic')) anchors.push(['pico_ic', t('detail.picoIcShort', null, lang)]);
     }
-    const mobileBar = paper
-      ? `<div class="mobile-folio-bar">${backToListBtn}<span class="mono muted">${String(idx + 1).padStart(2, '0')} / ${list.length}</span></div>`
-      : '';
-    return `<article class="folio">${mobileBar}<div class="paper-scroll" tabindex="0">${paper ? `<div class="sheet">${bodyHtml}${marginHtml}</div>` : emptyHtml}</div></article>`;
+    if (detail && (detail.abstract_zh || detail.abstract_en)) anchors.push(['abs', t('detail.tocAbstract', null, lang)]);
+    anchors.push(['sources', t('detail.tocSources', null, lang)]);
+
+    marginHtml = `<aside class="margin">
+      <span class="counter"><b>${String(idx + 1).padStart(2, '0')}</b> / ${list.length}</span>
+      <div class="paper-progress"><i></i></div>
+      ${anchors.map(([cls, lbl]) => `<button type="button" data-jump="${cls}">${esc(lbl)}</button>`).join('')}
+      <div class="rule"></div>
+      <div class="group">
+        ${iconBtn('prev', 'prev', t('detail.prev', null, lang), idx <= 0 ? 'disabled' : '')}
+        ${iconBtn('next', 'next', t('detail.next', null, lang), idx >= list.length - 1 ? 'disabled' : '')}
+      </div>
+    </aside>`;
   }
 
-  return `<article class="folio panel">
-    <div class="head spaced">
-      <div class="row folio-head-left">${backToListBtn}<h2 class="heading row">${icon('book')}${esc(t('detail.title', null, lang))}</h2></div>
-      ${paper ? `<div class="head-actions group">
-        ${renderStarButton(paper, isSaved, lang)}
-        ${renderMarkReadButton(isRead, false, lang)}
-        <span class="divider"></span>
-        ${iconBtn('up', 'prev', t('detail.prev', null, lang), idx <= 0 ? 'disabled' : '')}
-        ${iconBtn('down', 'next', t('detail.next', null, lang), idx >= list.length - 1 ? 'disabled' : '')}
-        ${iconBtn('expand', 'expand', t('detail.expand', null, lang))}
-      </div>` : ''}
-    </div>
-    <div class="paper-scroll" tabindex="0">${bodyHtml || emptyHtml}</div>
-  </article>`;
+  const backBtn = `<button type="button" class="mobile-back-list" data-act="back-to-list" title="${esc(t('detail.backToListTip', null, lang))}" aria-label="${esc(t('detail.backToListTip', null, lang))}">${icon('back')}<span>${esc(t('detail.back', null, lang))}</span></button>`;
+  const mobileBar = paper
+    ? `<div class="reader-bar">
+        <div class="row">${backBtn}<span class="mono muted">${String(idx + 1).padStart(2, '0')} / ${list.length}</span></div>
+        <div class="group">${renderStarButton(paper, isSaved, lang)}${renderMarkReadButton(isRead, false, lang)}</div>
+      </div>`
+    : `<div class="reader-bar"><div class="row">${backBtn}</div></div>`;
+
+  return `<article class="folio">${mobileBar}<div class="paper-scroll" tabindex="0">${paper ? `<div class="sheet">${bodyHtml}${marginHtml}</div>` : emptyHtml}</div></article>`;
 }
 
 export function updateReadingMargin(root = typeof document !== 'undefined' ? document : null) {
   if (!root) return;
-  const sc = root.querySelector('.desk .paper-scroll');
+  const sc = root.querySelector('.workspace .paper-scroll, .desk .paper-scroll');
   const meter = root.querySelector('.paper-progress i');
   if (!sc || !meter) return;
   const extent = sc.scrollHeight - sc.clientHeight;

@@ -4,11 +4,11 @@ import {
   formatPaperCount, formatDayLabel, categoryLabel
 } from './i18n.js';
 import {
-  DIAL_CAPACITY, renderScope, renderInstrument, captureDialState, easeDial
+  DIAL_CAPACITY, renderInstrument
 } from './radar.js';
 import {
-  ROW_HEIGHT, SITE_ORIGIN, esc, icon, iconBtn, renderDirectory, renderShardBanner, renderVisibleRows,
-  revealSelectedRow, renderFolio, renderAbstractsSection, renderStarButton,
+  SITE_ORIGIN, esc, icon, iconBtn, renderStreamList,
+  renderFolio, renderAbstractsSection, renderStarButton,
   updateReadingMargin, jumpToSection, displayTitle, isPausedPaper, extractPmid,
   canonicalPaperUrl, buildPaperBriefText, buildIssueReportText, summarizeReportPayload
 } from './reader.js';
@@ -22,6 +22,8 @@ import {
 } from './personal.js';
 
 const ALL_TIERS = ['S', 'A', 'B', 'C', 'D'];
+const WINDOW_PRESETS = [1, 7, 30, 90];
+const LIST_PAGE_SIZE = 60;
 
 export function normalizeSavedDays(rawDays) {
   const n = Number(rawDays);
@@ -71,7 +73,7 @@ function readBootJson() {
     const data = JSON.parse(document.getElementById('thoradar-boot')?.textContent || '{}');
     if (validBoot(data)) return data;
   } catch {
-    // A truncated inline script can still be recovered from the published copy.
+    // Recover from published boot.json when inline script is unavailable.
   }
   return null;
 }
@@ -91,7 +93,7 @@ async function recoverBoot() {
       if (validBoot(data)) return data;
     }
   } catch {
-    // Fall through to the manifest and index loader, which has its own retry UI.
+    // Fall through to manifest/index loader retry UI.
   }
   return {};
 }
@@ -126,7 +128,6 @@ export function paintStars(buttons, savedIds, papers, lang) {
 
 function showStartupFailure() {
   const box = document.getElementById('startup');
-  // The first render removes the box; what is on screen after that is left as it is.
   if (!box) return;
   delete box.dataset.recovering;
   box.dataset.failed = 'true';
@@ -138,12 +139,15 @@ function showStartupFailure() {
   box.hidden = false;
 }
 
+function isMobileViewport() {
+  return typeof window !== 'undefined' && window.innerWidth <= 805;
+}
+
 async function initApp() {
   try {
     initLang();
     await startApp();
   } catch (error) {
-    // While the page is still starting, a crash must leave the reader a way to reload.
     console.error('Startup failed', error);
     showStartupFailure();
   }
@@ -156,7 +160,9 @@ async function startApp() {
 
   const savedView = loadViewState();
   const initialDark = savedView.v === 1 && savedView.dark === true;
-  const restoredDays = savedView.v === 1 ? normalizeSavedDays(savedView.days) : 1;
+  const restoredDays = savedView.v === 1 && savedView.days != null
+    ? normalizeSavedDays(savedView.days)
+    : 7;
   const initialRead = sanitizeIds(savedView.read);
   const initialFavs = sanitizeIds(savedView.favs);
   const initialFilters = freshFilters();
@@ -167,23 +173,21 @@ async function startApp() {
     }
   }
 
-  const initialView = savedView.v === 1 && (savedView.view === 0 || savedView.view === 1) ? savedView.view : 0;
-  const initialCurrent = savedView.v === 1 && typeof savedView.current === 'string' ? savedView.current : '';
-  let pendingRestoreId = initialCurrent;
-
   const state = {
-    view: initialView, // 0: Overview, 1: Reading, 2: Personal
-    tab: 0,  // 0: My topics, 1: My journals, 2: Saved & settings
-    jtab: 0, // 0: Official core (103), 1: Extension (105), 2: Custom
     days: restoredDays,
     query: '',
-    mine: false,
-    sortBy: 'score',
+    sortBy: 'date',
     filters: initialFilters,
-    section: '',
-    current: initialCurrent,
+    section: '', // '' | 'cat:<id>' | 'topic:<id>'
+    current: '',
     absLang: getLang(),
     dark: initialDark,
+    listLimit: LIST_PAGE_SIZE,
+    mobileDetail: false,
+    mobileSearchOpen: false,
+    windowMenuOpen: false,
+    tab: 0,
+    jtab: 0,
     editIndex: -1,
     page: 0,
     journalSearch: '',
@@ -195,24 +199,30 @@ async function startApp() {
     extJournals: loadExtJournals(),
     shardLoading: false,
     failedShards: [],
+    releaseChanged: false,
     detailLoading: false,
     detailError: false,
     missingPmid: '',
     connectOpen: false,
-    connectTab: 'connect',
-    reportKind: 'weekly'
+    connectTab: 'reports',
+    reportKind: 'weekly',
+    settingsOpen: false,
+    radarOpen: false
   };
 
   let queryResult = { items: [], poolItems: [], baseItems: [], windowItems: [], totalInWindow: 0, facets: {}, dirCounts: {} };
-  let groups = [];
+  let officialGroups = [];
+  let topicGroups = [];
   let sourcesIndex = [];
   let toastTimer = 0;
   let isComposing = false;
   let pmidRouteSeq = 0;
-  let connectTrigger = null;
+  let openSequence = 0;
+  let savedListScrollY = 0;
+  let detailPushed = false;
+  let modalTrigger = null;
   const reportsState = { status: 'idle', weekly: null, monthly: null, weeklyError: false, monthlyError: false };
   const scrollPositions = new Map();
-  const perspectives = new Map();
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
@@ -237,7 +247,7 @@ async function startApp() {
   const viewSnapshot = () => ({
     dark: state.dark,
     days: state.days,
-    view: state.view === 1 ? 1 : 0,
+    view: 1,
     current: state.current || '',
     tiers: state.filters.tier.length ? state.filters.tier.slice().sort() : ALL_TIERS.slice(),
     read: Array.from(state.readIds),
@@ -277,7 +287,7 @@ async function startApp() {
   };
 
   const buildAllowedJournalSet = () => {
-    if (!state.mine || !state.myJournals.filterOn) return null;
+    if (!state.myJournals.filterOn) return null;
     const set = new Set();
     const picked = new Set(state.myJournals.picks.map(normalizeText));
     for (const k of picked) set.add(k);
@@ -290,182 +300,117 @@ async function startApp() {
     return set;
   };
 
-  const recalc = () => {
+  const recalc = (resetSelection = false) => {
     const lang = getLang();
-    const compiledDirs = state.mine ? compilePersonalDirs(state.dirs) : null;
+    const compiledDirs = compilePersonalDirs(state.dirs);
     const personalJournalKeys = buildAllowedJournalSet();
+    const isCat = state.section.startsWith('cat:');
+    const isTopic = state.section.startsWith('topic:');
+    const activeCat = isCat ? state.section.slice(4) : null;
+    const activeTopicId = isTopic ? state.section.slice(6) : null;
+    const activeTopic = activeTopicId ? compiledDirs.find(d => d.id === activeTopicId) || null : null;
 
-    queryResult = catalog.query({
+    if (isTopic && !activeTopic) {
+      state.section = '';
+    }
+
+    const baseOpts = {
       days: state.days,
       search: state.query,
       unread: state.filters.unread,
       saved: state.filters.saved,
       readIds: state.readIds,
       savedIds: state.savedIds,
-      category: !state.mine && state.section ? state.section : null,
-      personalDirId: state.mine && state.section ? state.section : null,
-      personalDirs: compiledDirs,
       personalJournalKeys,
       sources: state.filters.source,
       kinds: state.filters.kind,
       tiers: state.filters.tier.length ? new Set(state.filters.tier) : null,
       sortBy: state.sortBy
+    };
+
+    const officialResult = catalog.query({
+      ...baseOpts,
+      category: activeCat
     });
 
-    if (state.mine) {
-      groups = (compiledDirs || []).map(d => ({
-        id: d.id,
-        name: d.name,
-        count: queryResult.dirCounts[d.id] || 0
-      }));
-    } else {
-      const dirs = catalog.getDirections();
-      const catFacets = queryResult.facets.category || {};
-      groups = dirs.map(d => ({
-        id: d.id,
-        name: categoryLabel(d.id, d.zh, lang, dirs),
-        count: catFacets[d.id] || 0
-      }));
-    }
-
-    const maxPage = Math.max(0, Math.ceil(groups.length / DIAL_CAPACITY) - 1);
-    if (state.page > maxPage) state.page = maxPage;
-
-    if (state.section && !groups.some(g => g.id === state.section)) {
-      state.section = '';
-      // Re-query cleanly without invalid section
+    if (activeTopic) {
       queryResult = catalog.query({
-        days: state.days,
-        search: state.query,
-        unread: state.filters.unread,
-        saved: state.filters.saved,
-        readIds: state.readIds,
-        savedIds: state.savedIds,
-        personalDirs: compiledDirs,
-        personalJournalKeys,
-        sources: state.filters.source,
-        kinds: state.filters.kind,
-        tiers: state.filters.tier.length ? new Set(state.filters.tier) : null,
-        sortBy: state.sortBy
+        ...baseOpts,
+        personalDirs: [activeTopic],
+        personalDirId: activeTopic.id
       });
+    } else {
+      queryResult = officialResult;
     }
 
-    if (!queryResult.items.some(p => p.id === state.current)) {
+    const dirs = catalog.getDirections();
+    const catFacets = officialResult.facets.category || {};
+    officialGroups = dirs.map(d => ({
+      id: d.id,
+      name: categoryLabel(d.id, d.zh, lang, dirs),
+      count: catFacets[d.id] || 0
+    }));
+
+    // Compute custom topic counts over officialResult.baseItems (same window & filters, excluding direction).
+    const tCounts = Object.create(null);
+    for (const d of compiledDirs) tCounts[d.id] = 0;
+    for (const raw of officialResult.baseItems) {
+      const compiled = catalog.byId.get(raw.id);
+      if (!compiled) continue;
+      for (const d of compiledDirs) {
+        if (catalog.matchesPersonalDir(compiled, d)) tCounts[d.id]++;
+      }
+    }
+    topicGroups = compiledDirs.map(d => ({
+      id: d.id,
+      name: d.name,
+      count: tCounts[d.id] || 0
+    }));
+
+    if (isCat && !dirs.some(d => d.id === activeCat)) {
+      state.section = '';
+      queryResult = catalog.query(baseOpts);
+    }
+
+    if (resetSelection || !queryResult.items.some(p => p.id === state.current)) {
       state.current = queryResult.items[0]?.id || '';
     }
   };
 
   const selectedPaper = () => queryResult.items.find(p => p.id === state.current) || null;
 
-  const updateWindowControls = () => {
-    const lang = getLang();
-    const lbl = $('#day-label');
-    const slider = $('#days');
-    if (lbl) lbl.textContent = formatDayLabel(state.days, lang);
-    if (slider) {
-      slider.style.setProperty('--pct', `${((state.days - 1) / 89) * 100}%`);
-      slider.value = String(state.days);
-    }
-    $$('[data-days]').forEach(b => b.classList.toggle('on', Number(b.dataset.days) === state.days));
-  };
+  const activeFilterCount = () =>
+    Number(state.filters.unread)
+    + Number(state.filters.saved)
+    + Number(Boolean(state.section))
+    + state.filters.source.length
+    + state.filters.tier.length
+    + state.filters.kind.length
+    + Number(state.myJournals.filterOn);
 
-  const updateFilterBadge = () => {
-    const lang = getLang();
-    const btn = $('#filters');
-    if (!btn) return;
-    const n = Number(state.filters.unread)
-      + Number(state.filters.saved)
-      + Number(Boolean(state.section))
-      + state.filters.source.length
-      + state.filters.tier.length
-      + state.filters.kind.length;
-    btn.setAttribute('aria-label', t('filter.btn', null, lang) + (n ? ` · ${n}` : ''));
-    const badge = btn.querySelector('i');
-    if (badge) {
-      badge.hidden = !n;
-      badge.textContent = String(n);
-    }
-    btn.classList.toggle('on', n > 0);
-  };
+  const formatWindowChip = (days, lang) =>
+    days === 1 ? t('window.today', null, lang) : formatDayLabel(days, lang);
 
-  const renderMasthead = () => {
-    const lang = getLang();
-    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
-    document.title = t('doc.title', null, lang);
-    applyTheme();
-
-    const anchorCount = catalog.items.filter(it => it.dayNum === catalog.anchorDay).length;
-    const scanText = formatPaperCount(anchorCount, lang);
-    const navItems = [t('nav.overview', null, lang), t('nav.reading', null, lang), t('nav.personal', null, lang)];
-
-    const topEl = $('#top');
-    if (!topEl) return;
-    topEl.innerHTML = `<div class="identity">
-      <div class="brand">
-        <svg class="mark" width="43" height="43" viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true">
-          <circle cx="22" cy="22" r="19" stroke-width="1.7"/>
-          <circle cx="22" cy="22" r="12.5"/>
-          <circle cx="22" cy="22" r="6.5" opacity=".65"/>
-          <path d="M22 1v42M1 22h42" opacity=".65"/>
-          <path d="M22 22V3a19 19 0 0 1 14 6Z" fill="currentColor" opacity=".18" stroke="none"/>
-          <path d="m22 22 14-13" stroke-width="1.5"/>
-          <g fill="currentColor"><circle cx="30.5" cy="14" r="2.7"/><circle cx="13.5" cy="28" r="1.65"/></g>
-        </svg>
-        <div class="bd">
-          <span class="bd-ti">${esc(t('brand.name', null, lang))}</span>
-          <span class="bd-sub">${esc(t('brand.sub', null, lang))}</span>
-        </div>
-      </div>
-      <div class="date">
-        <div>
-          <b>${esc(formatDateDot(catalog.anchorDate) || t('scan.nodata', null, lang))}</b>
-          <small><i class="live"></i>${esc(t('scan.prefix', null, lang))}${esc(scanText)}</small>
-        </div>
-      </div>
-    </div>
-    <nav class="nav" aria-label="${esc(t('nav.aria', null, lang))}">
-      ${navItems.map((s, i) => `<button type="button" data-view="${i}" aria-pressed="${state.view === i}" class="${state.view === i ? 'on' : ''}"><span>0${i + 1}</span> ${esc(s)}</button>`).join('')}
-    </nav>
-    <div class="searchset">
-      <label class="search">
-        ${icon('search')}
-        <input id="q" type="search" autocomplete="off" placeholder="${esc(t('search.ph', null, lang))}" aria-label="${esc(t('search.aria', null, lang))}" value="${esc(state.query)}">
-        <kbd>/</kbd>
-      </label>
-      <button type="button" class="btn" id="filters" data-act="filters" aria-expanded="false" aria-controls="pop" aria-label="${esc(t('filter.btn', null, lang))}">${icon('filter')}${esc(t('filter.btn', null, lang))}<i hidden></i></button>
-      <div class="pop panel" id="pop" role="dialog" aria-label="${esc(t('filter.title', null, lang))}" hidden></div>
-    </div>
-    <div class="window">
-      <div class="spaced">
-        <b id="day-label"></b>
-        <div class="group">${[1, 7, 30, 90].map(n => `<button type="button" data-days="${n}" title="${esc(n === 1 ? t('window.dayOneTitle', null, lang) : t('window.daysTitle', { days: n }, lang))}">${n}</button>`).join('')}</div>
-      </div>
-      <input id="days" type="range" min="1" max="90" step="1" value="${state.days}" aria-labelledby="day-label">
-    </div>
-    <div class="tools">
-      <button type="button" class="btn ${state.mine ? 'on' : ''}" id="lens" data-act="lens" title="${esc(state.mine ? t('lens.toOfficial', null, lang) : t('lens.toMine', null, lang))}">${icon('swap')}${esc(state.mine ? t('lens.mine', null, lang) : t('lens.official', null, lang))}</button>
-      ${iconBtn(state.dark ? 'sun' : 'moon', 'theme', state.dark ? t('theme.light', null, lang) : t('theme.dark', null, lang))}
-      <button type="button" class="icon" data-act="lang" title="${esc(t('lang.tip', null, lang))}">${esc(t('lang.btn', null, lang))}</button>
-      ${iconBtn('rss', 'connect', t('connect.openTip', null, lang))}
-    </div>`;
-
-    const footLink = $('.foot-link');
-    if (footLink) footLink.textContent = t('connect.footBtn', null, lang);
-    updateWindowControls();
-    updateFilterBadge();
-    renderRouteBanner();
-    if (state.connectOpen) renderConnectModal();
-  };
-
-  const syncPaperHash = paper => {
+  const syncPaperHash = (paper, push = false) => {
     const id = String(paper?.id || '').trim();
     if (!id || typeof history === 'undefined' || typeof location === 'undefined') return;
     const target = '#pmid=' + encodeURIComponent(id);
     if (location.hash === target) return;
     try {
-      history.replaceState(null, '', target);
+      if (push) history.pushState({ thoradarDetail: id }, '', target);
+      else history.replaceState(history.state, '', target);
     } catch {
-      // Compatible with file:// and restricted history origins.
+      // Compatible with file:// and restricted origins.
+    }
+  };
+
+  const clearPaperHash = () => {
+    if (typeof history === 'undefined' || typeof location === 'undefined') return;
+    if (!location.hash) return;
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch {
+      // Ignore under restricted origins.
     }
   };
 
@@ -492,6 +437,137 @@ async function startApp() {
     if (!state.missingPmid) return;
     state.missingPmid = '';
     renderRouteBanner();
+  };
+
+  const renderMasthead = () => {
+    const lang = getLang();
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    document.title = t('doc.title', null, lang);
+    applyTheme();
+
+    const anchorCount = catalog.items.filter(it => it.dayNum === catalog.anchorDay).length;
+    const dateShort = String(catalog.anchorDate || '').slice(5).replace('-', '.');
+    const filterN = activeFilterCount();
+    const filterDetailN = state.filters.source.length + state.filters.tier.length + state.filters.kind.length;
+    const searchOpen = state.mobileSearchOpen || Boolean(state.query);
+    const topEl = $('#top');
+    if (!topEl) return;
+
+    const presetButtons = WINDOW_PRESETS.map(n => {
+      const label = n === 1 ? t('window.today', null, lang) : t('window.daysShort', { days: n }, lang);
+      return `<button type="button" data-days="${n}" class="${state.days === n ? 'on' : ''}" aria-pressed="${state.days === n}">${esc(label)}</button>`;
+    }).join('');
+
+    topEl.innerHTML = `<div class="top-row">
+      <div class="brand-wrap">
+        <button type="button" class="brand" data-act="brand-home" title="${esc(t('brand.name', null, lang))}">
+          <svg class="mark" width="32" height="32" viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="22" cy="22" r="19" stroke-width="1.8"/>
+            <circle cx="22" cy="22" r="12.5"/>
+            <circle cx="22" cy="22" r="6.5" opacity=".65"/>
+            <path d="M22 1v42M1 22h42" opacity=".65"/>
+            <path d="M22 22V3a19 19 0 0 1 14 6Z" fill="currentColor" opacity=".18" stroke="none"/>
+            <path d="m22 22 14-13" stroke-width="1.6"/>
+            <g fill="currentColor"><circle cx="30.5" cy="14" r="2.7"/><circle cx="13.5" cy="28" r="1.65"/></g>
+          </svg>
+          <span class="bd-ti">${esc(t('brand.name', null, lang))}</span>
+        </button>
+        <button type="button" class="today-pill ${state.days === 1 ? 'on' : ''}" data-days="${state.days === 1 ? 7 : 1}" title="${esc(formatDateDot(catalog.anchorDate))}">
+          <i class="live"></i><span class="mono">${esc(dateShort || '—')}</span><span>·</span><span>${esc(t('list.todayPill', { n: anchorCount }, lang))}</span>
+        </button>
+      </div>
+
+      <div class="desktop-controls">
+        <div class="searchset">
+          <label class="search">
+            ${icon('search')}
+            <input id="q" type="search" autocomplete="off" placeholder="${esc(t('search.ph', null, lang))}" aria-label="${esc(t('search.aria', null, lang))}" value="${esc(state.query)}">
+            <kbd>/</kbd>
+          </label>
+          <button type="button" class="btn ${filterN ? 'on' : ''}" id="filters" data-act="filters" aria-expanded="false" aria-controls="pop" aria-label="${esc(t('filter.btn', null, lang))}">
+            ${icon('filter')}<span>${esc(t('filter.btn', null, lang))}</span><i ${filterDetailN ? '' : 'hidden'}>${filterDetailN || ''}</i>
+          </button>
+        </div>
+        <div class="window-pills" role="group" aria-label="${esc(t('window.aria', null, lang))}">
+          ${presetButtons}
+        </div>
+      </div>
+
+      <div class="tools">
+        <button type="button" class="icon mobile-only ${searchOpen ? 'on' : ''}" data-act="toggle-search" aria-expanded="${searchOpen}" aria-label="${esc(t('nav.searchBtn', null, lang))}" title="${esc(t('nav.searchBtn', null, lang))}">${icon('search')}</button>
+        <button type="button" class="btn desktop-only radar-btn" data-act="open-radar" title="${esc(t('nav.radarBtn', null, lang))}">${icon('radar')}<span>${esc(t('nav.radarBtn', null, lang))}</span></button>
+        ${iconBtn('rss', 'connect', t('connect.openTip', null, lang))}
+        <button type="button" class="icon desktop-only" data-act="lang" title="${esc(t('lang.tip', null, lang))}">${esc(t('lang.btn', null, lang))}</button>
+        <button type="button" class="icon desktop-only" data-act="theme" title="${esc(state.dark ? t('theme.light', null, lang) : t('theme.dark', null, lang))}" aria-label="${esc(state.dark ? t('theme.light', null, lang) : t('theme.dark', null, lang))}">${icon(state.dark ? 'sun' : 'moon')}</button>
+        ${iconBtn('settings', 'open-settings', t('nav.settingsBtn', null, lang))}
+      </div>
+    </div>
+
+    <div class="mobile-bar">
+      <div class="window-menu-wrap">
+        <button type="button" class="pill-btn ${state.windowMenuOpen ? 'on' : ''}" data-act="toggle-window-menu" aria-expanded="${state.windowMenuOpen}">
+          <span>${esc(formatWindowChip(state.days, lang))}</span>${icon('chevron')}
+        </button>
+        <div class="window-menu panel" ${state.windowMenuOpen ? '' : 'hidden'}>
+          ${WINDOW_PRESETS.map(n => {
+            const label = n === 1
+              ? `${t('window.today', null, lang)} (${anchorCount})`
+              : formatDayLabel(n, lang);
+            return `<button type="button" data-days="${n}" class="${state.days === n ? 'on' : ''}">${esc(label)}</button>`;
+          }).join('')}
+        </div>
+      </div>
+      <button type="button" class="pill-btn ${state.filters.unread ? 'on' : ''}" data-filter="unread" aria-pressed="${state.filters.unread}">${esc(t('list.folderUnread', null, lang))}</button>
+      <button type="button" class="pill-btn ${state.filters.saved ? 'on' : ''}" data-filter="saved" aria-pressed="${state.filters.saved}">${esc(t('list.folderSaved', null, lang))}</button>
+      <button type="button" class="pill-btn ${filterDetailN || state.myJournals.filterOn ? 'on' : ''}" data-act="filters" aria-controls="pop">
+        ${icon('filter')}<span>${esc(t('filter.btn', null, lang))}</span>${filterDetailN ? `<b class="mono">${filterDetailN}</b>` : ''}
+      </button>
+    </div>
+
+    <div class="mobile-search-bar" ${searchOpen ? '' : 'hidden'}>
+      <label class="search">
+        ${icon('search')}
+        <input id="q-mobile" type="search" autocomplete="off" placeholder="${esc(t('search.ph', null, lang))}" aria-label="${esc(t('search.aria', null, lang))}" value="${esc(state.query)}">
+      </label>
+      ${state.query ? `<button type="button" class="icon" data-act="clear-query" aria-label="${esc(t('search.clear', null, lang))}">${icon('close')}</button>` : ''}
+    </div>
+    <div class="pop panel" id="pop" role="dialog" aria-label="${esc(t('filter.title', null, lang))}" hidden></div>`;
+
+    const footLink = $('.foot-link');
+    if (footLink) footLink.textContent = t('connect.footBtn', null, lang);
+    renderRouteBanner();
+    if (state.connectOpen) renderConnectModal();
+    if (state.settingsOpen) renderSettingsModal();
+    if (state.radarOpen) renderRadarModal();
+  };
+
+  const renderDirStrip = () => {
+    const lang = getLang();
+    const totalBase = officialGroups.reduce((s, g) => s + g.count, 0);
+    const officialChips = officialGroups.map(g => {
+      const key = `cat:${g.id}`;
+      const on = state.section === key;
+      return `<button type="button" class="dir-chip ${on ? 'on' : ''}" data-section="${esc(key)}" aria-pressed="${on}"><span>${esc(g.name)}</span><b class="mono">${g.count}</b></button>`;
+    }).join('');
+
+    const customChips = topicGroups.map(g => {
+      const key = `topic:${g.id}`;
+      const on = state.section === key;
+      return `<button type="button" class="dir-chip is-custom ${on ? 'on' : ''}" data-section="${esc(key)}" aria-pressed="${on}"><span>${esc(g.name)}</span><b class="mono">${g.count}</b></button>`;
+    }).join('');
+
+    return `<div class="dir-strip" role="navigation" aria-label="${esc(t('radar.title', null, lang))}">
+      <div class="dir-strip-track">
+        <button type="button" class="dir-chip ${!state.section ? 'on' : ''}" data-section="" aria-pressed="${!state.section}"><span>${esc(t('list.all', null, lang))}</span><b class="mono">${totalBase}</b></button>
+        ${officialChips}
+        ${customChips ? `<span class="dir-sep" aria-hidden="true"></span>${customChips}` : ''}
+        <button type="button" class="dir-chip is-add" data-act="open-topics">${icon('add')}<span>${esc(t('dir.customAdd', null, lang))}</span></button>
+      </div>
+      <div class="dir-strip-quick desktop-only">
+        <button type="button" class="pill-btn ${state.filters.unread ? 'on' : ''}" data-filter="unread" aria-pressed="${state.filters.unread}">${esc(t('list.folderUnread', null, lang))}</button>
+        <button type="button" class="pill-btn ${state.filters.saved ? 'on' : ''}" data-filter="saved" aria-pressed="${state.filters.saved}">${esc(t('list.folderSaved', null, lang))}</button>
+      </div>
+    </div>`;
   };
 
   const isWithinCatalogWindow = paper => {
@@ -546,89 +622,18 @@ async function startApp() {
     const feedUrl = `${SITE_ORIGIN}/feed.xml`;
 
     let bodyHtml = '';
-    if (state.connectTab !== 'reports') {
-      const pushPrompt = t('connect.pushPrompt', null, lang);
-      const askPrompt = t('connect.askPrompt', null, lang);
-      const moreResources = [
-        ['agent.md', 'connect.resAgent'],
-        ['thoradar-skill/README.md', 'connect.resSkill'],
-        ['api/v1/daily.json', 'connect.resDaily'],
-        ['api/v1/recent-7d.json', 'connect.resRecent7d'],
-        ['api/v1/weekly.json', 'connect.resWeekly'],
-        ['api/v1/monthly.json', 'connect.resMonthly']
-      ];
-      bodyHtml = `<div class="connect-stack">
-        <p class="connect-lead muted">${esc(t('connect.agentLead', null, lang))}</p>
-        <div class="agent-cards">
-          <div class="prompt-box">
-            <div class="prompt-head">
-              <strong>${esc(t('connect.cardPushTitle', null, lang))}</strong>
-              <span class="muted">${esc(t('connect.cardPushSub', null, lang))}</span>
-            </div>
-            <p class="prompt-text">${esc(pushPrompt)}</p>
-            <div class="prompt-actions">
-              <button type="button" class="btn primary" data-act="copy-value" data-copy-value="${esc(pushPrompt)}">${icon('copy')}${esc(t('connect.copyPushPrompt', null, lang))}</button>
-            </div>
-          </div>
-          <div class="prompt-box">
-            <div class="prompt-head">
-              <strong>${esc(t('connect.cardAskTitle', null, lang))}</strong>
-              <span class="muted">${esc(t('connect.cardAskSub', null, lang))}</span>
-            </div>
-            <p class="prompt-text">${esc(askPrompt)}</p>
-            <div class="prompt-actions">
-              <button type="button" class="btn" data-act="copy-value" data-copy-value="${esc(askPrompt)}">${icon('copy')}${esc(t('connect.copyAskPrompt', null, lang))}</button>
-            </div>
-          </div>
+    if (state.connectTab === 'reports') {
+      const rssQuick = `<div class="rss-quick">
+        <div class="push-row-head">
+          <strong>${esc(t('connect.rssQuickTitle', null, lang))}</strong>
+          <span class="muted">${esc(t('connect.protoRssHint', null, lang))}</span>
         </div>
-        <section class="connect-block">
-          <h3>${esc(t('connect.protoTitle', null, lang))}</h3>
-          <div class="push-list">
-            <div class="push-row">
-              <div class="push-row-head">
-                <strong>${esc(t('connect.protoLlmsLabel', null, lang))}</strong>
-                <span class="muted">${esc(t('connect.protoLlmsHint', null, lang))}</span>
-              </div>
-              <div class="copy-box">
-                <code class="mono">${esc(llmsUrl)}</code>
-                <div class="copy-acts">
-                  <a class="btn" href="./llms.txt" target="_blank" rel="noopener noreferrer">${esc(t('connect.open', null, lang))}${icon('out')}</a>
-                  <button type="button" class="btn" data-act="copy-url" data-url="${esc(llmsUrl)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
-                </div>
-              </div>
-            </div>
-            <div class="push-row">
-              <div class="push-row-head">
-                <strong>${esc(t('connect.protoRssLabel', null, lang))}</strong>
-                <span class="muted">${esc(t('connect.protoRssHint', null, lang))}</span>
-              </div>
-              <div class="copy-box">
-                <code class="mono">${esc(feedUrl)}</code>
-                <button type="button" class="btn" data-act="copy-url" data-url="${esc(feedUrl)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
-              </div>
-            </div>
-          </div>
-          <details class="push-guide">
-            <summary>${esc(t('connect.moreEndpoints', null, lang))}</summary>
-            <div class="endpoint-list">
-              ${moreResources.map(([rel, descKey]) => {
-                const fullUrl = `${SITE_ORIGIN}/${rel}`;
-                return `<div class="endpoint-row">
-                  <div class="endpoint-main">
-                    <code class="mono">${esc(rel)}</code>
-                    <span class="muted">${esc(t(descKey, null, lang))}</span>
-                  </div>
-                  <div class="endpoint-acts">
-                    <a class="link" href="./${esc(rel)}" target="_blank" rel="noopener noreferrer">${esc(t('connect.open', null, lang))}${icon('out')}</a>
-                    <button type="button" class="link" data-act="copy-url" data-url="${esc(fullUrl)}">${esc(t('connect.copy', null, lang))}</button>
-                  </div>
-                </div>`;
-              }).join('')}
-            </div>
-          </details>
-        </section>
+        <div class="copy-box">
+          <code class="mono">${esc(feedUrl)}</code>
+          <button type="button" class="btn primary" data-act="copy-url" data-url="${esc(feedUrl)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
+        </div>
       </div>`;
-    } else {
+
       let reportContent = '';
       if (reportsState.status === 'loading' || reportsState.status === 'idle') {
         reportContent = `<div class="note" role="status">${esc(t('connect.reportsLoading', null, lang))}</div>`;
@@ -710,6 +715,7 @@ async function startApp() {
       }
 
       bodyHtml = `<div class="connect-stack">
+        ${rssQuick}
         ${reportContent}
         <section class="scope-notes">
           <h4>${esc(t('connect.scopeTitle', null, lang))}</h4>
@@ -718,6 +724,88 @@ async function startApp() {
             <li>${esc(t('connect.scopeLine2', null, lang))}</li>
             <li>${esc(t('connect.scopeLine3', null, lang))}</li>
           </ul>
+        </section>
+      </div>`;
+    } else {
+      const pushPrompt = t('connect.pushPrompt', null, lang);
+      const askPrompt = t('connect.askPrompt', null, lang);
+      const moreResources = [
+        ['agent.md', 'connect.resAgent'],
+        ['thoradar-skill/README.md', 'connect.resSkill'],
+        ['api/v1/daily.json', 'connect.resDaily'],
+        ['api/v1/recent-7d.json', 'connect.resRecent7d'],
+        ['api/v1/weekly.json', 'connect.resWeekly'],
+        ['api/v1/monthly.json', 'connect.resMonthly']
+      ];
+      bodyHtml = `<div class="connect-stack">
+        <p class="connect-lead muted">${esc(t('connect.agentLead', null, lang))}</p>
+        <div class="agent-cards">
+          <div class="prompt-box">
+            <div class="prompt-head">
+              <strong>${esc(t('connect.cardPushTitle', null, lang))}</strong>
+              <span class="muted">${esc(t('connect.cardPushSub', null, lang))}</span>
+            </div>
+            <p class="prompt-text">${esc(pushPrompt)}</p>
+            <div class="prompt-actions">
+              <button type="button" class="btn primary" data-act="copy-value" data-copy-value="${esc(pushPrompt)}">${icon('copy')}${esc(t('connect.copyPushPrompt', null, lang))}</button>
+            </div>
+          </div>
+          <div class="prompt-box">
+            <div class="prompt-head">
+              <strong>${esc(t('connect.cardAskTitle', null, lang))}</strong>
+              <span class="muted">${esc(t('connect.cardAskSub', null, lang))}</span>
+            </div>
+            <p class="prompt-text">${esc(askPrompt)}</p>
+            <div class="prompt-actions">
+              <button type="button" class="btn" data-act="copy-value" data-copy-value="${esc(askPrompt)}">${icon('copy')}${esc(t('connect.copyAskPrompt', null, lang))}</button>
+            </div>
+          </div>
+        </div>
+        <section class="connect-block">
+          <h3>${esc(t('connect.protoTitle', null, lang))}</h3>
+          <div class="push-list">
+            <div class="push-row">
+              <div class="push-row-head">
+                <strong>${esc(t('connect.protoLlmsLabel', null, lang))}</strong>
+                <span class="muted">${esc(t('connect.protoLlmsHint', null, lang))}</span>
+              </div>
+              <div class="copy-box">
+                <code class="mono">${esc(llmsUrl)}</code>
+                <div class="copy-acts">
+                  <a class="btn" href="./llms.txt" target="_blank" rel="noopener noreferrer">${esc(t('connect.open', null, lang))}${icon('out')}</a>
+                  <button type="button" class="btn" data-act="copy-url" data-url="${esc(llmsUrl)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
+                </div>
+              </div>
+            </div>
+            <div class="push-row">
+              <div class="push-row-head">
+                <strong>${esc(t('connect.protoRssLabel', null, lang))}</strong>
+                <span class="muted">${esc(t('connect.protoRssHint', null, lang))}</span>
+              </div>
+              <div class="copy-box">
+                <code class="mono">${esc(feedUrl)}</code>
+                <button type="button" class="btn" data-act="copy-url" data-url="${esc(feedUrl)}">${icon('copy')}${esc(t('connect.copy', null, lang))}</button>
+              </div>
+            </div>
+          </div>
+          <details class="push-guide">
+            <summary>${esc(t('connect.moreEndpoints', null, lang))}</summary>
+            <div class="endpoint-list">
+              ${moreResources.map(([rel, descKey]) => {
+                const fullUrl = `${SITE_ORIGIN}/${rel}`;
+                return `<div class="endpoint-row">
+                  <div class="endpoint-main">
+                    <code class="mono">${esc(rel)}</code>
+                    <span class="muted">${esc(t(descKey, null, lang))}</span>
+                  </div>
+                  <div class="endpoint-acts">
+                    <a class="link" href="./${esc(rel)}" target="_blank" rel="noopener noreferrer">${esc(t('connect.open', null, lang))}${icon('out')}</a>
+                    <button type="button" class="link" data-act="copy-url" data-url="${esc(fullUrl)}">${esc(t('connect.copy', null, lang))}</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </details>
         </section>
       </div>`;
     }
@@ -729,20 +817,105 @@ async function startApp() {
       </div>
       <div class="modal-tabs" role="tablist">
         ${[
-          ['connect', 'connect.tabConnect'],
-          ['reports', 'connect.tabReports']
+          ['reports', 'connect.tabReports'],
+          ['connect', 'connect.tabConnect']
         ].map(([tabId, key]) => `<button type="button" role="tab" data-connect-tab="${tabId}" aria-selected="${state.connectTab === tabId}" class="${state.connectTab === tabId ? 'on' : ''}">${esc(t(key, null, lang))}</button>`).join('')}
       </div>
       <div class="modal-body">${bodyHtml}</div>
     </div>`;
   };
 
+  const computeDirMatchCounts = () => {
+    const compiled = compilePersonalDirs(state.dirs);
+    const maxDay = catalog.anchorDay;
+    const minDay = maxDay >= 0 ? maxDay - (state.days - 1) : -1;
+    const counts = {};
+    for (const d of compiled) counts[d.id] = 0;
+    for (const it of catalog.items) {
+      if (maxDay >= 0 && (it.dayNum < minDay || it.dayNum > maxDay)) continue;
+      for (const d of compiled) {
+        if (catalog.matchesPersonalDir(it, d)) counts[d.id]++;
+      }
+    }
+    return counts;
+  };
+
+  const renderSettingsModal = () => {
+    const el = $('#settings-modal');
+    if (!el || !state.settingsOpen) return;
+    const lang = getLang();
+    const contentHtml = renderPreferencesView({
+      tab: state.tab,
+      jtab: state.jtab,
+      editIndex: state.editIndex,
+      days: state.days,
+      lang,
+      dark: state.dark,
+      modal: true,
+      dirs: state.dirs,
+      dirMatchCounts: computeDirMatchCounts(),
+      journalCatalog: catalog.journalCatalog,
+      myJournals: state.myJournals,
+      extJournals: state.extJournals,
+      favIds: Array.from(state.savedIds),
+      catalog
+    });
+    el.innerHTML = `<div class="modal-card is-wide" role="document">
+      <div class="modal-head">
+        <h2 id="settings-title">${esc(t('settings.title', null, lang))}</h2>
+        ${iconBtn('close', 'close-settings', t('settings.close', null, lang))}
+      </div>
+      <div class="modal-body">${contentHtml}</div>
+    </div>`;
+  };
+
+  const renderRadarModal = () => {
+    const el = $('#radar-modal');
+    if (!el || !state.radarOpen) return;
+    const lang = getLang();
+    const activeCat = state.section.startsWith('cat:') ? state.section.slice(4) : '';
+    const baseTotal = officialGroups.reduce((s, g) => s + g.count, 0);
+    const shownCount = activeCat
+      ? (officialGroups.find(g => g.id === activeCat)?.count || 0)
+      : baseTotal;
+    const radarHtml = renderInstrument({
+      groups: officialGroups,
+      baseCount: baseTotal,
+      shownCount,
+      section: activeCat,
+      mine: false,
+      journalLimitCount: state.myJournals.filterOn ? state.myJournals.picks.length : null,
+      page: state.page,
+      dateRange: formatDateRange(catalog.anchorDate, state.days),
+      lang,
+      icon,
+      iconBtn
+    });
+    el.innerHTML = `<div class="modal-card is-radar" role="document">
+      <div class="modal-head">
+        <h2 id="radar-title">${esc(t('nav.radarBtn', null, lang))}</h2>
+        ${iconBtn('close', 'close-radar', t('radar.modalClose', null, lang))}
+      </div>
+      <div class="modal-body radar-modal-body">${radarHtml}</div>
+    </div>`;
+  };
+
+  const closeAllModals = () => {
+    toggleConnectModal(false);
+    toggleSettingsModal(false);
+    toggleRadarModal(false);
+    togglePop(false);
+    state.windowMenuOpen = false;
+  };
+
   const toggleConnectModal = (open, trigger = null) => {
     const el = $('#connect-modal');
     if (!el) return;
     if (open) {
-      connectTrigger = trigger || document.activeElement;
+      toggleSettingsModal(false);
+      toggleRadarModal(false);
       togglePop(false);
+      modalTrigger = trigger || document.activeElement;
       state.connectOpen = true;
       el.hidden = false;
       renderConnectModal();
@@ -753,22 +926,62 @@ async function startApp() {
       state.connectOpen = false;
       el.hidden = true;
       el.replaceChildren();
-      if (connectTrigger?.isConnected) {
-        connectTrigger.focus({ preventScroll: true });
-      }
-      connectTrigger = null;
+      if (modalTrigger?.isConnected) modalTrigger.focus({ preventScroll: true });
+      modalTrigger = null;
+    }
+  };
+
+  const toggleSettingsModal = (open, trigger = null) => {
+    const el = $('#settings-modal');
+    if (!el) return;
+    if (open) {
+      toggleConnectModal(false);
+      toggleRadarModal(false);
+      togglePop(false);
+      modalTrigger = trigger || document.activeElement;
+      state.settingsOpen = true;
+      el.hidden = false;
+      renderSettingsModal();
+      el.querySelector('[data-act="close-settings"]')?.focus({ preventScroll: true });
+    } else {
+      if (!state.settingsOpen && el.hidden) return;
+      state.settingsOpen = false;
+      state.editIndex = -1;
+      el.hidden = true;
+      el.replaceChildren();
+      if (modalTrigger?.isConnected) modalTrigger.focus({ preventScroll: true });
+      modalTrigger = null;
+    }
+  };
+
+  const toggleRadarModal = (open, trigger = null) => {
+    const el = $('#radar-modal');
+    if (!el) return;
+    if (open) {
+      toggleConnectModal(false);
+      toggleSettingsModal(false);
+      togglePop(false);
+      modalTrigger = trigger || document.activeElement;
+      state.radarOpen = true;
+      el.hidden = false;
+      renderRadarModal();
+      el.querySelector('[data-act="close-radar"]')?.focus({ preventScroll: true });
+    } else {
+      if (!state.radarOpen && el.hidden) return;
+      state.radarOpen = false;
+      el.hidden = true;
+      el.replaceChildren();
+      if (modalTrigger?.isConnected) modalTrigger.focus({ preventScroll: true });
+      modalTrigger = null;
     }
   };
 
   const buildSourcesIndex = () => {
     const map = new Map();
-    const officialByKey = new Map();
     for (const j of catalog.journalCatalog) {
       if (j.pool !== 'official') continue;
       const id = normalizeText(j.abbr);
       if (!id) continue;
-      officialByKey.set(id, j);
-      if (j.title) officialByKey.set(normalizeText(j.title), j);
       if (!map.has(id)) {
         map.set(id, {
           id,
@@ -861,16 +1074,8 @@ async function startApp() {
     const lang = getLang();
     const sc = $('.source-list')?.scrollTop || 0;
     const y = $('.facets')?.scrollTop || 0;
-    const dy = $('.dir-choices')?.scrollTop || 0;
-    const focus = document.activeElement;
-    const within = popEl.contains(focus);
 
     buildSourcesIndex();
-
-    const quick = [
-      ['unread', t('filter.unreadOnly', null, lang), 'book'],
-      ['saved', t('filter.savedOnly', null, lang), 'star']
-    ];
 
     const kindOpts = STUDY_KINDS.map(k => {
       const on = state.filters.kind.includes(k.id);
@@ -891,14 +1096,16 @@ async function startApp() {
       </div>
       <div class="facets">
         <div>
-          <h4>${esc(t('filter.status', null, lang))}</h4>
-          <div class="row">${quick.map(([key, lbl, ico]) => `<button type="button" class="facet ${state.filters[key] ? 'on' : ''}" data-filter="${key}" aria-pressed="${state.filters[key]}">${icon(state.filters[key] ? 'check' : ico)}${esc(lbl)}</button>`).join('')}</div>
-          <h4>${esc(state.mine ? t('filter.myTopics', null, lang) : t('filter.topic', null, lang))}</h4>
-          <div class="dir-choices">${groups.map(g => `<button type="button" data-dir="${esc(g.id)}" class="${state.section === g.id ? 'on' : ''}" aria-pressed="${state.section === g.id}">${esc(g.name)}<span class="mono">${g.count}</span></button>`).join('') || `<button type="button" data-act="directions">${esc(t('filter.addTopic', null, lang))}</button>`}</div>
           <h4>${esc(t('filter.studyType', null, lang))}</h4>
           <div class="row">${kindOpts}</div>
           <h4>${esc(t('filter.tier', null, lang))}</h4>
           <div class="row tiers">${tierOpts}</div>
+          <h4>${esc(t('filter.topic', null, lang))}</h4>
+          <div class="dir-choices">${officialGroups.map(g => {
+            const key = `cat:${g.id}`;
+            const on = state.section === key;
+            return `<button type="button" data-section="${esc(key)}" class="${on ? 'on' : ''}" aria-pressed="${on}">${esc(g.name)}<span class="mono">${g.count}</span></button>`;
+          }).join('')}</div>
         </div>
         <div class="sources-index">
           <div class="spaced">
@@ -921,11 +1128,6 @@ async function startApp() {
     renderSourceRows();
     const sl = $('.source-list'); if (sl) sl.scrollTop = sc;
     const fc = $('.facets'); if (fc) fc.scrollTop = y;
-    const dc = $('.dir-choices'); if (dc) dc.scrollTop = dy;
-    if (within && focus?.dataset) {
-      const targetKey = JSON.stringify(focus.dataset);
-      $$('#pop button').find(b => JSON.stringify(b.dataset) === targetKey)?.focus({ preventScroll: true });
-    }
   };
 
   const togglePop = open => {
@@ -934,7 +1136,9 @@ async function startApp() {
     el.hidden = !open;
     $('#filters')?.setAttribute('aria-expanded', String(open));
     if (open) {
-      if (state.view === 2) recalc();
+      state.windowMenuOpen = false;
+      const wm = $('.window-menu');
+      if (wm) wm.hidden = true;
       state.journalSearch = '';
       state.journalTab = 'hot';
       drawPop();
@@ -947,40 +1151,16 @@ async function startApp() {
     const body = $('.paper-body');
     const sc = $('.paper-scroll');
     if (body && sc) {
-      scrollPositions.set(`${body.closest('.desk') ? '1' : '0'}:${body.dataset.paper}`, sc.scrollTop);
+      scrollPositions.set(body.dataset.paper, sc.scrollTop);
     }
   };
 
   const preparePaperSurface = () => {
     const sc = $('.paper-scroll');
     if (!sc || !state.current) return;
-    sc.scrollTop = scrollPositions.get(`${state.view}:${state.current}`) || 0;
-    if (state.view === 1) {
-      sc.onscroll = () => updateReadingMargin(document);
-      updateReadingMargin(document);
-    }
-  };
-
-  const initVirtualList = directoryTop => {
-    const sc = $('.vlist');
-    if (!sc) return;
-    sc.onscroll = () => renderVisibleRows({
-      list: queryResult.items,
-      currentId: state.current,
-      readIds: state.readIds,
-      savedIds: state.savedIds,
-      lang: getLang()
-    });
-    if (directoryTop == null) revealSelectedRow(queryResult.items, state.current);
-    else sc.scrollTop = directoryTop;
-    renderVisibleRows({
-      list: queryResult.items,
-      currentId: state.current,
-      readIds: state.readIds,
-      savedIds: state.savedIds,
-      lang: getLang(),
-      force: true
-    });
+    sc.scrollTop = scrollPositions.get(state.current) || 0;
+    sc.onscroll = () => updateReadingMargin(document);
+    updateReadingMargin(document);
   };
 
   const renderCurrentFolioOnly = () => {
@@ -989,9 +1169,9 @@ async function startApp() {
     const lang = getLang();
     const paper = selectedPaper();
     const detail = paper ? catalog.getCachedDetail(paper.id) : null;
-    const journalLimitZero = state.mine && state.myJournals.filterOn && state.myJournals.picks.length === 0;
+    const journalLimitZero = state.myJournals.filterOn && state.myJournals.picks.length === 0;
     folioEl.outerHTML = renderFolio({
-      desk: state.view === 1,
+      desk: true,
       paper,
       detail,
       list: queryResult.items,
@@ -1002,8 +1182,8 @@ async function startApp() {
       absLang: state.absLang,
       lang,
       filters: state.filters,
-      mine: state.mine,
-      hasDirs: state.dirs.length > 0,
+      mine: false,
+      hasDirs: true,
       journalLimitZero,
       query: state.query,
       days: state.days
@@ -1047,262 +1227,173 @@ async function startApp() {
     }
   };
 
-  const computeDirMatchCounts = () => {
-    const compiled = compilePersonalDirs(state.dirs);
-    const maxDay = catalog.anchorDay;
-    const minDay = maxDay >= 0 ? maxDay - (state.days - 1) : -1;
-    const counts = {};
-    for (const d of compiled) counts[d.id] = 0;
-    for (const it of catalog.items) {
-      if (maxDay >= 0 && (it.dayNum < minDay || it.dayNum > maxDay)) continue;
-      for (const d of compiled) {
-        if (catalog.matchesPersonalDir(it, d)) counts[d.id]++;
-      }
-    }
-    return counts;
+  const renderStreamColumnHtml = () => {
+    const lang = getLang();
+    const sortLabel = state.sortBy === 'score' ? t('list.sortScore', null, lang) : t('list.sortDate', null, lang);
+    const journalLimitZero = state.myJournals.filterOn && state.myJournals.picks.length === 0;
+    const limitChip = state.myJournals.filterOn
+      ? `<button type="button" class="chip-dismiss" data-act="clear-journal-limit" title="${esc(t('radar.journalLimitClear', null, lang))}">${esc(t('radar.journalLimit', { n: state.myJournals.picks.length }, lang))} ×</button>`
+      : '';
+    const activeCount = activeFilterCount();
+    const clearChip = activeCount > 0 || state.query
+      ? `<button type="button" class="link stream-reset" data-act="reset">${esc(t('filter.resetAll', null, lang))}</button>`
+      : '';
+    const listHtml = renderStreamList({
+      list: queryResult.items,
+      currentId: state.current,
+      readIds: state.readIds,
+      savedIds: state.savedIds,
+      anchorDate: catalog.anchorDate,
+      days: state.days,
+      sortBy: state.sortBy,
+      limit: state.listLimit,
+      filters: state.filters,
+      journalLimitZero,
+      query: state.query,
+      shardLoading: state.shardLoading,
+      failedShards: state.failedShards,
+      releaseChanged: state.releaseChanged,
+      lang
+    });
+    return `<aside class="stream-col" aria-label="${esc(t('list.aria', null, lang))}">
+      <div class="stream-bar">
+        <div class="row">
+          <span class="stream-count mono">${esc(formatPaperCount(queryResult.items.length, lang))}</span>
+          ${limitChip}
+          ${clearChip}
+        </div>
+        <button type="button" class="sort row" data-act="sort" title="${esc(t('list.sortTip', null, lang))}">${esc(sortLabel)}${icon('sort')}</button>
+      </div>
+      <div class="stream-scroll">${listHtml}</div>
+    </aside>`;
   };
 
-  const render = (redrawTop = true, { isBoot = false, directoryTop } = {}) => {
+  const render = (redrawTop = true, { isBoot = false, resetSelection = false, scrollListTop = false } = {}) => {
     if (!catalog.loadedShards.has('1d')) {
-      $('#app').innerHTML = renderShardBanner({ ...state, lang: getLang() });
+      $('#app').innerHTML = `<div class="shard-banner" role="status">${esc(t('startup.loading', null, getLang()))}</div>`;
       return;
     }
-    const previousDial = state.view === 0 ? captureDialState(document) : null;
+    const prevListScroll = $('.stream-scroll')?.scrollTop || 0;
     rememberScrollPosition();
-    recalc();
+    recalc(resetSelection);
     const lang = getLang();
 
     if (redrawTop) renderMasthead();
-    else updateFilterBadge();
+    document.body.classList.toggle('mobile-reading', Boolean(state.mobileDetail));
 
     const appEl = $('#app');
     if (!appEl) return;
 
-    const sectionName = groups.find(g => g.id === state.section)?.name || '';
     const paper = selectedPaper();
     const detail = paper ? catalog.getCachedDetail(paper.id) : null;
-    const journalLimitZero = state.mine && state.myJournals.filterOn && state.myJournals.picks.length === 0;
-    const journalLimitCount = state.mine && state.myJournals.filterOn ? state.myJournals.picks.length : null;
+    const journalLimitZero = state.myJournals.filterOn && state.myJournals.picks.length === 0;
 
-    if (state.view === 0) {
-      const dirHtml = renderDirectory({
-        desk: false,
-        list: queryResult.items,
-        pool: queryResult.poolItems,
-        readIds: state.readIds,
-        filters: state.filters,
-        sortBy: state.sortBy,
-        sectionName,
-        mine: state.mine,
-        hasDirs: state.dirs.length > 0,
-        journalLimitZero,
-        query: state.query,
-        shardLoading: state.shardLoading,
-        failedShards: state.failedShards,
-        releaseChanged: state.releaseChanged,
-        days: state.days,
-        lang
-      });
-      const radarHtml = renderInstrument({
-        groups,
-        baseCount: queryResult.baseItems.length,
-        shownCount: queryResult.items.length,
-        section: state.section,
-        mine: state.mine,
-        journalLimitCount,
-        page: state.page,
-        dateRange: formatDateRange(catalog.anchorDate, state.days),
-        lang,
-        icon,
-        iconBtn
-      });
-      const folioHtml = renderFolio({
-        desk: false,
-        paper,
-        detail,
-        list: queryResult.items,
-        detailLoading: state.detailLoading,
-        detailError: state.detailError,
-        readIds: state.readIds,
-        savedIds: state.savedIds,
-        absLang: state.absLang,
-        lang,
-        filters: state.filters,
-        mine: state.mine,
-        hasDirs: state.dirs.length > 0,
-        journalLimitZero,
-        query: state.query,
-        days: state.days
-      });
-      appEl.innerHTML = `<div class="deck">${dirHtml}${radarHtml}${folioHtml}</div>`;
-    } else if (state.view === 1) {
-      const dirHtml = renderDirectory({
-        desk: true,
-        list: queryResult.items,
-        pool: queryResult.poolItems,
-        readIds: state.readIds,
-        filters: state.filters,
-        sortBy: state.sortBy,
-        sectionName,
-        mine: state.mine,
-        hasDirs: state.dirs.length > 0,
-        journalLimitZero,
-        query: state.query,
-        shardLoading: state.shardLoading,
-        failedShards: state.failedShards,
-        releaseChanged: state.releaseChanged,
-        days: state.days,
-        lang
-      });
-      const folioHtml = renderFolio({
-        desk: true,
-        paper,
-        detail,
-        list: queryResult.items,
-        detailLoading: state.detailLoading,
-        detailError: state.detailError,
-        readIds: state.readIds,
-        savedIds: state.savedIds,
-        absLang: state.absLang,
-        lang,
-        filters: state.filters,
-        mine: state.mine,
-        hasDirs: state.dirs.length > 0,
-        journalLimitZero,
-        query: state.query,
-        days: state.days
-      });
-      appEl.innerHTML = `<div class="desk">${dirHtml}${folioHtml}</div>`;
-    } else {
-      appEl.innerHTML = renderPreferencesView({
-        tab: state.tab,
-        jtab: state.jtab,
-        editIndex: state.editIndex,
-        days: state.days,
-        lang,
-        dirs: state.dirs,
-        dirMatchCounts: computeDirMatchCounts(),
-        journalCatalog: catalog.journalCatalog,
-        myJournals: state.myJournals,
-        extJournals: state.extJournals,
-        favIds: Array.from(state.savedIds),
-        catalog
-      });
+    const dirStripHtml = renderDirStrip();
+    const streamHtml = renderStreamColumnHtml();
+    const folioHtml = renderFolio({
+      desk: true,
+      paper,
+      detail,
+      list: queryResult.items,
+      detailLoading: state.detailLoading,
+      detailError: state.detailError,
+      readIds: state.readIds,
+      savedIds: state.savedIds,
+      absLang: state.absLang,
+      lang,
+      filters: state.filters,
+      mine: false,
+      hasDirs: true,
+      journalLimitZero,
+      query: state.query,
+      days: state.days
+    });
+
+    appEl.innerHTML = `${dirStripHtml}<div class="workspace">${streamHtml}${folioHtml}</div>`;
+
+    const sc = $('.stream-scroll');
+    if (sc) sc.scrollTop = scrollListTop ? 0 : prevListScroll;
+    if (scrollListTop && isMobileViewport() && !state.mobileDetail) {
+      window.scrollTo(0, 0);
     }
 
-    initVirtualList(directoryTop);
     preparePaperSurface();
-    if (previousDial && state.view === 0) easeDial(previousDial, document);
-    if (paper && state.view !== 2) {
+    if (paper && (!isMobileViewport() || state.mobileDetail)) {
       loadSelectedDetail(paper, { prefetch: !isBoot });
     }
-  };
-
-  const refresh = () => {
-    if (state.view === 2) {
-      state.view = 0;
-      $$('[data-view]').forEach(b => {
-        const active = Number(b.dataset.view) === 0;
-        b.classList.toggle('on', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
-    }
-    render(false);
-    updateWindowControls();
     if ($('#pop') && !$('#pop').hidden) drawPop();
+    if (state.radarOpen) renderRadarModal();
   };
 
-  let openSequence = 0;
-  const changeDays = async (nextDays, { persist = true, retry = false, opening, fromPmidRoute = false } = {}) => {
+  const refresh = ({ resetSelection = true, scrollListTop = true, redrawTop = true } = {}) => {
+    if (resetSelection) state.listLimit = LIST_PAGE_SIZE;
+    render(redrawTop, { resetSelection, scrollListTop });
+  };
+
+  const closeMobileDetail = (clearHash = true) => {
+    if (!state.mobileDetail) return;
+    state.mobileDetail = false;
+    document.body.classList.remove('mobile-reading');
+    if (clearHash) clearPaperHash();
+    requestAnimationFrame(() => {
+      window.scrollTo(0, savedListScrollY);
+    });
+  };
+
+  const changeDays = async (nextDays, { persist = true, retry = false, opening, fromPmidRoute = false, resetSelection = true } = {}) => {
     if (!fromPmidRoute) pmidRouteSeq++;
     const target = Math.max(1, Math.min(90, Math.round(Number(nextDays) || 1)));
     state.days = target;
+    state.windowMenuOpen = false;
+    if (resetSelection) state.listLimit = LIST_PAGE_SIZE;
     if (persist) persistView();
-    const bootMissing = !catalog.loadedShards.has('1d');
-    // Even a cache hit supersedes older in-flight selections.
     const request = catalog.ensureWindow(target, catalog.fetcher, { retry });
     const status = receipt => windowStatus(state.days, catalog.windowGeneration, catalog.loadedShards, receipt);
     Object.assign(state, status());
-    refresh();
-    if (!state.shardLoading) {
-      pendingRestoreId = '';
-      return;
-    }
+    refresh({ resetSelection, scrollListTop: resetSelection, redrawTop: true });
+    if (!state.shardLoading) return;
 
     const receipt = await request;
     const next = status(receipt);
     if (!next) return;
     state.releaseChanged = receipt.results.some(r => r.error instanceof ReleaseChanged);
     Object.assign(state, next);
-    if (pendingRestoreId && !state.failedShards.length) {
-      recalc();
-      if (queryResult.items.some(p => p.id === pendingRestoreId)) state.current = pendingRestoreId;
-      pendingRestoreId = '';
+    if (opening == null || opening === openSequence) {
+      render(true, { resetSelection, scrollListTop: resetSelection });
     }
-    if (state.view === 2 && state.tab === 0) {
-      // Do not replace the live form while the reader is composing a topic.
-      const counts = computeDirMatchCounts();
-      $$('.pref-row .num').forEach((el, i) => {
-        if (state.dirs[i]) el.textContent = counts[state.dirs[i].id] ?? 0;
-      });
-    } else if (state.view !== 2 || opening == null || opening === openSequence) {
-      // A superseded favorite must not rebuild the journal form under the reader.
-      render(bootMissing);
-    }
-    updateWindowControls();
-    if ($('#pop') && !$('#pop').hidden) drawPop();
+    if (state.settingsOpen) renderSettingsModal();
   };
 
-  const revealMobileFolio = () => {
-    if (window.innerWidth <= (state.view === 1 ? 805 : 610)) {
-      $('.folio')?.scrollIntoView({ block: 'start' });
-    }
-  };
-
-  const showPaper = id => {
+  const openPaper = id => {
     if (!queryResult.items.some(p => p.id === id)) return;
     pmidRouteSeq++;
     rememberScrollPosition();
+    const enteringMobileDetail = isMobileViewport() && !state.mobileDetail;
+    if (enteringMobileDetail) {
+      savedListScrollY = window.scrollY;
+      state.mobileDetail = true;
+      detailPushed = true;
+    }
     state.current = id;
-    pendingRestoreId = '';
     clearMissingPmid();
     persistView();
     state.detailLoading = false;
     state.detailError = false;
 
-    renderCurrentFolioOnly();
-    if (state.view === 0) {
-      const oldTime = $('.beam')?.getAnimations?.()[0]?.currentTime;
-      const stage = $('.stage');
-      if (stage) {
-        stage.innerHTML = renderScope({
-          groups,
-          baseCount: queryResult.baseItems.length,
-          shownCount: queryResult.items.length,
-          section: state.section,
-          mine: state.mine,
-          page: state.page,
-          lang: getLang()
-        });
-        const anim = $('.beam')?.getAnimations?.()[0];
-        if (anim && oldTime) anim.currentTime = oldTime;
-      }
-    }
-    revealSelectedRow(queryResult.items, state.current);
-    renderVisibleRows({
-      list: queryResult.items,
-      currentId: state.current,
-      readIds: state.readIds,
-      savedIds: state.savedIds,
-      lang: getLang(),
-      force: true
-    });
     const paper = selectedPaper();
-    if (paper) {
-      syncPaperHash(paper);
-      loadSelectedDetail(paper);
-    }
-    revealMobileFolio();
+    if (paper) syncPaperHash(paper, enteringMobileDetail);
+
+    document.body.classList.toggle('mobile-reading', Boolean(state.mobileDetail));
+    renderCurrentFolioOnly();
+    // Update selected highlight in list without blowing away scroll position
+    $$('.stream-item').forEach(el => {
+      const btn = el.querySelector('.stream-card');
+      const on = btn?.dataset?.id === id;
+      el.classList.toggle('sel', Boolean(on));
+      btn?.setAttribute('aria-pressed', String(Boolean(on)));
+    });
+    if (state.mobileDetail) window.scrollTo(0, 0);
+    if (paper) loadSelectedDetail(paper);
   };
 
   const findPaperByPmid = pmid => {
@@ -1321,8 +1412,7 @@ async function startApp() {
     const seq = ++pmidRouteSeq;
     openSequence++;
     const prevDays = state.days;
-    toggleConnectModal(false);
-    togglePop(false);
+    closeAllModals();
 
     if (!catalog.loadedShards.has('1d')) {
       const bootReceipt = await catalog.ensureWindow(1, catalog.fetcher);
@@ -1337,10 +1427,9 @@ async function startApp() {
     if (!hit) {
       searchedFullWindow = true;
       state.days = 90;
-      updateWindowControls();
       const loadingStatus = windowStatus(90, catalog.windowGeneration, catalog.loadedShards);
       if (loadingStatus) Object.assign(state, loadingStatus);
-      if (!fromBoot || catalog.loadedShards.has('1d')) render(false);
+      if (!fromBoot || catalog.loadedShards.has('1d')) render(true);
       const receipt = await catalog.ensureWindow(90, catalog.fetcher);
       if (seq !== pmidRouteSeq) return;
       state.releaseChanged = receipt.results.some(r => r.error instanceof ReleaseChanged);
@@ -1352,9 +1441,7 @@ async function startApp() {
     if (!hit) {
       const hasShardFailure = state.failedShards.length > 0 || !catalog.loadedShards.has('1d');
       state.days = prevDays;
-      updateWindowControls();
       if (hasShardFailure) {
-        // Keep shard failure/retry banner visible; never falsely claim the PMID is absent.
         clearMissingPmid();
         render(true);
       } else {
@@ -1366,9 +1453,6 @@ async function startApp() {
     }
 
     clearMissingPmid();
-
-    // Always surface the target in the official full catalog without overwriting persisted user prefs.
-    state.mine = false;
     const compiled = catalog.byId.get(hit.id);
     if (compiled && catalog.anchorDay >= 0 && compiled.dayNum >= 0) {
       const ageDays = catalog.anchorDay - compiled.dayNum + 1;
@@ -1390,23 +1474,19 @@ async function startApp() {
       state.query = '';
       state.section = '';
       state.filters = freshFilters();
-      state.journalTab = 'hot';
-      state.journalSearch = '';
-      state.page = 0;
+      state.myJournals = { ...state.myJournals, filterOn: false };
     }
 
     state.current = hit.id;
-    pendingRestoreId = '';
-    state.view = 1;
     state.detailLoading = false;
     state.detailError = false;
-    syncPaperHash(hit);
-    render(true);
-    if (window.innerWidth <= 805) $('.folio')?.scrollIntoView({ block: 'start' });
-    if (fromBoot && !searchedFullWindow && needed?.shardLoading) {
-      pendingRestoreId = hit.id;
-      await changeDays(state.days, { persist: false, fromPmidRoute: true });
+    if (isMobileViewport()) {
+      state.mobileDetail = true;
+      detailPushed = false;
     }
+    syncPaperHash(hit, false);
+    render(true);
+    if (state.mobileDetail) window.scrollTo(0, 0);
   };
 
   const resetFilters = (all = false) => {
@@ -1415,60 +1495,36 @@ async function startApp() {
     state.filters = freshFilters();
     state.journalTab = 'hot';
     state.journalSearch = '';
+    state.listLimit = LIST_PAGE_SIZE;
     if (all) {
       state.days = 90;
-      state.mine = false;
-      state.page = 0;
+      if (state.myJournals.filterOn) {
+        savePreferences({ myJournals: { ...state.myJournals, filterOn: false } });
+      }
     }
     persistView();
   };
 
-  const readInDesk = async (id, expandAll = false) => {
+  const openSavedPaper = async id => {
     pmidRouteSeq++;
     const sequence = ++openSequence;
-    if (expandAll && !catalog.byId.has(String(id))) {
-      await changeDays(90, { opening: sequence });
+    toggleSettingsModal(false);
+    if (!catalog.byId.has(String(id))) {
+      await changeDays(90, { opening: sequence, resetSelection: false });
       if (sequence !== openSequence) return;
     }
-    if (expandAll && !queryResult.items.some(p => p.id === id)) {
+    recalc();
+    if (!queryResult.items.some(p => p.id === id)) {
       resetFilters(true);
-      await changeDays(90, { opening: sequence });
+      await changeDays(90, { opening: sequence, resetSelection: false });
       if (sequence !== openSequence) return;
     }
-    if (expandAll && !queryResult.items.some(p => p.id === id)) {
-      state.view = 2;
-      render(false);
+    recalc();
+    if (!queryResult.items.some(p => p.id === id)) {
       showToast(t('prefs.savedUnavailable', null, getLang()));
       return;
     }
-    clearMissingPmid();
-    state.current = String(id);
-    pendingRestoreId = '';
-    state.view = 1;
-    persistView();
-    const targetPaper = catalog.byId.get(state.current)?.raw;
-    if (targetPaper) syncPaperHash(targetPaper);
-    render();
-    if (window.innerWidth <= 805) $('.folio')?.scrollIntoView({ block: 'start' });
-  };
-
-  const switchLens = () => {
-    perspectives.set(state.mine, {
-      filters: state.filters,
-      query: state.query,
-      section: state.section,
-      current: state.current,
-      page: state.page
-    });
-    state.mine = !state.mine;
-    const prev = perspectives.get(state.mine);
-    state.filters = prev?.filters || freshFilters();
-    state.query = prev?.query || '';
-    state.section = prev?.section || '';
-    state.page = prev?.page || 0;
-    state.current = prev?.current || '';
-    if (state.view === 2) state.view = 0;
-    render();
+    openPaper(String(id));
   };
 
   const toggleRead = () => {
@@ -1494,46 +1550,28 @@ async function startApp() {
       const prevCurrent = state.current;
       const wasRead = state.readIds.has(marked);
       state.readIds.add(marked);
-      if (next) {
-        state.current = next.id;
-        pendingRestoreId = '';
-      }
+      if (next) state.current = next.id;
       if (!persistView('read')) {
         if (!wasRead) state.readIds.delete(marked);
         state.current = prevCurrent;
         return;
       }
-      if (!next) showToast(t('toast.lastPaper', null, getLang()));
-      else {
+      if (!next) {
+        showToast(t('toast.lastPaper', null, getLang()));
+      } else {
         clearMissingPmid();
-        syncPaperHash(next);
+        syncPaperHash(next, false);
       }
       render(false);
-      if (next) revealMobileFolio();
+      if (next && state.mobileDetail) window.scrollTo(0, 0);
     } else if (next) {
-      showPaper(next.id);
+      openPaper(next.id);
     }
   };
 
-  const selectDirection = id => {
-    state.section = state.section === id ? '' : id;
-    if (state.section) {
-      const idx = groups.findIndex(g => g.id === state.section);
-      state.page = Math.max(0, Math.floor(idx / DIAL_CAPACITY));
-    }
-    refresh();
-  };
-
-  const goMine = dirIndex => {
-    state.mine = true;
-    state.view = 0;
-    state.page = dirIndex == null ? 0 : Math.floor(dirIndex / DIAL_CAPACITY);
-    resetFilters();
-    state.section = dirIndex == null ? '' : (state.dirs[dirIndex]?.id || '');
-    state.current = '';
-    const missing = windowStatus(state.days, catalog.windowGeneration, catalog.loadedShards)?.shardLoading;
-    render();
-    if (missing) changeDays(state.days, { persist: false });
+  const selectSection = key => {
+    state.section = state.section === key ? '' : key;
+    refresh({ resetSelection: true, scrollListTop: true, redrawTop: true });
   };
 
   const toggleStar = id => {
@@ -1547,17 +1585,18 @@ async function startApp() {
       return;
     }
     const saved = state.savedIds.has(sid);
-    if (state.view === 2 || state.filters.saved) {
-      render(false);
+    if (state.filters.saved) {
+      render(true, { resetSelection: false });
+      if (state.settingsOpen) renderSettingsModal();
       return;
     }
     const lang = getLang();
     const stars = $$('[data-star]');
     const active = document.activeElement;
-    // Repainting swaps the button node for a new one, so keep keyboard focus on the same star.
     const focused = stars.includes(active) ? active.parentElement : null;
     paintStars(stars, state.savedIds, catalog.byId, lang);
     if (focused) focused.querySelector('[data-star]')?.focus({ preventScroll: true });
+    if (state.settingsOpen) renderSettingsModal();
     showToast(saved ? t('toast.starAdded', null, lang) : t('toast.starRemoved', null, lang));
   };
 
@@ -1568,7 +1607,10 @@ async function startApp() {
       if (on) picks.add(key);
       else picks.delete(key);
     }
-    if (savePreferences({ myJournals: { ...state.myJournals, picks: [...picks] } })) render(false);
+    if (savePreferences({ myJournals: { ...state.myJournals, picks: [...picks] } })) {
+      renderSettingsModal();
+      render(false, { resetSelection: true, scrollListTop: true });
+    }
   };
 
   const exportConfig = () => {
@@ -1622,12 +1664,11 @@ async function startApp() {
       if (view.days) state.days = view.days;
       if (view.read) state.readIds = new Set(view.read);
       if (view.favs) state.savedIds = new Set(view.favs);
-      perspectives.clear();
       state.editIndex = -1;
-      state.page = 0;
       state.section = '';
-      await changeDays(state.days, { persist: false });
-      render();
+      await changeDays(state.days, { persist: false, resetSelection: true });
+      render(true, { resetSelection: true, scrollListTop: true });
+      if (state.settingsOpen) renderSettingsModal();
       if (plan.unknown) {
         const count = plan.unknown.length;
         const reason = count ? t('prefs.unknownJournals', { count, names: plan.unknown.slice(0, 5).join(', ') })
@@ -1646,13 +1687,34 @@ async function startApp() {
     };
   }
 
-  const focusFormTitle = () => {
-    const title = $('.form-title h3');
-    title.tabIndex = -1;
-    title.focus();
-  };
-
   const actions = {
+    'brand-home': () => {
+      if (state.mobileDetail) {
+        if (detailPushed) { detailPushed = false; history.back(); }
+        else closeMobileDetail();
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    'toggle-search': () => {
+      state.mobileSearchOpen = !state.mobileSearchOpen;
+      renderMasthead();
+      if (state.mobileSearchOpen) $('#q-mobile')?.focus();
+    },
+    'clear-query': () => {
+      state.query = '';
+      const q1 = $('#q'); if (q1) q1.value = '';
+      const q2 = $('#q-mobile'); if (q2) q2.value = '';
+      refresh({ resetSelection: true, scrollListTop: true, redrawTop: true });
+    },
+    'toggle-window-menu': () => {
+      togglePop(false);
+      state.windowMenuOpen = !state.windowMenuOpen;
+      const wm = $('.window-menu');
+      if (wm) wm.hidden = !state.windowMenuOpen;
+      $('[data-act="toggle-window-menu"]')?.classList.toggle('on', state.windowMenuOpen);
+      $('[data-act="toggle-window-menu"]')?.setAttribute('aria-expanded', String(state.windowMenuOpen));
+    },
     filters: () => {
       const el = $('#pop');
       const willOpen = el ? el.hidden : false;
@@ -1660,34 +1722,33 @@ async function startApp() {
       if (!willOpen) $('#filters')?.focus();
     },
     reset: () => {
-      resetFilters();
-      const qEl = $('#q');
-      if (qEl) qEl.value = '';
-      refresh();
+      resetFilters(false);
+      refresh({ resetSelection: true, scrollListTop: true, redrawTop: true });
     },
     'clear-sources': () => {
       state.filters.source = [];
       state.journalSearch = '';
       state.journalTab = 'hot';
-      refresh();
+      refresh({ resetSelection: true, scrollListTop: true, redrawTop: true });
     },
-    'expand-90d': () => {
-      changeDays(90);
-    },
+    'expand-90d': () => changeDays(90),
     'go-journals': () => {
       state.tab = 1;
-      state.view = 2;
-      render();
+      toggleSettingsModal(true);
     },
     'clear-journal-limit': () => {
-      if (savePreferences({ myJournals: { ...state.myJournals, filterOn: false } })) refresh();
+      if (savePreferences({ myJournals: { ...state.myJournals, filterOn: false } })) {
+        refresh({ resetSelection: true, scrollListTop: true, redrawTop: true });
+      }
     },
     'show-all': () => {
       resetFilters(true);
       changeDays(90);
-      render();
     },
-    lens: switchLens,
+    'load-more': () => {
+      state.listLimit += LIST_PAGE_SIZE;
+      render(false, { resetSelection: false, scrollListTop: false });
+    },
     'toggle-read': toggleRead,
     theme: () => {
       state.dark = !state.dark;
@@ -1696,7 +1757,6 @@ async function startApp() {
       renderMasthead();
     },
     lang: () => {
-      const activeJump = $('.margin button.active')?.dataset?.jump || '';
       const next = getLang() === 'en' ? 'zh' : 'en';
       try {
         setLang(next, true);
@@ -1706,67 +1766,52 @@ async function startApp() {
       }
       clearFailure('lang');
       if (state.absLang !== 'both') state.absLang = next;
-      render(true, { directoryTop: $('.vlist')?.scrollTop });
-      if (state.view === 1 && activeJump) {
-        jumpToSection(activeJump, document);
-      }
+      render(true);
     },
     sort: () => {
       state.sortBy = state.sortBy === 'score' ? 'date' : 'score';
-      state.current = '';
-      refresh();
-    },
-    'page-up': () => {
-      const sc = $('.vlist');
-      if (sc) sc.scrollBy(0, -Math.max(1, Math.floor(sc.clientHeight / ROW_HEIGHT)) * ROW_HEIGHT);
-    },
-    'page-down': () => {
-      const sc = $('.vlist');
-      if (sc) sc.scrollBy(0, Math.max(1, Math.floor(sc.clientHeight / ROW_HEIGHT)) * ROW_HEIGHT);
+      refresh({ resetSelection: true, scrollListTop: true, redrawTop: false });
     },
     'reset-dir': () => {
-      if (state.section) selectDirection(state.section);
-      else if (state.mine && !state.dirs.length) {
-        state.tab = 0;
-        state.view = 2;
-        render();
-      }
+      state.section = '';
+      toggleRadarModal(false);
+      refresh({ resetSelection: true, scrollListTop: true, redrawTop: true });
     },
-    'prev-group': () => { state.page = Math.max(0, state.page - 1); state.section = ''; refresh(); },
-    'next-group': () => { state.page++; state.section = ''; refresh(); },
+    'prev-group': () => { state.page = Math.max(0, state.page - 1); renderRadarModal(); },
+    'next-group': () => { state.page++; renderRadarModal(); },
     next: () => advance(1),
     prev: () => advance(-1),
     'read-next': () => advance(1, true),
-    expand: () => readInDesk(state.current),
     'back-to-list': () => {
-      const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      $('.rail')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      if (detailPushed) {
+        detailPushed = false;
+        history.back();
+      } else {
+        closeMobileDetail(true);
+      }
     },
-    directions: () => { state.view = 2; state.tab = 0; state.editIndex = -1; render(); },
-    'my-radar': () => goMine(),
+    'open-settings': btn => toggleSettingsModal(true, btn),
+    'close-settings': () => toggleSettingsModal(false),
+    'open-topics': btn => { state.tab = 0; toggleSettingsModal(true, btn); },
+    'open-radar': btn => toggleRadarModal(true, btn),
+    'close-radar': () => toggleRadarModal(false),
     'edit-dir': btn => {
-      const keyboard = btn.matches(':focus-visible');
       state.editIndex = Number(btn.dataset.index);
-      render(false);
-      if (keyboard) focusFormTitle();
-      else $('#topic-form input')?.focus();
+      renderSettingsModal();
+      $('#topic-form input')?.focus();
     },
-    'new-dir': btn => {
-      const keyboard = btn.matches(':focus-visible');
-      const edited = state.editIndex;
+    'new-dir': () => {
       state.editIndex = -1;
-      render(false);
-      if (keyboard) focusFormTitle();
-      else $(`[data-act="edit-dir"][data-index="${edited}"]`)?.focus();
+      renderSettingsModal();
     },
     'delete-dir': btn => {
       if (!confirm(t('prefs.deleteConfirm', null, getLang()))) return;
       const id = state.dirs[Number(btn.dataset.index)]?.id;
       if (!savePreferences({ dirs: state.dirs.filter(d => d.id !== id) }, 'topics')) return;
-      perspectives.delete(true);
       state.editIndex = -1;
-      if (state.mine) { state.page = 0; state.section = ''; }
-      render(false);
+      if (state.section === `topic:${id}`) state.section = '';
+      renderSettingsModal();
+      render(false, { resetSelection: true, scrollListTop: true });
     },
     'select-core': () => togglePool('official', true),
     'clear-core': () => togglePool('official', false),
@@ -1778,7 +1823,8 @@ async function startApp() {
         extJournals: { v: 1, journals: state.extJournals.journals.filter(j => j.k !== key) },
         myJournals: { ...state.myJournals, picks: state.myJournals.picks.filter(k => k !== key) }
       })) return;
-      render(false);
+      renderSettingsModal();
+      render(false, { resetSelection: true, scrollListTop: true });
     },
     export: exportConfig,
     import: () => $('#import')?.click(),
@@ -1787,7 +1833,7 @@ async function startApp() {
         : state.failedShards.includes('30d') ? 30
         : state.failedShards.includes('7d') ? 7
         : state.days;
-      changeDays(Math.max(state.days, failedMax), { persist: false, retry: true });
+      changeDays(Math.max(state.days, failedMax), { persist: false, retry: true, resetSelection: false });
     },
     'retry-detail': () => {
       const p = selectedPaper();
@@ -1857,7 +1903,6 @@ async function startApp() {
         }
       }
 
-      // Synchronous gesture fallback when ClipboardItem(Promise) is unsupported.
       const text = buildPaperBriefText(p, null, lang);
       const ok = await copyText(text);
       const key = ok
@@ -1884,53 +1929,71 @@ async function startApp() {
     }
   };
 
-  // Global delegated event handlers
+  // Global delegated click handler
   document.addEventListener('click', e => {
-    if (e.target?.id === 'connect-modal') {
-      toggleConnectModal(false);
-      return;
+    if (e.target?.id === 'connect-modal') { toggleConnectModal(false); return; }
+    if (e.target?.id === 'settings-modal') { toggleSettingsModal(false); return; }
+    if (e.target?.id === 'radar-modal') { toggleRadarModal(false); return; }
+
+    if (!e.target.closest('#pop') && !e.target.closest('[data-act="filters"]')) togglePop(false);
+    if (!e.target.closest('.window-menu-wrap') && state.windowMenuOpen) {
+      state.windowMenuOpen = false;
+      const wm = $('.window-menu'); if (wm) wm.hidden = true;
+      $('[data-act="toggle-window-menu"]')?.classList.remove('on');
     }
-    if (!e.target.closest('.searchset')) togglePop(false);
+
     const b = e.target.closest('button,[data-dir]');
     if (!b || b.disabled) return;
     const a = b.dataset;
-    // A newer command owns the screen even if an earlier favorite or #pmid route is still loading.
-    if (!b.closest('#connect-modal')) {
+
+    if (!b.closest('#connect-modal') && !b.closest('#settings-modal') && !b.closest('#radar-modal')) {
       openSequence++;
-      if (!a.openPmid && !['theme', 'lang', 'connect', 'close-connect', 'close-banner', 'copy-link', 'copy-brief', 'report-issue', 'copy-url', 'copy-value', 'back-to-list'].includes(a.act)) {
+      if (!a.openPmid && !['theme', 'lang', 'connect', 'close-connect', 'open-settings', 'close-settings', 'open-radar', 'close-radar', 'close-banner', 'copy-link', 'copy-brief', 'report-issue', 'copy-url', 'copy-value', 'back-to-list', 'toggle-search', 'toggle-window-menu', 'load-more'].includes(a.act)) {
         pmidRouteSeq++;
       }
     }
 
     if (a.act && actions[a.act]) {
       actions[a.act](b);
+    } else if (a.setLang) {
+      const next = a.setLang === 'en' ? 'en' : 'zh';
+      if (getLang() !== next) {
+        try { setLang(next, true); } catch { showToast(t('toast.storageErr', null, getLang()), 'lang'); return; }
+        clearFailure('lang');
+        if (state.absLang !== 'both') state.absLang = next;
+        render(true);
+      }
+    } else if (a.setTheme) {
+      const nextDark = a.setTheme === 'dark';
+      if (state.dark !== nextDark) {
+        state.dark = nextDark;
+        applyTheme();
+        persistView();
+        renderMasthead();
+      }
     } else if (a.connectTab) {
       state.connectTab = a.connectTab;
       renderConnectModal();
-      if (e.detail === 0) $(`[data-connect-tab="${state.connectTab}"]`)?.focus({ preventScroll: true });
       if (state.connectTab === 'reports') loadReports(false);
     } else if (a.reportKind) {
       state.reportKind = a.reportKind;
       renderConnectModal();
-      if (e.detail === 0) $(`[data-report-kind="${state.reportKind}"]`)?.focus({ preventScroll: true });
     } else if (a.openPmid) {
       openPmidRoute(a.openPmid);
-    } else if (a.view !== undefined) {
-      const targetView = Number(a.view);
-      if (state.view !== targetView) {
-        state.view = targetView;
-        if (targetView === 2) {
-          state.editIndex = -1;
-          render();
-        } else {
-          persistView();
-          const missing = windowStatus(state.days, catalog.windowGeneration, catalog.loadedShards)?.shardLoading;
-          render();
-          if (missing) changeDays(state.days, { persist: false });
-        }
-      }
     } else if (a.days !== undefined) {
       changeDays(Number(a.days));
+    } else if (a.section !== undefined) {
+      if (a.section === '') {
+        state.section = '';
+        refresh({ resetSelection: true, scrollListTop: true, redrawTop: true });
+      } else {
+        selectSection(a.section);
+      }
+    } else if (a.dir) {
+      const key = `cat:${a.dir}`;
+      state.section = state.section === key ? '' : key;
+      toggleRadarModal(false);
+      refresh({ resetSelection: true, scrollListTop: true, redrawTop: true });
     } else if (a.filter) {
       if (typeof state.filters[a.filter] === 'boolean') {
         state.filters[a.filter] = !state.filters[a.filter];
@@ -1941,93 +2004,73 @@ async function startApp() {
           : [...arr, a.value];
       }
       if (a.filter === 'tier') persistView();
-      refresh();
+      refresh({ resetSelection: true, scrollListTop: true, redrawTop: true });
     } else if (a.indexTab) {
       state.journalTab = a.indexTab;
       state.journalSearch = '';
-      const sq = $('#source-q');
-      if (sq) sq.value = '';
+      const sq = $('#source-q'); if (sq) sq.value = '';
       renderSourceRows();
-      const sl = $('.source-list');
-      if (sl) sl.scrollTop = 0;
-      $(`[data-index-tab="${state.journalTab}"]`)?.focus({ preventScroll: true });
+      const sl = $('.source-list'); if (sl) sl.scrollTop = 0;
     } else if (a.jump) {
       jumpToSection(a.jump, document);
     } else if (a.star) {
       toggleStar(a.star);
-    } else if (a.dir) {
-      selectDirection(a.dir);
-      if (e.detail === 0) $$('.legend-name').find(el => el.dataset.dir === a.dir)?.focus();
     } else if (a.id) {
-      showPaper(a.id);
+      openPaper(a.id);
     } else if (a.abstract !== undefined) {
       state.absLang = ['zh', 'en', 'both'][Number(a.abstract)] || 'zh';
       $$('[data-abs-id]').forEach(el => {
         const p = catalog.byId.get(el.dataset.absId)?.raw;
         const d = p ? catalog.getCachedDetail(p.id) : null;
-        if (p && d) el.outerHTML = renderAbstractsSection(p, d, state.absLang, getLang());
+        if (p && d) el.outerHTML = renderAbstractsSection(p, d, state.absLang, getLang(), true);
       });
       updateReadingMargin(document);
-    } else if (a.folder !== undefined) {
-      const f = Number(a.folder);
-      if (f === 0) {
-        state.filters.unread = false;
-        state.filters.saved = false;
-      } else {
-        const key = f === 1 ? 'unread' : 'saved';
-        state.filters[key] = !state.filters[key];
-      }
-      refresh();
     } else if (a.tab !== undefined) {
       state.tab = Number(a.tab);
       state.editIndex = -1;
-      render(false);
+      renderSettingsModal();
     } else if (a.jtab !== undefined) {
       state.jtab = Number(a.jtab);
-      render(false);
+      renderSettingsModal();
     } else if (a.topic !== undefined) {
-      goMine(Number(a.topic));
+      const d = state.dirs[Number(a.topic)];
+      if (d) {
+        state.section = `topic:${d.id}`;
+        toggleSettingsModal(false);
+        refresh({ resetSelection: true, scrollListTop: true, redrawTop: true });
+      }
     } else if (a.favorite) {
-      readInDesk(a.favorite, true);
-    }
-    if (e.detail === 0 && !b.isConnected) {
-      const key = ['view', 'tab', 'jtab'].find(k => a[k] !== undefined);
-      if (key) $(`[data-${key}="${a[key]}"]`)?.focus();
+      openSavedPaper(a.favorite);
     }
   });
 
   document.addEventListener('compositionstart', e => {
-    if (e.target?.id === 'q') isComposing = true;
+    if (e.target?.id === 'q' || e.target?.id === 'q-mobile') isComposing = true;
   });
   document.addEventListener('compositionend', e => {
-    if (e.target?.id === 'q') {
+    if (e.target?.id === 'q' || e.target?.id === 'q-mobile') {
       isComposing = false;
       pmidRouteSeq++;
       state.query = e.target.value;
-      state.current = '';
-      refresh();
+      refresh({ resetSelection: true, scrollListTop: true, redrawTop: false });
     }
   });
 
   document.addEventListener('input', e => {
     const el = e.target;
     if (!el) return;
-    if (el.id === 'q' || el.id === 'days') {
+    if (el.id === 'q' || el.id === 'q-mobile') {
+      if (isComposing) return;
       openSequence++;
       pmidRouteSeq++;
-    }
-    if (el.id === 'q') {
-      if (isComposing) return;
       state.query = el.value;
-      state.current = '';
-      refresh();
-    } else if (el.id === 'days') {
-      changeDays(Number(el.value));
+      const other = el.id === 'q' ? $('#q-mobile') : $('#q');
+      if (other && other.value !== el.value) other.value = el.value;
+      refresh({ resetSelection: true, scrollListTop: true, redrawTop: false });
     } else if (el.id === 'source-q') {
       state.journalSearch = el.value;
       renderSourceRows();
-      const sl = $('.source-list');
-      if (sl) sl.scrollTop = 0;
+      const sl = $('.source-list'); if (sl) sl.scrollTop = 0;
     } else if (el.id === 'journal-query') {
       const grid = $('.journals');
       if (grid) {
@@ -2043,6 +2086,7 @@ async function startApp() {
     } else if (el.id === 'restrict') {
       savePreferences({ myJournals: { ...state.myJournals, filterOn: el.checked } });
       el.checked = state.myJournals.filterOn;
+      render(true, { resetSelection: true, scrollListTop: true });
     } else if (el.dataset?.journal) {
       const key = el.dataset.journal.toUpperCase();
       const picks = new Set(state.myJournals.picks);
@@ -2052,6 +2096,7 @@ async function startApp() {
       el.checked = state.myJournals.picks.includes(key);
       const countEl = $('#journal-count');
       if (countEl) countEl.textContent = buildJournalSummary(catalog.journalCatalog, state.myJournals, state.extJournals, getLang());
+      if (state.myJournals.filterOn) render(false, { resetSelection: true, scrollListTop: true });
     }
   });
 
@@ -2075,7 +2120,9 @@ async function startApp() {
       dirs[idx < 0 ? dirs.length : idx] = { id, name, keys };
       if (!savePreferences({ dirs }, 'topics')) return;
       state.editIndex = -1;
-      goMine(state.dirs.findIndex(d => d.id === id));
+      state.section = `topic:${id}`;
+      toggleSettingsModal(false);
+      refresh({ resetSelection: true, scrollListTop: true, redrawTop: true });
     } else if (form.id === 'add-journal') {
       const name = String(fd.get('journal') || '').trim();
       if (!name) return;
@@ -2095,55 +2142,49 @@ async function startApp() {
         patch.extJournals = { v: 1, journals: [...state.extJournals.journals, { k: key, title: name, nlm: '' }] };
       }
       if (!savePreferences(patch)) return;
-      render(false);
+      renderSettingsModal();
+      if (state.myJournals.filterOn) render(false, { resetSelection: true, scrollListTop: true });
       showToast(existingCatalog || existingExt ? t('toast.journalExists', null, lang) : t('toast.journalAdded', null, lang));
     }
   });
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (state.connectOpen) {
-        toggleConnectModal(false);
+      if (state.radarOpen) { toggleRadarModal(false); return; }
+      if (state.settingsOpen) { toggleSettingsModal(false); return; }
+      if (state.connectOpen) { toggleConnectModal(false); return; }
+      if (state.windowMenuOpen) {
+        state.windowMenuOpen = false;
+        const wm = $('.window-menu'); if (wm) wm.hidden = true;
         return;
       }
       if ($('#pop') && !$('#pop').hidden) {
         togglePop(false);
         $('#filters')?.focus();
+        return;
+      }
+      if (state.mobileDetail) {
+        actions['back-to-list']();
       }
       return;
     }
-    if (state.connectOpen) {
-      if (e.key === 'Tab') {
-        const modal = $('#connect-modal');
-        const focusables = modal ? Array.from(modal.querySelectorAll(
-          'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )).filter(el => el.offsetParent !== null) : [];
-        if (focusables.length) {
-          const first = focusables[0];
-          const last = focusables[focusables.length - 1];
-          const active = document.activeElement;
-          if (!modal.contains(active) || (e.shiftKey && active === first)) {
-            e.preventDefault();
-            last.focus();
-          } else if (!e.shiftKey && active === last) {
-            e.preventDefault();
-            first.focus();
-          }
-        } else {
-          e.preventDefault();
-        }
-      }
-      return;
-    }
+    if (state.connectOpen || state.settingsOpen || state.radarOpen) return;
     if (/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '/') {
       e.preventDefault();
       togglePop(false);
-      const q = $('#q');
-      if (q) { q.focus(); q.select(); }
+      if (isMobileViewport()) {
+        state.mobileSearchOpen = true;
+        renderMasthead();
+        const qm = $('#q-mobile');
+        if (qm) { qm.focus(); qm.select(); }
+      } else {
+        const q = $('#q');
+        if (q) { q.focus(); q.select(); }
+      }
       return;
     }
-    if ($('.folio') && $('#pop')?.hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'j' || e.key === 'k')) {
+    if (!isMobileViewport() && $('#pop')?.hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'j' || e.key === 'k')) {
       e.preventDefault();
       openSequence++;
       pmidRouteSeq++;
@@ -2152,8 +2193,8 @@ async function startApp() {
   });
 
   const hintDir = (el, show) => {
-    if (el.closest('.pop')) return;
-    $$(`[data-dir="${el.dataset.dir}"]`).forEach(n => n.classList.toggle('hot', show));
+    if (!el.closest('#radar-modal')) return;
+    $$(`#radar-modal [data-dir="${el.dataset.dir}"]`).forEach(n => n.classList.toggle('hot', show));
   };
   for (const evName of ['pointerover', 'pointerout', 'focusin', 'focusout']) {
     document.addEventListener(evName, e => {
@@ -2165,47 +2206,34 @@ async function startApp() {
   }
 
   window.addEventListener('resize', () => {
-    renderVisibleRows({
-      list: queryResult.items,
-      currentId: state.current,
-      readIds: state.readIds,
-      savedIds: state.savedIds,
-      lang: getLang(),
-      force: true
-    });
+    if (!isMobileViewport() && state.mobileDetail) {
+      state.mobileDetail = false;
+      document.body.classList.remove('mobile-reading');
+    }
     updateReadingMargin(document);
   });
 
-  const restorePopIfOpen = wasOpen => {
-    if (!wasOpen) return;
-    const el = $('#pop');
-    if (!el) return;
-    el.hidden = false;
-    $('#filters')?.setAttribute('aria-expanded', 'true');
-    drawPop();
-  };
+  window.addEventListener('popstate', () => {
+    const pmid = parsePmidHash(typeof location !== 'undefined' ? location.hash : '');
+    if (pmid) {
+      openPmidRoute(pmid);
+    } else if (state.mobileDetail) {
+      detailPushed = false;
+      closeMobileDetail(false);
+    }
+  });
 
-  const ensurePersonalWindowShards = () => {
-    const status = windowStatus(state.days, catalog.windowGeneration, catalog.loadedShards);
-    if (!status?.shardLoading) return;
-    Object.assign(state, status);
-    catalog.ensureWindow(state.days, catalog.fetcher).then(receipt => {
-      const next = windowStatus(state.days, catalog.windowGeneration, catalog.loadedShards, receipt);
-      if (!next) return;
-      state.releaseChanged = receipt.results.some(r => r.error instanceof ReleaseChanged);
-      Object.assign(state, next);
-      if (state.view === 2 && state.tab === 0) {
-        const counts = computeDirMatchCounts();
-        $$('.pref-row .num').forEach((el, i) => {
-          if (state.dirs[i]) el.textContent = counts[state.dirs[i].id] ?? 0;
-        });
-      } else if (state.view !== 2) {
-        render(false);
+  window.addEventListener('hashchange', () => {
+    const pmid = parsePmidHash(typeof location !== 'undefined' ? location.hash : '');
+    if (pmid) {
+      if (state.current !== pmid || (isMobileViewport() && !state.mobileDetail)) {
+        openPmidRoute(pmid);
       }
-      updateWindowControls();
-      if ($('#pop') && !$('#pop').hidden) drawPop();
-    });
-  };
+    } else if (state.mobileDetail) {
+      detailPushed = false;
+      closeMobileDetail(false);
+    }
+  });
 
   const SYNC_KEYS = new Set([
     STORAGE_KEYS.LANG,
@@ -2219,7 +2247,6 @@ async function startApp() {
     const prevLang = getLang();
     const prevDark = state.dark;
     const prevDays = state.days;
-    const popWasOpen = Boolean($('#pop') && !$('#pop').hidden);
 
     if (e.key === null || e.key === STORAGE_KEYS.LANG) {
       const nextLang = initLang();
@@ -2229,7 +2256,7 @@ async function startApp() {
     if (e.key === null || e.key === STORAGE_KEYS.VIEW) {
       const v = loadViewState();
       state.dark = v.v === 1 && v.dark === true;
-      nextDays = v.v === 1 ? normalizeSavedDays(v.days) : 1;
+      nextDays = v.v === 1 && v.days != null ? normalizeSavedDays(v.days) : 7;
       state.readIds = new Set(sanitizeIds(v.read));
       state.savedIds = new Set(sanitizeIds(v.favs));
       const validTiers = v.v === 1 && Array.isArray(v.tiers)
@@ -2241,7 +2268,6 @@ async function startApp() {
     if (e.key === null || e.key === STORAGE_KEYS.TOPICS) {
       state.dirs = loadPersonalDirs();
       state.editIndex = -1;
-      perspectives.delete(true);
     }
     if (e.key === null || e.key === STORAGE_KEYS.MY_JOURNALS) {
       state.myJournals = loadMyJournals(catalog.journalCatalog);
@@ -2251,66 +2277,23 @@ async function startApp() {
     }
 
     const topChanged = getLang() !== prevLang || state.dark !== prevDark;
-    const daysChanged = nextDays !== prevDays;
-    const onlyViewKey = e.key === STORAGE_KEYS.VIEW;
-    const editingPersonalForm = state.view === 2 &&
-      Boolean(document.activeElement?.closest?.('#topic-form, #add-journal'));
-
-    if (state.view === 2) {
-      state.days = nextDays;
-      if (onlyViewKey && editingPersonalForm) {
-        if (topChanged) {
-          renderMasthead();
-          restorePopIfOpen(popWasOpen);
-        } else if (daysChanged) {
-          updateWindowControls();
-          if (popWasOpen) drawPop();
-        }
-        if (daysChanged && state.tab === 0) {
-          const counts = computeDirMatchCounts();
-          $$('.pref-row .num').forEach((el, i) => {
-            if (state.dirs[i]) el.textContent = counts[state.dirs[i].id] ?? 0;
-          });
-        }
-      } else {
-        render(topChanged);
-        if (topChanged) restorePopIfOpen(popWasOpen);
-        else {
-          if (daysChanged) updateWindowControls();
-          if (popWasOpen) drawPop();
-        }
-      }
-      if (daysChanged) ensurePersonalWindowShards();
-      return;
-    }
-
-    if (daysChanged) {
-      if (topChanged) {
-        renderMasthead();
-        restorePopIfOpen(popWasOpen);
-      }
-      changeDays(nextDays, { persist: false });
+    if (nextDays !== prevDays) {
+      changeDays(nextDays, { persist: false, resetSelection: true });
     } else {
-      render(topChanged, { directoryTop: $('.vlist')?.scrollTop });
-      if (topChanged) restorePopIfOpen(popWasOpen);
-      else if (popWasOpen) drawPop();
+      render(topChanged);
     }
+    if (state.settingsOpen) renderSettingsModal();
   });
 
-  window.addEventListener('hashchange', () => {
-    const pmid = parsePmidHash(typeof location !== 'undefined' ? location.hash : '');
-    if (pmid) openPmidRoute(pmid);
-  });
-
-  // Initial render (zero extra network calls when restoredDays === 1 and #thoradar-boot has 1d papers)
+  // Initial render: instant paint from #thoradar-boot, then upgrade to 7d (or saved window) smoothly
   const initialPmid = parsePmidHash(typeof location !== 'undefined' ? location.hash : '');
   if (catalog.loadedShards.has('1d') && (!initialPmid || !findPaperByPmid(initialPmid))) {
-    render(true, { isBoot: true });
+    render(true, { isBoot: true, resetSelection: true });
   }
   if (initialPmid) {
     await openPmidRoute(initialPmid, { fromBoot: true });
   } else if (state.days > 1 || !catalog.loadedShards.has('1d')) {
-    await changeDays(state.days, { persist: false });
+    await changeDays(state.days, { persist: false, resetSelection: true });
   }
 }
 
